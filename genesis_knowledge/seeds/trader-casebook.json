@@ -1,0 +1,200 @@
+{
+  "schema": "GenesisTraderCasebook/1",
+  "purpose": "Research conceptual strategies, not copy trades or rank unaudited returns",
+  "status": "RESEARCH_LEADS_ONLY",
+  "disclaimer": "Book/interview narratives and published snapshots are selective; no verified live returns or timing supplied. Never infer profitability or current trade advice from a biography.",
+  "profiles": [
+    {
+      "id": "T001",
+      "name": "Jesse Livermore",
+      "approach_to_investigate": "discretionary speculation and trend continuation",
+      "reading_metadata": "Reminiscences of a Stock Operator (Edwin Lefèvre); How to Trade in Stocks (Jesse Livermore)",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T002",
+      "name": "Nicolas Darvas",
+      "approach_to_investigate": "price-box breakouts and momentum",
+      "reading_metadata": "How I Made $2,000,000 in the Stock Market",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T003",
+      "name": "William J. O'Neil",
+      "approach_to_investigate": "earnings-growth and technical momentum",
+      "reading_metadata": "How to Make Money in Stocks",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T004",
+      "name": "Mark Minervini",
+      "approach_to_investigate": "momentum, volatility contraction and risk management",
+      "reading_metadata": "Trade Like a Stock Market Wizard",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T005",
+      "name": "Linda Bradford Raschke",
+      "approach_to_investigate": "short-term setups, discretionary execution, mean reversion",
+      "reading_metadata": "Street Smarts (with Laurence Connors)",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T006",
+      "name": "Richard Dennis",
+      "approach_to_investigate": "systematic trend-following; Turtle research history",
+      "reading_metadata": "Historical Turtle Trading Rules (attribution and reproduction to verify)",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T007",
+      "name": "Ed Seykota",
+      "approach_to_investigate": "systematic trend following and risk philosophy",
+      "reading_metadata": "Market Wizards (Jack D. Schwager, interview context)",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T008",
+      "name": "Paul Tudor Jones",
+      "approach_to_investigate": "discretionary macro and risk management",
+      "reading_metadata": "Market Wizards / publicly available interviews (claim-specific citations required)",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T009",
+      "name": "Stanley Druckenmiller",
+      "approach_to_investigate": "concentrated macro and regime awareness",
+      "reading_metadata": "Interviews and published speeches (claim-specific citations required)",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T010",
+      "name": "Jim Simons",
+      "approach_to_investigate": "systematic/statistical investment research",
+      "reading_metadata": "The Man Who Solved the Market (Gregory Zuckerman)",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T011",
+      "name": "Edward O. Thorp",
+      "approach_to_investigate": "quantitative/statistical arbitrage and risk",
+      "reading_metadata": "A Man for All Markets",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    },
+    {
+      "id": "T012",
+      "name": "George Soros",
+      "approach_to_investigate": "macro reflexivity and asymmetric positioning",
+      "reading_metadata": "The Alchemy of Finance",
+      "track_record": "NOT_VERIFIED",
+      "current_positions": "UNKNOWN",
+      "strategy_validity": "NOT_REPLICATED",
+      "required_checks": [
+        "primary interview or archival source",
+        "execution and timing constraints",
+        "survivorship and selection bias",
+        "independent after-cost historical test",
+        "data rights and publication date"
+      ]
+    }
+  ]
+}

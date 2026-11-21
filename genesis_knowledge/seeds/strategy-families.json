@@ -1,0 +1,169 @@
+{
+  "schema": "GenesisStrategyReferenceCorpus/1",
+  "source": {
+    "title": "04 STRATEGY PLAYBOOK · MARKETFLOW",
+    "url": "https://docs.google.com/document/d/16Vfuk9WpAEyNjuz-XCjKh2GI9-UBWRshoLYfiGCHkVI/edit",
+    "kind": "USER_AUTHORED_DRIVE_DOC"
+  },
+  "status": "UNTESTED_HYPOTHESES",
+  "unseen_evaluation": false,
+  "training_labels_approved": false,
+  "strategies": [
+    {
+      "id": "MF-S01",
+      "name": "Trend pullback continuation",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 1"
+    },
+    {
+      "id": "MF-S02",
+      "name": "Donchian / prior-high breakout",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 2"
+    },
+    {
+      "id": "MF-S03",
+      "name": "Opening-range breakout",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 3"
+    },
+    {
+      "id": "MF-S04",
+      "name": "Range mean reversion",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 4"
+    },
+    {
+      "id": "MF-S05",
+      "name": "Failed breakout / liquidity-sweep reversal",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 5"
+    },
+    {
+      "id": "MF-S06",
+      "name": "VWAP pullback / reclaim",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 6"
+    },
+    {
+      "id": "MF-S07",
+      "name": "Moving-average trend crossover",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 7"
+    },
+    {
+      "id": "MF-S08",
+      "name": "Volatility compression to expansion",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 8"
+    },
+    {
+      "id": "MF-S09",
+      "name": "Relative-strength momentum / cross-sectional ranking",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 9"
+    },
+    {
+      "id": "MF-S10",
+      "name": "News-event breakout / reaction",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 10"
+    },
+    {
+      "id": "MF-S11",
+      "name": "Pair / basis / spread mean reversion",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 11"
+    },
+    {
+      "id": "MF-S12",
+      "name": "Trailing-stop momentum swing",
+      "required_before_testing": [
+        "instrument and exchange",
+        "session and timeframe",
+        "quantified entry and invalidation",
+        "cost model and liquidity",
+        "as-of frozen evidence",
+        "no-trade baseline and holdout"
+      ],
+      "source_locator": "strategy 12"
+    }
+  ]
+}
