@@ -1,0 +1,166 @@
+{
+  "schema": "GenesisSourceRegister/1",
+  "admission_policy": "Metadata and reference links only. Do not fetch, reproduce, train on, or redistribute third-party text without authorizations and rights validation.",
+  "entries": [
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "marketflow-patterns",
+      "title": "MARKETFLOW 100 Pattern Catalog",
+      "url": "https://docs.google.com/spreadsheets/d/16YV6tQDuZ-cYdd9paOHhyxLt1eWhFuWDxGLZcNCl56M/edit",
+      "domain": "oracle",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "REVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "marketflow-strategies",
+      "title": "MARKETFLOW 12 Strategy Families",
+      "url": "https://docs.google.com/document/d/16Vfuk9WpAEyNjuz-XCjKh2GI9-UBWRshoLYfiGCHkVI/edit",
+      "domain": "oracle",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "REVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "marketflow-manual",
+      "title": "MARKETFLOW Complete Trading Handbook",
+      "url": "https://docs.google.com/document/d/1lqakusBYpDopNGGidpDdNC0LvEv4yIkAco8UDMPdgY0/edit",
+      "domain": "oracle",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "REVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "marketflow-journal",
+      "title": "MARKETFLOW Trade Journal Template",
+      "url": "https://docs.google.com/spreadsheets/d/1HAnacRcfDNZgQvMKmkNXa7QFNgF2fHOnCC9z3IjyHkg/edit",
+      "domain": "oracle",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "genesis-research-gates",
+      "title": "AION Genesis Research Gates and Evaluation Protocol",
+      "url": "https://docs.google.com/document/d/1oidSqaoSQJtxh08OYyiBc49x8fdg7f4i6JMwTX_uaTk/edit",
+      "domain": "core",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "REVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "genesis-research-sources",
+      "title": "AION Genesis Research Sources and Code Links",
+      "url": "https://docs.google.com/document/d/1UjdV75Fq-X9Xrq_JSmMgrWA1-AvDTzraDEV7oyxzTB4/edit",
+      "domain": "core",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "REVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "sec-edgar-api",
+      "title": "SEC EDGAR Filing APIs",
+      "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+      "domain": "oracle",
+      "source_class": "REGULATOR",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "sec-13f",
+      "title": "SEC Form 13F Disclosure Rules",
+      "url": "https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f",
+      "domain": "oracle",
+      "source_class": "REGULATOR",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "finra-data",
+      "title": "FINRA Developer Center Data API Documentation",
+      "url": "https://developer.finra.org/docs",
+      "domain": "oracle",
+      "source_class": "REGULATOR",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "finra-pumpdump",
+      "title": "FINRA Pump and Dump Investor Protection",
+      "url": "https://syndication.finra.org/content/avoiding-pump-and-dump-scams",
+      "domain": "oracle",
+      "source_class": "REGULATOR",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "sec-microcap",
+      "title": "Investor.gov Microcap Fraud Risks",
+      "url": "https://www.investor.gov/microcap-fraud",
+      "domain": "oracle",
+      "source_class": "REGULATOR",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "cftc-cot",
+      "title": "CFTC Commitments of Traders Public Reports",
+      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+      "domain": "oracle",
+      "source_class": "REGULATOR",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "alpaca-marketdata",
+      "title": "Alpaca Market Data Feed Documentation",
+      "url": "https://docs.alpaca.markets/us/docs/market-data-faq",
+      "domain": "oracle",
+      "source_class": "EXCHANGE",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "coinbase-marketdata",
+      "title": "Coinbase Advanced Trade Market Data",
+      "url": "https://help.coinbase.com/en/developer-platform/websocket-feeds/advanced-trade",
+      "domain": "oracle",
+      "source_class": "EXCHANGE",
+      "rights": "REFERENCE_ONLY",
+      "review_status": "UNREVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "oracle-architecture",
+      "title": "Oracle Genesis Integration Contracts",
+      "url": "https://docs.google.com/document/d/1BEUvKQGI2x4hsVJW7SVarCducvG-R-Rq-akbtnW7sNo/edit",
+      "domain": "oracle",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "REVIEWED"
+    },
+    {
+      "schema": "GenesisSource/1",
+      "source_id": "oracle-academy",
+      "title": "Oracle Academy and Market Memory",
+      "url": "https://docs.google.com/document/d/1-A8WLruDtf3uJkidfFkpacV5T5fzYurNKd8PROyfvuc/edit",
+      "domain": "oracle",
+      "source_class": "USER_DOCUMENT",
+      "rights": "RETRIEVAL_ALLOWED",
+      "review_status": "REVIEWED"
+    }
+  ]
+}
