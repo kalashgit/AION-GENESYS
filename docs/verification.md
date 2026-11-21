@@ -1,19 +1,19 @@
-# PR #1 verification evidence and completion gate
+# PR #1 verification — final implementation evidence
 
-Latest completed remote execution recorded in this commit: **PASS**, run [44946607333](https://github.com/kalashgit/AION-GENESYS/actions/runs/44946607333), exact source `780df15bd74a38ed33c0389d3113050a1a0a1fd1`. All three jobs completed successfully; no remote failed run was concealed.
+**All implementation gates passed remotely** on exact code commit `a5538b834c55259c93ff53ab43034db03a9ad513`, [run 44947038060](https://github.com/kalashgit/AION-GENESYS/actions/runs/44947038060). The preceding remediation commit `780df15bd74a38ed33c0389d3113050a1a0a1fd1` also passed [run 44946607333](https://github.com/kalashgit/AION-GENESYS/actions/runs/44946607333). No remote failure is omitted.
 
-This follow-up adds explicit Vite dotenv/environment-exposure suppression, waits for the delayed response attempt in race assertions, and records the completed evidence. Those final changes passed local build, 23 Node and 23 Chromium checks. **They require their own exact-head remote run before PR completion.** The final run generates a SHA-named complete artifact containing its own `docs/verification.md`, per-check JSON and full logs. Do not substitute the earlier green SHA for that final result.
+This final follow-up archives evidence and assessment only: **no application, test, workflow, lockfile or vendor change**. Its exact-head CI must also finish green before controlled development-branch review. That final head's report is generated as `docs/verification.md` in the SHA-named CI artifact; the full verified report below permanently records the identical implementation tested at `a5538b8`. A Git commit cannot contain its own resulting SHA, so source code, evidence commit and exact-head runtime artifacts are identified separately.
 
-The complete remote report below was downloaded from artifact [14724072209](https://github.com/kalashgit/AION-GENESYS/actions/runs/44946607333/artifacts/14724072209) and independently checked against its archive SHA-256 `385c443d22a34a4177b1acf7b96d9df5421e8067b6b390e6d99d0c0c03a64318` before importing. It records every command, actual SHA, test/skip count, exit code, duration, lockfile hash and full output. The historical import-only report is `verification-import-baseline.md`; local remediation/fixed port-collision history is `verification-local-remediation.md`. All 168 upstream files remain unchanged.
+The complete implementation report below was downloaded from [artifact 14723788706](https://github.com/kalashgit/AION-GENESYS/actions/runs/44947038060/artifacts/14723788706) and independently checked against archive SHA-256 `9b85b9b4f233f3f11ea3d076834887b16c6d69df5d929b35319038a86f51395c`. `ci-a5538b8-results.json` stores the structured results. Historical local/import results and the corrected temporary-port collision are recorded in `verification-local-remediation.md` and `verification-import-baseline.md`. Local passes are not represented as remote passes.
 
-Budget: no new recurring service, model/API inference or training was introduced. This first remote run's three compressed artifacts totaled 24,076 bytes, retained seven days. Test-step CPU/wall durations appear below; GitHub runner setup/download time is additional. Account billing/remaining included minutes and outbound package-download bytes were not queried or measured; no assertion of zero metered runner cost is made. No paid model or broker API was called.
+Budget: no new recurring infrastructure or model service. The implementation run produced 24,061 compressed artifact bytes with seven-day retention. Actual check durations are recorded below; runner setup/package/browser downloads add time and traffic. Account billing/remaining included minutes and package-download byte totals were not measured, so no zero-metered-cost claim is made. No inference, training, brokerage credentials, broker requests, merge or deployment occurred.
 
 ---
 
 # PR #1 exact-commit remote verification
 
-Source commit: `780df15bd74a38ed33c0389d3113050a1a0a1fd1`.
-Workflow: [44946607333, attempt 1](https://github.com/kalashgit/AION-GENESYS/actions/runs/44946607333/attempts/1).
+Source commit: `a5538b834c55259c93ff53ab43034db03a9ad513`.
+Workflow: [44947038060, attempt 1](https://github.com/kalashgit/AION-GENESYS/actions/runs/44947038060/attempts/1).
 
 Result: **PASS**.
 
@@ -21,13 +21,13 @@ This report is generated after the checks by GitHub Actions. It is an artifact n
 
 | Check | Tests | Skips | Exit | Seconds | Result |
 |---|---:|---:|---:|---:|---|
-| browser | 23 | 0 | 0 | 19.028 | PASS |
-| build | None | 0 | 0 | 1.631 | PASS |
-| core | 393 | 3 | 0 | 149.702 | PASS |
-| install | None | 0 | 0 | 1.744 | PASS |
-| node | 23 | 0 | 0 | 1.593 | PASS |
-| oracle | 11 | 0 | 0 | 0.264 | PASS |
-| source | None | 0 | 0 | 0.039 | PASS |
+| browser | 23 | 0 | 0 | 18.873 | PASS |
+| build | None | 0 | 0 | 1.528 | PASS |
+| core | 393 | 3 | 0 | 94.307 | PASS |
+| install | None | 0 | 0 | 1.324 | PASS |
+| node | 23 | 0 | 0 | 1.457 | PASS |
+| oracle | 11 | 0 | 0 | 0.319 | PASS |
+| source | None | 0 | 0 | 0.025 | PASS |
 
 Complete commands, lockfile hashes, stdout/stderr, test JSON and counts accompany this report under `verification/` in the same artifact.
 
@@ -65,24 +65,24 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
     "maxFailures": 0,
     "metadata": {
       "ci": {
-        "commitHref": "https://github.com/kalashgit/AION-GENESYS/commit/780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-        "commitHash": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-        "buildHref": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44946607333"
+        "commitHref": "https://github.com/kalashgit/AION-GENESYS/commit/a5538b834c55259c93ff53ab43034db03a9ad513",
+        "commitHash": "a5538b834c55259c93ff53ab43034db03a9ad513",
+        "buildHref": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44947038060"
       },
       "gitCommit": {
-        "shortHash": "780df15",
-        "hash": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-        "subject": "Secure Oracle local boundary and bind research responses to immutable snapshots",
-        "body": "Secure Oracle local boundary and bind research responses to immutable snapshots",
+        "shortHash": "a5538b8",
+        "hash": "a5538b834c55259c93ff53ab43034db03a9ad513",
+        "subject": "Record completed CI evidence and harden environment and stale-response checks",
+        "body": "Record completed CI evidence and harden environment and stale-response checks",
         "author": {
           "name": "kalashgit",
           "email": "142610207+kalashgit@users.noreply.github.com",
-          "time": 1795293001000
+          "time": 1795293286000
         },
         "committer": {
           "name": "kalashgit",
           "email": "142610207+kalashgit@users.noreply.github.com",
-          "time": 1795293001000
+          "time": 1795293286000
         },
         "branch": "feature/oracle-genesys-extraction"
       },
@@ -96,24 +96,24 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
         "retries": 0,
         "metadata": {
           "ci": {
-            "commitHref": "https://github.com/kalashgit/AION-GENESYS/commit/780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-            "commitHash": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-            "buildHref": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44946607333"
+            "commitHref": "https://github.com/kalashgit/AION-GENESYS/commit/a5538b834c55259c93ff53ab43034db03a9ad513",
+            "commitHash": "a5538b834c55259c93ff53ab43034db03a9ad513",
+            "buildHref": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44947038060"
           },
           "gitCommit": {
-            "shortHash": "780df15",
-            "hash": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-            "subject": "Secure Oracle local boundary and bind research responses to immutable snapshots",
-            "body": "Secure Oracle local boundary and bind research responses to immutable snapshots",
+            "shortHash": "a5538b8",
+            "hash": "a5538b834c55259c93ff53ab43034db03a9ad513",
+            "subject": "Record completed CI evidence and harden environment and stale-response checks",
+            "body": "Record completed CI evidence and harden environment and stale-response checks",
             "author": {
               "name": "kalashgit",
               "email": "142610207+kalashgit@users.noreply.github.com",
-              "time": 1795293001000
+              "time": 1795293286000
             },
             "committer": {
               "name": "kalashgit",
               "email": "142610207+kalashgit@users.noreply.github.com",
-              "time": 1795293001000
+              "time": 1795293286000
             },
             "branch": "feature/oracle-genesys-extraction"
           },
@@ -138,24 +138,24 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
         "retries": 0,
         "metadata": {
           "ci": {
-            "commitHref": "https://github.com/kalashgit/AION-GENESYS/commit/780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-            "commitHash": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-            "buildHref": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44946607333"
+            "commitHref": "https://github.com/kalashgit/AION-GENESYS/commit/a5538b834c55259c93ff53ab43034db03a9ad513",
+            "commitHash": "a5538b834c55259c93ff53ab43034db03a9ad513",
+            "buildHref": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44947038060"
           },
           "gitCommit": {
-            "shortHash": "780df15",
-            "hash": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
-            "subject": "Secure Oracle local boundary and bind research responses to immutable snapshots",
-            "body": "Secure Oracle local boundary and bind research responses to immutable snapshots",
+            "shortHash": "a5538b8",
+            "hash": "a5538b834c55259c93ff53ab43034db03a9ad513",
+            "subject": "Record completed CI evidence and harden environment and stale-response checks",
+            "body": "Record completed CI evidence and harden environment and stale-response checks",
             "author": {
               "name": "kalashgit",
               "email": "142610207+kalashgit@users.noreply.github.com",
-              "time": 1795293001000
+              "time": 1795293286000
             },
             "committer": {
               "name": "kalashgit",
               "email": "142610207+kalashgit@users.noreply.github.com",
-              "time": 1795293001000
+              "time": 1795293286000
             },
             "branch": "feature/oracle-genesys-extraction"
           },
@@ -218,12 +218,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1325,
+                  "duration": 1608,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:10.836Z",
+                  "startTime": "2026-11-21T20:35:35.380Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -252,12 +252,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 998,
+                  "duration": 1048,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:15.856Z",
+                  "startTime": "2026-11-21T20:35:37.724Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -286,12 +286,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 962,
+                  "duration": 1138,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:16.905Z",
+                  "startTime": "2026-11-21T20:35:38.839Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -320,12 +320,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1092,
+                  "duration": 1287,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:17.909Z",
+                  "startTime": "2026-11-21T20:35:40.048Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -354,12 +354,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1047,
+                  "duration": 1217,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:19.022Z",
+                  "startTime": "2026-11-21T20:35:41.376Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -388,12 +388,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1098,
+                  "duration": 1210,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:20.109Z",
+                  "startTime": "2026-11-21T20:35:42.646Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -422,12 +422,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1102,
+                  "duration": 1246,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:21.249Z",
+                  "startTime": "2026-11-21T20:35:43.896Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -456,12 +456,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 705,
+                  "duration": 968,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:22.401Z",
+                  "startTime": "2026-11-21T20:35:45.180Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -490,12 +490,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1039,
+                  "duration": 1726,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:23.134Z",
+                  "startTime": "2026-11-21T20:35:46.196Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -524,12 +524,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 882,
+                  "duration": 1198,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:24.210Z",
+                  "startTime": "2026-11-21T20:35:48.010Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -558,12 +558,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1000,
+                  "duration": 1282,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:25.118Z",
+                  "startTime": "2026-11-21T20:35:49.261Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -592,12 +592,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1219,
+                  "duration": 1184,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:26.155Z",
+                  "startTime": "2026-11-21T20:35:50.589Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -607,7 +607,7 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
           ],
           "id": "3f24d6111a62ad2e2b7b-42e241e06c43bce3ec45",
           "file": "genesys.spec.js",
-          "line": 69,
+          "line": 71,
           "column": 1
         }
       ]
@@ -634,12 +634,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1692,
+                  "duration": 1816,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:10.846Z",
+                  "startTime": "2026-11-21T20:35:35.482Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -668,12 +668,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1775,
+                  "duration": 1926,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:16.211Z",
+                  "startTime": "2026-11-21T20:35:37.994Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -702,12 +702,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1292,
+                  "duration": 1546,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:18.065Z",
+                  "startTime": "2026-11-21T20:35:40.043Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -736,12 +736,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1011,
+                  "duration": 1109,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:19.419Z",
+                  "startTime": "2026-11-21T20:35:41.645Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -770,12 +770,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 901,
+                  "duration": 1091,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:20.501Z",
+                  "startTime": "2026-11-21T20:35:42.832Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -804,12 +804,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1702,
+                  "duration": 1854,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:21.464Z",
+                  "startTime": "2026-11-21T20:35:43.996Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -838,12 +838,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 937,
+                  "duration": 1088,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:23.202Z",
+                  "startTime": "2026-11-21T20:35:45.909Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -872,12 +872,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1016,
+                  "duration": 718,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:24.165Z",
+                  "startTime": "2026-11-21T20:35:47.036Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -906,12 +906,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1246,
+                  "duration": 1381,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:25.206Z",
+                  "startTime": "2026-11-21T20:35:47.791Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -940,12 +940,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 657,
+                  "duration": 727,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:26.503Z",
+                  "startTime": "2026-11-21T20:35:49.211Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -974,12 +974,12 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 713,
+                  "duration": 1126,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-21T20:31:27.201Z",
+                  "startTime": "2026-11-21T20:35:49.997Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -997,8 +997,8 @@ Command: `node node_modules/@playwright/test/cli.js test --reporter=json`
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-21T20:31:09.450Z",
-    "duration": 18595.173,
+    "startTime": "2026-11-21T20:35:33.798Z",
+    "duration": 18091.054,
     "expected": 23,
     "skipped": 0,
     "unexpected": 0,
@@ -1028,7 +1028,7 @@ computing gzip size...
 [2mdist/[22m[2massets/[22m[36mmarket-data-4P1DF8wA.js  [39m[1m[2m  2.63 kB[22m[1m[22m[2m │ gzip:  1.31 kB[22m
 [2mdist/[22m[2massets/[22m[36mterminal-CS84oZOK.js     [39m[1m[2m 28.44 kB[22m[1m[22m[2m │ gzip: 10.12 kB[22m
 [2mdist/[22m[2massets/[22m[36mprototype-BdykkiKq.js    [39m[1m[2m242.52 kB[22m[1m[22m[2m │ gzip: 63.98 kB[22m
-[32m✓ built in 968ms[39m
+[32m✓ built in 1.10s[39m
 
 ```
 
@@ -1038,7 +1038,7 @@ Command: `/opt/hostedtoolcache/Python/3.12.16/x64/bin/python -m unittest discove
 
 ```text
 ----------------------------------------------------------------------
-Ran 393 tests in 148.902s
+Ran 393 tests in 93.759s
 
 OK (skipped=3)
 
@@ -1050,7 +1050,7 @@ Command: `npm ci`
 
 ```text
 
-added 19 packages, and audited 20 packages in 2s
+added 19 packages, and audited 20 packages in 1s
 
 5 packages are looking for funding
   run `npm fund` for details
@@ -1072,29 +1072,29 @@ Command: `npm test`
 > aion-chart@0.1.0 test
 > node --test tests/*.test.js
 
-✔ HTTP bridge invokes extracted Python Genesys with no model or broker writes (699.085462ms)
-✔ malformed and future evidence returns 400 (86.945008ms)
-✔ rejects remote origins, DNS rebinding hosts, non-JSON, and broker paths (10.349319ms)
-✔ oversized bodies are rejected before invoking Python (4.092899ms)
-✔ unavailable worker is explicit and does not return successful research (3.437169ms)
-✔ UTC 15s boundaries, late events and no fabricated empty buckets (1.221142ms)
-✔ day/week boundary and retention remain sorted (0.890312ms)
-✔ aggregation sums verified volume and respects event order (0.242535ms)
-✔ unknown volume remains unknown (0.10493ms)
-✔ REST parse validates data, sorts and deduplicates (0.241322ms)
-✔ paged history covers every bucket with shared boundaries (0.204554ms)
-✔ closed exchange history wins over partial local OHLCV and ignores replay (0.209253ms)
-✔ REST rejects off-grid timestamps and invalid intervals (0.122414ms)
-✔ full-week minute detail retains all bars after a live event (1.418479ms)
-✔ development defaults local and rejects forged headers before proxying (67.271998ms)
-✔ preview defaults local and rejects forged headers before proxying (19.206866ms)
-✔ a real non-loopback client is denied even after an explicit unsafe Vite bind override (6.741025ms)
-✔ worker rejects forwarded identities and real LAN peers before invocation (6.941629ms)
-✔ legacy broker entrypoint exits disabled without opening a listener (37.094818ms)
-✔ JS and extracted Python agree on fractional numeric hashes, cutoff, ID and revision (63.20957ms)
-✔ request freezes independent evidence; canonical hash ignores key order and normalizes negative zero (2.042944ms)
-✔ rejects every identity mismatch, invalid response types, extra fields and evaluation claims (58.029658ms)
-✔ altering submitted evidence or hash is rejected by the actual Python boundary (113.754765ms)
+✔ HTTP bridge invokes extracted Python Genesys with no model or broker writes (314.015182ms)
+✔ malformed and future evidence returns 400 (106.687722ms)
+✔ rejects remote origins, DNS rebinding hosts, non-JSON, and broker paths (13.262266ms)
+✔ oversized bodies are rejected before invoking Python (5.220281ms)
+✔ unavailable worker is explicit and does not return successful research (4.499498ms)
+✔ UTC 15s boundaries, late events and no fabricated empty buckets (1.617631ms)
+✔ day/week boundary and retention remain sorted (1.115958ms)
+✔ aggregation sums verified volume and respects event order (0.271609ms)
+✔ unknown volume remains unknown (0.123683ms)
+✔ REST parse validates data, sorts and deduplicates (0.345892ms)
+✔ paged history covers every bucket with shared boundaries (0.311568ms)
+✔ closed exchange history wins over partial local OHLCV and ignores replay (0.248409ms)
+✔ REST rejects off-grid timestamps and invalid intervals (0.168489ms)
+✔ full-week minute detail retains all bars after a live event (1.938901ms)
+✔ development defaults local and rejects forged headers before proxying (97.019731ms)
+✔ preview defaults local and rejects forged headers before proxying (30.664291ms)
+✔ a real non-loopback client is denied even after an explicit unsafe Vite bind override (10.762161ms)
+✔ worker rejects forwarded identities and real LAN peers before invocation (9.667964ms)
+✔ legacy broker entrypoint exits disabled without opening a listener (43.822842ms)
+✔ JS and extracted Python agree on fractional numeric hashes, cutoff, ID and revision (79.158317ms)
+✔ request freezes independent evidence; canonical hash ignores key order and normalizes negative zero (2.236968ms)
+✔ rejects every identity mismatch, invalid response types, extra fields and evaluation claims (70.750874ms)
+✔ altering submitted evidence or hash is rejected by the actual Python boundary (137.09468ms)
 ℹ tests 23
 ℹ suites 0
 ℹ pass 23
@@ -1102,7 +1102,7 @@ Command: `npm test`
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1479.732954
+ℹ duration_ms 1320.966105
 
 ```
 
@@ -1124,7 +1124,7 @@ test_real_genesys_gate_and_hash_are_deterministic (test_genesys_review.ReviewTes
 test_request_identity_cutoff_hash_and_revision_must_match (test_genesys_review.ReviewTests.test_request_identity_cutoff_hash_and_revision_must_match) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.020s
+Ran 11 tests in 0.007s
 
 OK
 
