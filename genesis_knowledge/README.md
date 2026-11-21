@@ -1,20 +1,20 @@
 # Genesis Universal Knowledge: foundation v0.1
 
 **Status: working data-model code + reference corpora, not an autonomous learner, source crawler, or profitable strategy.**
-This module is deliberately independent of the TradeFlow application, the Oracle chart hot path, and \`vendor/genesys/\`.
+This module is deliberately independent of the TradeFlow application, the Oracle chart hot path, and `vendor/genesys/`.
 
 ## Verified source corpus
 
-- \`seeds/marketflow-patterns.json\`: **100 user-authored MARKETFLOW pattern records**, each with geometry, typical textbook bias, contextual checks, and failure mode. Source: [MARKETFLOW Pattern Catalog](https://docs.google.com/spreadsheets/d/16YV6tQDuZ-cYdd9paOHhyxLt1eWhFuWDxGLZcNCl56M/edit). These are **descriptive ideas, not proven edge or labeled winning trades**.
-- \`seeds/strategy-families.json\`: **12 strategy families** from the [MARKETFLOW Strategy Playbook](https://docs.google.com/document/d/16Vfuk9WpAEyNjuz-XCjKh2GI9-UBWRshoLYfiGCHkVI/edit); precise executable rules and market performance remain unverified.
-- \`seeds/trader-casebook.json\`: **12 historical/trader research leads** (names, reading metadata, approaches to investigate). Neither historical returns nor ongoing positions are verified. Not a ranked performance table.
-- \`seeds/source-register.json\`: 16 user-owned and official reference URLs, each with domain, rights and review status. External references are REFERENCE_ONLY until terms/license and ingestion rights are reviewed.
+- `seeds/marketflow-patterns.json`: **100 user-authored MARKETFLOW pattern records**, each with geometry, typical textbook bias, contextual checks, and failure mode. Source: [MARKETFLOW Pattern Catalog](https://docs.google.com/spreadsheets/d/16YV6tQDuZ-cYdd9paOHhyxLt1eWhFuWDxGLZcNCl56M/edit). These are **descriptive ideas, not proven edge or labeled winning trades**.
+- `seeds/strategy-families.json`: **12 strategy families** from the [MARKETFLOW Strategy Playbook](https://docs.google.com/document/d/16Vfuk9WpAEyNjuz-XCjKh2GI9-UBWRshoLYfiGCHkVI/edit); precise executable rules and market performance remain unverified.
+- `seeds/trader-casebook.json`: **12 historical/trader research leads** (names, reading metadata, approaches to investigate). Neither historical returns nor ongoing positions are verified. Not a ranked performance table.
+- `seeds/source-register.json`: 16 user-owned and official reference URLs, each with domain, rights and review status. External references are REFERENCE_ONLY until terms/license and ingestion rights are reviewed.
 
 The other MARKETFLOW books, journal and documents remain in Drive; this project references them instead of bulk copying material or prematurely creating training labels. The imported 100 pattern rows are user-authored Drive data, and their original source URL is retained.
 
 ## Current code
 
-\`registry.py\` implements \`KnowledgeLedger\`: single-writer append-only JSONL events, a hash chain, source registration, unverified hypothesis/evidence notes, as-of lexical retrieval and nonexecuting fetch proposals. Every source/note is domain-scoped. \`core\` knowledge may be shared; private \`oracle\` evidence cannot be retrieved as \`tradeflow\` or \`northline\` knowledge. The immutable hash chain can detect incidental edits if its tip is anchored elsewhere; it **is not tamper-proof** against a privileged file editor who rewrites the chain.
+`registry.py` implements `KnowledgeLedger`: single-writer append-only JSONL events, a hash chain, source registration, unverified hypothesis/evidence notes, as-of lexical retrieval and nonexecuting fetch proposals. Every source/note is domain-scoped. `core` knowledge may be shared; private `oracle` evidence cannot be retrieved as `tradeflow` or `northline` knowledge. The immutable hash chain can detect incidental edits if its tip is anchored elsewhere; it **is not tamper-proof** against a privileged file editor who rewrites the chain.
 
 The ledger is an initial research primitive. **It has no automatic background fetch, crawler, book downloader, vector search, embeddings, autonomous learning, LoRA training, market model, execution adapter or broker credentials.**
 
@@ -22,7 +22,7 @@ The ledger is an initial research primitive. **It has no automatic background fe
 
 Run from the repository root, Python 3.10+:
 
-\`\`\`python
+```python
 from datetime import datetime, timezone
 from pathlib import Path
 from genesis_knowledge import KnowledgeLedger
@@ -45,14 +45,14 @@ ledger.record_note(
 results = ledger.retrieve(domain="oracle", query="breakout", as_of=datetime.now(timezone.utc).isoformat())
 assert results and results[0]["training_eligible"] is False
 print(ledger.integrity())
-\`\`\`
+```
 
 Run isolated tests:
 
-\`\`\`sh
+```sh
 python -m unittest discover -s genesis_knowledge/tests -v
 python scripts/verify-extraction.py
-\`\`\`
+```
 
 ## Knowledge state machine (proposed, not implemented)
 
@@ -66,9 +66,9 @@ DISCOVERED → RIGHTS_REVIEWED → EXTRACTED → SOURCE_GROUNDED → CLAIM_REVIE
 
 ## Architecture seam
 
-Provide a future typed bridge to existing AION \`gml\`, \`learning_v3.grounding\`, \`autonomous_academy\`, \`asil_v26\`. This module does **not** alter the imported \`vendor/genesys\` and never claims the full Academy currently learns from these records.
+Provide a future typed bridge to existing AION `gml`, `learning_v3.grounding`, `autonomous_academy`, `asil_v26`. This module does **not** alter the imported `vendor/genesys` and never claims the full Academy currently learns from these records.
 
-A future adapter should construct bounded \`KnowledgeEvidenceV1\` proposals from retrieved notes with explicit rights/scope/time, then use the existing GML evidence gate and independent evaluator. No hidden training, memory promotion or financial execution.
+A future adapter should construct bounded `KnowledgeEvidenceV1` proposals from retrieved notes with explicit rights/scope/time, then use the existing GML evidence gate and independent evaluator. No hidden training, memory promotion or financial execution.
 
 ## Next implementable work units
 
@@ -82,4 +82,4 @@ A future adapter should construct bounded \`KnowledgeEvidenceV1\` proposals from
 
 You may index owned documents and public metadata. This is not a grant to copy or train on every book or webpage. Famous trader stories are often selected after success; published 13F positions are delayed holdings, not entry/exit signals. Free US stock feeds can be IEX-only, not full SIP, and many OTC/penny-stock feeds require paid data. All financial actions remain human controlled.
 
-See \`docs/GENESIS-UNIVERSAL-ACADEMY-ROADMAP.md\` and \`docs/ORACLE-OPPORTUNITY-SCANNER.md\` for Codex handoff.
+See `docs/GENESIS-UNIVERSAL-ACADEMY-ROADMAP.md` and `docs/ORACLE-OPPORTUNITY-SCANNER.md` for Codex handoff.
