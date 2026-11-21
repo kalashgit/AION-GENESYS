@@ -33,11 +33,14 @@ async function freePort() {
 }
 
 for (const mode of ['development', 'preview']) test(`${mode} defaults local and rejects forged headers before proxying`, async t => {
+  assert.equal(config.envDir, false);
+  assert.deepEqual(config.envPrefix, []);
   const backend = await mockBackend(t);
   const proxy = { '^/api/genesys/(health|review)$': { target: backend.url, changeOrigin: true, xfwd: false } };
   const port = await freePort();
   const options = mergeConfig(config, { configFile: false, optimizeDeps: { noDiscovery: true, include: [], entries: [] }, server: { port, proxy }, preview: { port, proxy } });
   const app = mode === 'development' ? await createServer(options) : await preview(options);
+  assert.equal(app.config.env.VITE_ORACLE_TEST_SENTINEL, undefined);
   t.after(() => mode === 'development' ? app.close() : new Promise(resolve => { app.httpServer.closeAllConnections(); app.httpServer.close(resolve); }));
   if (mode === 'development') await app.listen();
   const address = app.httpServer.address(); assert.equal(address.address, '127.0.0.1');

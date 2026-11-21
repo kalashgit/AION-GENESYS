@@ -10,7 +10,7 @@ The Vite development/preview middleware and research HTTP service independently 
 
 These checks apply even if somebody manually overrides Vite's bind address. A real non-loopback HTTP connection, with forged localhost Host and Origin, must receive 403 without incrementing a mocked backend's invocation count. The worker repeats that test independently. Default-loopback binding and application checks are both required. This policy does not authenticate other local OS processes; it is not a multi-user, shared-host or public service authorization system.
 
-The worker retains the 64 KiB input/output bounds, two concurrent-process limit, fixed executable/script, five-second timeout, limited environment and no credential forwarding. It has no broker endpoints. No token, account key, broker scope or model runtime is needed by this work unit.
+Vite dotenv loading is disabled (`envDir:false`) and no custom environment prefix is exposed to browser code (`envPrefix:[]`). The application uses no such variables. The worker retains the 64 KiB input/output bounds, two concurrent-process limit, fixed executable/script, five-second timeout, limited environment and no credential forwarding. It has no broker endpoints. No token, account key, broker scope or model runtime is needed by this work unit.
 
 ## Tests and evidence
 

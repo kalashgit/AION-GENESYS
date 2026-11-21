@@ -52,32 +52,38 @@ for (const mutation of ['request_id', 'snapshot_hash', 'evidence_hash', 'researc
 }
 
 test('changed candle contents supersede in-flight review without changing symbol or timeframe', async ({ page }) => {
-  const market = await feed(page); let release, held;
+  const market = await feed(page); let release, held, delivered;
   const gate = new Promise(resolve => release = resolve);
   const ready = new Promise(resolve => held = resolve);
+  const done = new Promise(resolve => delivered = resolve);
   await page.route('**/api/genesys/review', async route => {
     const result = await (await route.fetch()).json(); held(); await gate;
-    await route.fulfill({ json: result }).catch(() => {});
+    await route.fulfill({ json: result }).catch(() => {}); delivered();
   });
   await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00'); await page.locator('#genesysReview').click();
   await ready; market.change(101); await expect(page.locator('#price')).toHaveText('$101.00');
-  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED'); release();
+  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED'); release(); await done;
+  await page.evaluate(() => new Promise(requestAnimationFrame));
   await expect(page.locator('#genesysReview')).toBeEnabled();
   await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED');
 });
 
 test('older response cannot replace a newer accepted review', async ({ page }) => {
-  const market = await feed(page); let release, held, count = 0;
+  const market = await feed(page); let release, held, delivered, count = 0;
   const gate = new Promise(resolve => release = resolve), ready = new Promise(resolve => held = resolve);
+  const done = new Promise(resolve => delivered = resolve);
   await page.route('**/api/genesys/review', async route => {
     const result = await (await route.fetch()).json();
-    if (++count === 1) { held(); await gate; }
+    const old = ++count === 1;
+    if (old) { held(); await gate; }
     await route.fulfill({ json: result }).catch(() => {});
+    if (old) delivered();
   });
   await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00'); await page.locator('#genesysReview').click();
   await ready; market.change(101); await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED');
   await page.locator('#genesysReview').click(); await expect(page.locator('#genesysStatus')).toHaveText(acceptedLabel);
-  const id = await page.locator('#genesysDetail').getAttribute('data-request-id'); release();
+  const id = await page.locator('#genesysDetail').getAttribute('data-request-id'); release(); await done;
+  await page.evaluate(() => new Promise(requestAnimationFrame));
   await expect(page.locator('#genesysDetail')).toHaveAttribute('data-request-id', id);
   await expect(page.locator('#genesysStatus')).toHaveText(acceptedLabel);
   market.change(102); await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED');

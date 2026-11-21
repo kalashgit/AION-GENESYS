@@ -1,0 +1,134 @@
+{
+  "run_id": 44946607333,
+  "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+  "conclusion": "success",
+  "artifact_id": 14724072209,
+  "artifact_sha256": "385c443d22a34a4177b1acf7b96d9df5421e8067b6b390e6d99d0c0c03a64318",
+  "checks": [
+    {
+      "check": "browser",
+      "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+      "execution": "GITHUB_ACTIONS",
+      "command": [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "--reporter=json"
+      ],
+      "cwd": "terminal",
+      "exit_code": 0,
+      "duration_seconds": 19.028,
+      "lockfile_sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+      "passed": true,
+      "tests": 23,
+      "skipped": 0
+    },
+    {
+      "check": "install",
+      "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+      "execution": "GITHUB_ACTIONS",
+      "command": [
+        "npm",
+        "ci"
+      ],
+      "cwd": "terminal",
+      "exit_code": 0,
+      "duration_seconds": 1.744,
+      "lockfile_sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+      "passed": true,
+      "tests": null,
+      "skipped": 0
+    },
+    {
+      "check": "node",
+      "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+      "execution": "GITHUB_ACTIONS",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "terminal",
+      "exit_code": 0,
+      "duration_seconds": 1.593,
+      "lockfile_sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+      "passed": true,
+      "tests": 23,
+      "skipped": 0
+    },
+    {
+      "check": "build",
+      "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+      "execution": "GITHUB_ACTIONS",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "terminal",
+      "exit_code": 0,
+      "duration_seconds": 1.631,
+      "lockfile_sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+      "passed": true,
+      "tests": null,
+      "skipped": 0
+    },
+    {
+      "check": "oracle",
+      "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+      "execution": "GITHUB_ACTIONS",
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "duration_seconds": 0.264,
+      "lockfile_sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+      "passed": true,
+      "tests": 11,
+      "skipped": 0
+    },
+    {
+      "check": "source",
+      "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+      "execution": "GITHUB_ACTIONS",
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "scripts/verify-extraction.py"
+      ],
+      "cwd": ".",
+      "exit_code": 0,
+      "duration_seconds": 0.039,
+      "lockfile_sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+      "passed": true,
+      "tests": null,
+      "skipped": 0
+    },
+    {
+      "check": "core",
+      "source_sha": "780df15bd74a38ed33c0389d3113050a1a0a1fd1",
+      "execution": "GITHUB_ACTIONS",
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "cwd": "vendor/genesys",
+      "exit_code": 0,
+      "duration_seconds": 149.702,
+      "lockfile_sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+      "passed": true,
+      "tests": 393,
+      "skipped": 3
+    }
+  ]
+}
