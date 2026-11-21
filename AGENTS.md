@@ -1,0 +1,61 @@
+# AION GENESYS — Project Oracle: engineering agent charter
+
+This file is the persistent development contract for human engineers and coding assistants.
+Before changing code, read the relevant existing implementation and `docs/ORACLE-ENGINEERING-PLAYBOOK.md`.
+Canonical research specification: https://drive.google.com/drive/folders/1VWkIpM_Y8NxW285Zp5Co38wtWNb_fCGv
+
+## Product identity
+
+Oracle is an evidence-driven **financial research and decision-support system**, powered by the reusable AION Genesis intelligence core. It is *not* an autonomous real-money trading bot. Charting is the user interface; the primary scientific objective is traceable observations, falsifiable hypotheses, reproducible experiments, independent evaluation, and bounded corrective learning.
+
+## Starting point and authority
+
+- PR #1 source/extraction baseline: `61d7247c5eeb094d1d4a711bd29417b3378aa151`; its validated exact-head CI: https://github.com/kalashgit/AION-GENESYS/actions/runs/44947416960
+- `vendor/genesys/` contains unmodified upstream Python from `kalashgit/Tradeflow-Lite-MVP-`, pinned to `9606d722eeb9dedf042a7751b381896c4091c6dd`. Keep vendor hashes intact; never edit it casually.
+- `terminal/` is the existing Vite/JavaScript Canvas trading UI. KLineChart is an experimental prototype, not the active production renderer.
+- `oracle/` is the narrow research adapter. Current candle reviews are `UNVERIFIED / RESEARCH ONLY`; `NO_TRADE` is a scope guard, not an evaluated signal.
+- `docs/NEXT-WORK-UNITS.md` defines O1 (market provenance), O2 (durable deterministic replay), O3 (cost-aware paper-only strategy baseline).
+- Prefer actual source and observed tests over speculative architecture documents. Never label designed/planned features implemented.
+
+## Required engineering disciplines — load as needed
+
+1. **Python, ML and AI research:** Python 3.12, type hints, unittest/pytest patterns, PyTorch, Transformers, PEFT/LoRA, TRL, constrained generation, Ollama/Qwen, dataset lineage, temporal holdouts, causal claims and outcome attribution. Use official current version documentation and lock versions; treat GPU access as unknown until measured.
+2. **TypeScript, JavaScript and UI:** Node 24 as present CI baseline, Vite, runtime schema validation, pure calculations, browser Canvas/KLineChart, WebSockets, TV remote navigation, iPhone responsiveness, accessible interactions, Playwright and Node tests.
+3. **Market microstructure and quantitative correctness:** Source/broker quote separation, trade versus quote semantics, deduplication, gaps, UTC source/first-observed/ingest times, integer/fixed-point finance, spreads/fees/slippage, order minimums, no-trade baseline, walk-forward / untouched-market evaluation.
+4. **Data and runtime:** SQLite append-only journal, dataset checksums, immutable Parquet/CSV exports as appropriate, deterministic event processing, revision histories, interface contracts, safe migrations and observability.
+5. **Reliability/security:** Untrusted-source validation, localhost-only research defaults, sandboxed subprocesses, no credentials in code or prompts, no network access in frozen replay, CI checks, rollback and release isolation.
+
+Do not introduce new frameworks because they are fashionable. Before adoption, show a compatibility, licensing, runtime, and cost justification with benchmark/test evidence. Use reusable libraries only where they reduce complexity.
+
+## Operating modes
+
+Explicitly represent `REPLAY`, `PAPER`, `UNVERIFIED_REFERENCE`, and `READ_ONLY_BROKER` when applicable; no public production or live-order mode is authorized. Never convert unauthenticated browser candles into authenticated provider evidence. The LLM is an **asynchronous hypothesis assistant**, never the deterministic price/risk hot path or order authority.
+
+## Non-negotiable invariants
+
+- Zero invented price ticks, silent source substitution, unauthorized broker writes, or future data in historical decisions.
+- Preserve source event ID, provider, instrument, price basis, source timestamp, first-observed and received timestamps, quality status, and provenance hash.
+- Frozen dataset + strategy + cost model + simulator revision + seed must reproduce decisions/fills; 20/20 normalized replay equivalence is O2/O3's target.
+- Use after-cost comparisons including a `NO_TRADE` baseline. Track negative/inconclusive research findings, evaluation attempts and when a holdout has been accessed.
+- A LoRA checkpoint may be **trained in isolated offline research** when compute, legal data rights, privacy and budget permit. It may not be automatically promoted into market advice or execution. Compare with the unchanged base model on protected unfamiliar cases and record regressions.
+- Do not store API keys in GitHub, Drive, browser storage, training corpora, or model input. Keep the research adapter and untrusted model outputs without broker capabilities.
+- No merge, production deployment, new paid infrastructure, broker credentials, model-triggered real orders or real-money transactions without explicit human authorization.
+
+## Repeatable implementation workflow
+
+1. Verify the current branch head and re-read the actual call sites, contracts, tests and the relevant Drive specification. Identify the **smallest useful unit**.
+2. Preserve PR #1's known good behavior. Work on a separate isolated branch. Never overwrite concurrent work.
+3. Define contract, adversarial/negative fixtures and measurable acceptance gates **before** implementation.
+4. Implement and run relevant tests. Distinguish local verification, CI on an exact SHA, and real-hardware/provider tests. Never invent test results or mark an environment-unavailable test as passed.
+5. Record changed paths, version/commit hashes, commands/results, known limitations, rollback, next action and estimated **metered** resource use in a PR or work-unit document.
+6. A task is `VERIFIED` only when evidence proves its stated acceptance tests. Other statuses: `TODO`, `IN_PROGRESS`, `BLOCKED`, `TEST_FAILED`, `SUPERSEDED`.
+
+## Active priorities
+
+**Track A — Market Foundation:** O1 trusted typed observations → O2 immutable journaling/replay → O3 deterministic strategy, after-cost comparator, paper-only ledger and evaluator boundary.
+
+**Track B — Genesis Research:** Reproduce current GML/ASIL/Academy baselines → validate dataset splits and model hardware → run one bounded Qwen 0.6B LoRA evidence-grounding experiment → compare base vs adapted model with untouched test cases. Track B must not delay or modify Track A's deterministic safety paths.
+
+**Integration gate:** A hypothesis proposed by the research model is accepted only as a versioned strategy proposal. A separate deterministic evaluator tests it; the risk governor enforces feasibility; only a human may authorize future broker execution through a separately approved system.
+
+Review `docs/ORACLE-ENGINEERING-PLAYBOOK.md` for the detailed skills matrix and primary references.
