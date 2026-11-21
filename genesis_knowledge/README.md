@@ -83,3 +83,23 @@ A future adapter should construct bounded `KnowledgeEvidenceV1` proposals from r
 You may index owned documents and public metadata. This is not a grant to copy or train on every book or webpage. Famous trader stories are often selected after success; published 13F positions are delayed holdings, not entry/exit signals. Free US stock feeds can be IEX-only, not full SIP, and many OTC/penny-stock feeds require paid data. All financial actions remain human controlled.
 
 See `docs/GENESIS-UNIVERSAL-ACADEMY-ROADMAP.md` and `docs/ORACLE-OPPORTUNITY-SCANNER.md` for Codex handoff.
+
+
+## Gemini / Drive research intake (additional offline implementation)
+
+See [Gemini → Genesis Research Protocol](../docs/GEMINI-TO-GENESIS-RESEARCH-PROTOCOL.md) and the native Google Doc [21 — Gemini Research Protocol & Genesis Closed-Loop Integration](https://docs.google.com/document/d/1JmkmshwUOCnR10UZZ6HQ6jjX6uAv7EL8mWgwpI4KSds/edit).
+
+- `gemini_intake.py`: validates a strict `GenesisGeminiResearchBundle/1` JSON export (≤50 claims and 256 KiB), requires previously reviewed domain-matching sources with retrieval rights, then stores unverified notes with the full bundle hash and original source locator. Defaults to dry-run.
+- `academy_bridge.py`: presents those notes through the **actual imported Genesis EvidenceGate**, with trust permanently `reported` and source freshness checks.
+- `academy_eval.py`: pure deterministic, fixture-level comparison of independent labels against externally provided predictions, including baseline abstention, false-source-certainty penalties and withheld development feedback.
+- `research_cycle.py`: one-command **offline** import → evidence review → evaluation → development-priority proposal. It neither generates model predictions nor retrains models. Holdout predictions are scored but their errors cannot seed a new training curriculum.
+
+Run from repository root:
+
+```sh
+python -m genesis_knowledge.gemini_intake /path/to/gemini-batch.json --ledger research-data/knowledge.jsonl
+python -m genesis_knowledge.gemini_intake /path/to/gemini-batch.json --ledger research-data/knowledge.jsonl --commit
+python -m unittest discover -s genesis_knowledge/tests -v
+```
+
+The full Google Drive connection belongs to Gemini's separate user account permissions or an explicitly approved future service connector. The current code imports a local JSON file only. The case-label evaluator in this same repository is **not a secure sealed holdout**; protected final evaluations must live behind a separate access boundary. No live broker access, autonomous fetch, Qwen inference or LoRA weight updates are implemented here.
