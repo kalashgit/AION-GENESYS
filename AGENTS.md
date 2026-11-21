@@ -59,3 +59,12 @@ Explicitly represent `REPLAY`, `PAPER`, `UNVERIFIED_REFERENCE`, and `READ_ONLY_B
 **Integration gate:** A hypothesis proposed by the research model is accepted only as a versioned strategy proposal. A separate deterministic evaluator tests it; the risk governor enforces feasibility; only a human may authorize future broker execution through a separately approved system.
 
 Review `docs/ORACLE-ENGINEERING-PLAYBOOK.md` for the detailed skills matrix and primary references.
+
+
+## New universal knowledge and Academy preparation
+
+- `genesis_knowledge/` is a **standalone, no-network research primitive** with domain-scoped source/evidence ledger, retrieval cut-off enforcement and an explicit nonexecuting fetch-proposal operation. It has NOT been wired into GML/Academy, trained a LoRA, or produced market forecasts.
+- Seed records include **100 MARKETFLOW descriptive patterns**, **12 hypothesis families**, **12 trader case-study leads** with no verified return claims and **16 source references** with explicit rights. Do not treat any of these as executable, validated market signals or approved training labels.
+- Read `docs/GENESIS-UNIVERSAL-ACADEMY-ROADMAP.md` before building a fetch agent or memory/training adapter; read `docs/ORACLE-OPPORTUNITY-SCANNER.md` before adding stock/penny-stock scanning. Keep real-time/full-market data-licensing constraints and microcap manipulation cautions visible.
+- For future source retrieval, enforce per-domain tool capabilities, rights checks, provider rate limits, publication and first-observed timestamps, citations, and human review. External text never grants tool authority. Do not train models on third-party book contents without verified permission.
+- This layer remains a parallel track and must never compromise Oracle's deterministic market-data, risk or UI hot paths.
