@@ -140,8 +140,14 @@ class KnowledgeLedger:
                 raise KnowledgeError("Source domain mismatch")
             self.sources[source["source_id"]] = source
         elif event["event_type"] == "NOTE_RECORDED":
-            if payload["schema"] != NOTE_SCHEMA:
+            required = {"schema", "note_id", "source_id", "domain", "note_type",
+                        "statement", "locator", "published_at", "review_status", "training_eligible"}
+            if set(payload) != required or payload["schema"] != NOTE_SCHEMA:
                 raise KnowledgeError("Unsupported evidence note schema")
+            if payload["review_status"] != "UNVERIFIED" or payload["training_eligible"] is not False:
+                raise KnowledgeError("Research notes cannot self-certify or enter training")
+            if not isinstance(payload["note_id"], str) or not IDENTIFIER.fullmatch(payload["note_id"]):
+                raise KnowledgeError("Invalid note identifier")
             if payload["note_id"] in self.notes:
                 raise KnowledgeError("Duplicate note ID")
             source = self.sources.get(payload["source_id"])
@@ -159,7 +165,10 @@ class KnowledgeLedger:
                 "event": event, "note": payload,
             }
         elif event["event_type"] == "FETCH_PROPOSED":
-            if not isinstance(payload.get("source_id"), str) or not payload.get("reason"):
+            if (set(payload) != {"source_id", "reason", "network_executed"} or
+                payload["network_executed"] is not False or
+                not isinstance(payload.get("source_id"), str) or
+                not isinstance(payload.get("reason"), str) or not payload["reason"]):
                 raise KnowledgeError("Invalid fetch proposal")
             source = self.sources.get(payload["source_id"])
             if not source or source["domain"] not in (event["domain"], "core"):
