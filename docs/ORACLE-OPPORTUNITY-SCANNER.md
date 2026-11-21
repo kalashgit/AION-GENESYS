@@ -28,7 +28,7 @@ For each proposed market candidate, show:
 Raw feed → source-validation/reconciliation → price/volume/corporate-event features → deterministic watch-candidates → liquidity/market-risk exclusion → strategy feasibility → fee model → independent-evaluation eligibility → asynchronous Genesis counterargument/explanation → TV panel. The model is never in the time-critical ingest or risk hot path.
 
 ## Initial deterministic filter fields
-\`symbol, instrument_type, source_id, venue, last_trade_time, ingest_time, exchange_status, quote_basis, price, price_change_pct, observed_volume, volume_coverage, bid, ask, spread_bps, median_trade_size, news_flag, filing_date, first_observed_at, volatility, halt_state, short_sale_context, broker_tradable, minimum_order, fees_model, status, excluded_reasons\`.
+`symbol, instrument_type, source_id, venue, last_trade_time, ingest_time, exchange_status, quote_basis, price, price_change_pct, observed_volume, volume_coverage, bid, ask, spread_bps, median_trade_size, news_flag, filing_date, first_observed_at, volatility, halt_state, short_sale_context, broker_tradable, minimum_order, fees_model, status, excluded_reasons`.
 Unknown required fields produce NO_TRADE or RESEARCH_ONLY, not made-up zeros.
 
 ## Microcap special risk gate
