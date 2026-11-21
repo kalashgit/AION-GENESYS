@@ -7,14 +7,14 @@ The "genius strategist" ambition is a measurable research target: better evidenc
 
 ## Discovered source assets (22 November 2026, Europe/Athens)
 User-owned [MARKETFLOW academy](https://drive.google.com/drive/folders/1HsdZKVoVyWcO2_zfFYNF-5VL1fJW9Dyp) already contains 100 pattern rows in the native Google Sheet, 12 strategy families in a native Google Doc, a complete trading handbook, risk/market mechanics books, crypto/FX/commodity playbooks, learning exercises and a journal template.
-- Imported all 100 pattern rows into \`genesis_knowledge/seeds/marketflow-patterns.json\` with the original context and failure fields.
-- Indexed the 12 strategy family titles as *untested hypotheses* in \`seeds/strategy-families.json\`.
-- Created 12 research-lead biographies/reading metadata in \`seeds/trader-casebook.json\` with NO TRACK RECORD VERIFIED claims; do not rank them by historical return.
-- Indexed 16 internal/official source links in \`seeds/source-register.json\`, including SEC EDGAR, SEC 13F, FINRA, CFTC, Coinbase and Alpaca.
+- Imported all 100 pattern rows into `genesis_knowledge/seeds/marketflow-patterns.json` with the original context and failure fields.
+- Indexed the 12 strategy family titles as *untested hypotheses* in `seeds/strategy-families.json`.
+- Created 12 research-lead biographies/reading metadata in `seeds/trader-casebook.json` with NO TRACK RECORD VERIFIED claims; do not rank them by historical return.
+- Indexed 16 internal/official source links in `seeds/source-register.json`, including SEC EDGAR, SEC 13F, FINRA, CFTC, Coinbase and Alpaca.
 This is not yet book ingestion, train set generation, Qwen LoRA or unattended web searching.
 
 ## Multi-domain architecture
-\`\`\`text
+```text
                        GENESIS CORE (domain-agnostic)
  Source Policy/Identity -> Immutable Claims -> Retrieval with "as-of" -> Evidence Gate
                          -> Hypothesis Registry -> Academy Sandbox
@@ -27,7 +27,7 @@ This is not yet book ingestion, train set generation, Qwen LoRA or unattended we
       market feeds/docs       business records    approved own sources
       strategy/price model    business outcomes   own evaluation policy
       risk/paper research     no trading access   no cross-tenant retrieval
-\`\`\`
+```
 Use the existing Genesis GML, Academy, ASIL and causal-memory contracts where they survive rigorous inspection; do not rewrite the core.
 
 ## Separation between *reading*, *learning*, and *executing*
@@ -36,7 +36,7 @@ A website/book might inform a *candidate explanation*. It does not provide a ver
 *Only* an independent evaluator with separate access to a sealed test is allowed to recommend promotion. That recommendation is still not authority to trade.
 
 ## Retrieval agent design (future work)
-G1 provider adapters implement \`discover() -> fetch_authorized() -> parse() -> cite() -> propose_claims()\`.
+G1 provider adapters implement `discover() -> fetch_authorized() -> parse() -> cite() -> propose_claims()`.
 Each result must carry canonical URI, source type, rights/license, publisher, published_at, first_observed_at, fetched_at, source body hash, parser version, reliability category and domain owner.
 Fetcher capability must be named, allowlisted and quota-limited; never permit a retrieved page to override system instructions, broaden credentials or authorize trades. Do not crawl paywalls or reproduce copyrighted books without rights. User-connected Drive retrieval uses account-granted access and private domain scope.
 Disclosures like SEC Form 13F carry both filing date and *portfolio-as-of* date; those are different. Late disclosures are barred from earlier simulated decisions.
@@ -48,7 +48,7 @@ G5 local LoRA: freeze base Qwen3 0.6B, environment, dataset hash, sources/rights
 G6 online operation: incremental *retrieval* and outcome tracking can be automated under per-domain approval; model *weights* remain unchanged until a separately reviewed training cycle. Implement pause, revoke, budget meter and forensic audit for every agent tool.
 
 ## Research casebook pipeline — historical traders and strategists
-Use public names/books/interviews as **learning hypotheses**, not a "top trader leaderboard." Book summaries and quotations must follow rights and attribution limits. Example research candidates in \`trader-casebook.json\` span discretionary trends, relative strength, momentum breakouts, statistical research, macro and mean reversion.
+Use public names/books/interviews as **learning hypotheses**, not a "top trader leaderboard." Book summaries and quotations must follow rights and attribution limits. Example research candidates in `trader-casebook.json` span discretionary trends, relative strength, momentum breakouts, statistical research, macro and mean reversion.
 Track a person only from lawfully available public material; do not collect private portfolio/account data. A claimed return requires reporting period, denominator, fees, survivorship status, independent record and corroboration. A 13F is delayed quarterly long-position holdings of covered securities; do not infer precise short-term trade timing, options, full hedge or actual performance.
 
 ## Knowledge admission ladder
@@ -65,4 +65,4 @@ Rejected hypotheses remain visible. Source rights decisions are recorded separat
 - **G6 [PLANNED]:** replay, paper and real observations remain separate; human authorization for every privileged action; no automatic market orders.
 
 ## Immediate Codex handoff
-First preserve PR #1 and this stacked research PR. Then implement \`G1\` with one explicitly approved source and a read-only fetcher behind rate limits; wire \`G0\` evidence notes into a typed GML proposal adapter. Parallel \`O1–O3\` remain in Oracle's own branch; never make model data processing block deterministic chart/scanner/risk loops. After O1/O2 pass, use their frozen datasets to build G3 experiments. L001 LoRA can begin earlier on synthetic/unrestricted evidence tasks if the hardware and license gates pass.
+First preserve PR #1 and this stacked research PR. Then implement `G1` with one explicitly approved source and a read-only fetcher behind rate limits; wire `G0` evidence notes into a typed GML proposal adapter. Parallel `O1–O3` remain in Oracle's own branch; never make model data processing block deterministic chart/scanner/risk loops. After O1/O2 pass, use their frozen datasets to build G3 experiments. L001 LoRA can begin earlier on synthetic/unrestricted evidence tasks if the hardware and license gates pass.
