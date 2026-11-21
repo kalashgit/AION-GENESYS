@@ -1,47 +1,84 @@
 import { test, expect } from '@playwright/test';
 
 async function feed(page) {
+  let stream, id = 0;
+  const stamp = Math.floor(Date.now() / 15000) * 15000 - 30000;
+  const send = price => stream.send(JSON.stringify({ type: 'match', product_id: 'BTC-USD', trade_id: ++id, price: String(price), size: '1', time: new Date(stamp + id).toISOString() }));
   await page.route('https://api.exchange.coinbase.com/**', route => route.fulfill({ json: [] }));
-  await page.routeWebSocket('wss://ws-feed.exchange.coinbase.com', ws => ws.onMessage(() => {
-    const time = new Date(Date.now() - 30000).toISOString();
-    ws.send(JSON.stringify({ type: 'match', product_id: 'BTC-USD', trade_id: 1, price: '100', size: '1', time }));
-  }));
+  await page.routeWebSocket('wss://ws-feed.exchange.coinbase.com', ws => { stream = ws; ws.onMessage(() => send(100)); });
+  return { change: price => send(price) };
 }
+const acceptedLabel = 'GENESYS / UNVERIFIED · RESEARCH ONLY';
 
-test('terminal sends a bounded completed-bar snapshot and displays research-only review', async ({ page }) => {
-  await feed(page);
-  await page.route('**/api/genesys/review', async route => {
-    const body = route.request().postDataJSON();
-    expect(body.provider).toBe('COINBASE_EXCHANGE'); expect(body.data_class).toBe('BROWSER_REFERENCE');
-    expect(body.candles).toHaveLength(1);
-    expect(body.candles[0].open_time_ms + body.timeframe_seconds * 1000).toBeLessThanOrEqual(body.as_of_ms);
-    await route.fulfill({ json: { schema: 'OracleGenesysReview/1', action: 'NO_TRADE', model_inference: false,
-      symbol: body.symbol, candles_reviewed: 1, missing_buckets: 0, evidence_state: 'unverified' } });
-  });
-  await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00');
+test('browser reaches extracted Python and validates immutable evidence identity', async ({ page }) => {
+  await feed(page); await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00');
+  const responsePromise = page.waitForResponse(r => r.url().endsWith('/api/genesys/review'));
   await page.locator('#genesysReview').click();
-  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / RESEARCH ONLY');
-  await expect(page.locator('#genesysDetail')).toContainText('NO TRADE');
+  const response = await responsePromise; expect(response.status()).toBe(200);
+  const request = response.request().postDataJSON(), result = await response.json();
+  expect(request.schema).toBe('OracleGenesysRequest/2'); expect(request.snapshot.data_class).toBe('BROWSER_REFERENCE');
+  expect(request.snapshot.candles).toHaveLength(1);
+  expect(result.request_id).toBe(request.request_id); expect(result.snapshot_revision).toBe(request.snapshot_revision);
+  expect(result.research_cutoff_ms).toBe(request.snapshot.as_of_ms); expect(result.snapshot_hash).toBe(request.snapshot_hash);
+  expect(result.evidence_hash).toBe(request.evidence_hash); expect(result.strategy_evaluated).toBe(false);
+  await expect(page.locator('#genesysStatus')).toHaveText(acceptedLabel);
+  await expect(page.locator('#genesysDetail')).toContainText('No financial strategy evaluated');
+  await expect(page.locator('#genesysDetail')).toHaveAttribute('data-evidence-hash', request.evidence_hash);
 });
 
-test('research outage leaves chart and controls usable', async ({ page }) => {
+test('worker offline leaves chart and controls usable', async ({ page }) => {
   await feed(page); await page.route('**/api/genesys/review', route => route.fulfill({ status: 503, json: { error: 'Offline' } }));
-  await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00');
-  await page.locator('#genesysReview').click();
-  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / OFFLINE');
+  await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00'); await page.locator('#genesysReview').click();
+  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / OFFLINE OR REJECTED');
   await page.locator('[data-seconds="30"]').click(); await expect(page.locator('[data-seconds="30"]')).toHaveClass('active');
   await expect(page.locator('#price')).toHaveText('$100.00');
 });
 
-test('browser reaches the actual extracted Genesys Python core through the local adapter', async ({ page }) => {
-  await feed(page); await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00');
-  const responsePromise = page.waitForResponse(r => r.url().endsWith('/api/genesys/review'));
-  await page.locator('#genesysReview').click();
-  const response = await responsePromise;
-  expect(response.status()).toBe(200);
-  const review = await response.json();
-  expect(review.source_commit).toBe('9606d722eeb9dedf042a7751b381896c4091c6dd');
-  expect(review.evidence_state).toBe('unverified'); expect(review.training_eligible).toBe(false);
-  expect(review.snapshot_hash).toMatch(/^[a-f0-9]{64}$/);
-  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / RESEARCH ONLY');
+for (const mutation of ['request_id', 'snapshot_hash', 'evidence_hash', 'research_cutoff_ms', 'snapshot_revision', 'schema', 'missing', 'extra']) {
+  test(`rejects a response with invalid ${mutation}`, async ({ page }) => {
+    await feed(page);
+    await page.route('**/api/genesys/review', async route => {
+      const result = await (await route.fetch()).json();
+      if (mutation === 'missing') delete result.strategy_evaluated;
+      else if (mutation === 'extra') result.unexpected = true;
+      else if (['research_cutoff_ms', 'snapshot_revision'].includes(mutation)) result[mutation]++;
+      else result[mutation] = mutation === 'schema' ? 'OracleGenesysReview/1' : '0'.repeat(64);
+      await route.fulfill({ json: result });
+    });
+    await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00'); await page.locator('#genesysReview').click();
+    await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / OFFLINE OR REJECTED');
+    await expect(page.locator('#genesysDetail')).not.toHaveAttribute('data-evidence-hash');
+  });
+}
+
+test('changed candle contents supersede in-flight review without changing symbol or timeframe', async ({ page }) => {
+  const market = await feed(page); let release, held;
+  const gate = new Promise(resolve => release = resolve);
+  const ready = new Promise(resolve => held = resolve);
+  await page.route('**/api/genesys/review', async route => {
+    const result = await (await route.fetch()).json(); held(); await gate;
+    await route.fulfill({ json: result }).catch(() => {});
+  });
+  await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00'); await page.locator('#genesysReview').click();
+  await ready; market.change(101); await expect(page.locator('#price')).toHaveText('$101.00');
+  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED'); release();
+  await expect(page.locator('#genesysReview')).toBeEnabled();
+  await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED');
+});
+
+test('older response cannot replace a newer accepted review', async ({ page }) => {
+  const market = await feed(page); let release, held, count = 0;
+  const gate = new Promise(resolve => release = resolve), ready = new Promise(resolve => held = resolve);
+  await page.route('**/api/genesys/review', async route => {
+    const result = await (await route.fetch()).json();
+    if (++count === 1) { held(); await gate; }
+    await route.fulfill({ json: result }).catch(() => {});
+  });
+  await page.goto('/'); await expect(page.locator('#price')).toHaveText('$100.00'); await page.locator('#genesysReview').click();
+  await ready; market.change(101); await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED');
+  await page.locator('#genesysReview').click(); await expect(page.locator('#genesysStatus')).toHaveText(acceptedLabel);
+  const id = await page.locator('#genesysDetail').getAttribute('data-request-id'); release();
+  await expect(page.locator('#genesysDetail')).toHaveAttribute('data-request-id', id);
+  await expect(page.locator('#genesysStatus')).toHaveText(acceptedLabel);
+  market.change(102); await expect(page.locator('#genesysStatus')).toHaveText('GENESYS / SUPERSEDED');
 });

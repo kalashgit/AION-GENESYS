@@ -13,7 +13,7 @@ const state = { market: 'BTC-USD', source: 'coinbase', seconds: 15, range: 'live
 const liveSeries = new Map();
 const overviewSeconds = range => Math.max(state.seconds, range === 'week' ? 3600 : range === 'day' ? 300 : 60);
 const historyCache = new Map();
-attachGenesysPanel(() => {
+const genesysPanel = attachGenesysPanel(() => {
   const asOf = Date.now();
   const seconds = state.range !== 'live' && state.historyMode !== 'detail' ? overviewSeconds(state.range) : state.seconds;
   return {
@@ -441,7 +441,7 @@ canvas.addEventListener('pointermove', event => {
 canvas.addEventListener('pointerup', () => { dragX = null; });
 canvas.addEventListener('pointercancel', () => { dragX = null; });
 let renderPending = false;
-function draw() { if (!renderPending) { renderPending = true; requestAnimationFrame(() => { renderPending = false; renderChart(); }); } }
+function draw() { genesysPanel.observe(); if (!renderPending) { renderPending = true; requestAnimationFrame(() => { renderPending = false; renderChart(); }); } }
 function renderChart() {
   const rect = canvas.getBoundingClientRect(); if (!rect.width) return;
   const dpr = devicePixelRatio || 1; const width = rect.width, height = rect.height;

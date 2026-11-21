@@ -3,6 +3,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { localRequestAllowed } from './local-access.js';
 
 const worker = fileURLToPath(new URL('../oracle/genesys_review.py', import.meta.url));
 const origins = new Set(['http://127.0.0.1:5173', 'http://localhost:5173', 'http://127.0.0.1:4173', 'http://localhost:4173']);
@@ -45,8 +46,7 @@ export function createGenesysServer({ invoke = invokeGenesys } = {}) {
       res.end(JSON.stringify(body));
     };
     const port = server.address().port;
-    if (![ `127.0.0.1:${port}`, `localhost:${port}` ].includes(req.headers.host) ||
-        (req.headers.origin && !origins.has(req.headers.origin))) return send(403, { error: 'Local research access only' });
+    if (!localRequestAllowed(req, port, [...origins])) return send(403, { error: 'Local research access only' });
     const path = req.url;
     if (!['/api/genesys/health', '/api/genesys/review'].includes(path)) return send(404, { error: 'Not found' });
     const isReview = path.endsWith('/review');
@@ -63,7 +63,7 @@ export function createGenesysServer({ invoke = invokeGenesys } = {}) {
           if (size > 65536) { send(413, { error: 'Snapshot too large' }); req.resume(); return; }
           chunks.push(chunk);
         }
-        try { request = { operation: 'review', snapshot: JSON.parse(Buffer.concat(chunks).toString('utf8')) }; }
+        try { request = { operation: 'review', request: JSON.parse(Buffer.concat(chunks).toString('utf8')) }; }
         catch { return send(400, { error: 'Invalid JSON' }); }
       }
       send(200, await invoke(request));

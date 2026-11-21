@@ -24,9 +24,9 @@ cd terminal
 npm run dev     # open http://localhost:5173
 ```
 
-Click **Review candles** to send up to 128 completed bars to Genesys. The result shows data provenance, missing buckets, a stable evidence hash and NO TRADE. Browser-supplied market data remains explicitly unverified; no synthetic-data contract is weakened. This is deterministic evidence review, **not model inference, trading strategy evaluation or learning**. The chart remains usable if Python or the research adapter is offline.
+Click **Review candles** to send up to 128 completed bars to Genesys. The result validates request ID, revision, cut-off and immutable evidence hashes. The panel explicitly says UNVERIFIED / RESEARCH ONLY and that no financial strategy was evaluated. NO_TRADE is only a scope guard. Browser-supplied market data remains explicitly unverified; no synthetic-data contract is weakened. This is deterministic evidence review, **not model inference, trading strategy evaluation or learning**. The chart remains usable if Python or the research adapter is offline.
 
-No credentials are needed. Do not start the inherited optional eToro relay for this workflow. Its source is preserved separately; it is unvalidated and unused by the default chart/research integration. The research worker receives no credential environment and has no broker routes. No model downloads, training jobs, paid services or deployment workflow are enabled.
+No credentials are needed. The inherited eToro relay and its Vite proxy are disabled; `npm run api` exits without reading credentials or opening a listener. Dev and preview bind to localhost and enforce the local socket/Host/Origin/forwarded-header policy. Authenticated LAN mode is future work. The research worker receives no credential environment and has no broker routes. No model downloads, training jobs, paid services or deployment workflow are enabled.
 
 ## Verify
 
@@ -40,4 +40,4 @@ python3 -m unittest discover -s tests -v
 
 Optional ML tests skip without PyTorch/Transformers/PEFT; their skips must remain visible. The upstream operational intake integration test is preserved under `vendor/genesys/upstream-integration-tests/` because it invokes the complete TradeFlow application. Oracle's portable intake tests use actual baseline failure records captured from that exact upstream commit and do not train on evaluation cases.
 
-See [integration/provenance](docs/GENESYS-INTEGRATION.md), [current inventory](docs/repo-inventory.md), [verification results](docs/verification.md) and [archive implementation notes](terminal/IMPLEMENTATION.md). Physical TV/iPhone checks, production/deployed commit mapping, market strategy correction, sealed market evaluation and actual Qwen inference remain pending.
+See [network security](docs/SECURITY-BOUNDARY.md), [snapshot identity](docs/SNAPSHOT-IDENTITY.md), [next bounded work units](docs/NEXT-WORK-UNITS.md), [integration/provenance](docs/GENESYS-INTEGRATION.md), [current inventory](docs/repo-inventory.md), [verification results](docs/verification.md) and [archive implementation notes](terminal/IMPLEMENTATION.md). Physical TV/iPhone checks, production/deployed commit mapping, market strategy correction, sealed market evaluation and actual Qwen inference remain pending.

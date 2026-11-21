@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from oracle.genesys_review import review, health
+from oracle.genesys_review import review as review_request, health, identity_hash
 from aion_genesis.gml import operational_intake
 
 
@@ -14,7 +14,32 @@ def snapshot():
                          "low": 99, "close": 102, "closed": True} for t in (0, 15000, 45000)]}
 
 
+def envelope(data):
+    return {"schema": "OracleGenesysRequest/2", "request_id": "00000000-0000-4000-8000-000000000001",
+            "snapshot_revision": 1, "research_cutoff_ms": data["as_of_ms"], "snapshot": data,
+            "snapshot_hash": identity_hash(data),
+            "evidence_hash": identity_hash({k: v for k, v in data.items() if k != "as_of_ms"})}
+
+
+def review(data):
+    return review_request(envelope(data))
+
+
 class ReviewTests(unittest.TestCase):
+    def test_request_identity_cutoff_hash_and_revision_must_match(self):
+        for key, val in (("schema", "OracleGenesysRequest/1"), ("request_id", "bad"),
+                         ("snapshot_revision", 0), ("research_cutoff_ms", 59999),
+                         ("snapshot_hash", "0" * 64), ("evidence_hash", "0" * 64)):
+            data = envelope(snapshot()); data[key] = val
+            with self.subTest(key=key), self.assertRaises(ValueError): review_request(data)
+        data = envelope(snapshot()); data["snapshot"]["candles"][0]["close"] = 101
+        with self.assertRaises(ValueError): review_request(data)
+
+    def test_cross_runtime_numeric_identity_and_negative_zero(self):
+        self.assertEqual(identity_hash({"n": 100}), identity_hash({"n": 100.0}))
+        self.assertEqual(identity_hash({"n": 0}), identity_hash({"n": -0.0}))
+        self.assertEqual(identity_hash({"b": 0.1, "a": 1e-8}), identity_hash({"a": 1e-8, "b": 0.1}))
+
     def test_real_genesys_gate_and_hash_are_deterministic(self):
         first = review(snapshot())
         for _ in range(20):
@@ -25,6 +50,7 @@ class ReviewTests(unittest.TestCase):
         self.assertFalse(first["training_eligible"])
         self.assertFalse(first["model_inference"])
         self.assertFalse(first["broker_writes"])
+        self.assertFalse(first["strategy_evaluated"])
 
     def test_no_mutation_and_hash_changes_with_evidence(self):
         original = snapshot(); before = deepcopy(original)

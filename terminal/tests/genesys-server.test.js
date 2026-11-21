@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createGenesysServer } from '../genesys-server.js';
+import { createReviewRequest, validateReviewResponse } from '../genesys-contract.js';
 
 const snapshot = () => ({ provider: 'COINBASE_EXCHANGE', basis: 'TRADE_LAST', symbol: 'BTC-USD', timeframe_seconds: 15,
   as_of_ms: 15000, data_class: 'REPLAY', candles: [{ open_time_ms: 0, open: 100, high: 101, low: 99, close: 100, closed: true }] });
@@ -18,15 +19,17 @@ test('HTTP bridge invokes extracted Python Genesys with no model or broker write
   const health = await (await fetch(base + '/api/genesys/health')).json();
   assert.equal(health.engine, 'genesys');
   assert.equal(health.training_started, false);
-  const response = await fetch(base + '/api/genesys/review', post(snapshot()));
+  const request = await createReviewRequest(snapshot(), 1);
+  const response = await fetch(base + '/api/genesys/review', post(request));
   assert.equal(response.status, 200);
   const result = await response.json();
+  validateReviewResponse(result, request);
   assert.equal(result.action, 'NO_TRADE'); assert.equal(result.evidence_state, 'unverified');
   assert.equal(result.model_inference, false); assert.equal(result.broker_writes, false);
 });
 test('malformed and future evidence returns 400', async t => {
   const base = await serve(t);
-  assert.equal((await fetch(base + '/api/genesys/review', post({ ...snapshot(), as_of_ms: 14999 }))).status, 400);
+  assert.equal((await fetch(base + '/api/genesys/review', post(await createReviewRequest({ ...snapshot(), as_of_ms: 14999 }, 1)))).status, 400);
   assert.equal((await fetch(base + '/api/genesys/review', { ...post({}), body: '{' })).status, 400);
 });
 test('rejects remote origins, DNS rebinding hosts, non-JSON, and broker paths', async t => {

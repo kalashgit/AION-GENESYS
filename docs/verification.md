@@ -1,23 +1,25 @@
-# Oracle Genesys extraction — verification record
+# PR #1 remediation verification
 
-21 November 2026, local isolated workspace. Upstream Genesys commit: `9606d722eeb9dedf042a7751b381896c4091c6dd`. Destination base: `849b80191d747607ac26490161e9c0328dca4daf`, branch `feature/oracle-genesys-extraction`. This report describes the source tree containing this report; the draft PR provides its resulting commit SHA.
+Starting audited commit: `6f3d9160c9c54e8b0120cdd67fc8e9bd8ea98f26`. Current branch: `feature/oracle-genesys-extraction`. Remote CI is **PENDING EXECUTION** for this remediation at the time of this source update; no remote success is claimed here.
 
-| Check | Exact command / working directory | Observed result |
-|---|---|---|
-| Source integrity | `python scripts/verify-extraction.py`, root | PASS: all 168 imported Genesys files match their upstream SHA-256 hashes; captured baseline failure fixture hash also matches |
-| Oracle and portable intake | `python -m unittest discover -s tests -v`, root | PASS: 9 tests, no skips; includes 20 identical evidence-review runs, future/forming/duplicate/unordered/invalid-price rejection, wrong provider/broker fields, immutable input and non-training intake |
-| Extracted core regressions | `python -m unittest discover -s tests -q`, `vendor/genesys/` | PASS: 393 run, 3 optional ML skips, no failures/errors, 135.877 seconds; 390 executed tests passed |
-| Terminal data/HTTP tests | `npm test`, `terminal/` | PASS: 14/14, no skips; actual Node→Python invocation, invalid input, nonlocal origin/Host, size and method restrictions, worker unavailable, inherited candle invariants |
-| Browser integration/regressions | `npm run test:browser`, `terminal/` | PASS: 14/14 in 12.8 seconds; 11 inherited terminal checks plus 3 Genesys checks, including actual browser→Vite→local Node→extracted Python execution and offline degradation |
-| Production bundle | `npm run build`, `terminal/` | PASS: Vite 7.3.8, 13 modules; default terminal bundle ~22.75 kB and separate KLineChart prototype ~242.52 kB before gzip |
-| Whitespace | `git diff --cached --check -- . ':!vendor/genesys/**'` | PASS for Oracle/import integration files; vendor whitespace is deliberately unchanged to preserve source hashes |
+## Local remediation evidence
 
-Environment: Python 3.12.14, Node 24.22.3. `npm ci` installed the supplied lockfile dependencies: KLineChart 10.1.1, ws 8.23.0, Vite 7.3.8, Playwright 1.65.1. No dependency upgrades were introduced. Chromium was installed only to run local browser tests.
+* 168 imported-source hash checks: PASS, unchanged; captured synthetic baseline fixture hash: PASS.
+* Python core: 393 run, exactly 3 optional ML skips, no failures/errors, 134.035 seconds. No ML packages installed.
+* Oracle adapter: 11 tests, no skips/failures.
+* Node HTTP/network/identity/candle tests: 23 tests, no skips/failures; 2.252 seconds through the recorded check runner.
+* Chromium: 23 tests, no skips/failures in the initial remediation run (16.9 seconds), including snapshot mutation/out-of-order responses, malformed identities, actual Python path and worker outage.
+* Vite build and `npm ci` from the unchanged lockfile: PASS. No new package dependency.
+* npm lockfile SHA-256: `2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca`.
 
-The first extracted-core run found one missing ASIL forensic-reference dependency. Five frozen reference files were then included from the same upstream commit without modifications; the complete 393-test suite was rerun and passed as recorded above. The original test tied to the complete TradeFlow app is preserved separately, with portable intake tests using actual upstream baseline output. No failing test was ignored to obtain the final result. The three optional ML tests remain skipped because torch/transformers/peft are not installed.
+A local rerun initially collided with the browser server because Vite treats a zero port as its default. The failed test output was retained. Security test servers now allocate separate temporary ports and close on failure; the full 23-test Node suite passed on rerun. An earlier test-only Vite dependency-scan shutdown diagnostic was removed by disabling prebundling for those isolated server tests; application dependency scanning is unchanged. No failing test is ignored. The imported baseline record is retained in `verification-import-baseline.md` as historical evidence only.
 
-Desktop 1920px, phone-width 390px and default 1080p TV viewport screenshots were generated. Desktop and mobile images were inspected; layout/overflow and TV focus checks passed. Browser exchange traffic was intercepted with deterministic fixtures. Screenshot LIVE labels belong to those fixture tests; they do not prove a live feed. Real Coinbase availability, physical Android TV/iPhone, pairing, broker quotes and production deployment were not tested.
+## Exact-commit remote CI protocol
 
-No model inference, training, protected-holdout experiment, credentials or broker action ran. Historical negative Qwen/ASIL research findings remain documented in `P001-repo-inventory.md` and the upstream source. The branch does not claim market strategy learning or a working trained Oracle model.
+The workflow runs only on pushes to this draft feature branch or explicit manual dispatch, with `contents:read`, non-persisted checkout credentials, bounded job timeouts and no model/broker/deploy step. Each runner checks its checkout against `GITHUB_SHA`. Source, Oracle, core, lockfile install, production build, Node/network and Chromium results include the actual source SHA, command, exit status, duration, test and skip counts, lockfile hash and complete stdout/stderr.
 
-Local detailed logs are under ignored `verification/`; generated screenshots/builds are ignored. A manual-only `.github/workflows/oracle-ci.yml` repeats these checks without installing ML dependencies, calling paid/model APIs or deploying. It is not automatically dispatched by publishing this branch/PR; local results above are not represented as exact-commit remote CI results.
+After both test jobs, the report job creates **`docs/verification.md` inside the exact-SHA `oracle-verification-<SHA>` artifact**, alongside all JSON result records and complete logs. This avoids the impossible claim that a Git commit contains its own resulting SHA. This tracked document will also record the first completed remote execution when observed; any subsequent documentation commit must receive its own green CI and exact-SHA artifact before final acceptance. Local results are not remote CI results.
+
+## Limits and approval boundary
+
+Single-user local development only; authenticated LAN/phone pairing is not implemented. Browser market data remains UNVERIFIED. A constant NO_TRADE response is a scope guard: no financial strategy, fees, risk or profitability was evaluated. No durable market capture/replay, independent market holdout, causal-learning improvement or physical TV/iPhone validation is claimed. Model inference, training, broker writes, credentials, merge and deployment remain disabled/unauthorized. See `SECURITY-BOUNDARY.md`, `SNAPSHOT-IDENTITY.md` and `NEXT-WORK-UNITS.md`.

@@ -8,7 +8,7 @@ are no model calls, training, broker writes or deployments. The chart works
 with the adapter offline. See [current verification](../docs/verification.md)
 and the [root README](../README.md) for current commands and limits.
 
-The original M0/M1 notes below are retained as archive history. Their test
+The original M0/M1 notes below are retained as archive history, except the disabled broker instructions replaced below. Their test
 counts describe the supplied bundle, not verification of this new branch.
 
 TV-first, read-only crypto chart for BTC, ETH, SOL, DOGE, XRP and ADA against USD. Uses Coinbase Exchange public match events and historical candles without broker credentials. Trades are placed separately by the user; Coinbase prices are not eToro executable bid/ask quotes.
@@ -57,15 +57,9 @@ npm run preview
 
 `/prototype.html` isolates KLineChart **10.1.1**, Apache 2.0, using the same event-time 15s aggregator with a separate live feed. Trendline, horizontal-level, clear and fullscreen controls are experimental. Its library is bundled separately from the default terminal. This is not a completed engine migration or phone pairing system. Package license/NOTICE files are included in the source distribution.
 
-## Optional local eToro relay
+## Disabled broker relay
 
-The public UI stays on Coinbase. The inherited optional relay is local-only and is not validated against an eToro account:
-
-1. Copy `.env.example` to `.env` locally and enter your own authorized credentials.
-2. Run `npm run api` separately. It listens on **127.0.0.1:8787**.
-3. Vite proxies `/api` to the local relay. No source-selector UI is exposed.
-
-Never publish this personal relay or keys. It has no order endpoints and is not a production OAuth service or an eToro App Store integration. No environment variables are required for the public chart.
+The inherited eToro relay and `/api` proxy are disabled as PR #1 remediation. `npm run api` exits without loading environment variables, reading credentials, listening or contacting any broker. The standard chart/research workflow needs no keys. Dev and preview bind to localhost; no authenticated LAN mode exists yet. See [security policy](../docs/SECURITY-BOUNDARY.md).
 
 ## Scope and rollout
 

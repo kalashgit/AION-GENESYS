@@ -1,6 +1,8 @@
 """Bounded market evidence review. No model inference, training or execution."""
 from dataclasses import asdict
 import math
+import re
+import struct
 from pathlib import Path
 import sys
 
@@ -13,6 +15,23 @@ SOURCE_COMMIT = "9606d722eeb9dedf042a7751b381896c4091c6dd"
 SYMBOLS = {"BTC-USD", "ETH-USD", "SOL-USD", "DOGE-USD", "XRP-USD", "ADA-USD"}
 FIELDS = {"provider", "basis", "symbol", "timeframe_seconds", "as_of_ms", "data_class", "candles"}
 BAR_FIELDS = {"open_time_ms", "open", "high", "low", "close", "closed"}
+REQUEST_FIELDS = {"schema", "request_id", "snapshot_revision", "research_cutoff_ms", "evidence_hash", "snapshot_hash", "snapshot"}
+
+
+def identity_projection(value):
+    if value is None: return ["null"]
+    if type(value) is bool: return ["bool", value]
+    if type(value) is str: return ["str", value]
+    if type(value) in (int, float):
+        if not math.isfinite(value): raise ValueError("Non-finite evidence")
+        return ["f64", struct.pack(">d", 0.0 if value == 0 else float(value)).hex()]
+    if type(value) is list: return ["list", [identity_projection(v) for v in value]]
+    if type(value) is dict: return ["obj", [[k, identity_projection(value[k])] for k in sorted(value)]]
+    raise ValueError("Unsupported evidence value")
+
+
+def identity_hash(value):
+    return content_hash(identity_projection(value))
 
 
 def health():
@@ -28,7 +47,7 @@ def _integer(value, name, minimum=0):
     return value
 
 
-def review(snapshot):
+def _review_snapshot(snapshot):
     if not isinstance(snapshot, dict) or set(snapshot) != FIELDS:
         raise ValueError("Unexpected snapshot fields")
     if snapshot["provider"] != "COINBASE_EXCHANGE" or snapshot["basis"] != "TRADE_LAST":
@@ -64,13 +83,13 @@ def review(snapshot):
             raise ValueError("Invalid OHLC bounds")
     # This is a report supplied by the browser, not authenticated provider evidence.
     # Do not relabel real prices as synthetic to bypass ObservationV1's restriction.
-    digest = content_hash(snapshot)
+    digest = identity_hash(snapshot)
     gate = EvidenceGate(snapshot["symbol"])
     gate.observe(EvidenceFact(scope=snapshot["symbol"], topic="completed_candles",
         value="present", source_ref="snapshot/" + digest, revision=1,
         observed_tick=cutoff, expires_tick=cutoff, trust="reported"))
     assessment = gate.assess("completed_candles", cutoff)
-    return {"schema": "OracleGenesysReview/1", **health(), "snapshot_hash": digest,
+    return {"schema": "OracleGenesysReview/2", **health(), "snapshot_hash": digest,
             "symbol": snapshot["symbol"], "provider": snapshot["provider"],
             "basis": snapshot["basis"], "data_class": snapshot["data_class"],
             "as_of_ms": cutoff, "timeframe_seconds": seconds, "candles_reviewed": len(candles),
@@ -82,6 +101,26 @@ def review(snapshot):
                         "Model inference and broker execution are disabled."]}
 
 
+def review(request):
+    if not isinstance(request, dict) or set(request) != REQUEST_FIELDS or request["schema"] != "OracleGenesysRequest/2":
+        raise ValueError("Invalid request envelope")
+    if not isinstance(request["request_id"], str) or not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", request["request_id"]):
+        raise ValueError("Invalid request ID")
+    _integer(request["snapshot_revision"], "snapshot revision", 1)
+    cutoff = _integer(request["research_cutoff_ms"], "research cutoff")
+    result = _review_snapshot(request["snapshot"])
+    if cutoff != request["snapshot"]["as_of_ms"]:
+        raise ValueError("Cutoff mismatch")
+    evidence = {k: v for k, v in request["snapshot"].items() if k != "as_of_ms"}
+    digest = identity_hash(evidence)
+    if request["evidence_hash"] != digest or request["snapshot_hash"] != result["snapshot_hash"]:
+        raise ValueError("Evidence hash mismatch")
+    for key in ("modules", "academy_budget"): result.pop(key)
+    return {**result, "request_id": request["request_id"], "snapshot_revision": request["snapshot_revision"],
+            "research_cutoff_ms": cutoff, "evidence_hash": digest, "strategy_evaluated": False,
+            "status": "UNVERIFIED_RESEARCH_ONLY"}
+
+
 def main():
     import json
     try:
@@ -91,8 +130,8 @@ def main():
         request = json.loads(raw)
         if request == {"operation": "health"}:
             result = health()
-        elif isinstance(request, dict) and set(request) == {"operation", "snapshot"} and request["operation"] == "review":
-            result = review(request["snapshot"])
+        elif isinstance(request, dict) and set(request) == {"operation", "request"} and request["operation"] == "review":
+            result = review(request["request"])
         else:
             raise ValueError("Unsupported operation")
         print(json.dumps(result, allow_nan=False))
