@@ -1,1 +1,43 @@
-# AION-GENESYS
+# AION Genesys — Project Oracle
+
+Oracle terminal source and the extracted Genesys research core, imported at the owner's request. Development work is isolated on `feature/oracle-genesys-extraction`; nothing is merged or deployed.
+
+* `terminal/`: supplied AION Terminal M0/M1 source. The existing Canvas chart remains active; KLineChart 10.1.1 remains an experimental separate page.
+* `vendor/genesys/`: unchanged Python core and tests from `kalashgit/Tradeflow-Lite-MVP-`, commit `9606d722eeb9dedf042a7751b381896c4091c6dd`.
+* `oracle/`: thin adapter using real Genesys evidence validation, canonical hashing and Academy budget contracts.
+* `docs/source-manifest.json`: upstream paths and SHA-256 hashes for all 168 imported Genesys files and the terminal archive.
+
+## Run locally
+
+Requires Python 3.10+ and Node 22.12+ (Node 24 used for verification).
+
+```bash
+cd terminal
+npm ci
+npm run genesys  # terminal 1: loopback-only research adapter, port 8788
+```
+
+In a second shell:
+
+```bash
+cd terminal
+npm run dev     # open http://localhost:5173
+```
+
+Click **Review candles** to send up to 128 completed bars to Genesys. The result shows data provenance, missing buckets, a stable evidence hash and NO TRADE. Browser-supplied market data remains explicitly unverified; no synthetic-data contract is weakened. This is deterministic evidence review, **not model inference, trading strategy evaluation or learning**. The chart remains usable if Python or the research adapter is offline.
+
+No credentials are needed. Do not start the inherited optional eToro relay for this workflow. Its source is preserved separately; it is unvalidated and unused by the default chart/research integration. The research worker receives no credential environment and has no broker routes. No model downloads, training jobs, paid services or deployment workflow are enabled.
+
+## Verify
+
+```bash
+python3 scripts/verify-extraction.py
+python3 -m unittest discover -s tests -v
+(cd vendor/genesys && python3 -m unittest discover -s tests -q)
+(cd terminal && npm test && npm run build)
+(cd terminal && npx playwright install chromium && npm run test:browser)
+```
+
+Optional ML tests skip without PyTorch/Transformers/PEFT; their skips must remain visible. The upstream operational intake integration test is preserved under `vendor/genesys/upstream-integration-tests/` because it invokes the complete TradeFlow application. Oracle's portable intake tests use actual baseline failure records captured from that exact upstream commit and do not train on evaluation cases.
+
+See [integration/provenance](docs/GENESYS-INTEGRATION.md), [current inventory](docs/repo-inventory.md), [verification results](docs/verification.md) and [archive implementation notes](terminal/IMPLEMENTATION.md). Physical TV/iPhone checks, production/deployed commit mapping, market strategy correction, sealed market evaluation and actual Qwen inference remain pending.

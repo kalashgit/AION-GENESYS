@@ -1,0 +1,48 @@
+.tv-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;border:1px solid #25364e;background:#25364e;border-radius:13px;overflow:hidden;margin:0 0 16px}
+.tv-strip>div{padding:14px 18px;background:#111a29;min-width:0}
+.tv-strip span{display:block;color:#91a3be;font-size:12px;letter-spacing:.08em;margin-bottom:8px;font-weight:650}
+.tv-strip strong{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tv-strip strong.rise{color:#1fdaaa}.tv-strip strong.fall{color:#ff6c85}.tv-strip strong.stale{color:#ffbb6d}
+#tvMode{font-size:12px;white-space:nowrap}#fullScreen{font-size:23px;line-height:1}
+.tv-mode header{height:58px;padding:0 26px}
+.tv-mode main{max-width:none;padding:14px 22px}
+.tv-mode .toolbar{margin-bottom:12px}
+.tv-mode .toolbar select{font-size:21px;padding:10px 15px}
+.tv-mode .intervals button,.tv-mode .range-buttons button{font-size:17px;padding:13px 19px}
+.tv-mode .intervals>span{font-size:14px;color:#c2d1e6}
+.tv-mode .range-toolbar{margin-bottom:12px}
+.tv-mode .chart-tools button{font-size:18px;padding:11px 15px}
+.tv-mode .pricebar{padding:12px 28px;margin-bottom:12px}
+.tv-mode .price{font-size:clamp(42px,4.4vw,85px);line-height:1.05}
+.tv-mode .caption,.tv-mode .stats span{font-size:13px;color:#a8b9d1}
+.tv-mode .stats{gap:clamp(14px,2.5vw,58px)}
+.tv-mode .stats strong{font-size:clamp(17px,1.4vw,27px)}
+.tv-mode .change{font-size:16px}
+.tv-mode .tv-strip>div{padding:12px 20px}
+.tv-mode .tv-strip span{font-size:13px}
+.tv-mode .tv-strip strong{font-size:clamp(18px,1.5vw,29px)}
+.tv-mode .chart-panel{border-radius:12px}
+.tv-mode .chart-heading{padding:11px 22px}
+.tv-mode .chart-heading strong{font-size:20px}
+.tv-mode .chart-heading span,.tv-mode .legend{font-size:14px}
+.tv-mode #chart{height:clamp(270px,48vh,810px)}
+.tv-mode .chart-footer{padding:9px 22px;font-size:14px}
+.tv-mode .bottom,.tv-mode footer{display:none}
+.tv-mode .connection{font-size:17px;padding-bottom:12px}
+.tv-mode button:focus-visible{outline:3px solid #94b9ff;outline-offset:2px}
+@media(min-width:1180px){
+  .tv-mode main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,25vw,420px);grid-template-areas:'controls controls' 'ranges ranges' 'strip strip' 'chart quote';column-gap:16px;align-items:stretch;padding:12px 18px}
+  .tv-mode .toolbar{grid-area:controls;margin-bottom:11px}
+  .tv-mode .range-toolbar{grid-area:ranges;margin-bottom:11px}
+  .tv-mode .tv-strip{grid-area:strip;margin-bottom:13px}
+  .tv-mode .chart-panel{grid-area:chart;min-width:0}
+  .tv-mode .pricebar{grid-area:quote;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:30px;margin-bottom:0;padding:25px 22px}
+  .tv-mode .price{font-size:clamp(35px,2.9vw,55px);letter-spacing:-1.5px;overflow-wrap:anywhere}
+  .tv-mode .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:27px 10px;width:100%}
+  .tv-mode .stats span{font-size:13px}
+  .tv-mode .stats strong{font-size:clamp(16px,1.25vw,23px)}
+  .tv-mode #chart{height:clamp(300px,calc(100vh - 405px),780px)}
+}
+@media(min-width:1500px) and (min-height:740px){body:not(.tv-off){overflow-x:hidden}body:not(.tv-off) #tvMode{border-color:#4b81d8}}
+@media(max-width:880px){.tv-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.tv-strip>div{padding:12px}.tv-strip span{font-size:10px}.tv-strip strong{font-size:15px}.tv-mode .tv-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.tv-mode .toolbar{gap:8px}.tv-mode .pricebar{display:block}.tv-mode .stats{margin-top:14px}.tv-mode .range-toolbar{flex-wrap:wrap}}
+@media(max-width:520px){.tv-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.tv-strip span{font-size:11px}.tv-strip strong{font-size:17px}.chart-tools{flex-wrap:wrap}.tv-mode .tv-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}

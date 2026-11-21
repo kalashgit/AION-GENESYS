@@ -1,0 +1,23 @@
+{
+  "name": "aion-chart",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "api": "node --env-file-if-exists=.env server.js",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "playwright test",
+    "genesys": "node genesys-server.js"
+  },
+  "dependencies": {
+    "klinecharts": "^10.1.1",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "vite": "^7.1.0"
+  }
+}

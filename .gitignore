@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/artifacts/
+**/test-results/
+**/playwright-report/
+**/__pycache__/
+*.pyc
+*.sqlite3
+.env
+.env.*
+!.env.example
+verification/
