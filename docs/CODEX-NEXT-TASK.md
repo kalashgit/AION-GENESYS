@@ -1,104 +1,81 @@
-# CODEX NEXT TASK — PR #7: REAL BTC DATA → PAPER PORTFOLIO → GENESIS TERMINAL
+# CODEX NEXT TASK — PR #8: AUTHORIZED BTC STRATEGY EVALUATION
 
-**Mission:** Deliver the fastest truthful, working personal market-research and paper-trading terminal using the existing AION Genesis engine and TV/iPhone chart. Do not write another plan. Implement and verify a **small end-to-end slice** in one focused 15–30-minute session. If any milestone cannot be completed, deliver working code for the highest-priority slice and report the precise blocker.
+**Read this entire file and implement.** Target one focused **15–30-minute coding session** (prioritize a working verified vertical slice; timebox does not waive tests). This directive is already saved in GitHub; do not request a chat attachment. No new model or terminal rewrite.
 
-## 0. Start here — already prepared
+## Baseline and branch
 
-- Repository: **kalashgit/AION-GENESYS**.
-- **Work on existing branch:** feature/pr7-real-market-paper-terminal. This branch was created from PR #6 head **9bb99194e77edc74e43628b5a71a15299f2ee963**. Verify branch HEAD and working tree before changes; do not overwrite concurrent work.
-- New draft PR must target **feature/grd1-outcome-grounded-replay** (PR #6), not main. Do not merge any stacked PR.
-- Read **AGENTS.md**, **terminal/README.md**, **terminal/market-data.js**, **terminal/src.js**, **terminal/genesys-server.js**, **terminal/vite.config.js**, **docs/GRD1-OUTCOME-REPLAY.md**, **genesis_knowledge/grd1/{contracts,dataset,strategy,replay,replay_eval}.py**, existing tests and network boundary rules.
-- Existing terminal already has Coinbase public historical candles + match WebSocket, real-time Canvas chart, six crypto pairs, TV focus/D-pad controls, responsive browser layout and local-only Genesis review. **Reuse it. Do not create another frontend from scratch.**
-- Existing research PRs have 135 green Python tests, 168 immutable imported vendor files and deterministic synthetic replay. Preserve them. PR #6 is complete engineering groundwork, not verified trading advantage.
+- Repository: **kalashgit/AION-GENESYS**
+- **Work on existing** \`feature/pr8-authorized-btc-strategy-eval\`, created from PR #7 head \`968a5202e65ee72e1d00f330bbdce58741fcc558\`. Verify current git HEAD, working tree and PR #7 head before writing; do not overwrite another agent's work.
+- Open new **draft stacked PR targeting \`feature/pr7-real-market-paper-terminal\`**, not \`main\`. Do not merge/deploy.
+- Required reads: \`AGENTS.md\`, \`docs/PR7-REAL-DATA-PAPER-TERMINAL-VERIFICATION.md\`, \`docs/GRD1-OUTCOME-REPLAY.md\`, \`genesis_knowledge/market_replay/{observations,portfolio,policy.json,__main__}.py\`, \`genesis_knowledge/grd1/{contracts,replay,replay_eval}.py\`, \`terminal/{paper-panel,paper-ledger}.js\` and relevant tests.
+- Existing: 155 Python / 28 Node / 27 Chromium tests, 168 unchanged vendor files; one bounded Coinbase capture yielded 288 real completed bars. Real Genesis evaluation on Coinbase observations is **BLOCKED_PROVIDER_AI_TERMS**, correctly, and **must remain blocked**. Personal paper trade/chart remains operational on localhost. Do not confuse provider data with eToro quotes.
 
-## 1. North Star and exact user outcome
+## User's North Star
 
-The final personal system is a **strategy-first, outcome-grounded market intelligence terminal**:
+Build the system for the owner's personal Bitcoin and currency trading practice: **source-verified market observations → deterministic Genesis strategy / multi-stage patterns → hypothetical next-bar fills → paper portfolio + no-trade/buy-hold/trend comparisons → outcome measurements → versioned correction → TV/phone terminal**.
 
-**live market observations + research → identify regime → strategy / tactical sequence → risk / adversarial checks → advisory / manual or paper decision → observed portfolio result → evaluation → versioned improvement.**
+**This PR's single primary deliverable:** the first **rights-aware historical real-market strategy evaluation**, including a credible data provider review and a reproducible, purely local file-import or limited read-only fetch pathway, with net-of-assumed-cost portfolio results when and only when actual source rights and data pass all gates.
 
-Near-term target: open the existing terminal on the development computer, see current Coinbase BTC-USD chart data, inspect Genesis research signals, practice a **simulated** trade and view an honest paper portfolio with equity/drawdown and a historical strategy-vs-baselines comparison. Make the screen comfortable at 390px iPhone width and 1920×1080 Android TV. Real trading via eToro is a later **separately approved** human-controlled integration. Never present Coinbase BTC-USD as an executable eToro quote.
+This is a personal research/paper milestone, not real-money orders, a proven trading edge or authorization to train Qwen.
 
-**First milestone is paper practice using real observations, not evidence of profitability.** Do not claim a real-market test ran if the provider was inaccessible.
+## P0 — freeze rights policy before touching data
 
-## 2. P0 — baseline + instrumentation (2–3 min)
+Review the *actual, current, official terms* and record dated citations, terms version, plan/account scope and rights restrictions. Check nested upstream/exchange restrictions; a marketing statement is evidence to investigate, **not permission by itself**.
 
-- Verify the exact branch and current PR #6 parent.
-- Run baseline: python -m unittest discover -s genesis_knowledge/tests -v; python scripts/verify-extraction.py.
-- In terminal/: npm ci; npm test; npm run build (and existing Playwright checks if installed). Record inherited failures honestly; do not remove security tests.
-- Identify existing chart rendering and data call sites; preserve current live feed and broker relay disabled.
-- Keep source changes isolated in a narrow package such as genesis_knowledge/market_replay/ plus a small terminal paper panel, new tests and a short verification document.
+Candidate providers (do not assume their offers or rights are still valid):
 
-## 3. P1 — genuine BTC-USD historical observation adapter (highest priority, ~6 min)
+1. CandleFeed: \`https://candlefeed.ai/terms/\`, \`https://candlefeed.ai/docs/\`. Its public site advertises 30 days/top five symbols/100 calls per day free, and internal strategy/backtesting-model use; check section 5.3 and upstream market rights. Its free markets may be **BTC/USDT perpetual**, not BTC-USD spot; NEVER silently substitute symbol, venue, or product type.
+2. CoinAPI: \`https://www.coinapi.io/blog/coinapi-data-commercial-use-policy\`, official market-data API docs and account-specific terms. Public provider guidance lists internal backtesting, quantitative/ML modeling and research as allowed; raw redistribution is not. Some plans/credits may be paid. Never incur a charge or request payment without the user's separate approval.
+3. If neither provider can be verified and accessed under permitted terms, implement **local licensed-file ingestion with explicit human-supplied rights manifest** and stop before real-data evaluation. Do not invent permissions or use Coinbase as a substitute.
 
-Use Coinbase Exchange **GET /products/BTC-USD/candles** read-only endpoint:
-https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles
+Define a new **source-rights profile** separate from the existing \`genesis_knowledge/seeds/source-register.json\`: exact provider, upstream venue, instrument, spot/perpetual, quote basis, timeframe, date rights checked, personal backtesting permission evidence, internal AI evaluation permission evidence, ML-training rights separately, redistribution restrictions, account/plan scope, verification actor/time and status. A source must be **verified, not self-attested by the imported data**. Source data/metadata cannot grant or change its own rights. Failure state = \`BLOCKED_DATA_RIGHTS\`. Keep the 39 Gemini claims quarantined.
 
-Provider documents supported granularities **60 / 300 / 900 / 3600 / 21600 / 86400 seconds**, at most **300 candles per request**, array order **[timestamp, low, high, open, close, volume]**, and missing intervals. Inherited terminal has client functions for this already. Reuse where practical; implement a small bounded Python historical collector only if needed by the portfolio simulator.
+**Do not** treat any provider as permission to use real eToro or other broker market data. Preserve Coinbase AI block and local-only handling.
 
-- **Personal research use only** under Coinbase Market Data Terms, updated 2026-08-07: https://www.coinbase.com/legal/market_data . Do not redistribute prices or derivatives publicly, embed raw responses in a public Git repo, or infer permission to train AI on provider data. Provider access terms must be checked; the source ledger's **REFERENCE_ONLY** entries must not be silently elevated. Data collection for personal research and permission to train are different decisions.
-- Limit the initial sample to a bounded recent BTC-USD history (e.g. 5-minute candles over 12–24h or 1-minute candles over a few hours). Fetch 300 or fewer per request with explicit ISO start/end; enforce request timeout, Retry-After/429 handling, a small max-page limit and no frequent polling. Never fake a successful fetch or fabricate candles when network is blocked.
-- Store a **local-only, gitignored** immutable raw-response record/hash, URL and exact request parameters, provider product/venue/price basis, fetch/receipt UTC, parser version and quality report. No credentials needed. Record actual first-observed-by-us time as the fetch/receipt time; it is **not** proof that the same prices were available to us at historical bar-close time. For replay, explicitly mark **HISTORICAL_RECONSTRUCTION / availability assumption**, not a fictitious historical ingestion timestamp.
-- Validate OHLC positive finite decimal, UTC aligned timestamps, interval, deduplication, monotonic order, contradictions, missing/gapped data, incomplete latest bar exclusion, volume basis and source identity. Reject or quarantine changed duplicates, nonfinite values, mixed markets and unalignable/partial bars. Preserve original bytes/hash and exclusion reasons.
-- Do **not** weaken GRD1MarketBar/1's synthetic-only trust contract just to admit a provider observation. Add an explicitly versioned **read-only historical observation** adapter/contract, and connect it through narrow market replay interfaces. Keep the 39 original Gemini archive claims quarantined and vendor/genesys untouched.
-- Explicitly distinguish Coinbase Exchange spot trades and eToro broker price/CFD/currency quotes. Spread and executable fill data are **not** supplied by OHLC candles; record this limitation. Backtest assumptions must be clearly labeled assumptions, never measured execution.
+## P1 — new authorized research-data import
 
-## 4. P2 — deterministic historical replay and paper portfolio (next ~7 min)
+Implement a small isolated provider-neutral module, e.g. \`genesis_knowledge/market_replay/authorized.py\`, without relaxing existing synthetic GRD-1 contracts.
 
-Implement an append-only or deterministic event-based **paper-only** portfolio/replay ledger:
+- Read only bounded local JSON/CSV or a single bounded API page if official, accessible, and permitted; keys from environment only, never printed/logged/committed; no calls in CI.
+- Store provider data and computed performance inside ignored local \`.market-replay/\` with minimum file permissions. Never publish raw prices, outcome files or reconstructable provider-derived works in Git/CI artifacts.
+- Validate fixed UTC bar start/end, completed bar, symbol, venue, base/quote, product/instrument type, interval, OHLC > 0 finite, nonnegative volume if present, immutable raw/source hashes, duplicate conflicts, gaps and quarantined rows. Record actual receipt time; DO NOT backdate first-observed times or claim real-time first-observed history. Mark \`HISTORICAL_RECONSTRUCTION\`.
+- No provider-source laundering: \`BTC-USDT\` vs \`BTC-USD\`, perpetual vs spot, Binance vs Coinbase and mark/index/last prices MUST remain distinct in every record, strategy, cost model and UI. Funding, liquidation and leverage mechanics must be explicitly modeled for derivatives **or excluded**. Prefer unleveraged spot for a first evaluation if permitted; otherwise fail closed or deliver an explicitly distinct non-executable research-only series.
+- Fixed price-basis, interval, and exchange identity are required in the typed feature/replay schema. Explicitly record missing spread and no executable eToro quote. Use declared fee/slippage/spread assumptions with 1x/2x/5x sensitivity. If unavailable, report \`INSUFFICIENT_EXECUTION_DATA\`.
 
-- Initial virtual cash user-configurable (default e.g. **1000 USD PAPER**, not a real account balance), no leverage or borrowing, only long/flat spot BTC-USD for v1, max **10% of starting virtual cash per paper entry** and one open position (editable config, never real risk settings). Never place exchange/eToro orders.
-- Separate **observation timestamp, signal-decision timestamp and hypothetical execution timestamp**. Signal at a completed bar close; fill no earlier than **next available bar open** using predeclared conservative friction. If gaps or unavailable close/open prevent a causal fill, skip the trade and record a reason. No fill-on-signal-close lookahead.
-- Declare fee, slippage and **assumed** spread explicitly in basis points, with 1×, 2× and 5× sensitivities. Unknown broker spread is not zero; when no model assumption is declared, show **INSUFFICIENT_EXECUTION_DATA** and no numerical net-return claim.
-- Trade journal: signal reason, strategy/rule hash, source and bar IDs, UTC decision/next-fill, position units, modeled execution price, costs, cash, holdings, net liquidation equity and explicit rejection events. Mark every position **SIMULATED / NOT BROKER FILLED**.
-- Compute equity curve, total/net hypothetical return, max drawdown, open exposure, time in market, number of entries/exits, turnover, realized/unrealized P&L and skipped/no-trade count. Respect empty/insufficient cases (no invented win rate or sharpe).
-- Compare **Genesis candidate rule**, **buy-and-hold after modeled costs**, **always cash/no-trade** and a **transparent naive trend baseline** (e.g., SMA 10/30 if enough eligible bars). All comparisons must use same dates, initial equity, product and execution assumptions. If Genesis's wick-sweep never triggers, report zero trades honestly.
-- Chronological out-of-sample protocol: precommit deterministic rule and cost versions, create train/development and later evaluation windows, use no future outcomes in candidate path, and report sample sizes; do not tune on final eval. Report this as exploratory historical research, **not a sealed independent test**.
-- Re-run the same frozen local input 20 times and check byte-identical normalized output hashes. Do not upload raw personal market data to public CI/artifacts.
+## P2 — first real-market candidate and portfolio comparison
 
-## 5. P3 — integrate with the EXISTING TV/iPhone terminal (remaining ~6 min)
+**Only if verified rights and actual historical rows are available:**
 
-Do not rewrite the chart. Add a focused **Genesis Paper & Portfolio** panel in terminal/, preserving the current Canvas interface and keyboard/D-pad controls. Optimize for 390×844 iPhone and 1920×1080 TV.
+- Reuse the deterministic Genesis wick-sweep rule and transparent SMA baseline, plus buy-and-hold and cash/no-trade. No live orders, broker APIs, Qwen calls, inference or training.
+- Candidate sees only completed prefix bars at the decision cutoff; signal timestamp precedes next contiguous-bar hypothetical fill. No lookahead and no fictitious fills across gaps. One long/flat unleveraged paper position, max 10% starting cash entry, 1000 USD virtual initial cash; explicit modeled friction, nonzero spread assumption and stop/no-trade reasons.
+- Lock strategy versions, risk parameters, chronology and evaluation window **before scoring**. Use a development window and a later out-of-sample evaluation window; no tuning on evaluation data. Record coverage, number of trades, net **hypothetical** profit/return, max drawdown, turnover, time-in-market, fees/cost sensitivity, false positives where a valid outcome target can be formed, and confidence/sample sufficiency. Use identical dates/risk budget for baseline comparators.
+- Distinguish price-pattern match from profitable outcome; an increase from abstention alone is not evidence of trading advantage. Include adverse periods and measure no-trade.
+- The existing original GRD-1/Academy evaluations are classification seams; do not treat their 20/20 replay repeatability as strategy success.
+- If rights/data blocked: no fake real strategy metrics. Demonstrate full importer, gates, signed-off manual rights profile and deterministic replay on **explicitly synthetic** contract fixtures, report \`REAL_EVALUATION_NOT_EXECUTED\`, and state exact next input needed.
 
-- Display BTC-USD source, venue, quote basis, local receipt/UTC recency, LIVE/STALE/OFFLINE status, selected timeframe, any gap warnings and an unmistakable **COINBASE MARKET / NOT ETORO FILL** distinction.
-- Show selected strategy, regime/sequence research state, reason/invalidation, **NO_TRADE or RESEARCH_ONLY**, paper portfolio cash/equity/position/P&L/drawdown and a compact strategy-vs-buy-hold-vs-cash comparison.
-- Add a manual **Paper Buy / Paper Close / Reset paper portfolio** workflow only if it can be safely implemented and tested within timebox. Require explicit confirmation for resetting paper state; no connection to broker order routes. User should be able to practice while viewing the chart. Persist paper journal locally with a versioned format, validating storage before loading. A paper fill is not an eToro fill.
-- Export a versioned, deterministic **JSON performance/feed snapshot** (schema, UTC cutoffs, source, quality state, paper positions, equity curve, historical comparison, strategy/reason IDs). The terminal can load a local generated snapshot with bounded size and clear STALE state; never silently display archived research as real-time.
-- Reuse existing UI and local-only adapter. **Do not weaken localhost, origin or network restrictions** just to make phone/TV connectivity easier. If physical device access needs an explicit opt-in read-only private LAN preview, implement it in a separately tested safe mode only if feasible; otherwise document the precise limitation and show local responsive-browser proof. Do not deploy publicly or introduce a tunnel, third-party analytics or exposed secrets.
-- Avoid unnecessary new dependencies/services. All features should still work in read-only degraded mode when Coinbase is offline.
+## P3 — user-facing feed (small scope)
 
-## 6. eToro roadmap and human trading boundary
+Extend the existing \`GenesisPaperFeed\` importer/versioned UI contract in the **existing terminal**, rather than forking the chart. It must accept authorized source identities only when rights verified and show a conspicuous **research-market vs Coinbase live chart vs eToro brokerage** distinction. No silent reuse of the hardcoded Coinbase feed identity. Any local research snapshot displays source/venue/product, pricing currency, timestamp, rights status, sample count, equity/drawdown, strategy comparison and \`HISTORICAL / STALE\`. Imported snapshot must never overwrite the live paper account or pretend to be fresh quotes. Phone/TV private access is a **separate next milestone**.
 
-Official current eToro developer FAQ: https://builders.etoro.com/faq
-- eToro documents a public API and distinct **demo vs real** trading endpoints; eligibility, account permissions, regional capabilities and credentials vary. It also documents market data endpoints. **Do not assume the user has API access or copy API keys into GitHub, logs or browser.**
-- This PR does **not** call eToro account/order endpoints or run automated trades. Real eToro prices, spreads, margin/leverage, min orders and order fills are separate from Coinbase's spot candle series.
-- Keep a future adapter contract for an optional **read-only eToro portfolio/quote view** after explicit account authorization; use demo integration before any real-money connection in a later approved task.
-- For now, the user's real eToro trade decisions and entry remain **manual in the eToro app**, based on their own judgment. Genesis can display research and a paper record, not issue or execute orders.
+## P4 — tests, proof, delivery
 
-## 7. P4 — mandatory negative tests + verification (final ~5 min)
+At least **12 focused tests**: unauthorized provider blocked; source metadata cannot self-approve; no Coinbase-AI bypass; mixed spot/perpetual/basis reject; symbol/currency mismatch; malformed/out-of-order/missing/gapped bars; duplicate conflicts; first-observed timestamp preserved; cost unknown fails closed; 1x/2x/5x assumptions; next-bar fill no lookahead; no raw data committed; out-of-sample freeze; identical 20x replay; real-feed UI displays rights/venue and never broker quote; corrupted feed rejected. Add local mock only to CI; any actual provider call must be clearly identified and made only if access, budget and rights permit.
 
-Target **at least 12 focused new tests** (more if quick): endpoint candle shape/alignment; duplicate conflicts; malformed/NaN/negative OHLC; gaps and partial candles; 300-limit / 429 handling / offline fail-closed; provider-vs-broker identity; historical receipts never backdated; next-bar fill chronology; no zero assumed spread; fee and 2×/5× stress; cash and position accounting conservation; deterministic 20× replay; no-trade baseline; missing market data; JSON feed schema, stale status and no broker route; phone width and TV keyboard navigation where Playwright available.
+Required regressions:
+\`\`\`sh
+python -m unittest discover -s genesis_knowledge/tests -v
+python scripts/verify-extraction.py
+python -m genesis_knowledge.grd1 --out /tmp/grd1-pr8-regression-new
+python -m genesis_knowledge.grd1.replay_experiment --out /tmp/grd1-pr8-outcome-new
+cd terminal && npm test && npm run build
+cd terminal && npm run test:browser
+\`\`\`
+Document true observed test counts, exact data source/rights evidence, local-only commands, changed files and sample bars, provider access limitations, commit and PR, test hashes and CI in \`docs/PR8-AUTHORIZED-MARKET-RESEARCH.md\`. Do not assert device tests or remote CI passed until actually verified.
 
-Required:
-    python -m unittest discover -s genesis_knowledge/tests -v
-    python scripts/verify-extraction.py
-    cd terminal && npm test && npm run build
-    cd terminal && npm run test:browser   # if Chromium installed; report unavailable otherwise
-    # New local data/paper replay/terminal demo commands documented by implementation.
-
-Use mock network in CI; optionally perform **one bounded actual Coinbase fetch** in the developer environment, recording outcome. A CI run without provider access only proves interface/testing, not real data ingestion. Keep original source rights, 39 quarantined claims, 168 vendor hashes and all baseline workflows intact. No paid services.
-
-## 8. Commit and handoff
-
-- Create/modify **real code now** on existing feature/pr7-real-market-paper-terminal. No broad rewrites.
-- Write concise **docs/PR7-REAL-DATA-PAPER-TERMINAL-VERIFICATION.md** with run commands, exact data provenance, UTC source/receipt, fetched real bar count if achieved, quality/quarantine stats, actual portfolio metrics, UI preview instructions, tests, SHA, limitations and rollback.
-- Commit changes, open a **draft PR targeting feature/grd1-outcome-grounded-replay**, obtain exact-head CI status where possible.
-- Provide a user-facing **startup command** for local terminal/practice, how paper actions work, and what device access is actually available. Do not promise a web-deployed URL or working iPhone/TV LAN mode unless tested.
-- The next task after a genuine working MVP is **eToro read-only account/quote shadow mode + secure phone/TV pairing** (with explicit user permission), then genuinely controlled demo/paper execution evaluation, followed by any separately approved real-money integration.
-- If time expires: **P1 real historical data + P2 deterministic portfolio + one JSON feed + tests** take priority over UI polish. If real fetch fails, preserve a truthful, obvious provider BLOCKED status rather than promoting synthetic fixtures as market observations.
+Commit tested code to \`feature/pr8-authorized-btc-strategy-eval\` and open **draft stacked PR targeting PR #7's branch**. Never merge, deploy, authorize a quarantined Gemini claim, move source rights into the registry without approval, train a model, enable live broker actions, expose credentials or purchase a plan.
 
 ## Definition of DONE
 
-At least one actual runnable Python historical-data ingestion and deterministic portfolio comparison path; a tested source-aware, no-lookahead paper-only ledger; a versioned feed shown in the **existing** terminal (or documented as pending if not completed); passing test/integrity checks; and a traceable GitHub draft PR with limitations. A local historical replay does **not** prove market edge, an independent holdout, eToro fill parity or readiness for real-money automation.
+A real, correctly identified market observation series can be imported **only** with verified permitted internal strategy evaluation rights, evaluated against precommitted Genesis and transparent baselines, cost-stressed, measured and exported to the local terminal as \`HISTORICAL / STALE\`, with tests and receipts. **If rights/access is not available**, the definition of done becomes a fully tested *blocked* rights-aware importer and explicit next action—not an invented licensed-data success.
 
-**Do the coding, run tests, commit, and open the draft PR. Report what exists—not what the plan promises.**
+**Implement now. Return code, tests, exact-commit evidence, and the actual blocker or real outcome—not a proposal.**
