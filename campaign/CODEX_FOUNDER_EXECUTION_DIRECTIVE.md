@@ -93,3 +93,10 @@ The model proposes signed lineage hypotheses only; registry locks, independent e
 5. Founder daily handoff: last verified commit/branch, tasks/issues status, proof receipts, observed failures, cost and rights, remaining unknowns, **one concrete next allowed step**. No new paid/cloud/service call before separate consent.
 
 **Final acceptance:** E2E-01 all nine assertions plus risk/feed/memory/restart/physical-device/rights/security/system fault tests. The 72h +5% score and 15-source consistency target are separate scientifically verifiable metrics; a negative result leaves a useful functioning terminal and a reasoned research improvement cycle, not a false “stable 5%”.
+
+
+## 8. Founder amendment — import Oracle Lab's Codex skills into Genesis
+
+**Completed on a review branch, not merged to main:** [application draft PR #65](https://github.com/kalashgit/AION-GENESYS/pull/65) imports **all 16 pinned Oracle Lab development skills** and 55 source-identical Git files, references, license notices, source integrity manifest and offline/CI audit checks into the staged Genesis PR13 application checkout. GitHub source-blob readback confirms all 55 exact matches and 168 existing vendor files preserved. GitHub Actions CI and real Codex-skill usage must still be verified separately.
+
+**Codex instruction:** include PR #65 as the canonical **skill-complete** source candidate in issue I01 lineage and acceptance reviews. After I01 review, integrate the vetted package into the approved application candidate *before* starting major new engineering. Do not regenerate these skills, ignore their dependencies, or copy research-lab runtime into the application. Codex should read the root AGENTS.md, SKILLS-INVENTORY.md and relevant installed skill documents, preserving attribution, purpose rights and security boundaries. In particular, do not run third-party auto-install/setup/upgrade scripts without a separate explicit authorization.
