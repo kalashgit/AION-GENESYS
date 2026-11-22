@@ -1,0 +1,111 @@
+{
+  "schema": "GenesisRunRegistration/1",
+  "experiment_id": "run-03-2026-11-22-profit-efficiency",
+  "status": "REGISTERED_NOT_YET_EXECUTED",
+  "registration_date_utc": "2026-11-22",
+  "repository": "kalashgit/AION-GENESYS",
+  "base_pr": 10,
+  "base_commit": "c231c15bca83294d20a9833892a0e43fef8094c9",
+  "source_scope": "BINANCE_VISION_PERSONAL_NONPRODUCTION_RESEARCH_ONLY",
+  "market": {
+    "venue": "BINANCE_SPOT",
+    "product": "BTCUSDT",
+    "quote": "USDT",
+    "bar_seconds": 300
+  },
+  "baseline": {
+    "id": "genesis_wick_v1",
+    "frozen": true,
+    "october_net_return_pct": -5.91044,
+    "october_completed_round_trips": 144,
+    "comparison": "october-known-outcome-diagnostic-only"
+  },
+  "candidate_budget": 3,
+  "candidates": [
+    {
+      "id": "wick_sma_gate_v1",
+      "feature": "wick signal AND SMA10 > SMA30 AND completed close > SMA30",
+      "exit": "existing frozen three-bar exit"
+    },
+    {
+      "id": "wick_cooldown_v1",
+      "feature": "frozen wick entry with 12 complete bars cooldown after exit",
+      "exit": "existing frozen three-bar exit"
+    },
+    {
+      "id": "sma_hysteresis_v1",
+      "feature": "SMA10/30 trend with predeclared 10 bps hysteresis",
+      "exit": "SMA moving-average hysteresis as defined before results"
+    }
+  ],
+  "capital": {
+    "cash": "1000",
+    "currency": "USDT",
+    "max_opening_allocation_fraction": "0.10",
+    "leverage": false,
+    "long_flat_only": true
+  },
+  "friction": {
+    "fee_bps_per_side": "10",
+    "slippage_bps_per_side": "5",
+    "full_spread_bps": "10",
+    "stress_multipliers": [
+      1,
+      2,
+      5
+    ],
+    "measured_fills": false
+  },
+  "chronology": {
+    "development": [
+      "2026-07",
+      "2026-08"
+    ],
+    "exposed_diagnostic": [
+      "2026-09",
+      "2026-10"
+    ],
+    "uninspected_retrospective_challenge": [
+      "2026-05",
+      "2026-06"
+    ],
+    "reserved_forward": [
+      "2026-12"
+    ],
+    "relabel_exposed_as_holdout": false
+  },
+  "required_metrics": {
+    "trading": [
+      "net_return_pct",
+      "completed_round_trips",
+      "max_drawdown_pct",
+      "net_costs"
+    ],
+    "learning_from_notion": [
+      "return_change_pp_per_iteration",
+      "loss_reduction_fraction"
+    ],
+    "efficiency": [
+      "latency_p95_ms",
+      "cpu_seconds_per_10000_bars",
+      "peak_memory_mb",
+      "model_calls_per_10000_bars",
+      "model_tokens_per_10000_bars",
+      "hotpath_ops_per_10000_bars",
+      "registered_composite_pct"
+    ]
+  },
+  "success_gate": "Positive net after modeled costs, better risk-normalized benchmark and cash with sufficient independent unseen evidence; synthetic-only or known-window improvement is DIAGNOSTIC_ONLY.",
+  "result_status": "NOT_MEASURED",
+  "results": null,
+  "source_reporting_contract": "docs/GENESIS-FOUNDER-METRICS-CONTRACT.md",
+  "implementation_directive": "docs/CODEX-NEXT-TASK.md",
+  "scorecard_url": "https://docs.google.com/spreadsheets/d/1qZR8Sx0crU_RdrnMrhEA0DbbnnPjGMLm_rbsC6lbukw/edit",
+  "safety": {
+    "broker_orders": false,
+    "live_signals": false,
+    "public_raw_data": false,
+    "ai_training": false,
+    "real_money": false
+  }
+}

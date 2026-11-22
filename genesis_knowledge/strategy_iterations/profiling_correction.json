@@ -1,0 +1,11 @@
+{
+  "schema": "StrategyProfilingCorrection/1",
+  "utc": "2026-11-22T10:48:24Z",
+  "previous_implementation_sha256": "d0d80f25df7a2d22bb64c404a09a5b6865596a91768d02ae5f2c5a99d108800c",
+  "reason": "Linux ru_maxrss inherited replay-parent peak across exec; verified with a 100MiB parent and a 6.3MiB child. Use post-exec /proc/self/status VmHWM.",
+  "strategy_or_parameters_changed": false,
+  "weights_changed": false,
+  "replay_outcomes_changed": false,
+  "rerun": "All nine strategies, all six periods, five alternating repetitions; original reports retained. No best-counter selection.",
+  "source_run": ".market-replay/pr11-run3-001"
+}
