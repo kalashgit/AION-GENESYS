@@ -106,9 +106,8 @@ jobs:
         run: |
           python scripts/run-check.py install
           python scripts/run-check.py build
-      - name: Full existing Node tests plus added lab bridge tests
-        working-directory: terminal
-        run: npm test
+      - name: Full current Node tests with exact-head test-count receipts
+        run: python scripts/run-check.py node
       - name: Chromium install from declared test dependencies
         working-directory: terminal
         run: npx playwright install --with-deps chromium
