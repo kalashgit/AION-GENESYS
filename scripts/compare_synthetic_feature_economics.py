@@ -35,7 +35,7 @@ def main():
               "trades",s["completed_round_trips"],
               "max_dd_pct",s["max_drawdown_pct_worst"],
               "expectancy_dollars",s["mean_expectancy_dollars_defined_only_on_traded_worlds"])
-    print("PASSIVE_BASELINE_NOT_RUN; FEES_MODELED_ONLY")
+    print("CASH_AND_CAPPED_PASSIVE_EVALUATED; FEES_MODELED_ONLY")
     print("TECHNICAL_COMPARISON_ONLY; NO_AUTONOMOUS_LEARNING; NO_BROKER_ORDERS")
 
 if __name__=="__main__":
