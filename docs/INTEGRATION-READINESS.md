@@ -46,8 +46,8 @@ Skills are third-party instruction references below the root `AGENTS.md` project
 | Genesis knowledge and evidence regression | `python -m unittest discover -s genesis_knowledge/tests -q` | PENDING new I01 CI; bounded previous audit 246 tests |
 | Read-only lab JavaScript adapter | `node --test terminal/tests/lab-campaign-feed.test.js` | PENDING new I01 CI; 3 lab-specific tests previously passed |
 | Terminal pinned dependency installation/build | `python scripts/run-check.py install` and `build` | PENDING new I01 CI |
-| Current terminal Node suite | `npm test` (run in `terminal/`) | PENDING new I01 CI; **new lab tests added since original fixed 23-count runner**, so record actual number; do not force false count |
-| Actual head Chromium UI regression | `npx playwright install --with-deps chromium` followed by `python scripts/run-check.py browser` | PENDING new I01 CI; original 23 browser checks |
+| Current terminal Node suite | `npm test` (run in `terminal/`) | **INITIAL I01 run verified 43 Node tests passed, zero failures/skips**; old CI runner incorrectly required 23 (PR1 count). Updated strict I01 harness expectation to 43; re-run exact head |
+| Actual head Chromium UI regression | `npx playwright install --with-deps chromium` followed by `python scripts/run-check.py browser` | **INITIAL I01 Chromium run executed 35 tests with zero execution failures/flakies/skips**, but original count gate expected 23 and rejected; strict I01 harness expectation now 35; re-run exact head |
 | Current Oracle Lab PR10+PR19+PR18 combined full suite | Separate public worktree and compatibility matrix | **NOT PERFORMED**; incompatible handoff must be reviewed |
 | Human Codex skill-use trace | Verified actual Codex transcript with relevant on-repo file reads and independent review | **NOT MEASURED** (static probe is not model evidence) |
 | Independent hardware/device/model/provider tests | Actual iPhone/TV, Qwen/Ollama/model runtime, licensed read-only feed, authenticated LAN, independent scientific evaluator | **BLOCKED / OUT OF I01 EXTERNAL CONDITIONS**; mocked tests don't override |
@@ -75,3 +75,9 @@ I01 CI owns three jobs—source+skills, backend, terminal browser—and uploads 
 ## G. Issue closure rule
 
 **I01 is not complete merely because source audit/docs exist or CI checks pass.** Required completion: precise HEAD SHA and tree evidence, full candidate check receipts and failed/skipped inventory, source and lab merge implications reviewed, original vendor integrity maintained, actual Codex skill-use evidence OR clearly marked independent unverified separate criterion, proposed reviewer-authorized merge order and rollback. An independent reviewer must sign acceptance. Downstream intelligence, actual learning, data-rights verification, physical device and +5% returns are NOT implied.
+
+## H. First exact-head CI triage (retain negative history)
+
+[PR66 run #45068101593](https://github.com/kalashgit/AION-GENESYS/actions/runs/45068101593), candidate SHA `1da962daa4fb18a80611218798c022e17e22d06a`: source/skill/vendored-file integrity and seven hostile I01 tests PASSED. Original Chromium playwright command exited **0** with **35 tests, 0 skipped, 0 flaky/unexpected** (the native runner then **failed** its hard-coded inherited 23-test count). The same run's `npm test` finished successfully with **43 tests, 0 failed/skipped**, versus old 23 fixed PR1 cases. This is a **test-count drift in CI acceptance, not evidence that browser assertions failed**; root cause identified via actual job log. The failed first-run gate and source SHA are preserved rather than reinterpreted as green.
+
+The isolated I01 candidate updates only `scripts/run-check.py` strict expected counts from 23/23 to **43/35** and changes the I01 workflow's Node step to use this existing runner for a structured receipt. It does **not remove/skip tests**, soften fail-on-unexpected behavior, modify vendor or modify terminal application code. The current candidate must run full exact-head CI again to qualify. Other backend results and final reviewer state remain separate evidence gates.
