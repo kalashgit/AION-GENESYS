@@ -27,7 +27,7 @@ jobs:
       - name: Run 30 mathematics and development-world tests
         run: python -m unittest discover -s tests/research_math -v
       - name: Frozen development-world study, not a sealed holdout
-        run: python scripts/run_synthetic_development_reachability.py --output artifacts/synthetic-reachability-dev-v1.json
+        run: python -m scripts.run_synthetic_development_reachability --output artifacts/synthetic-reachability-dev-v1.json
       - name: Upload owned synthetic diagnostic only
         uses: actions/upload-artifact@v4
         with:
