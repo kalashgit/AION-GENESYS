@@ -1,0 +1,1 @@
+{"lookback_bars":3,"max_spread_bps":"10","max_stressed_cost_bps":"75","minimum_body":"0.01","minimum_volume":"5","parent_hash":"2958ff89482397211aaf1d6f45284919f6357f034eb9b9df548afb917747cfc4","rule_hash":"090c06205bb4823d1001d233b3e7f22543992756d1e8b798b118358b711dee31","schema":"GRD1ReplayRule/1","stale_after_seconds":120,"version":"wick-v2","wick_body_ratio":"2"}
