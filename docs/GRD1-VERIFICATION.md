@@ -15,8 +15,9 @@ python scripts/verify-extraction.py
 python -m genesis_knowledge.grd1 --out /tmp/grd1-new-export
 ```
 
-The export path must not already exist. Local tests: **84 passed, 0 failures,
-0 errors, 0 skips** (40 inherited + 44 new). Extraction: **168 unchanged files**,
+The export path must not already exist. After original archive intake, local tests:
+**97 passed, 0 failures, 0 errors, 0 skips** (40 inherited + 44 GRD-1 + 13 archive
+tests). Extraction: **168 unchanged files**,
 upstream `9606d722eeb9dedf042a7751b381896c4091c6dd`. The socket-disabled
 integration test runs the complete demo and all 20 replays offline.
 
@@ -71,13 +72,15 @@ arbitrary synthetic labels, not observed historical returns or simulated fills.
 
 ## Provenance and remaining gaps
 
-The 29-document Gemini archive was not available in this worktree; connected
-Drive search for GRD-1 returned no documents. **The actual 28 bundles / 39
-hypotheses and 50-book catalog were not imported or validated by this task.**
-The six `trader-casebook-20` entries in this fixture are explicitly synthetic
-quarantine regression sentinels, not copies of the six original claims. The
-unknown source remains unregistered. Original claims must be quarantined when
-their archive is supplied to a separately reviewed schema-mapping step.
+The original delivery at `4502e37e334fafc8404b5df8c55bebd27cb06971` used only
+synthetic data because the archive was then unavailable. The user subsequently
+supplied it. [Original archive intake](GRD1-ARCHIVE-INTAKE.md) records extraction of
+29 documents, 28 actual bundles, 39 actual claims and 50 bibliography entries.
+All 39 claims remain quarantined under the existing atomic-bundle rules because
+of timestamps and unregistered citations; none entered the knowledge ledger.
+The six `trader-casebook-20` entries in the synthetic demo remain explicitly
+synthetic sentinels, separate from the six actual claims now preserved in
+`genesis_knowledge/seeds/grd1-archive-001/`. The source remains unregistered.
 
 All prices/labels are owned artificial test values. Existing approved catalog IDs
 are design references only, not evidence that their documents contain these

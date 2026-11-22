@@ -34,3 +34,4 @@ jobs:
             grd1-integrity.log
             grd1-demo.log
             grd1-artifact/
+            genesis_knowledge/seeds/grd1-archive-001/
