@@ -24,7 +24,7 @@ HAS_TALIPP=importlib.util.find_spec("talipp") is not None
 def row(i, price=None, *, observed_delay=0, source_id="OWNED_SYNTHETIC"):
     p = D("100") if price is None else D(str(price))
     return ClosedMinute(
-        open_ms=BASE+i*MINUTE_MS, opening=str(p),
+        open_ms=BASE+i*MINUTE_MS, opening=str(p-D(".05")),
         high=str(p+D(".1")), low=str(p-D(".1")), close=str(p),
         volume="12.5", observed_ms=BASE+(i+1)*MINUTE_MS+observed_delay,
         source_id=source_id,
