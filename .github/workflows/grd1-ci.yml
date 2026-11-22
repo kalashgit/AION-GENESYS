@@ -1,0 +1,36 @@
+name: GRD-1 offline ingestion and evaluation
+on:
+  push:
+    branches: [feature/grd1-ingestion-evaluation]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: grd1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  grd1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Existing and new knowledge tests
+        run: python -m unittest discover -s genesis_knowledge/tests -v 2>&1 | tee grd1-tests.log
+      - name: Preserve 168 imported files
+        run: python scripts/verify-extraction.py | tee grd1-integrity.log
+      - name: Offline synthetic vertical slice and 20 deterministic replays
+        run: python -m genesis_knowledge.grd1 --out grd1-artifact | tee grd1-demo.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grd1-evidence-${{ github.sha }}
+          path: |
+            grd1-tests.log
+            grd1-integrity.log
+            grd1-demo.log
+            grd1-artifact/
