@@ -41,3 +41,18 @@ python3 -m unittest discover -s tests -v
 Optional ML tests skip without PyTorch/Transformers/PEFT; their skips must remain visible. The upstream operational intake integration test is preserved under `vendor/genesys/upstream-integration-tests/` because it invokes the complete TradeFlow application. Oracle's portable intake tests use actual baseline failure records captured from that exact upstream commit and do not train on evaluation cases.
 
 See [network security](docs/SECURITY-BOUNDARY.md), [snapshot identity](docs/SNAPSHOT-IDENTITY.md), [next bounded work units](docs/NEXT-WORK-UNITS.md), [integration/provenance](docs/GENESYS-INTEGRATION.md), [current inventory](docs/repo-inventory.md), [verification results](docs/verification.md) and [archive implementation notes](terminal/IMPLEMENTATION.md). Physical TV/iPhone checks, production/deployed commit mapping, market strategy correction, sealed market evaluation and actual Qwen inference remain pending.
+
+Run 3 strategy iteration compares three registered Genesis variants and two independent
+4h controls with the frozen wick/SMA/hold/cash rules. Personal non-production historical
+Binance Vision research only; no live orders, signals or training.
+
+```sh
+python -m genesis_knowledge.strategy_iterations \
+  --out .market-replay/pr11-run3-002 --accept-vision-terms
+```
+
+Existing PR9/10 captures are reused. Add `--fetch-challenges` only for the bounded initial
+May/June download (two official ZIP/checksum pairs). All raw data and outputs remain private.
+Load a monthly `GenesisEffectivenessFeed/1` JSON in the terminal's existing local file chooser.
+Founder return/trades/LE A/LE B and the separate provisional efficiency score are explained
+in [PR11 measured verification](docs/PR11-STRATEGY-ITERATION-VERIFICATION.md).
