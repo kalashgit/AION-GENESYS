@@ -12,6 +12,7 @@
 - Original $1,000 account, $100 new position max, long/flat, no leverage, next five-minute OPEN fill, six five-minute candle hold, complete exit before final candle.
 - Produce completed round trips, net portfolio return, per-trade expectancy, win rate, avg win/loss, PF when defined, cash-ledger reconciled trade profits, cost component, turnover and MDD. For just 72 hours, Sharpe/Sortino/Calmar are N/A rather than spurious annualizations.
 - Native/talipp same-rule paired decisions, PnL, drawdown MUST match exactly; otherwise do not classify numerical discrepancy as an alpha win.
+- Original-cash no-trade (0%) and 10%-capped passive BTC long at next eligible open are now independently evaluated on the exact same bars/costs, without changing either preregistered candidate's decisions. The report includes world-by-world and mean excess return versus capped passive.
 - Report all negative/zero outcomes and every experiment. No retrospective selection or use of sealed 15 confirmation worlds.
 
 **Engineering code:** research_math/backend_economic_comparison.py, tests/research_math/test_backend_economic_comparison.py, scripts/compare_synthetic_feature_economics.py, .github/workflows/genesis-backend-economic-compare.yml. Run all research regression tests and full 180-case economic replay under exact SHA, upload a reproducible JSON report.
