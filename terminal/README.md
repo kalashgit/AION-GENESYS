@@ -169,3 +169,46 @@ read-only quote/portfolio shadow, then owner-confirmed demo rehearsal, secure ph
 access and separately authorized real mode, subject to independent data/strategy
 rights and account permissions. No broker action or LAN access is added here.
 See [actual data, negative results and verification](../docs/PR9-BINANCE-VISION-RESEARCH.md).
+
+## PR10 Genesis Evaluation Lab
+
+From the repository root, reuse the frozen local October capture:
+
+```sh
+python -m genesis_knowledge.evaluation_lab diagnose \
+  --capture .market-replay/pr9-binance-oct2026 --out .market-replay/pr10-diagnostic-002 \
+  --accept-vision-terms
+```
+
+This explains the exposed October outcome using individual fills, exact modeled
+fee/half-spread/slippage reconciliation, a fixed-signal/fixed-quantity 0× diagnostic,
+1×/2×/5× recomputed cost scenarios, closed/open P&L, turnover, past-only regime bins,
+trade histogram, downscaled capital-exposure comparators and fixed-seed paired UTC-day
+block uncertainty. Zero cost is never presented as executable. October cannot become
+an untouched holdout again; neither resampling nor a positive return grants rights.
+
+The fixed July/August/September retrospective calendar is in the registered protocol:
+
+```sh
+python -m genesis_knowledge.evaluation_lab walk-forward \
+  --archives .market-replay/pr10-archives --out .market-replay/pr10-walk-002 \
+  --fetch-planned-months --accept-vision-terms
+```
+
+At most three new official monthly ZIP/checksum pairs are fetched; existing captures
+are verified/reused. Omit `--fetch-planned-months` for offline-only reruns. Each fold
+uses a fixed chronological 60/40 boundary, three-bar train purge, three-bar embargo,
+three-bar end guard, fresh strategy warmup and unchanged rules. These are blocked
+retrospective audit folds, not a newly untouched forward period. December is reserved
+and cannot be fetched by this protocol. No replacement dates or parameter search.
+
+Load the generated `feed.json` through the existing local replay button. The read-only
+**Genesis Evaluation Lab** shows exposed/research status, source/rights/time span,
+return vs cash and capital-matched controls, cost audit, histogram, regime diagnosis,
+uncertainty and promotion failure. It does not change the Coinbase chart/manual paper
+account. Full private `report.json` includes trades, outliers and full curves; per-run
+`events.jsonl` records hypotheses and read/proposal attempts. Output directories must
+be new; the registry is not a sealed custody service or an existing-run resume API.
+
+See [PR10 measured verification](../docs/PR10-EVALUATION-LAB-VERIFICATION.md), including
+negative multi-period findings, analytical limits and the remaining graduation scope.
