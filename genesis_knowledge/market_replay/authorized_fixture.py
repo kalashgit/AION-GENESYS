@@ -2,7 +2,7 @@
 import json
 from .observations import sha, canonical, utc
 
-START=1795305600
+START=1795219200
 IDENTITY={'provider':'SYNTHETIC_LAB','venue':'SYNTHETIC_SPOT','symbol':'BTC-USD',
           'base':'BTC','quote':'USD','instrument_type':'SPOT','price_basis':'TRADE_LAST',
           'interval_seconds':300,'volume_basis':'BTC_BASE_UNITS'}

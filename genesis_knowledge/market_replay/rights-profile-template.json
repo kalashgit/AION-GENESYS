@@ -1,0 +1,56 @@
+{
+  "schema": "SourceRightsProfile/1",
+  "profile_id": "owner-licensed-spot-pending-review",
+  "identity": {
+    "provider": "CANDLEFEED",
+    "venue": "BINANCE_SPOT",
+    "symbol": "BTC-USDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "instrument_type": "SPOT",
+    "price_basis": "TRADE_LAST",
+    "interval_seconds": 300,
+    "volume_basis": "BTC_BASE_UNITS"
+  },
+  "origin_uri": "https://candlefeed.ai/api/v1/candles?exchange=binance_spot&symbol=BTCUSDT&interval=5m",
+  "account_scope": "UNVERIFIED: owner must identify account/plan and entitlement without credentials",
+  "checked_utc": "2026-11-22T00:00:00Z",
+  "valid_until_utc": "2026-11-22T00:00:00Z",
+  "personal_backtesting": false,
+  "internal_ai_evaluation": false,
+  "ml_training": false,
+  "raw_redistribution": false,
+  "restriction": "BLOCKED_DATA_RIGHTS: template only; no independent catalog approval",
+  "evidence": [
+    {
+      "kind": "provider_terms",
+      "url": "https://candlefeed.ai/terms/",
+      "version": "UNVERIFIED",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "upstream_terms",
+      "url": "https://example.invalid/replace-with-official-reviewed-evidence",
+      "version": "UNVERIFIED",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "account_scope",
+      "url": "https://example.invalid/replace-with-official-reviewed-evidence",
+      "version": "UNVERIFIED",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "backtest_permission",
+      "url": "https://example.invalid/replace-with-official-reviewed-evidence",
+      "version": "UNVERIFIED",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "internal_ai_evaluation",
+      "url": "https://example.invalid/replace-with-official-reviewed-evidence",
+      "version": "UNVERIFIED",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

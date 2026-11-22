@@ -1,9 +1,11 @@
+import { validateAuthorizedFeed, renderAuthorizedFeed } from './authorized-feed.js';
 import { emptyPaper, loadPaper, paperFill, paperSummary } from './paper-ledger.js';
 export const MAX_FEED_BYTES=512*1024;
 const identity={provider:'COINBASE_EXCHANGE',venue:'COINBASE_EXCHANGE',product:'BTC-USD',price_basis:'SPOT_TRADE_OHLC',quote_currency:'USD',volume_basis:'BTC_BASE_UNITS',broker:null,executable_quote:false,spread_supplied:false};
 export function validatePaperFeed(raw){
  if(typeof raw!=='string'||new TextEncoder().encode(raw).length>MAX_FEED_BYTES)throw new Error('Snapshot too large');
  const f=JSON.parse(raw);
+ if(f?.schema==='GenesisPaperFeed/2')return validateAuthorizedFeed(f);
  const fields='schema,mode,broker_enabled,data_class,source,receipt_utc,source_cutoff_utc,feed_status,timeframe_seconds,raw_sha256,quality,protocol,strategy_state,strategies,paper,equity_curve,sensitivity,determinism'.split(',');
  if(!f||typeof f!=='object'||Object.keys(f).length!==fields.length||fields.some(k=>!Object.hasOwn(f,k)))throw new Error('Invalid snapshot schema fields');
  if(f.schema!=='GenesisPaperFeed/1'||f.mode!=='REPLAY'||f.broker_enabled!==false||!['HISTORICAL_RECONSTRUCTION','SYNTHETIC_FIXTURE'].includes(f.data_class)||
@@ -57,6 +59,7 @@ export function attachPaperPanel(getContext){
  $('paperFile').addEventListener('change',async event=>{
   try{
    const file=event.target.files?.[0];if(!file||file.size>MAX_FEED_BYTES)throw new Error('Snapshot too large');const f=validatePaperFeed(await file.text());
+   if(f.schema==='GenesisPaperFeed/2'){renderAuthorizedFeed(f,$('paperSnapshot'),$('paperComparison'));return;}
    $('paperSnapshot').textContent=`${f.data_class} · HISTORICAL / STALE · ${f.timeframe_seconds}s · receipt ${f.receipt_utc} · cutoff ${f.source_cutoff_utc} · ${f.quality.missing_intervals} missing intervals · ${f.protocol.development_bars} development / ${f.protocol.evaluation_bars} evaluation bars. Not sealed.`;
    $('paperComparison').replaceChildren();
    for(const name of ['genesis_wick','buy_hold','cash','sma_10_30']){const r=f.strategies[name],row=document.createElement('p');row.textContent=`${name}: ${r.net_return_pct===null?r.status:Number(r.net_return_pct).toFixed(4)+'% net hypothetical · '+r.entries+' entries'} · ${r.last_reason||r.reason||r.status}`;$('paperComparison').append(row);}

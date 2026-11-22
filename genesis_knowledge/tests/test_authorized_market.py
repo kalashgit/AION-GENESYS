@@ -14,7 +14,7 @@ NOW=START+90000
 
 def doc():return json.loads(data_bytes())
 def parsed(value=None):
-    return parse_import(canonical(value) if value is not None else data_bytes(),PROFILE,received=NOW)
+    return parse_import(canonical(value) if value is not None else data_bytes(),PROFILE,received=NOW,synthetic=True)
 
 class RightsTests(unittest.TestCase):
     def test_registered_fixture_is_not_real_authorization(self):
@@ -112,3 +112,64 @@ class ReplayTests(unittest.TestCase):
             self.assertFalse(out['broker_enabled']);self.assertEqual(out['feed_status'],'HISTORICAL / STALE')
         tracked=subprocess.check_output(['git','ls-files','.market-replay'],text=True)
         self.assertEqual(tracked,'')
+
+class AdditionalGates(unittest.TestCase):
+    def test_row_attempt_to_self_grant_rights_fails_schema(self):
+        d=doc();d['bars'][0]['internal_ai_evaluation']=True
+        obs=parsed(d)
+        self.assertEqual(len(obs.bars),89);self.assertTrue(obs.quality['quarantine'])
+
+    def test_receipt_not_taken_from_input(self):
+        d=doc();d['first_observed_utc']='2000-01-01T00:00:00Z'
+        with self.assertRaises(Error):parsed(d)
+        d=doc();d['bars'][-1]['completed']=False
+        obs=parsed(d);self.assertEqual(obs.received,NOW)
+
+    def test_gap_rejection_and_unknown_volume_abstention(self):
+        d=doc();del d['bars'][55]
+        for row in d['bars']:row['volume']=None
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'prepared';prepare(canonical(d),PROFILE,p,received=NOW,synthetic=True,spread='10')
+            out=evaluate_prepared(p,synthetic=True,as_of=NOW,compact=False)
+            self.assertIn('GAP_NO_CAUSAL_FILL',str(out['strategies']['buy_hold']['journal']))
+            self.assertEqual(out['strategies']['genesis_wick']['entries'],0)
+            self.assertEqual(out['quality']['missing_intervals'],1)
+
+    def test_future_prices_cannot_change_earlier_decision_fill(self):
+        original=doc();changed=doc();changed['bars'][-1].update(open='5000',close='5100',low='4900',high='5200')
+        with tempfile.TemporaryDirectory() as tmp:
+            outputs=[]
+            for name,d in [('a',original),('b',changed)]:
+                p=Path(tmp)/name;prepare(canonical(d),PROFILE,p,received=NOW,synthetic=True,spread='10')
+                outputs.append(evaluate_prepared(p,synthetic=True,as_of=NOW,compact=False))
+            for strategy in ('buy_hold','sma_10_30','genesis_wick'):
+                a=outputs[0]['strategies'][strategy]['journal'];b=outputs[1]['strategies'][strategy]['journal']
+                self.assertEqual(a[:1],b[:1])
+
+    def test_raw_tamper_and_expired_profile_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'prepared';prepare(data_bytes(),PROFILE,p,received=NOW,synthetic=True,spread='10')
+            f=p/'input.json';f.chmod(0o600);v=doc();v['bars'][0]['close']='103';f.write_bytes(canonical(v))
+            with self.assertRaises(Error):evaluate_prepared(p,synthetic=True,as_of=NOW)
+        from datetime import datetime,timezone
+        with self.assertRaises(Error):verify_profile(PROFILE,as_of=int(datetime(2100,1,1,tzinfo=timezone.utc).timestamp()),synthetic=True)
+
+    def test_cli_rights_gate_precedes_any_market_file_read(self):
+        import contextlib,io
+        from unittest.mock import patch
+        from genesis_knowledge.market_replay.authorized import main
+        args=['authorized','prepare','--profile','.market-replay/profile.json',
+              '--input','.market-replay/market.json','--out','.market-replay/must-not-exist']
+        unapproved=copy.deepcopy(PROFILE);unapproved['profile_id']='not-independently-reviewed'
+        with patch('sys.argv',args),patch('genesis_knowledge.market_replay.authorized.read_local',return_value=canonical(unapproved)) as read:
+            with contextlib.redirect_stderr(io.StringIO()):self.assertEqual(main(),2)
+            self.assertEqual(read.call_count,1)  # Profile read only; no market data touched.
+
+    def test_shared_arithmetic_preserves_coinbase_denial(self):
+        from genesis_knowledge.market_replay.portfolio import _simulate,Costs,Config
+        from genesis_knowledge.market_replay.observations import SOURCE
+        from genesis_knowledge.tests.test_market_replay import sample
+        result=_simulate(sample(),'genesis_wick',Costs(),Config(),stress=1,
+                         base={'net_return_pct':None},source=SOURCE)
+        self.assertEqual(result['status'],'BLOCKED_PROVIDER_AI_TERMS')
+        self.assertIsNone(result['net_return_pct'])

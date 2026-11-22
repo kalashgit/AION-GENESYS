@@ -64,7 +64,7 @@ def signal(history, strategy, holding, held_bars, seconds):
     window=history[-n-1:];last=window[-1]
     if any(b.time-a.time!=seconds for a,b in zip(window,window[1:])):
         return 'HOLD','GAPPED_WICK_WINDOW'
-    if any(b.volume<Decimal(RULE['minimum_volume']) for b in window): return 'HOLD','LOW_VOLUME'
+    if any(b.volume is None or b.volume<Decimal(RULE['minimum_volume']) for b in window): return 'HOLD','LOW_VOLUME'
     level=min(b.low for b in window[:-1]);wick=min(last.open,last.close)-last.low
     body=max(abs(last.close-last.open),Decimal(RULE['minimum_body']))
     matched=last.low<level<last.close and wick>=body*Decimal(RULE['wick_body_ratio'])
@@ -89,6 +89,15 @@ def _replay(obs,strategy,costs,config,*,stress):
     # Provider terms forbid AI evaluation as well as training. No source approval knob.
     if strategy in ('genesis_wick','sma_10_30') and obs.data_class!='SYNTHETIC_FIXTURE':
         return {**base,'status':'BLOCKED_PROVIDER_AI_TERMS','reason':'NO_SOURCE_LEDGER_ELEVATION_OR_AI_EVALUATION'}
+    return _simulate(obs,strategy,costs,config,stress=stress,base=base,source=SOURCE)
+
+def _simulate(obs,strategy,costs,config,*,stress,base,source):
+    """Private shared arithmetic; callers must validate identity and rights first."""
+    # Preserve the provider denial even if a future trusted caller misroutes here.
+    if (obs.data_class!='SYNTHETIC_FIXTURE' and strategy in ('genesis_wick','sma_10_30') and
+        any('COINBASE' in str(source.get(k,'')) for k in ('provider','venue'))):
+        return {**base,'status':'BLOCKED_PROVIDER_AI_TERMS','reason':'COINBASE_AI_EVALUATION_DENIED'}
+    initial=dec(config.initial_cash,positive=True);fraction=dec(config.entry_fraction,positive=True)
     if len(obs.bars)<2: return {**base,'status':'INSUFFICIENT_MARKET_DATA'}
     try:
         fee=dec(costs.fee_bps)*stress/10000
@@ -106,7 +115,7 @@ def _replay(obs,strategy,costs,config,*,stress):
         if pending:
             action,reason,decision_bar=pending
             decision=decision_bar.time+obs.seconds
-            event={'event':action,'reason':reason,'rule_hash':base['rule_hash'],'source':SOURCE,
+            event={'event':action,'reason':reason,'rule_hash':base['rule_hash'],'source':source,
                    'signal_bar_id':decision_bar.bar_id,'fill_bar_id':bar.bar_id,
                    'observation_utc':utc(obs.first_observed),'decision_utc':utc(decision),
                    'execution_utc':utc(bar.time),'reference_price':fmt(bar.open),

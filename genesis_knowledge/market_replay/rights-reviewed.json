@@ -17,7 +17,8 @@
       "status": "VERIFIED_SYNTHETIC_ONLY",
       "reviewer": "repository-contract-fixture-review",
       "verified_utc": "2026-11-22T00:01:00Z",
-      "scope": "SYNTHETIC_CONTRACT_ONLY_NOT_PROVIDER_PERMISSION"
+      "scope": "SYNTHETIC_CONTRACT_ONLY_NOT_PROVIDER_PERMISSION",
+      "valid_until_utc": "2099-01-01T00:00:00Z"
     }
   },
   "provider_reviews": [
@@ -34,7 +35,8 @@
         "NO_ACCOUNT_SCOPE_EVIDENCE",
         "NO_UPSTREAM_RIGHTS_VERIFICATION",
         "NO_LICENSED_SPOT_FILE"
-      ]
+      ],
+      "reviewer": "Codex official-text review; account/upstream rights NOT verified"
     },
     {
       "provider": "COINAPI",
@@ -50,7 +52,8 @@
         "NO_ACCOUNT_SCOPE_EVIDENCE",
         "NO_UPSTREAM_RIGHTS_VERIFICATION",
         "NO_LICENSED_SPOT_FILE"
-      ]
+      ],
+      "reviewer": "Codex official-text review; account/upstream rights NOT verified"
     }
   ],
   "permanent_denials": [
