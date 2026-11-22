@@ -66,3 +66,50 @@ The inherited eToro relay and `/api` proxy are disabled as PR #1 remediation. `n
 Genesis is offline; no model keys or AI calls are present. Phone–TV pairing, synchronized annotations, independent continuous history ingestion and indicators remain later milestones. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the audit, architecture decisions, test record, Android TV checklist and next steps.
 
 This increment provisions no paid infrastructure. Review and test on real devices before staging a separate preview. Publishing to the existing public URL requires owner approval.
+
+## PR7 personal paper practice (local only)
+
+From the repository root, start `cd terminal && npm ci && npm run dev` and open
+`http://127.0.0.1:5173`. The existing chart now includes **Genesis Paper & Portfolio**.
+No local research server is needed for paper practice. `npm run genesys` separately
+retains the existing evidence-review button; it performs no model inference.
+
+Select BTC-USD and wait for a fresh Coinbase match. **Paper Buy** schedules at most
+100 USD from the initial **1000 USD PAPER** account; **Paper Close** closes the one
+position. Both wait for the first fresh observed trade in the next UTC minute,
+within 15 seconds of its start, or skip. This is a browser-observed approximation,
+not proof of the exchange bar open. Fees 10 bps, slippage 5 bps and full spread
+10 bps are assumptions. There is no leverage, borrowing or broker connection.
+
+Fills persist in a versioned localStorage journal; balances are recomputed and
+validated on reload. Pending intents cancel on reload. Reset requires confirmation.
+Export the journal before clearing browser data. A stale/open position has unknown
+current equity; drawdown is sampled at fills/current price, not every exchange tick.
+The simulated journal is local editable research, not a signed broker record.
+
+For a bounded historical capture and frozen local replay (run from repository root):
+
+```sh
+python -m genesis_knowledge.market_replay capture --out .market-replay/capture-001
+python -m genesis_knowledge.market_replay replay \
+  --capture .market-replay/capture-001 --out .market-replay/replay-001 \
+  --assumed-spread-bps 10
+```
+
+Every output directory must be new. Select **Load local replay JSON** in the panel
+and choose `.market-replay/replay-001/feed.json`. It remains **HISTORICAL / STALE**;
+import never changes the live chart or manual account. Files are read by the local
+browser File API, not uploaded to any server. Do not place them in `terminal/public`
+or commit/distribute them. Actual provider data and derived performance stay ignored.
+
+Coinbase's August 7, 2026 terms restrict AI evaluation/training and redistribution.
+Genesis and trend strategy scoring therefore show `BLOCKED_PROVIDER_AI_TERMS` on
+Coinbase captures; the complete strategy interface is exercised with synthetic tests.
+Buy/hold and cash are personal arithmetic comparators with the same entry cap;
+this is not a fully invested buy/hold benchmark. No model improvement is claimed.
+Missing `--assumed-spread-bps` means no numerical net-return claim.
+
+Phone/TV viewport tests exercise the local browser layout, including D-pad focus.
+Physical iPhone/Android TV access and LAN pairing are pending. Servers still bind
+to localhost and reject remote peers; no tunnel, public deployment or LAN URL exists.
+See [PR7 verification](../docs/PR7-REAL-DATA-PAPER-TERMINAL-VERIFICATION.md).

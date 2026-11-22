@@ -134,7 +134,7 @@ class PortfolioTests(unittest.TestCase):
         out=replay(sample(),'cash',Costs(),Config())
         self.assertEqual(out['net_return_pct'],'0');self.assertEqual(out['entries'],0)
         self.assertEqual(out['equity'],'1000')
-        self.assertEqual(replay(sample(0),'cash',Costs(),Config())['status'],'INSUFFICIENT_MARKET_DATA')
+        self.assertEqual(replay(sample(1,[]),'cash',Costs(),Config())['status'],'INSUFFICIENT_MARKET_DATA')
 
     def test_rules_rights_and_twenty_replays(self):
         obs=sample();out=compare(obs)
@@ -158,3 +158,31 @@ class PortfolioTests(unittest.TestCase):
         for config in (Config(initial_cash='-1'),Config(entry_fraction='1.1')):
             with self.assertRaises(Error):replay(sample(),'buy_hold',Costs(),config)
         with self.assertRaises(Error):replay(sample(),'unknown',Costs(),Config())
+
+class CausalityStressTests(unittest.TestCase):
+    def test_wick_exit_conserves_cash_and_future_cannot_change_earlier_fill(self):
+        data=rows(12);data[3]=[START+900,89,111,100,104,7]
+        obs=replace(sample(12,data),data_class='SYNTHETIC_FIXTURE')
+        first=replay(obs,'genesis_wick',Costs(),Config())
+        self.assertEqual(first['entries'],1);self.assertEqual(first['exits'],1)
+        self.assertEqual(first['units'],'0')
+        self.assertAlmostEqual(float(Decimal(first['cash'])-1000),float(first['realized_pnl']),places=8)
+        changed=[list(row) for row in data];changed[-1]=[START+11*300,1,20000,10000,15000,7]
+        future=replace(sample(12,changed),data_class='SYNTHETIC_FIXTURE')
+        second=replay(future,'genesis_wick',Costs(),Config())
+        self.assertEqual(first['journal'][:2],second['journal'][:2])
+
+    def test_rate_limit_long_retry_after_does_not_retry_early(self):
+        calls=[];waits=[]
+        def limit(*args,**kwargs):
+            calls.append(1);raise HTTPError('url',429,'rate',{'Retry-After':'120'},io.BytesIO(b'limited'))
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(Error):collect(Path(tmp)/'capture',start=START,end=START+600,
+                opener=limit,clock=lambda:RECEIPT,sleep=waits.append)
+        self.assertEqual(len(calls),1);self.assertEqual(waits,[])
+
+    def test_no_request_when_300_limit_exceeded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(Error):collect(Path(tmp)/'capture',start=START,end=START+301*300,
+                opener=lambda *args,**kwargs:self.fail('network must not run'))
+            self.assertFalse((Path(tmp)/'capture').exists())
