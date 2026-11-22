@@ -246,7 +246,8 @@ def evaluate_files(*,predictions_path,lock_path,labels_path,protocol,sources,par
         if label.future_bar is not None:
             bar=label.future_bar
             if (market_identity(bar)!=sample.market_identity or bar.bar_close_utc!=outcome.window_end_utc or not bar.completed or
-                max(timestamp(bar.first_observed_utc),timestamp(bar.ingested_utc))>max(timestamp(outcome.observed_utc),timestamp(outcome.ingested_utc))):
+                timestamp(bar.first_observed_utc)>timestamp(outcome.observed_utc) or
+                timestamp(bar.ingested_utc)>timestamp(outcome.ingested_utc)):
                 raise GRD1Error("FUTURE_ENDPOINT_IDENTITY_OR_AVAILABILITY_MISMATCH")
             with localcontext() as ctx:
                 ctx.prec=80
