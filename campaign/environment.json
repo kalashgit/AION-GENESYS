@@ -1,0 +1,49 @@
+{
+  "schema": "EnvironmentLock/1",
+  "runtime_versions": {
+    "python": "3.12.14",
+    "node": "24.22.3"
+  },
+  "platform": {
+    "supported": "Linux x86_64",
+    "ci": "ubuntu-24.04",
+    "observations": "Record actual OS/CPU on each run; hardware is not a portable dependency hash."
+  },
+  "accelerator_or_null": null,
+  "optional_model_status": "BLOCKED_NO_PROVISIONED_RUNTIME_CHECKPOINT",
+  "dependency_groups": {
+    "core": {
+      "lock": "requirements/core.lock",
+      "packages": [],
+      "status": "STDLIB_ONLY"
+    },
+    "model": {
+      "lock": "requirements/model.lock",
+      "packages": [],
+      "status": "NOT_PROVISIONED"
+    },
+    "orchestration": {
+      "lock": "requirements/orchestration.lock",
+      "packages": [],
+      "status": "STDLIB_ONLY"
+    },
+    "training": {
+      "lock": "requirements/training.lock",
+      "packages": [],
+      "status": "NOT_PROVISIONED"
+    }
+  },
+  "package_hashes": {
+    "requirements-research.lock": "e0eb0fa7caea38c3223fe86e6b4bd17665197266839579b2ca291670e08a798b",
+    "requirements/training.lock": "4e6c5522d617b0632b3743498290bea1bd8f742c55fa461a683c76f2c6e3325a",
+    "requirements/model.lock": "c10d61bd96e4b06564790894c5a2b14582920f8c27b6e3594af01a48f9abd031",
+    "requirements/core.lock": "e1f9f5023a1ba0421663178512415742dde911ff9a5653781b4ee52d737b566a",
+    "requirements/orchestration.lock": "cc70d038063085a2cf9b923d6e92e531526a56090c5a0d5f9985eae5b728fba2",
+    "terminal/package-lock.json": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca",
+    "terminal/package.json": "6808f318f3a22eb8917731b982f04e412cf8072d9c2748f6c604fea1b91dbe41",
+    ".python-version": "f50159fad3f4319868eb38717b91d55843c41e9803014c8de05e116a6d0bcfdc",
+    ".node-version": "584f19ccde29925286e32f566a2aa06c89efb4e2eb2bb2fc9ea5d56e2d190ac4",
+    "contracts/vectors.json": "0b092ae97ca9aa85a2454a444de485c6995e04c3c1ea6d79b64aaaf1a9b63fde"
+  },
+  "install_policy": "Only existing npm integrity lock/cache; no imported skill setup/upgrade, model download or optional ML install."
+}

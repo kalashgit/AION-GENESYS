@@ -1,0 +1,2 @@
+# Reviewed core profile; no implicit model/training installers.
+-r requirements/core.lock
