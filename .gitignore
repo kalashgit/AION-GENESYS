@@ -10,5 +10,7 @@
 .env.*
 !.env.example
 verification/
+# Generated exact-pinned public fixture checkout for CI, never application source.
+.i01-public-lab/
 # Personal Coinbase observations and derived replay outputs: never publish.
 .market-replay/

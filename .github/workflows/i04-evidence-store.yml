@@ -1,0 +1,56 @@
+name: I04 durable private evidence software
+on:
+  pull_request:
+    paths: ['research_store/**', 'tests/store/**', 'requirements/**', 'scripts/**', 'contracts/**', 'campaign/**', '.github/workflows/i04-evidence-store.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: i04-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  store:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: python scripts/check_environment.py
+      - name: Two explicit isolated installs of reviewed optional Ed25519 provider
+        run: |
+          for n in 1 2; do
+            python -m venv "/tmp/i04-custody-$n"
+            "/tmp/i04-custody-$n/bin/python" -m pip install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r requirements/custody.lock
+            "/tmp/i04-custody-$n/bin/python" -c 'import importlib.metadata as m,json; print(json.dumps(sorted((d.metadata["Name"],d.version) for d in m.distributions())))' > "/tmp/i04-manifest-$n.json"
+          done
+          cmp /tmp/i04-manifest-1.json /tmp/i04-manifest-2.json
+      - uses: actions/checkout@v4
+        with:
+          repository: kalashgit/AION-ORACLE-LAB
+          ref: 6aca909f06b21f846957a0a30d454208492c1974
+          path: .i01-public-lab
+          persist-credentials: false
+      - name: Original pinned synthetic Lab report, never modify its journal
+        run: (cd .i01-public-lab && python -m campaign.run --output /tmp/i04-lab-report.json)
+      - name: Offline store adversaries, actual crash/restarts, recovery and commit SLO
+        env:
+          PYTHONPATH: scripts/offline
+        run: /tmp/i04-custody-1/bin/python scripts/verify_evidence_store.py --out verification/store --legacy /tmp/i04-lab-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i04-owned-store-evidence-no-db-no-keys
+          path: |
+            verification/store/receipt.json
+            verification/store/tests.log
+            /tmp/i04-manifest-*.json
+          retention-days: 14
