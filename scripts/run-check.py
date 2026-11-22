@@ -27,8 +27,9 @@ group, cwd, command, expected = checks[name]
 out = root / "verification" / group
 out.mkdir(parents=True, exist_ok=True)
 sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-if os.environ.get("GITHUB_SHA") and sha != os.environ["GITHUB_SHA"]:
-    raise SystemExit("Checkout does not match exact workflow SHA")
+expected_sha = os.environ.get("I01_CHECKOUT_SHA") or os.environ.get("GITHUB_SHA")
+if expected_sha and sha != expected_sha:
+    raise SystemExit(f"Checkout does not match exact workflow SHA: observed {sha}, expected {expected_sha}")
 lock = root / "terminal/package-lock.json"
 lock_hash = hashlib.sha256(lock.read_bytes()).hexdigest()
 started = time.monotonic()
