@@ -216,6 +216,22 @@ def compare_world(regime,seed,factors=(1,2,5)):
         [(b.open_ms,b.opening,b.high,b.low,b.close) for b in minute_bars],
         separators=(",",":")).encode()).hexdigest()
     cases=[]
+    # Baselines are computed independently from exactly the same 864 bars.
+    # Capped passive enters at next 5m OPEN and exits at last available 5m
+    # OPEN. It cannot use unseen future prices to select a better exit.
+    baseline_bars,_ = make_inputs(minute_bars,"stdlib")
+    baselines={}
+    for factor in factors:
+        baselines[str(factor)]={
+            "cash":evaluate_world(baseline_bars,[],PROTOCOL,factor=factor),
+            "capped_passive":evaluate_world(
+                baseline_bars,[Intent(entry_decision_bar=0,
+                                      exit_decision_bar=PROTOCOL.scored_bars-2,
+                                      notional=ENTRY_NOTIONAL)],
+                PROTOCOL,factor=factor),
+        }
+        if D(baselines[str(factor)]["cash"]["net_return_pct"])!=0:
+            raise GateError("REJECTED_NONZERO_CASH_BASELINE")
     for backend in BACKENDS:
         for strat in STRATEGIES:
             for factor in factors:
@@ -234,6 +250,7 @@ def compare_world(regime,seed,factors=(1,2,5)):
                     raise GateError("REJECTED_BACKEND_ECONOMIC_DIVERGENCE")
     return {"world_id":f"{regime}-{seed}","regime":regime,"seed":seed,
             "price_sha256":price_digest,"cases":cases,
+            "baselines":baselines,
             "broker_calls":0,"holdout_used":False}
 
 
@@ -249,8 +266,17 @@ def run_development_campaign(*,include_stress=True):
                    if c["backend"]=="stdlib" and c["strategy"]==strategy
                    and c["cost_multiplier"]==factor]
             returns=[D(c["score"]["net_return_pct"]) for c in cases]
+            passive=[D(w["baselines"][str(factor)]["capped_passive"]["net_return_pct"])
+                     for w in results]
+            cash=[D(w["baselines"][str(factor)]["cash"]["net_return_pct"])
+                  for w in results]
             summary[f"{strategy}/cost_x{factor}"]={
                 "worlds":len(cases),
+                "capped_passive_mean_return_pct":str(sum(passive,D(0))/len(passive)),
+                "cash_mean_return_pct":str(sum(cash,D(0))/len(cash)),
+                "mean_excess_vs_capped_passive_pct_points":str(
+                    sum((r-b for r,b in zip(returns,passive)),D(0))/len(returns)),
+                "worlds_beating_capped_passive":sum(r>b for r,b in zip(returns,passive)),
                 "mean_net_return_pct":str(sum(returns,D(0))/len(returns)),
                 "worst_net_return_pct":str(min(returns)),
                 "best_net_return_pct":str(max(returns)),
