@@ -23,3 +23,12 @@ jobs:
           node-version: '24'
       - run: node --test terminal/tests/lab-campaign-feed.test.js
       - run: node --check terminal/paper-panel.js
+      - name: Generate synthetic artifact from pinned public lab
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --output /tmp/aion-lab-source.tar.gz https://codeload.github.com/kalashgit/AION-ORACLE-LAB/tar.gz/42588ff6bc4e06306ef4fda29e97451254f44987
+          mkdir -p /tmp/aion-pinned-lab
+          tar -xzf /tmp/aion-lab-source.tar.gz --strip-components=1 -C /tmp/aion-pinned-lab
+          (cd /tmp/aion-pinned-lab && python3 -m campaign.run --output /tmp/oracle-pinned-synthetic.json)
+      - name: Verify genuine pinned Python report in existing JavaScript terminal adapter
+        run: node terminal/scripts/check-lab-report.mjs /tmp/oracle-pinned-synthetic.json
+
