@@ -1,0 +1,33 @@
+{
+  "schema": "EngineeringSkillUse/1",
+  "task": "I04",
+  "evidence": "PRIMARY_CODEX_SESSION_SELF_REPORTED; actual tool reads and applied implementation/tests, not independent attestation",
+  "skills": [
+    {
+      "skill": "ml4t-agent-state-memory",
+      "path": ".agents/skills/ml4t-agent-state-memory/SKILL.md",
+      "sha256": "60bfe217a86a136c0229b284a64d3aa1cfa3106922835a831ed156f7ec705fce",
+      "applied_decision": "Durable CAS checkpoints, restart replay, immutable event history; replaced example overwrite with version CAS and one event/outbox transaction."
+    },
+    {
+      "skill": "ml4t-registry-system",
+      "path": ".agents/skills/ml4t-registry-system/SKILL.md",
+      "sha256": "c0f669d047fe79085a0a46693f9d286ae595ea97de992938fa7844ff182bacd7",
+      "applied_decision": "Immutable typed hypothesis/spec/receipt/memory projections with lineage foreign keys; no INSERT OR REPLACE and no implied registration authority."
+    },
+    {
+      "skill": "harness-engineering",
+      "path": ".agents/skills/harness-engineering/SKILL.md",
+      "sha256": "536ae3b482b68d818a97e511405c220d3cf3fb87f34bc4d30722dc996f4b064f",
+      "applied_decision": "Preserved preimplementation failures, actual SIGKILL/redelivery trials and exact-head CI; separate software evidence from external custody approval."
+    },
+    {
+      "skill": "ml4t-agent-tool-contracts",
+      "path": ".agents/skills/ml4t-agent-tool-contracts/SKILL.md",
+      "sha256": "31952cae1e6e0acdcc722ce144b91296622e23fa2a0a8f14a172643ce3fa5c53",
+      "applied_decision": "Strict identifiers/hashes/tenant/purpose boundaries; signature keys are operator-pinned, never supplied by model or payload. I05 remains separate."
+    }
+  ],
+  "setup_scripts_executed": false,
+  "overrides": "Root/user/campaign supersede imported overwrite/install recommendations. No imported setup/upgrade scripts executed."
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "TaskAcceptance/1",
+  "task": "I03",
+  "classification": "TECHNICAL_GATE_VERIFIED",
+  "source_sha": "348ec8c96a873ef94bf048502bba5a43be4edbac",
+  "pr": 71,
+  "runs": [45073317284, 45073317180, 45073317134, 45073317210],
+  "shared_envelope_vector_count": 19,
+  "shared_envelope_vectors_sha256": "85e44b31683fd67e62f0debaa2a5ddef45dc431a2c16eb2c70436e2af29a31d7",
+  "near_limit_valid_bytes": 260731,
+  "ci_validation_p95_ms": 10.435092,
+  "independent_review": "NOT_APPROVED",
+  "merge_authorized": false
+}

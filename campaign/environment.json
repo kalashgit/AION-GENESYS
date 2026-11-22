@@ -31,6 +31,27 @@
       "lock": "requirements/training.lock",
       "packages": [],
       "status": "NOT_PROVISIONED"
+    },
+    "custody": {
+      "lock": "requirements/custody.lock",
+      "packages": [
+        {
+          "name": "cffi",
+          "version": "2.1.1",
+          "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf"
+        },
+        {
+          "name": "cryptography",
+          "version": "50.0.0",
+          "sha256": "82148ec5bddac30b51a5b3c1945075f896fa022cb93f8e4a01e9f6ee95292c5f"
+        },
+        {
+          "name": "pycparser",
+          "version": "3.0",
+          "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+        }
+      ],
+      "status": "OPTIONAL_REVIEWED_ED25519_VERIFICATION"
     }
   },
   "package_hashes": {
@@ -43,9 +64,11 @@
     "terminal/package.json": "6808f318f3a22eb8917731b982f04e412cf8072d9c2748f6c604fea1b91dbe41",
     ".python-version": "f50159fad3f4319868eb38717b91d55843c41e9803014c8de05e116a6d0bcfdc",
     ".node-version": "584f19ccde29925286e32f566a2aa06c89efb4e2eb2bb2fc9ea5d56e2d190ac4",
-    "contracts/vectors.json": "0b092ae97ca9aa85a2454a444de485c6995e04c3c1ea6d79b64aaaf1a9b63fde"
+    "contracts/vectors.json": "0b092ae97ca9aa85a2454a444de485c6995e04c3c1ea6d79b64aaaf1a9b63fde",
+    "requirements/custody.lock": "9f6fcf08178b038f512e16f5b52d73516ae9a6795483694ed3f223d55f7e7514",
+    "campaign/custody-dependencies.json": "c79c89063343a138a85d9ffdbcc22bbc3c90d96dc3a0e079503c2277e046999a"
   },
-  "install_policy": "Only existing npm integrity lock/cache; no imported skill setup/upgrade, model download or optional ML install.",
+  "install_policy": "Core remains stdlib-only. Optional custody lock is explicitly installed for I04 Ed25519 tests only, with require-hashes and only-binary; no imported installers/upgrades, model downloads or optional ML install.",
   "required_git_ancestors": [
     "b7e0ec5c0117e8a89567df0116f7bfe6d7bc4aa1",
     "648c3c8d01d627a2a8606ac89de38b1c32e5a7d1"

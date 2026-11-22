@@ -1,0 +1,15 @@
+test_recovery_rejects_empty_source_without_initializing_it (test_store.StoreTests.test_recovery_rejects_empty_source_without_initializing_it) ... FAIL
+
+======================================================================
+FAIL: test_recovery_rejects_empty_source_without_initializing_it (test_store.StoreTests.test_recovery_rejects_empty_source_without_initializing_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/AION-GENESYS-intelligence/tests/store/test_store.py", line 114, in test_recovery_rejects_empty_source_without_initializing_it
+    with self.assertRaises(StoreError):snapshot(empty,Path(self.tmp.name)/'wrong-restore')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: StoreError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.030s
+
+FAILED (failures=1)

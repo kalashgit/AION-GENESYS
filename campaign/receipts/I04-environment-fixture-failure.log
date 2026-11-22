@@ -1,0 +1,23 @@
+test_decimal_strings_no_float_conversion (test_environment.EnvironmentTests.test_decimal_strings_no_float_conversion) ... ok
+test_nonfinite_and_surrogate (test_environment.EnvironmentTests.test_nonfinite_and_surrogate) ... ok
+test_poisoned_dependency_denied_before_effect (test_environment.EnvironmentTests.test_poisoned_dependency_denied_before_effect) ... ERROR
+test_runtime_and_lock (test_environment.EnvironmentTests.test_runtime_and_lock) ... ok
+test_size_and_depth_caps (test_environment.EnvironmentTests.test_size_and_depth_caps) ... ok
+test_vectors (test_environment.EnvironmentTests.test_vectors) ... ok
+test_missing_registration_history_denies_preflight (test_environment.HistoryTests.test_missing_registration_history_denies_preflight) ... ok
+
+======================================================================
+ERROR: test_poisoned_dependency_denied_before_effect (test_environment.EnvironmentTests.test_poisoned_dependency_denied_before_effect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/AION-GENESYS-intelligence/tests/environment/test_environment.py", line 18, in test_poisoned_dependency_denied_before_effect
+    (root/'campaign').mkdir();shutil.copyfile(ROOT/'campaign/environment.json',root/'campaign/environment.json')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1311, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/tmp/tmpk02t8e61/campaign'
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.030s
+
+FAILED (errors=1)

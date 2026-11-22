@@ -15,7 +15,7 @@ class EnvironmentTests(unittest.TestCase):
    root=Path(tmp)
    for name in environment.verify(runtime=False)['package_hashes']:
     target=root/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
-   (root/'campaign').mkdir();shutil.copyfile(ROOT/'campaign/environment.json',root/'campaign/environment.json')
+   (root/'campaign').mkdir(exist_ok=True);shutil.copyfile(ROOT/'campaign/environment.json',root/'campaign/environment.json')
    (root/'requirements/core.lock').write_text('malicious==1.0\n')
    with self.assertRaises(environment.EnvironmentError):environment.verify(root,runtime=False)
  def test_decimal_strings_no_float_conversion(self):

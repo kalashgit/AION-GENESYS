@@ -1,0 +1,56 @@
+test_anchor_shape_and_forged_key_rejected (test_store.CustodyTests.test_anchor_shape_and_forged_key_rejected) ... ok
+test_complete_chain_replacement_fails_pinned_anchor (test_store.CustodyTests.test_complete_chain_replacement_fails_pinned_anchor) ... ok
+test_crypto_signature_mechanics_are_not_independence (test_store.CustodyTests.test_crypto_signature_mechanics_are_not_independence) ... ok
+test_unknown_or_absent_key_never_self_approves (test_store.CustodyTests.test_unknown_or_absent_key_never_self_approves) ... ok
+test_100_crash_redelivery_trials (test_store.StoreTests.test_100_crash_redelivery_trials) ... ok
+test_append_idempotency_and_outbox_atomicity (test_store.StoreTests.test_append_idempotency_and_outbox_atomicity) ... ok
+test_artifact_tamper_not_repaired (test_store.StoreTests.test_artifact_tamper_not_repaired) ... ok
+test_cas_roundtrip_and_idempotence (test_store.StoreTests.test_cas_roundtrip_and_idempotence) ... ok
+test_checkpoint_cas_is_atomic_with_event (test_store.StoreTests.test_checkpoint_cas_is_atomic_with_event) ... ok
+test_conflicting_id_and_sequence_cas (test_store.StoreTests.test_conflicting_id_and_sequence_cas) ... ok
+test_disk_full_preserves_staging_and_acknowledges_nothing (test_store.StoreTests.test_disk_full_preserves_staging_and_acknowledges_nothing) ... ok
+test_evaluator_only_purpose_and_cross_tenant_deny (test_store.StoreTests.test_evaluator_only_purpose_and_cross_tenant_deny) ... ok
+test_event_update_and_delete_forbidden (test_store.StoreTests.test_event_update_and_delete_forbidden) ... ok
+test_export_is_same_host_not_signed (test_store.StoreTests.test_export_is_same_host_not_signed) ... ok
+test_foreign_key_lineage_and_immutable_typed_projections (test_store.StoreTests.test_foreign_key_lineage_and_immutable_typed_projections) ... FAIL
+test_legacy_import_preserves_bytes (test_store.StoreTests.test_legacy_import_preserves_bytes) ... ok
+test_manifest_immutable_and_restart_safe (test_store.StoreTests.test_manifest_immutable_and_restart_safe) ... ok
+test_missing_artifact_rolls_back_every_effect (test_store.StoreTests.test_missing_artifact_rolls_back_every_effect) ... ok
+test_other_uid_cannot_read_owned_canary (test_store.StoreTests.test_other_uid_cannot_read_owned_canary) ... skipped 'sudo unavailable: separate-UID fixture not executed locally'
+test_outbox_conflict_rolls_back_event (test_store.StoreTests.test_outbox_conflict_rolls_back_event) ... ok
+test_private_directory_and_existing_sqlite_corruption_denied (test_store.StoreTests.test_private_directory_and_existing_sqlite_corruption_denied) ... FAIL
+test_private_modes_and_durable_pragmas (test_store.StoreTests.test_private_modes_and_durable_pragmas) ... ok
+test_restore_into_new_directory_preserves_source_and_chain (test_store.StoreTests.test_restore_into_new_directory_preserves_source_and_chain) ... ERROR
+test_single_writer_guard (test_store.StoreTests.test_single_writer_guard) ... ok
+test_symlink_and_path_escape_denied (test_store.StoreTests.test_symlink_and_path_escape_denied) ... ok
+
+======================================================================
+ERROR: test_restore_into_new_directory_preserves_source_and_chain (test_store.StoreTests.test_restore_into_new_directory_preserves_source_and_chain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/AION-GENESYS-intelligence/tests/store/test_store.py", line 85, in test_restore_into_new_directory_preserves_source_and_chain
+    from research_store.recovery import snapshot
+ModuleNotFoundError: No module named 'research_store.recovery'
+
+======================================================================
+FAIL: test_foreign_key_lineage_and_immutable_typed_projections (test_store.StoreTests.test_foreign_key_lineage_and_immutable_typed_projections)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/AION-GENESYS-intelligence/tests/store/test_store.py", line 75, in test_foreign_key_lineage_and_immutable_typed_projections
+    with self.assertRaises(StoreError):self.s.write_manifest(experiment,event_id='orphan-spec')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: StoreError not raised
+
+======================================================================
+FAIL: test_private_directory_and_existing_sqlite_corruption_denied (test_store.StoreTests.test_private_directory_and_existing_sqlite_corruption_denied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/AION-GENESYS-intelligence/tests/store/test_store.py", line 70, in test_private_directory_and_existing_sqlite_corruption_denied
+    with self.assertRaises(StoreError):EvidenceStore(unsafe)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: StoreError not raised
+
+----------------------------------------------------------------------
+Ran 25 tests in 7.357s
+
+FAILED (failures=2, errors=1, skipped=1)
