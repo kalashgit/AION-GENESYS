@@ -31,12 +31,18 @@ class IterationTests(unittest.TestCase):
     for x,y in zip(a['journal'],b['journal']):
      for k in ('event','reason','decision_utc','execution_utc','units','costs'):self.assertEqual(x.get(k),y.get(k))
  def test_all_three_future_perturbation(self):
-  bars=fixture().bars
+  o=fixture();bars=o.bars;cut=bars[40].time;changed=[]
+  for b in bars:
+   if b.time>=cut:
+    b=replace(b,low=b.low*20,high=b.high*20,open=b.open*20,close=b.close*20)
+    payload=[b.time,*map(portfolio.fmt,(b.low,b.high,b.open,b.close,b.volume))]
+    b=replace(b,bar_id=sha(canonical(['BinanceVisionSpotBar/1',vision.IDENTITY,payload])))
+   changed.append(b)
   for name in IDS:
-   a,b=Signal(name),Signal(name)
-   for bar in bars[:40]:self.assertEqual(a.step(bar,False,0),b.step(bar,False,0))
-   # A candidate receives one completed bar, no labels/future collection.
-   self.assertEqual(a.history,b.history)
+   a=replay(o,name);b=replay(replace(o,bars=tuple(changed)),name)
+   self.assertEqual(a['equity_curve'][:40],b['equity_curve'][:40])
+   before=lambda r:[e for e in r['journal'] if e.get('execution_utc','9999')<vision.utc(cut)]
+   self.assertEqual(before(a),before(b))
  def test_warmup_and_gap(self):
   bars=fixture().bars;s=Signal('sma_hysteresis_v1')
   for b in bars[:29]:self.assertNotEqual(s.step(b,False,0)[0],'BUY')
