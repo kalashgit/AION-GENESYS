@@ -28,7 +28,7 @@ def _money(v):
     return format(v, "f") if v is not None else None
 
 
-def _truth(value, reason, *, polarity, depends):
+def _truth(value, reason, polarity, depends):
     return {"value": YES if value is True else NO if value is False else UNKNOWN,
             "reason": reason, "polarity": polarity, "depends_on": list(depends)}
 
