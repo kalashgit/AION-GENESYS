@@ -1,0 +1,30 @@
+{
+  "schema": "I01Reconciliation/1",
+  "canonical_input_pr": 67,
+  "canonical_input_sha": "91245e53e5221d63f3a0d85468bf076b2fe90019",
+  "sibling_review_pr": 66,
+  "sibling_sha": "7d35245b40ec402d469ae50a003035751eaffb32",
+  "campaign_pr": 63,
+  "campaign_sha": "ee3e5440a6d5a01fb90a6b28a764b2bc1a74295d",
+  "founder_directive_sha": "e1c936a2d37b6b2d1a1989e478ce498e45d2181b",
+  "source_lock_implementation": "campaign/verify_integration_lock.py",
+  "retained": "PR67 lock/schema/20 refs and cross-repository Python -> JS -> browser workflow",
+  "ported": [
+    "PR66 complete local ancestry traversal",
+    "PR66 unchanged vendor enforcement",
+    "PR66 actual Node/browser count correction adapted to 43/38 PR67 suite",
+    "PR66 explicit checked-out PR HEAD rather than merge SHA"
+  ],
+  "excluded": "PR66 alternate incompatible refs-based IntegrationLock/1 implementation and runtime no-mutation check that would incorrectly reject PR67 UI",
+  "lab_divergence_resolution": "Pin PR19 executable source; preserve PR10 handoff as separate documented input; do not merge either original branch",
+  "production_merge_authorized": false,
+  "independent_reviewer_approval": "NOT_ESTABLISHED",
+  "runtime_inventory": {
+    "python": "3.12.14",
+    "ollama_binary": "NOT_FOUND",
+    "ollama_loopback_tags": "CONNECTION_UNAVAILABLE",
+    "torch": "NOT_INSTALLED",
+    "transformers": "NOT_INSTALLED",
+    "real_inference": "BLOCKED_NO_PROVISIONED_APPROVED_LOCAL_RUNTIME"
+  }
+}

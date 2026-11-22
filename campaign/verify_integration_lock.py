@@ -105,6 +105,8 @@ def validate_lock(lock):
         _sha(check.get("sha"), "check source")
         if check.get("result") not in VALID_RESULT:
             raise LockError("INVALID_CHECK_RESULT")
+        if check.get("result") == "PASS" and not check.get("artifact_hash"):
+            raise LockError("UNSUPPORTED_PASS_WITHOUT_ARTIFACT")
         if check.get("artifact_hash") is not None:
             if not isinstance(check["artifact_hash"], str) or not re.fullmatch("[a-f0-9]{64}", check["artifact_hash"]):
                 raise LockError("INVALID_ARTIFACT_HASH")
@@ -149,7 +151,13 @@ def read_live_sources(lock):
         observed[(row["repo"], row["pr"])] = {
             "head_sha": item["head"]["sha"], "base_ref": item["base"]["ref"]
         }
-    return validate_live_sources(lock, observed)
+    validate_live_sources(lock, observed)
+    reconciliation=json.loads((ROOT/'campaign/i01-reconciliation.json').read_text())
+    for pr,key in ((63,'campaign_sha'),(64,'founder_directive_sha'),(66,'sibling_sha'),(67,'canonical_input_sha')):
+        request=Request(f'https://api.github.com/repos/{lock["repo"]}/pulls/{pr}',headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'})
+        with urlopen(request,timeout=12) as response:item=json.load(response)
+        if item['head']['sha']!=reconciliation[key]:raise LockError('STALE_RECONCILIATION_SOURCE:'+str(pr))
+    return True
 
 
 def check_local_checkout(lock):
@@ -164,6 +172,19 @@ def check_local_checkout(lock):
         raise LockError("APPLICATION_SOURCE_NOT_ANCESTOR") from exc
     if tree != lock["tree_sha"]:
         raise LockError("SOURCE_TREE_MISMATCH")
+    reconciliation=json.loads((ROOT/'campaign/i01-reconciliation.json').read_text())
+    try:run('git','merge-base','--is-ancestor',reconciliation['canonical_input_sha'],'HEAD')
+    except subprocess.CalledProcessError as exc:raise LockError('CANONICAL_PR67_NOT_ANCESTOR') from exc
+    for edge in lock['parent_edges']:
+        try:
+            run('git','merge-base','--is-ancestor',edge['parent_sha'],edge['child_sha'])
+        except subprocess.CalledProcessError as exc:
+            raise LockError('UNPROVEN_LOCAL_PARENT_EDGE') from exc
+    # Port PR66's vendor protection without denying PR67's intentional read-only UI.
+    try:
+        run('git','diff','--exit-code',lock['head_sha'],'HEAD','--','vendor/genesys')
+    except subprocess.CalledProcessError as exc:
+        raise LockError('FROZEN_VENDOR_CHANGED') from exc
     return True
 
 

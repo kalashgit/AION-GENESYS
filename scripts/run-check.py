@@ -15,15 +15,16 @@ checks = {
     "core": ("genesys", root / "vendor/genesys", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"], (393, 3)),
     "install": ("terminal", root / "terminal", ["npm", "ci"], None),
     "build": ("terminal", root / "terminal", ["npm", "run", "build"], None),
-    "node": ("terminal", root / "terminal", ["npm", "test"], (23, 0)),
-    "browser": ("terminal", root / "terminal", ["node", "node_modules/@playwright/test/cli.js", "test", "--reporter=json"], (23, 0)),
+    "node": ("terminal", root / "terminal", ["npm", "test"], (43, 0)),
+    "browser": ("terminal", root / "terminal", ["node", "node_modules/@playwright/test/cli.js", "test", "--reporter=json"], (38, 0)),
 }
 name = sys.argv[1]
 group, cwd, command, expected = checks[name]
 out = root / "verification" / group
 out.mkdir(parents=True, exist_ok=True)
 sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-if os.environ.get("GITHUB_SHA") and sha != os.environ["GITHUB_SHA"]:
+expected_sha = os.environ.get("I01_CHECKOUT_SHA") or os.environ.get("GITHUB_SHA")
+if expected_sha and sha != expected_sha:
     raise SystemExit("Checkout does not match exact workflow SHA")
 lock = root / "terminal/package-lock.json"
 lock_hash = hashlib.sha256(lock.read_bytes()).hexdigest()

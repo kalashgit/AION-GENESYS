@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "artifacts" / "i01-lab-report.json"
@@ -58,7 +59,7 @@ def main():
     evidence = {
         "schema": "I01VerticalSlice/1",
         "utc_completed": datetime.now(timezone.utc).isoformat(),
-        "application_candidate_sha": os.environ.get("GITHUB_SHA", "NOT_RECORDABLE_LOCAL"),
+        "application_candidate_sha": subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
         "application_source_lock_sha": locked["head_sha"],
         "lab_source_sha": locked["lab_source_pin"],
         "skill_source_sha": locked["skill_source_pin"],

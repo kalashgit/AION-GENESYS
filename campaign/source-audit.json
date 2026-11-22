@@ -1,0 +1,553 @@
+{
+  "as_of": "2026-11-22",
+  "source": "GitHub API read; local offline verification",
+  "repositories": {
+    "AION-GENESYS": {
+      "branches": [
+        {
+          "name": "feature/genesis-research-intake",
+          "sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f"
+        },
+        {
+          "name": "feature/genesis-universal-knowledge",
+          "sha": "06a075f3f789846d75736b68e949e75f57daf147"
+        },
+        {
+          "name": "feature/grd1-ingestion-evaluation",
+          "sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485"
+        },
+        {
+          "name": "feature/grd1-outcome-grounded-replay",
+          "sha": "9bb99194e77edc74e43628b5a71a15299f2ee963"
+        },
+        {
+          "name": "feature/oracle-genesys-extraction",
+          "sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151"
+        },
+        {
+          "name": "feature/oracle-market-foundation",
+          "sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa"
+        },
+        {
+          "name": "feature/pr7-real-market-paper-terminal",
+          "sha": "968a5202e65ee72e1d00f330bbdce58741fcc558"
+        },
+        {
+          "name": "feature/pr8-authorized-btc-strategy-eval",
+          "sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749"
+        },
+        {
+          "name": "feature/pr9-binance-vision-personal-backtest",
+          "sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd"
+        },
+        {
+          "name": "feature/pr10-genesis-evaluation-lab",
+          "sha": "c231c15bca83294d20a9833892a0e43fef8094c9"
+        },
+        {
+          "name": "feature/pr11-profit-efficiency-iteration",
+          "sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3"
+        },
+        {
+          "name": "feature/pr12-controlled-bot-benchmark",
+          "sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3"
+        },
+        {
+          "name": "integration/lab-campaign-diagnostics-v1",
+          "sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564"
+        },
+        {
+          "name": "main",
+          "sha": "849b80191d747607ac26490161e9c0328dca4daf"
+        }
+      ],
+      "pull_requests": [
+        {
+          "number": 13,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/13",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/pr12-controlled-bot-benchmark",
+          "base_sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+          "head_ref": "integration/lab-campaign-diagnostics-v1",
+          "head_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+          "title": "Integrate synthetic Genesis Lab receipts into existing Oracle terminal (read-only)"
+        },
+        {
+          "number": 12,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/12",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/pr11-profit-efficiency-iteration",
+          "base_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+          "head_ref": "feature/pr12-controlled-bot-benchmark",
+          "head_sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+          "title": "Run 4: Notion five-group Genesis controls + single-variable causal A/B"
+        },
+        {
+          "number": 11,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/11",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/pr10-genesis-evaluation-lab",
+          "base_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+          "head_ref": "feature/pr11-profit-efficiency-iteration",
+          "head_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+          "title": "Run 3: measured strategy loss reduction and founder effectiveness"
+        },
+        {
+          "number": 10,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/10",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/pr9-binance-vision-personal-backtest",
+          "base_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+          "head_ref": "feature/pr10-genesis-evaluation-lab",
+          "head_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+          "title": "PR10: Genesis evaluation lab and measured historical failure audit"
+        },
+        {
+          "number": 9,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/9",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/pr8-authorized-btc-strategy-eval",
+          "base_sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+          "head_ref": "feature/pr9-binance-vision-personal-backtest",
+          "head_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+          "title": "PR9: real Binance Vision personal historical backtest and negative outcome"
+        },
+        {
+          "number": 8,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/8",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/pr7-real-market-paper-terminal",
+          "base_sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+          "head_ref": "feature/pr8-authorized-btc-strategy-eval",
+          "head_sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+          "title": "PR8: rights-gated historical importer and source-aware research feed"
+        },
+        {
+          "number": 7,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/7",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/grd1-outcome-grounded-replay",
+          "base_sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+          "head_ref": "feature/pr7-real-market-paper-terminal",
+          "head_sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+          "title": "PR7: real Coinbase observations and local paper terminal"
+        },
+        {
+          "number": 6,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/6",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/grd1-ingestion-evaluation",
+          "base_sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+          "head_ref": "feature/grd1-outcome-grounded-replay",
+          "head_sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+          "title": "GRD-1: outcome-grounded replay and bounded synthetic correction"
+        },
+        {
+          "number": 5,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/5",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/genesis-research-intake",
+          "base_sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+          "head_ref": "feature/grd1-ingestion-evaluation",
+          "head_sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+          "title": "GRD-1: offline ingestion, purged temporal splits and advisory evaluation"
+        },
+        {
+          "number": 4,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/4",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/genesis-universal-knowledge",
+          "base_sha": "06a075f3f789846d75736b68e949e75f57daf147",
+          "head_ref": "feature/genesis-research-intake",
+          "head_sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+          "title": "Connect Gemini research bundles to Genesis evidence and offline Academy evaluation"
+        },
+        {
+          "number": 3,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/3",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/oracle-market-foundation",
+          "base_sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+          "head_ref": "feature/genesis-universal-knowledge",
+          "head_sha": "06a075f3f789846d75736b68e949e75f57daf147",
+          "title": "Seed universal Genesis knowledge, trader casebook, and Oracle scanner research"
+        },
+        {
+          "number": 2,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/2",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "feature/oracle-genesys-extraction",
+          "base_sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+          "head_ref": "feature/oracle-market-foundation",
+          "head_sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+          "title": "Define reusable Oracle engineering and deep-AI research charter"
+        },
+        {
+          "number": 1,
+          "url": "https://github.com/kalashgit/AION-GENESYS/pull/1",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "main",
+          "base_sha": "849b80191d747607ac26490161e9c0328dca4daf",
+          "head_ref": "feature/oracle-genesys-extraction",
+          "head_sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+          "title": "Import Oracle and Genesys with verified local access and snapshot identity"
+        }
+      ],
+      "recent_runs": [
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45054372391",
+          "head_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Oracle research laboratory contract"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45054357581",
+          "head_sha": "591287168f1d6dc7b5e161e3ee001e1937165a5d",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Oracle research laboratory contract"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45054255539",
+          "head_sha": "b4147ea7318c892668b97a9605454b9cbdd64ef7",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Oracle research laboratory contract"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45014440229",
+          "head_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45014436602",
+          "head_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45013673264",
+          "head_sha": "203b109ee3f4273841e870d3ceed5e8f60a882b0",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45013669976",
+          "head_sha": "203b109ee3f4273841e870d3ceed5e8f60a882b0",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45013410606",
+          "head_sha": "6e78a82ca3bdcf7353832da939bc585ec78996b5",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45013406291",
+          "head_sha": "6e78a82ca3bdcf7353832da939bc585ec78996b5",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45004087337",
+          "head_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45004083809",
+          "head_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45003948958",
+          "head_sha": "f570decb4aa11aa99a1925f06eba6f43ad03dfe6",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45003754342",
+          "head_sha": "f570decb4aa11aa99a1925f06eba6f43ad03dfe6",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44980308729",
+          "head_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/44980221178",
+          "head_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Real observation interfaces and paper terminal"
+        }
+      ]
+    },
+    "AION-ORACLE-LAB": {
+      "branches": [
+        {
+          "name": "campaign/full-system-research-v1",
+          "sha": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b"
+        },
+        {
+          "name": "campaign/persistent-evidence-v1",
+          "sha": "6aca909f06b21f846957a0a30d454208492c1974"
+        },
+        {
+          "name": "docs/founder-agent-directive-2026-11",
+          "sha": "68081b083f8a5e27f7e8d8187958a6527b0a5405"
+        },
+        {
+          "name": "engineering/complete-ml4t-skill-dependencies",
+          "sha": "85802def4eda4cd531dc8e7721fd37d332aa7ff5"
+        },
+        {
+          "name": "main",
+          "sha": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a"
+        },
+        {
+          "name": "research/closed-loop-harness-v0",
+          "sha": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac"
+        },
+        {
+          "name": "research/research-evidence-bridge-v1",
+          "sha": "6eabd0ab46c52c31099a4a4867a912d064ffc079"
+        },
+        {
+          "name": "setup/genesis-oracle-skills",
+          "sha": "6552e43220851c036536dfc5d6a69e44de1f636d"
+        }
+      ],
+      "pull_requests": [
+        {
+          "number": 19,
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/pull/19",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "campaign/full-system-research-v1",
+          "base_sha": "42588ff6bc4e06306ef4fda29e97451254f44987",
+          "head_ref": "campaign/persistent-evidence-v1",
+          "head_sha": "6aca909f06b21f846957a0a30d454208492c1974",
+          "title": "Persist synthetic research evidence across runs with integrity checks"
+        },
+        {
+          "number": 18,
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/pull/18",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "main",
+          "base_sha": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+          "head_ref": "engineering/complete-ml4t-skill-dependencies",
+          "head_sha": "85802def4eda4cd531dc8e7721fd37d332aa7ff5",
+          "title": "Close ML4T skill dependency gaps and add CI skill audit"
+        },
+        {
+          "number": 10,
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/pull/10",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "research/research-evidence-bridge-v1",
+          "base_sha": "6eabd0ab46c52c31099a4a4867a912d064ffc079",
+          "head_ref": "campaign/full-system-research-v1",
+          "head_sha": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+          "title": "Launch full Genesis × Oracle campaign and bounded scientific research controller"
+        },
+        {
+          "number": 9,
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/pull/9",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "main",
+          "base_sha": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+          "head_ref": "docs/founder-agent-directive-2026-11",
+          "head_sha": "68081b083f8a5e27f7e8d8187958a6527b0a5405",
+          "title": "Add permanent founder directive for Genesis × Oracle engineering agents"
+        },
+        {
+          "number": 7,
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/pull/7",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "research/closed-loop-harness-v0",
+          "base_sha": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac",
+          "head_ref": "research/research-evidence-bridge-v1",
+          "head_sha": "6eabd0ab46c52c31099a4a4867a912d064ffc079",
+          "title": "Bridge existing Genesis founder metrics into independent research evidence"
+        },
+        {
+          "number": 2,
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/pull/2",
+          "state": "open",
+          "draft": true,
+          "merged_at": null,
+          "base_ref": "main",
+          "base_sha": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+          "head_ref": "research/closed-loop-harness-v0",
+          "head_sha": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac",
+          "title": "Build Genesis × Oracle scientific closed-loop harness (synthetic v0)"
+        },
+        {
+          "number": 1,
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/pull/1",
+          "state": "closed",
+          "draft": false,
+          "merged_at": "2026-11-22T17:26:07Z",
+          "base_ref": "main",
+          "base_sha": "9388f5aa26b0c3df60b94e67b24a88fae998f874",
+          "head_ref": "setup/genesis-oracle-skills",
+          "head_sha": "6552e43220851c036536dfc5d6a69e44de1f636d",
+          "title": "Install 12 Genesis × Oracle agent development and trading skills"
+        }
+      ],
+      "recent_runs": [
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45054483914",
+          "head_sha": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Isolated synthetic research checks"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45054483345",
+          "head_sha": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Genesis Oracle bounded synthetic campaign"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45053865284",
+          "head_sha": "6aca909f06b21f846957a0a30d454208492c1974",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Genesis Oracle bounded synthetic campaign"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45053865266",
+          "head_sha": "6aca909f06b21f846957a0a30d454208492c1974",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Isolated synthetic research checks"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45053726075",
+          "head_sha": "85802def4eda4cd531dc8e7721fd37d332aa7ff5",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Verify agent skill dependencies"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45052943002",
+          "head_sha": "42588ff6bc4e06306ef4fda29e97451254f44987",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Genesis Oracle bounded synthetic campaign"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45052942983",
+          "head_sha": "42588ff6bc4e06306ef4fda29e97451254f44987",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Isolated synthetic research checks"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45052850286",
+          "head_sha": "5e860829feff0871ef76274c22f46a4a18178f24",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Genesis Oracle bounded synthetic campaign"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45052850283",
+          "head_sha": "5e860829feff0871ef76274c22f46a4a18178f24",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Isolated synthetic research checks"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45052730460",
+          "head_sha": "ec148458d729dc03c6b7d9955cc2d51fb02ab4dd",
+          "status": "completed",
+          "conclusion": "failure",
+          "name": "Genesis Oracle bounded synthetic campaign"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45052730291",
+          "head_sha": "ec148458d729dc03c6b7d9955cc2d51fb02ab4dd",
+          "status": "completed",
+          "conclusion": "failure",
+          "name": "Isolated synthetic research checks"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45051152441",
+          "head_sha": "6eabd0ab46c52c31099a4a4867a912d064ffc079",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Isolated synthetic research checks"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45051073736",
+          "head_sha": "9c44d13429931c3ec9eaa0c4c82c007a2d6ad63e",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Isolated synthetic research checks"
+        },
+        {
+          "url": "https://github.com/kalashgit/AION-ORACLE-LAB/actions/runs/45050246179",
+          "head_sha": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac",
+          "status": "completed",
+          "conclusion": "success",
+          "name": "Isolated synthetic research checks"
+        }
+      ]
+    }
+  }
+}
