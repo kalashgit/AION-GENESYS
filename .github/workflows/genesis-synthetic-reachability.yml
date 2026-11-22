@@ -1,0 +1,37 @@
+name: Genesis synthetic development reachability
+on:
+  push:
+    branches: [research/genesis-synthetic-reachability-v1]
+    paths: ['research_math/**', 'tests/research_math/**', 'scripts/run_synthetic_development_reachability.py', '.github/workflows/genesis-synthetic-reachability.yml']
+  pull_request:
+    paths: ['research_math/**', 'tests/research_math/**', 'scripts/run_synthetic_development_reachability.py', '.github/workflows/genesis-synthetic-reachability.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genesis-dev-reachability-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  reachability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Run 30 mathematics and development-world tests
+        run: python -m unittest discover -s tests/research_math -v
+      - name: Frozen development-world study, not a sealed holdout
+        run: python -m scripts.run_synthetic_development_reachability --output artifacts/synthetic-reachability-dev-v1.json
+      - name: Upload owned synthetic diagnostic only
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-development-reachability-v1
+          path: artifacts/synthetic-reachability-dev-v1.json
+          if-no-files-found: error
+          retention-days: 30
