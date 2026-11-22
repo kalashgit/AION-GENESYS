@@ -55,6 +55,8 @@ class FounderSixScreenshots(unittest.TestCase):
         self.assertEqual(x["observed_ruler_bars"],0)
         self.assertEqual(x["locked_policy_status"],"NO_ELAPSED_BARS_CANNOT_DEFINE_A_TRADE")
         self.assertIsNone(x["full_range_net_dollars_hindsight_if_long"])
+        self.assertEqual(x["direction"],"UP")
+        self.assertTrue(D("5.26")<D(x["computed_price_move_pct"])<D("5.28"))
 
     def test_994pct_favorable_range_is_less_than_one_pct_portfolio(self):
         x=screenshot_opportunity_diagnostic()["examples"][4]
