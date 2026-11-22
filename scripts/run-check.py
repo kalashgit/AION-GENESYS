@@ -9,7 +9,11 @@ import sys
 import time
 
 root = Path(__file__).resolve().parents[1]
-# Historical PR1 had 23 Node and 23 browser cases; at I01 PR66 exact source SHA\n# 1da962daa4fb18a80611218798c022e17e22d06a, all 43 Node and all\n# 35 Chromium cases passed with zero skips and zero failures. Keep new\n# counts strict; do not erase the original failed count-gate receipt.\nchecks = {
+# Historical PR1 had 23 Node and 23 browser cases; at I01 PR66 exact source SHA
+# 1da962daa4fb18a80611218798c022e17e22d06a, all 43 Node and all
+# 35 Chromium cases passed with zero skips and zero failures. Keep new
+# counts strict; do not erase the original failed count-gate receipt.
+checks = {
     "source": ("genesys", root, [sys.executable, "scripts/verify-extraction.py"], None),
     "oracle": ("genesys", root, [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], (11, 0)),
     "core": ("genesys", root / "vendor/genesys", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"], (393, 3)),
