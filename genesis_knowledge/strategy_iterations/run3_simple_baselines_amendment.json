@@ -1,0 +1,116 @@
+{
+  "schema": "GenesisRunRegistrationAmendment/1",
+  "experiment_id": "run-03-2026-11-22-profit-efficiency",
+  "amendment_id": "run3-add-independent-simple-benchmarks-001",
+  "registered_utc_date": "2026-11-22",
+  "baseline_head_checked": "47c5f2388f97423d92f25261b842520060e706b8",
+  "status_at_registration": "REGISTERED_NOT_YET_EXECUTED",
+  "reason": "Founder requests benchmarking established, simpler trading rules rather than assuming a novel Genesis rule is best.",
+  "source_preregistration": "genesis_knowledge/strategy_iterations/run3_registration.json",
+  "integrity": "APPEND_ONLY; do not replace the existing three registered candidate definitions",
+  "independent_control_budget": 2,
+  "new_comparator_ids": [
+    {
+      "id": "ema20_50_4h_long_flat_control_v1",
+      "timeframe": "4h_CLOSED_AGGREGATED_FROM_5m",
+      "rule": "Only completed 4h candles. After 50 completed 4h candles, long when EMA20 > EMA50 and latest completed 4h close > EMA50. Close when EMA20 <= EMA50, else hold. At most one long position, no short.",
+      "initial_warmup_closed_4h_bars": 50,
+      "parameter_lock": {
+        "fast_ema_bars": 20,
+        "slow_ema_bars": 50
+      }
+    },
+    {
+      "id": "donchian20_10_4h_control_v1",
+      "timeframe": "4h_CLOSED_AGGREGATED_FROM_5m",
+      "rule": "Only completed 4h candles. Long only if latest completed 4h close exceeds max high of the prior 20 completed 4h bars. Exit if latest completed close falls below min low of prior 10 completed 4h bars. No same-bar exit, no unobserved intrabar fills.",
+      "initial_warmup_closed_4h_bars": 20,
+      "parameter_lock": {
+        "entry_high_lookback_bars": 20,
+        "exit_low_lookback_bars": 10
+      }
+    }
+  ],
+  "scientific_basis": [
+    {
+      "study": "Are simple technical trading rules profitable in bitcoin markets? (2024)",
+      "url": "https://ideas.repec.org/a/eee/reveco/v93y2024ipbp858-874.html",
+      "scope": "Reports some out-of-sample risk-return advantages; not a result for the user's strategy, sample, or expected profits."
+    },
+    {
+      "study": "The profitability of technical trading rules in the Bitcoin market (2020)",
+      "url": "https://dirkgerritsen.nl/uploads/gerritsen_et_al_2020_bitcoin_trading_rules.pdf",
+      "scope": "Examines trading-range breakout rules; no promise of positive net return today."
+    },
+    {
+      "study": "QuantConnect/Lean",
+      "url": "https://github.com/QuantConnect/Lean",
+      "scope": "Apache-2.0 research engine; examine methods without wholesale adoption."
+    }
+  ],
+  "data_scope": {
+    "provider": "BINANCE_VISION",
+    "venue": "BINANCE_SPOT",
+    "instrument": "BTCUSDT",
+    "quote": "USDT",
+    "source_rights": "PERSONAL_NONPRODUCTION_HISTORICAL_BACKTEST_ONLY"
+  },
+  "execution_lock": {
+    "initial_usdt": "1000",
+    "max_entry_usdt": "100",
+    "long_flat": true,
+    "fill": "NEXT_CONTIGUOUS_5M_OPEN_AFTER_CLOSED_4H_SIGNAL",
+    "fee_bps_each_side": "10",
+    "slippage_bps_each_side": "5",
+    "spread_full_bps": "10",
+    "cost_stress_multipliers": [
+      1,
+      2,
+      5
+    ]
+  },
+  "comparison_control": {
+    "same_bars_dates": true,
+    "common_warmup": "Use shared post-warmup evaluable windows when cross-timeframe signals differ, report excluded samples.",
+    "existing_3_candidates_remain_frozen": true,
+    "compare_with": [
+      "genesis_wick_v1",
+      "sma_10_30",
+      "capped_buy_hold",
+      "cash"
+    ],
+    "development": [
+      "2026-07",
+      "2026-08"
+    ],
+    "exposed_diagnostic": [
+      "2026-09",
+      "2026-10"
+    ],
+    "new_retrospective_challenge": [
+      "2026-05",
+      "2026-06"
+    ],
+    "sealed_forward": false
+  },
+  "selection_rule": "These two are simple controls and do NOT become a learned Genesis strategy solely because they beat baseline on known periods. Any decision to transfer a control into Genesis creates a NEW VERSION and needs genuinely unexposed evidence.",
+  "result_claims": {
+    "prior_return_october_genesis_pct": -5.91044,
+    "prior_return_october_sma_pct": -3.085288,
+    "prior_return_october_cash_pct": 0,
+    "new_control_performance": "UNKNOWN_NOT_RUN",
+    "guaranteed_positive_return": false
+  },
+  "add_to_metrics": [
+    "Net paper return after costs",
+    "Completed round trips",
+    "Return improvement percentage points",
+    "Notion LE A/B",
+    "Relative learning efficiency including CPU/p95/model calls",
+    "Cross-regime robustness",
+    "No-trade quality"
+  ],
+  "broker_enabled": false,
+  "live_signals": false,
+  "ml_training": false
+}
