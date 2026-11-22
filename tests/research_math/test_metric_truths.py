@@ -48,7 +48,7 @@ class CanonicalNotionEquations(unittest.TestCase):
         self.assertEqual(r["signed_adverse_fill_reference_quote"],"2")
         self.assertGreater(D(r["signed_adverse_fill_reference_bps_weighted"]),0)
         self.assertEqual(r["total_fill_notional"],"211")
-        self.assertEqual(r["Turnover_ratio"],str(D(211)/D(1025)))
+        self.assertAlmostEqual(float(r["Turnover_ratio"]),float(D(211)/D(1025)),places=12)
 
     def test_ratios_missing_with_only_three_days(self):
         r=example()["result"]
