@@ -1,0 +1,16 @@
+{
+  "schema": "MarketPaperPolicy/1",
+  "version": "paper-spot-1",
+  "initial_cash": "1000",
+  "entry_fraction": "0.10",
+  "fee_bps_per_side": "10",
+  "slippage_bps_per_side": "5",
+  "assumed_spread_bps": "10",
+  "stress_multipliers": [1, 2, 5],
+  "development_fraction": "0.60",
+  "genesis_geometry": {"lookback": 3, "wick_body_ratio": "2", "minimum_body": "0.01", "minimum_volume": "5", "exit_after_bars": 3},
+  "trend": {"fast": 10, "slow": 30},
+  "execution": "COMPLETED_SIGNAL_BAR_THEN_CONTIGUOUS_NEXT_OPEN",
+  "rights": "COINBASE_AI_STRATEGY_EVALUATION_BLOCKED; NO_TRAINING_OR_SOURCE_LEDGER_ELEVATION",
+  "trust": "EXPLORATORY_NOT_SEALED; NO_TUNING_ON_EVALUATION"
+}

@@ -18,3 +18,4 @@
 }
 @media(max-width:760px){.tv-mode #tvMode{font-size:10px;white-space:normal}.tv-mode .legend{display:none}.tv-mode .chart-heading strong{font-size:14px}}
 #chart:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+#paperPanel{border-top:1px solid #29373d;margin-top:20px;padding-top:12px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}#paperPanel h2{font-size:16px;color:#74e2de;margin:0 0 10px}#paperPanel p{margin:8px 0}#paperPanel b{color:#dbbd7b}#paperPanel button{padding:8px;min-height:44px}#paperPanel button:disabled{opacity:.45;cursor:default}.paper-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#paperComparison p{padding:6px 0;border-bottom:1px solid #29373d}

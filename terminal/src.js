@@ -2,6 +2,7 @@ import './style.css';
 import './extra.css';
 import './tv.css';
 import './terminal.css';
+import { attachPaperPanel } from './paper-panel.js';
 import { attachGenesysPanel } from './genesys-panel.js';
 import { appendTick, aggregateCandles, parseCandles, intervals as liveIntervals, intervalLabel, rangeDuration, gapCount, historyWindows, mergeHistory, closedCandles } from './market-data.js';
 
@@ -10,6 +11,7 @@ const canvas = $('chart');
 const ctx = canvas.getContext('2d');
 const state = { market: 'BTC-USD', source: 'coinbase', seconds: 15, range: 'live', candles: [], liveCandles: [], candleWidth: 8, pan: 0, fitAll: false, historyMode: 'overview', historyGeneration: 0, socket: null, reconnect: null, generation: 0, lastPrice: null, firstPrice: null, lastTickAt: null, tickSamples: [], dayHigh: null, dayLow: null, tv: false, live: false };
 
+const paperPanel = attachPaperPanel(() => ({ market: state.market, seconds: state.seconds, live: state.live }));
 const liveSeries = new Map();
 const overviewSeconds = range => Math.max(state.seconds, range === 'week' ? 3600 : range === 'day' ? 300 : 60);
 const historyCache = new Map();
@@ -118,6 +120,7 @@ async function connect() {
     const age = Date.now() - Math.max(ts, state.lastTickAt || 0);
     status(age > 15000 ? 'STALE · delayed trade' : 'LIVE', age <= 15000);
     tick(Number(data.price), ts, Number(data.size));
+    paperPanel.onTick({ product: data.product_id, sourceMs: ts, receivedMs: Date.now(), price: data.price, tradeId: data.trade_id });
   };
   ws.onerror = () => { if (generation === state.generation) status('Feed error — retrying'); };
   ws.onclose = () => { if (generation !== state.generation) return; state.hasGap = true; status('RECONNECTING'); state.reconnect = setTimeout(connect, 2500); };
@@ -394,7 +397,7 @@ function reset() {
   if (state.range !== 'live') loadHistory(); else { showRange(); seedLiveInterval(state.seconds); }
 }
 $('market').addEventListener('change', event => {
-  saveLive(); state.market = event.target.value;
+  saveLive(); state.market = event.target.value; paperPanel.observe();
   try { localStorage.setItem('aion.chart.market', state.market); } catch { /* ignore */ }
   reset(); connect(); loadDayContext();
 });
