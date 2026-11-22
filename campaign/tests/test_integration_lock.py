@@ -79,3 +79,11 @@ class TestIntegrationLock(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestReconciledControls(unittest.TestCase):
+    def test_pass_cannot_be_declared_without_artifact_hash(self):
+        lock=copy.deepcopy(json.loads(LOCK.read_text()))
+        lock['checks'][0]['result']='PASS'
+        lock['checks'][0]['artifact_hash']=None
+        with self.assertRaisesRegex(LockError,'UNSUPPORTED_PASS'):
+            validate_lock(lock)

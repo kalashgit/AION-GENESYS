@@ -1,0 +1,24 @@
+digraph proposed {
+rankdir=TB; graph [label="PROPOSED: existing Genesis + Oracle research system",labelloc=t,fontsize=18,bgcolor="white",pad=.2];
+node [shape=box,style="rounded,filled",fillcolor="#eaf2fa",fontname="Helvetica",fontsize=12,margin=.13];
+edge [fontname="Helvetica",fontsize=10,color="#365875"];
+ui [label="Existing Oracle terminal\nFounder / engineer (read-only)"];
+gen [label="Genesis research runner\nActual model + bounded roles"];
+reg [label="Immutable registry + private evidence\nRights / budgets / checkpoints"];
+worker [label="No-network experiment worker\nRegistered strategy + simulator"];
+eval [label="Independent evaluator\nSealed labels / signed verdict"];
+memory [label="Reviewed evidence memory\nNo self-certification / no implied training"];
+data [label="Licensed market capture\nProvenance + quality + revisions"];
+risk [label="Independent deterministic risk\nPersistent kill latch / paper only"];
+paper [label="Paper fills + accounting\nIndependent Decimal reconciliation"];
+broker [label="Broker order authority ABSENT",fillcolor="#fce9e9"];
+ui -> gen [label="scoped research request"];
+gen -> reg [label="typed hypothesis"];
+reg -> worker [label="frozen spec + capability"];
+data -> worker; worker -> risk; data -> risk;
+risk -> paper [label="allowed simulated intent"];
+paper -> eval; worker -> eval; eval -> reg [label="signed receipt"];
+reg -> memory [label="reviewed delta only"];memory -> gen;
+reg -> ui [label="signed trust projection"];
+gen -> broker [style=dashed,color=red,label="DENIED"];
+}
