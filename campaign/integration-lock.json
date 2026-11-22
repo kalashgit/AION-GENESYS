@@ -1,0 +1,243 @@
+{
+  "schema": "IntegrationLock/1",
+  "created_utc": "2026-11-22",
+  "repo": "kalashgit/AION-GENESYS",
+  "branch": "integration/i01-canonical-skills-candidate-20261122",
+  "source_audit": {
+    "repo": "kalashgit/AION-GENESYS",
+    "ref": "review/master-engineering-campaign-2026-11-22",
+    "sha": "ee3e5440a6d5a01fb90a6b28a764b2bc1a74295d",
+    "path": "campaign/source-audit.json"
+  },
+  "base_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+  "head_sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+  "tree_sha": "2c60b5ec77d12d9a07bd37f85c86904b7d75aa18",
+  "composite_candidate_sha": "GENERATED_BY_CHECKOUT_AT_CI_NOT_EMBEDDED_IN_OWN_COMMIT",
+  "contract_versions": {
+    "skill_inventory": "OracleCodexSkillImport/1",
+    "skill_manifest": "1",
+    "oracle_terminal": "OracleResearchReadOnly (staged, not independently accepted)",
+    "research_evidence": "OracleEvidenceIntake/1 (staged, limited synthetic trust)",
+    "I01": "IntegrationLock/1"
+  },
+  "parent_edges": [
+    {
+      "from": "main",
+      "to": "feature/oracle-genesys-extraction",
+      "base_sha": "849b80191d747607ac26490161e9c0328dca4daf",
+      "head_sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 4,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/oracle-genesys-extraction",
+      "to": "feature/oracle-market-foundation",
+      "base_sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "head_sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 2,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/oracle-market-foundation",
+      "to": "feature/genesis-universal-knowledge",
+      "base_sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "head_sha": "06a075f3f789846d75736b68e949e75f57daf147",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 17,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/genesis-universal-knowledge",
+      "to": "feature/genesis-research-intake",
+      "base_sha": "06a075f3f789846d75736b68e949e75f57daf147",
+      "head_sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 11,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/genesis-research-intake",
+      "to": "feature/grd1-ingestion-evaluation",
+      "base_sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "head_sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 2,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/grd1-ingestion-evaluation",
+      "to": "feature/grd1-outcome-grounded-replay",
+      "base_sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "head_sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 4,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/grd1-outcome-grounded-replay",
+      "to": "feature/pr7-real-market-paper-terminal",
+      "base_sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "head_sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 4,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/pr7-real-market-paper-terminal",
+      "to": "feature/pr8-authorized-btc-strategy-eval",
+      "base_sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "head_sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 5,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/pr8-authorized-btc-strategy-eval",
+      "to": "feature/pr9-binance-vision-personal-backtest",
+      "base_sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "head_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 8,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/pr9-binance-vision-personal-backtest",
+      "to": "feature/pr10-genesis-evaluation-lab",
+      "base_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "head_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 6,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/pr10-genesis-evaluation-lab",
+      "to": "feature/pr11-profit-efficiency-iteration",
+      "base_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "head_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 13,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/pr11-profit-efficiency-iteration",
+      "to": "feature/pr12-controlled-bot-benchmark",
+      "base_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "head_sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 5,
+      "github_behind_count": 0
+    },
+    {
+      "from": "feature/pr12-controlled-bot-benchmark",
+      "to": "integration/lab-campaign-diagnostics-v1",
+      "base_sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "head_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 4,
+      "github_behind_count": 0
+    },
+    {
+      "from": "integration/lab-campaign-diagnostics-v1",
+      "to": "integration/oracle-lab-codex-skills-v1-20261122",
+      "base_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "head_sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "confirmed_ancestor": true,
+      "github_ahead_count": 11,
+      "github_behind_count": 0
+    }
+  ],
+  "refs": {
+    "kalashgit/AION-GENESYS": {
+      "main": "849b80191d747607ac26490161e9c0328dca4daf",
+      "feature/oracle-genesys-extraction": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "feature/oracle-market-foundation": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "feature/genesis-universal-knowledge": "06a075f3f789846d75736b68e949e75f57daf147",
+      "feature/genesis-research-intake": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "feature/grd1-ingestion-evaluation": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "feature/grd1-outcome-grounded-replay": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "feature/pr7-real-market-paper-terminal": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "feature/pr8-authorized-btc-strategy-eval": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "feature/pr9-binance-vision-personal-backtest": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "feature/pr10-genesis-evaluation-lab": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "feature/pr11-profit-efficiency-iteration": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "feature/pr12-controlled-bot-benchmark": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "integration/lab-campaign-diagnostics-v1": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "integration/oracle-lab-codex-skills-v1-20261122": "de2c5bcf4f53035fcdce9c4bed316c899908af71"
+    },
+    "kalashgit/AION-ORACLE-LAB": {
+      "main": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+      "research/closed-loop-harness-v0": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac",
+      "research/research-evidence-bridge-v1": "6eabd0ab46c52c31099a4a4867a912d064ffc079",
+      "campaign/full-system-research-v1": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+      "campaign/persistent-evidence-v1": "6aca909f06b21f846957a0a30d454208492c1974",
+      "engineering/complete-ml4t-skill-dependencies": "85802def4eda4cd531dc8e7721fd37d332aa7ff5"
+    }
+  },
+  "source_files": {
+    "source_sha": "9606d722eeb9dedf042a7751b381896c4091c6dd",
+    "count": 168,
+    "checker": "python scripts/verify-extraction.py"
+  },
+  "skill_import": {
+    "src_repo": "kalashgit/AION-ORACLE-LAB",
+    "src_ref": "engineering/complete-ml4t-skill-dependencies",
+    "src_sha": "85802def4eda4cd531dc8e7721fd37d332aa7ff5",
+    "target_sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+    "source_file_count": 55,
+    "skill_count": 16,
+    "manifest": "docs/oracle-codex-skills-manifest.json"
+  },
+  "lab_divergence": {
+    "pr10_head": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+    "pr19_head": "6aca909f06b21f846957a0a30d454208492c1974",
+    "ahead_from_pr10_to_pr19": 1,
+    "behind_from_pr10_to_pr19": 1,
+    "changed_paths": [
+      "campaign/HANDOFF.md"
+    ],
+    "reconciliation": "REQUIRED before combined lab candidate; not merged into this app checkout"
+  },
+  "checks": [
+    {
+      "name": "oracle-skills-blob-integrity",
+      "command": "python scripts/verify_codex_skills.py",
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "result": "PASS",
+      "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45067249674",
+      "artifact_hash": null
+    },
+    {
+      "name": "oracle-skills-dependency-integrity",
+      "command": "python scripts/check_skill_dependencies.py",
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "result": "PASS",
+      "url": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45067249946",
+      "artifact_hash": null
+    }
+  ],
+  "exceptions": [
+    {
+      "code": "I01_FULL_APP_REGRESSION_PENDING",
+      "status": "NOT_RUN",
+      "scope": "exact-head Python, Node, build, browser tests"
+    },
+    {
+      "code": "CODEX_SKILL_USE_NOT_VERIFIED",
+      "status": "NOT_RUN",
+      "scope": "requires actual Codex session trace, skill-discovery test is static only"
+    },
+    {
+      "code": "LAB_PR10_PR19_DIVERGED",
+      "status": "REQUIRES_REVIEW",
+      "scope": "shared handoff content conflict; separate public lab worktree"
+    },
+    {
+      "code": "INDEPENDENT_REVIEW_PENDING",
+      "status": "BLOCKED",
+      "scope": "integration candidate cannot be merged or declared accepted"
+    }
+  ],
+  "scope": "Offline development review candidate only. No changes to main, original draft PR heads, vendor, live broker, model training, market data."
+}

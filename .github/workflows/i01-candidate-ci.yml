@@ -1,0 +1,121 @@
+name: I01 canonical Genesis + Oracle skill integration acceptance
+on:
+  pull_request:
+    paths:
+      - "campaign/integration-lock.json"
+      - "docs/INTEGRATION-READINESS.md"
+      - "scripts/verify_i01_integration.py"
+      - "tests/i01/**"
+      - ".github/workflows/i01-candidate-ci.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: i01-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-and-skills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      I01_CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Check I01 Python runner syntax before expensive regression suites
+        run: python -m py_compile scripts/run-check.py scripts/verify_i01_integration.py tests/i01/test_integration_lock.py
+      - name: I01 immutable lineage, vendor, skill-read and current GitHub-ref verification
+        run: python scripts/verify_i01_integration.py --remote
+      - name: Adversarial I01 tests
+        run: python -m unittest discover -s tests/i01 -v
+      - name: Pinned skill source hash and dependency checks
+        run: |
+          python scripts/verify_codex_skills.py
+          python scripts/check_skill_dependencies.py
+      - name: Vendor files source-manifest integrity
+        run: python scripts/verify-extraction.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: i01-source-and-skills-${{ github.sha }}
+          path: verification/i01/
+          retention-days: 7
+          if-no-files-found: warn
+  backend-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      I01_CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - name: Exact-head imported vendor verification and original Oracle tests
+        run: |
+          python scripts/run-check.py source
+          python scripts/run-check.py oracle
+      - name: Exact-head original vendor Python core
+        run: python scripts/run-check.py core
+      - name: Genesis research and memory regression
+        run: python -m unittest discover -s genesis_knowledge/tests -q
+      - name: Existing Oracle terminal-lab synthetic bridge test (no provider)
+        run: node --test terminal/tests/lab-campaign-feed.test.js
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: i01-backend-receipts-${{ github.sha }}
+          path: verification/genesys/
+          retention-days: 7
+          if-no-files-found: warn
+  terminal-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      I01_CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
+      - name: Install pinned terminal dependency lock and build
+        run: |
+          python scripts/run-check.py install
+          python scripts/run-check.py build
+      - name: Full current Node tests with exact-head test-count receipts
+        run: python scripts/run-check.py node
+      - name: Chromium install from declared test dependencies
+        working-directory: terminal
+        run: npx playwright install --with-deps chromium
+      - name: Original Chromium browser acceptance
+        run: python scripts/run-check.py browser
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: i01-terminal-receipts-${{ github.sha }}
+          path: verification/terminal/
+          retention-days: 7
+          if-no-files-found: warn

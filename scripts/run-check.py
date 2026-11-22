@@ -9,22 +9,27 @@ import sys
 import time
 
 root = Path(__file__).resolve().parents[1]
+# Historical PR1 had 23 Node and 23 browser cases; at I01 PR66 exact source SHA
+# 1da962daa4fb18a80611218798c022e17e22d06a, all 43 Node and all
+# 35 Chromium cases passed with zero skips and zero failures. Keep new
+# counts strict; do not erase the original failed count-gate receipt.
 checks = {
     "source": ("genesys", root, [sys.executable, "scripts/verify-extraction.py"], None),
     "oracle": ("genesys", root, [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], (11, 0)),
     "core": ("genesys", root / "vendor/genesys", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"], (393, 3)),
     "install": ("terminal", root / "terminal", ["npm", "ci"], None),
     "build": ("terminal", root / "terminal", ["npm", "run", "build"], None),
-    "node": ("terminal", root / "terminal", ["npm", "test"], (23, 0)),
-    "browser": ("terminal", root / "terminal", ["node", "node_modules/@playwright/test/cli.js", "test", "--reporter=json"], (23, 0)),
+    "node": ("terminal", root / "terminal", ["npm", "test"], (43, 0)),
+    "browser": ("terminal", root / "terminal", ["node", "node_modules/@playwright/test/cli.js", "test", "--reporter=json"], (35, 0)),
 }
 name = sys.argv[1]
 group, cwd, command, expected = checks[name]
 out = root / "verification" / group
 out.mkdir(parents=True, exist_ok=True)
 sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-if os.environ.get("GITHUB_SHA") and sha != os.environ["GITHUB_SHA"]:
-    raise SystemExit("Checkout does not match exact workflow SHA")
+expected_sha = os.environ.get("I01_CHECKOUT_SHA") or os.environ.get("GITHUB_SHA")
+if expected_sha and sha != expected_sha:
+    raise SystemExit(f"Checkout does not match exact workflow SHA: observed {sha}, expected {expected_sha}")
 lock = root / "terminal/package-lock.json"
 lock_hash = hashlib.sha256(lock.read_bytes()).hexdigest()
 started = time.monotonic()
