@@ -1,0 +1,51 @@
+name: Genesis metric truth decomposition
+on:
+  push:
+    branches: [research/genesis-metric-truth-graph-v1]
+    paths:
+      - 'research_math/**'
+      - 'tests/research_math/**'
+      - 'docs/GENESIS-TRUTH-ENGINE-RESEARCH-V1.md'
+      - '.github/workflows/genesis-metric-truths.yml'
+  pull_request:
+    paths:
+      - 'research_math/**'
+      - 'tests/research_math/**'
+      - 'docs/GENESIS-TRUTH-ENGINE-RESEARCH-V1.md'
+      - '.github/workflows/genesis-metric-truths.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genesis-truth-graph-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  truths:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Compile complete research_math module
+        run: python -m compileall -q research_math
+      - name: Existing and new adversarial tests
+        run: python -m unittest discover -s tests/research_math -v
+      - name: Validate founder DAG and source trace
+        run: |
+          python - <<'PY'
+          from research_math.metric_graph import load_graph, validate_graph, ancestry, teachable_slice
+          g = load_graph()
+          print('METRIC_GRAPH_VERSION', g['schema'])
+          print('NODE_COUNT', len(g['nodes']))
+          for metric in ('target_5pct','E','PF','MDD','Sharpe','Sortino','Calmar','slippage','Turnover','LE_A','LE_B','T_real_genesis_learning'):
+              print(metric, ancestry(g,metric)['primitive_leaves'])
+          x = teachable_slice(g,'T_net_expectancy')
+          assert x['authority']=='PROPOSAL_ONLY' and not x['holdout_access_allowed']
+          print('MODEL_INFERENCE=NOT_MEASURED; PROMOTION=FORBIDDEN; REAL_RETURNS=NOT_MEASURED')
+          PY
