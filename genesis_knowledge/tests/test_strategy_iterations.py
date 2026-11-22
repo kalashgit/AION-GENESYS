@@ -84,3 +84,43 @@ class IterationTests(unittest.TestCase):
   self.assertIsNone(efficiency(-5,-2,10,2,{}, {})['composite_pct'])
  def test_cash_cannot_game_learning(self):
   self.assertEqual(efficiency(-5,0,10,0,{}, {})['status'],'INELIGIBLE_NO_TRADING')
+
+class AdditionalIterationTests(unittest.TestCase):
+ def test_cooldown_actually_suppresses_and_allows_boundary(self):
+  from unittest.mock import patch
+  b=fixture().bars[0];s=Signal('wick_cooldown_v1');s.exited(b.time)
+  with patch.object(portfolio,'signal',return_value=('BUY','FIXTURE_WICK')):
+   self.assertEqual(s.step(b,False,0)[0],'FLAT')
+   self.assertEqual(s.step(replace(b,time=b.time+11*300),False,0)[0],'BUY')
+  self.assertEqual(s.skipped_signals,1)
+ def test_hysteresis_inside_band_cannot_churn(self):
+  bars=fixture().bars;s=Signal('sma_hysteresis_v1')
+  for b in bars[:30]:s.step(replace(b,close=D('100')),False,0)
+  self.assertEqual(s.step(replace(bars[30],close=D('100.05')),False,0)[0],'FLAT')
+  self.assertEqual(s.step(replace(bars[31],close=D('100.20')),False,0)[0],'BUY')
+ def test_four_hour_control_fills_only_after_complete_warmup(self):
+  from genesis_knowledge.market_replay.authorized import ResearchBar
+  bars=[]
+  for i in range(2500):
+   t=vision.START+i*300;p=D(100)+D(i)/10;values=[t,*map(portfolio.fmt,(p-1,p+2,p,p+1,D(7)))]
+   bars.append(ResearchBar(t,p-1,p+2,p,p+1,D(7),sha(canonical(['BinanceVisionSpotBar/1',vision.IDENTITY,values])),sha(canonical(vision.IDENTITY))))
+  o=replace(fixture(),bars=tuple(bars),start=vision.START)
+  for name in ('ema20_50_4h_long_flat_control_v1','donchian20_10_4h_control_v1'):
+   r=replay(replace(o,bars=tuple(bars[2400:])),name,warmup_bars=tuple(bars[:2400]));self.assertEqual(r['entries'],1)
+   event=next(e for e in r['journal'] if e['event']=='BUY');fill=vision.stamp(event['execution_utc']);self.assertEqual(fill%14400,0);self.assertGreaterEqual(fill,vision.START+51*14400)
+ def test_profile_has_real_units_and_zero_model_work(self):
+  from genesis_knowledge.strategy_iterations.profiling import measure,encode
+  bs=fixture().bars;r=measure('sma_hysteresis_v1',{'bars':encode(bs),'prefix':[],'events':{'sma_hysteresis_v1':[]}})
+  self.assertEqual(r['processed_bars'],70);self.assertGreater(r['cpu_seconds_per_10000_bars'],0);self.assertGreater(r['peak_rss_mb'],0);self.assertEqual(r['model_calls_per_10000_bars'],0)
+ def test_common_window_prewarms_every_strategy(self):
+  from genesis_knowledge.strategy_iterations.engine import scenario
+  o=fixture()
+  with self.assertRaises(Error):scenario(o)
+ def test_parameter_mutation_rejected(self):
+  from unittest.mock import patch
+  from genesis_knowledge.strategy_iterations import engine
+  with patch.dict(engine.PROTOCOL,{'candidate_budget':4}):
+   with self.assertRaises(Error):engine.validate_protocol()
+ def test_resource_regressions_are_not_clipped(self):
+  a={'p95_signal_ms':1,'cpu_seconds_per_10000_bars':1,'peak_rss_mb':1,'model_calls_per_10000_bars':0,'model_tokens_per_10000_bars':0,'hotpath_ops_per_10000_bars':1,'processed_bars':1000};b={**a,'p95_signal_ms':2,'cpu_seconds_per_10000_bars':2,'peak_rss_mb':2,'hotpath_ops_per_10000_bars':2}
+  e=efficiency(-1,-1,10,10,a,b);self.assertLess(e['composite_pct'],0)
