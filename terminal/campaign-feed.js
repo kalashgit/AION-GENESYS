@@ -59,11 +59,47 @@ export async function validateCampaignFeed(f){
  return f;
 }
 export function renderCampaignFeed(f,summary,container){
- summary.textContent='GENESIS LAB / SYNTHETIC ONLY / UNVERIFIED LOCAL FILE / NOT COINBASE OR BINANCE PRICES / NOT LIVE';
- container.replaceChildren();
- const put=s=>{const p=document.createElement('p');p.textContent=s;container.append(p);};
- put('Lab ID '+f.experiment_id+' · 864 fictional 5m bars · model calls 0 · broker orders 0.');
- put('Not an authenticated or independently reproduced experiment. Data here is unrelated to Coinbase live quotes.');
- for(const t of f.trials)put(t.trial_id+': hypothetical liquidation '+t.measurement.net_return_pct_if_liquidated.toFixed(6)+'% (fictional cost test; no completed trades).');
- put('Independent promotion DENIED. Real market returns: NOT MEASURED. Live trading: DISABLED.');
+  // A valid self-hashed report is a *synthetic import*, not authenticated custody.
+  summary.textContent='GENESIS LAB / SYNTHETIC ONLY / UNVERIFIED LOCAL FILE / NOT COINBASE OR BINANCE PRICES / NOT LIVE';
+  container.replaceChildren();
+  const section=(heading)=>{
+    const s=document.createElement('section');s.className='lab-evidence';
+    const h=document.createElement('h3');h.textContent=heading;s.append(h);container.append(s);
+    return s;
+  };
+  const line=(parent,value,cls='')=>{
+    const p=document.createElement('p');p.textContent=value;
+    if(cls)p.className=cls;parent.append(p);return p;
+  };
+  const hero=section('Genesis research · evidence overview');
+  line(hero,'Research source: DETERMINISTIC SYNTHETIC ONLY · 864 fictional 5-minute bars · model calls 0 · broker orders 0.','lab-warning');
+  line(hero,'Lab ID '+f.experiment_id+' · 3 registered cost trials · 0 completed trades.');
+  line(hero,'Not authenticated market data. Self-checked event hashes do not prove who generated the file or establish independent evaluation.');
+  const trials=section('After-cost experimental trials');
+  for(const t of f.trials){
+    const m=t.measurement;
+    const record=document.createElement('div');record.className='lab-trial';trials.append(record);
+    line(record,t.trial_id+' / '+t.factor+'× modeled cost','lab-trial-heading');
+    line(record,'Hypothetical liquidation: '+m.net_return_pct_if_liquidated.toFixed(6)+'% on the synthetic $'+m.initial_usdt+' wallet');
+    line(record,'Open holdings: '+m.open_holdings+' · completed round trips: '+m.completed_round_trips+
+      ' · maximum drawdown: '+m.max_drawdown_pct.toFixed(4)+'%');
+    line(record,'Entry budget: $'+m.position_budget_usdt+' · fee '+m.costs.fee_bps+
+      ' bps/side · modeled slippage '+m.costs.slippage_bps+
+      ' bps/side · full spread '+m.costs.full_spread_bps+' bps');
+  }
+  const critique=section('Genesis research decision');
+  line(critique,'Cash / no trade baseline: 0.000000% · completed round trips: 0.');
+  line(critique,'Independent promotion DENIED. Real market returns: NOT MEASURED. Live trading: DISABLED.','lab-warning');
+  line(critique,'Learning: NOT MEASURED · memory approval: NO · model weights updated: NO.');
+  const question=f.memory_proposal?.finding;
+  if(typeof question==='string'&&question.length)line(critique,'Unapproved next research question: '+question);
+  const details=document.createElement('details');details.className='lab-chain';container.append(details);
+  const toggle=document.createElement('summary');
+  toggle.textContent='Inspect event chain and source fingerprints';details.append(toggle);
+  line(details,'SELF-HASHED / NOT SIGNED / NOT INDEPENDENTLY REVERIFIED','lab-warning');
+  line(details,'Registration SHA256: '+f.registration_sha256);
+  line(details,'Synthetic fixture SHA256: '+f.fixture_sha256);
+  line(details,'Event log head SHA256: '+f.event_log_head_sha256);
+  for(const event of f.event_log)
+    line(details,'#'+event.sequence+' '+event.kind+' · '+event.event_sha256.slice(0,16)+'…');
 }
