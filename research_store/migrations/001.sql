@@ -1,0 +1,17 @@
+CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+CREATE TABLE artifacts(tenant TEXT NOT NULL,sha256 TEXT NOT NULL,size INTEGER NOT NULL,purpose TEXT NOT NULL,visibility TEXT NOT NULL,created_ms INTEGER NOT NULL,PRIMARY KEY(tenant,sha256));
+CREATE TABLE manifests(tenant TEXT NOT NULL,id TEXT NOT NULL,schema TEXT NOT NULL,artifact_hash TEXT NOT NULL,event_id TEXT NOT NULL,PRIMARY KEY(tenant,id),FOREIGN KEY(tenant,artifact_hash) REFERENCES artifacts(tenant,sha256));
+CREATE TABLE events(tenant TEXT NOT NULL,run_id TEXT NOT NULL,sequence INTEGER NOT NULL,event_id TEXT NOT NULL,kind TEXT NOT NULL,payload_hash TEXT NOT NULL,previous_hash TEXT NOT NULL,event_hash TEXT NOT NULL,created_ms INTEGER NOT NULL,outbox_key TEXT,PRIMARY KEY(tenant,run_id,sequence),UNIQUE(tenant,event_id),FOREIGN KEY(tenant,payload_hash) REFERENCES artifacts(tenant,sha256));
+CREATE TABLE outbox(tenant TEXT NOT NULL,effect_key TEXT NOT NULL,run_id TEXT NOT NULL,event_id TEXT NOT NULL,payload_hash TEXT NOT NULL,status TEXT NOT NULL,PRIMARY KEY(tenant,effect_key),FOREIGN KEY(tenant,event_id) REFERENCES events(tenant,event_id),FOREIGN KEY(tenant,payload_hash) REFERENCES artifacts(tenant,sha256));
+CREATE TABLE checkpoints(tenant TEXT NOT NULL,task_id TEXT NOT NULL,version INTEGER NOT NULL,state_hash TEXT NOT NULL,event_id TEXT NOT NULL,PRIMARY KEY(tenant,task_id,version),FOREIGN KEY(tenant,state_hash) REFERENCES artifacts(tenant,sha256),FOREIGN KEY(tenant,event_id) REFERENCES events(tenant,event_id));
+CREATE TABLE accesses(sequence INTEGER PRIMARY KEY AUTOINCREMENT,tenant TEXT NOT NULL,principal TEXT NOT NULL,artifact_hash TEXT NOT NULL,purpose TEXT NOT NULL,result TEXT NOT NULL,created_ms INTEGER NOT NULL);
+CREATE INDEX event_run ON events(tenant,run_id,sequence);
+CREATE TRIGGER immutable_event_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_EVENT');END;
+CREATE TRIGGER immutable_event_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_EVENT');END;
+CREATE TRIGGER immutable_manifest_update BEFORE UPDATE ON manifests BEGIN SELECT RAISE(ABORT,'IMMUTABLE_MANIFEST');END;
+CREATE TRIGGER immutable_manifest_delete BEFORE DELETE ON manifests BEGIN SELECT RAISE(ABORT,'IMMUTABLE_MANIFEST');END;
+CREATE TRIGGER immutable_artifact_update BEFORE UPDATE ON artifacts BEGIN SELECT RAISE(ABORT,'IMMUTABLE_ARTIFACT');END;
+CREATE TRIGGER immutable_artifact_delete BEFORE DELETE ON artifacts BEGIN SELECT RAISE(ABORT,'IMMUTABLE_ARTIFACT');END;
+CREATE TRIGGER immutable_access_update BEFORE UPDATE ON accesses BEGIN SELECT RAISE(ABORT,'IMMUTABLE_ACCESS');END;
+CREATE TRIGGER immutable_access_delete BEFORE DELETE ON accesses BEGIN SELECT RAISE(ABORT,'IMMUTABLE_ACCESS');END;
+PRAGMA user_version=1;
