@@ -9,14 +9,14 @@ import sys
 import time
 
 root = Path(__file__).resolve().parents[1]
-checks = {
+# Historical PR1 had 23 Node and 23 browser cases; at I01 PR66 exact source SHA\n# 1da962daa4fb18a80611218798c022e17e22d06a, all 43 Node and all\n# 35 Chromium cases passed with zero skips and zero failures. Keep new\n# counts strict; do not erase the original failed count-gate receipt.\nchecks = {
     "source": ("genesys", root, [sys.executable, "scripts/verify-extraction.py"], None),
     "oracle": ("genesys", root, [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], (11, 0)),
     "core": ("genesys", root / "vendor/genesys", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"], (393, 3)),
     "install": ("terminal", root / "terminal", ["npm", "ci"], None),
     "build": ("terminal", root / "terminal", ["npm", "run", "build"], None),
-    "node": ("terminal", root / "terminal", ["npm", "test"], (23, 0)),
-    "browser": ("terminal", root / "terminal", ["node", "node_modules/@playwright/test/cli.js", "test", "--reporter=json"], (23, 0)),
+    "node": ("terminal", root / "terminal", ["npm", "test"], (43, 0)),
+    "browser": ("terminal", root / "terminal", ["node", "node_modules/@playwright/test/cli.js", "test", "--reporter=json"], (35, 0)),
 }
 name = sys.argv[1]
 group, cwd, command, expected = checks[name]
