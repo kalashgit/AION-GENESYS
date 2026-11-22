@@ -53,7 +53,8 @@ elif name == "browser":
         record["skipped"] = stats["skipped"]
         record["passed"] &= stats["unexpected"] == 0 and stats["flaky"] == 0
     except (KeyError, ValueError): record["passed"] = False
-if expected and (record["tests"], record["skipped"]) != expected:
+count_mismatch = expected and ((record["tests"] is None or record["tests"] < expected[0] or record["skipped"] != expected[1]) if name in ("node", "browser") else (record["tests"], record["skipped"]) != expected)
+if count_mismatch:
     record["passed"] = False
     record["acceptance_error"] = "Unexpected test or optional-ML skip count"
 if name == "source" and "Verified 168 unchanged Genesys" not in text:

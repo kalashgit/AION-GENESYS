@@ -1,0 +1,51 @@
+name: I02 reproducible offline environment
+on:
+  pull_request:
+    paths: ['campaign/**', 'contracts/**', 'requirements/**', 'requirements-research.lock', '.python-version', '.node-version', '.nvmrc', 'scripts/**', 'tests/environment/**', 'terminal/**', '.github/workflows/i02-environment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: i02-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  environment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
+      - name: Verify before any dependency effects
+        run: python scripts/check_environment.py
+      - name: Prime only existing integrity-locked npm dependency cache
+        working-directory: terminal
+        run: npm ci --no-audit --no-fund
+      - name: Two clean installs and credential-free network-denied core profile
+        run: python scripts/reproduce_environment.py --out verification/environment
+      - name: Cross-language vectors and environment adversaries
+        run: |
+          python scripts/check-contracts.py
+          python -m unittest discover -s tests/environment -v
+          python scripts/verify-extraction.py
+          python scripts/verify_codex_skills.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i02-environment-evidence
+          path: |
+            verification/environment/receipt.json
+            verification/environment/offline-tests.log
+            verification/environment/install-*/manifest.json
+            verification/environment/install-*/npm-install.log
+          retention-days: 14

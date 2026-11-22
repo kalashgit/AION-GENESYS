@@ -31,7 +31,7 @@ jobs:
       - name: Install pinned Python runtime
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
       - name: Validate source lock, exact pinned ancestry and no live/promotion authority
         run: |
           python -m campaign.verify_integration_lock --check-checkout
@@ -77,7 +77,7 @@ jobs:
       - name: Set up Node for existing Oracle terminal
         uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: terminal/package-lock.json
       - name: Install pinned terminal dependencies only (no auto-run imported skills)
