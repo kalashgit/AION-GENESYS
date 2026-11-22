@@ -33,7 +33,7 @@ ANNOTATIONS = (
      "ruler_bars": 74, "ruler_pct": "4.79", "label": "impulsive_upward_swing"},
     {"screenshot": 5, "from_price": "55667.37", "to_price": "61202.01",
      "ruler_bars": 5, "ruler_pct": "9.94", "label": "strong_upward_reversal_span"},
-    {"screenshot": 6, "from_price": "64415.26", "to_price": "61190.90",
+    {"screenshot": 6, "from_price": "61190.90", "to_price": "64415.26",
      "ruler_bars": 0, "ruler_pct": "-5.27", "label": "vertical_only_no_elapsed_bars"},
 )
 
