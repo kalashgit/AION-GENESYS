@@ -1,0 +1,40 @@
+name: GRD-1 outcome-grounded synthetic replay
+on:
+  push:
+    branches: [feature/grd1-outcome-grounded-replay]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: grd1-outcome-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  outcome-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: All existing and new research tests
+        run: python -m unittest discover -s genesis_knowledge/tests -v 2>&1 | tee pr6-tests.log
+      - name: Preserve imported Genesis files
+        run: python scripts/verify-extraction.py | tee pr6-integrity.log
+      - name: Original synthetic GRD-1 regression
+        run: python -m genesis_knowledge.grd1 --out /tmp/grd1-pr6-regression | tee pr6-regression.log
+      - name: Registered feature-only candidates and separate outcome evaluators
+        run: python -m genesis_knowledge.grd1.replay_experiment --out pr6-outcome-artifacts | tee pr6-experiment.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grd1-outcome-evidence-${{ github.sha }}
+          path: |
+            pr6-tests.log
+            pr6-integrity.log
+            pr6-regression.log
+            pr6-experiment.log
+            pr6-outcome-artifacts/
