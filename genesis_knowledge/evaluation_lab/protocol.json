@@ -1,0 +1,131 @@
+{
+  "schema": "EvaluationLabProtocol/1",
+  "version": "lab-1",
+  "experiment_id": "pr10-frozen-baseline-audit-001",
+  "registered_utc": "2026-11-22T03:33:00Z",
+  "source": {
+    "provider": "BINANCE_VISION",
+    "venue": "BINANCE_SPOT",
+    "product": "BTCUSDT",
+    "quote": "USDT",
+    "interval_seconds": 300,
+    "rights_scope": "PERSONAL_NONPRODUCTION_BACKTEST_ONLY"
+  },
+  "rights_profile_sha256": "9b2caac2cb9f6a930f95ce4cc3b3587ba4dd4cfd8ab5634663e0e371721fa82a",
+  "control_plane_sha256": "3cce37282c01d8af48f177851d000699867a284d03bb26430c5921fb1c8e3846",
+  "policy_hash": "b3c600df7d552595b0b3444ff942406670d2f817a21c96fbf27cd3cf2c78df24",
+  "frozen_rule": {
+    "lookback": 3,
+    "wick_body_ratio": "2",
+    "minimum_body": "0.01",
+    "minimum_volume": "5",
+    "exit_after_bars": 3
+  },
+  "strategy_version": "paper-spot-1 / unchanged wick geometry and three-bar exit",
+  "source_hashes": {
+    "genesis_knowledge/market_replay/portfolio.py": "fd415a271c96320e3b748a1157b9356232ef9edd86a09d33bd598ee4dd7a697e",
+    "genesis_knowledge/market_replay/authorized.py": "22e9c34f70c0586b6f3cab499780029b5764c906c611cba1c1fba6bf26d18ccc",
+    "genesis_knowledge/market_replay/vision.py": "b4e2915f76a70729526ee1211aa751980098b6401144d7e09169a33d47bd88ec"
+  },
+  "risk": {
+    "initial_cash": "1000",
+    "entry_fraction": "0.10"
+  },
+  "costs": {
+    "fee_bps": "10",
+    "slippage_bps": "5",
+    "spread_bps": "10"
+  },
+  "cost_stresses": [
+    0,
+    1,
+    2,
+    5
+  ],
+  "zero_cost_scope": "DIAGNOSTIC_COUNTERFACTUAL_FIXED_SIGNALS_AND_QUANTITIES; NEVER_EXECUTABLE",
+  "recomputed_scope": "1_2_5_RULE_DECISIONS_AND_ALLOCATION_RECOMPUTED; COST_INDEPENDENT_RULE_WITHIN_DECLARED_GUARDS",
+  "fill_model": "NEXT_CONTIGUOUS_BAR_OPEN; COMPLETED_PREFIX_SIGNALS; NO_LEVERAGE",
+  "registered_hypotheses": [
+    "genesis_wick",
+    "sma_10_30",
+    "buy_hold",
+    "cash"
+  ],
+  "hypothesis_budget": 4,
+  "parameter_search": false,
+  "calendar": {
+    "2026-07": "DEVELOPMENT",
+    "2026-08": "DEVELOPMENT",
+    "2026-09": "VALIDATION",
+    "2026-10": "EXPOSED_DIAGNOSTIC"
+  },
+  "known_outcomes": {
+    "2026-10": {
+      "status": "KNOWN_OUTCOME",
+      "archive_sha256": "c7f1aaa8f8b709eab248d447c8f54e60dfc2134909db6fe9ec31408fd8d63490",
+      "prior_head": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd"
+    }
+  },
+  "max_new_archives": 3,
+  "reserved": {
+    "start_utc": "2026-12-01T00:00:00Z",
+    "end_utc": "2027-01-01T00:00:00Z",
+    "label": "RESERVED_HOLDOUT",
+    "availability": "UNSEEN_FORWARD",
+    "fetch_allowed": false
+  },
+  "folds": {
+    "development_fraction": "0.60",
+    "purge_train_bars": 3,
+    "embargo_bars": 3,
+    "right_boundary_guard_bars": 3,
+    "warmup": "FRESH_WITHIN_EVALUATION: WICK_3_PRIOR_BARS; SMA_30_BARS; NO_TRAIN_OUTCOMES_IN_CANDIDATE"
+  },
+  "regime": {
+    "trend_lookback": 30,
+    "trend_threshold_bps": "20",
+    "volatility_lookback": 20,
+    "past_quantile_windows": 60,
+    "minimum_bin_trades": 5,
+    "sessions_utc": [
+      0,
+      8,
+      16,
+      24
+    ]
+  },
+  "bootstrap": {
+    "method": "PAIRED_UTC_DAY_BLOCK_PNL_ON_INITIAL_CAPITAL",
+    "seed": 1010,
+    "resamples": 1000,
+    "minimum_blocks": 10,
+    "interval_percentiles": [
+      2.5,
+      97.5
+    ]
+  },
+  "histogram_net_pnl_usdt_edges": [
+    "-1",
+    "-0.5",
+    "0",
+    "0.5",
+    "1"
+  ],
+  "promotion": {
+    "minimum_unseen_folds": 3,
+    "minimum_day_blocks": 30,
+    "minimum_closed_trades": 100,
+    "max_drawdown_pct": "10",
+    "positive_net_costs": [
+      1,
+      2
+    ],
+    "outperform_cash_and_downscaled_capital_match": true,
+    "consistent_replays": 20,
+    "unexposed_evidence_required": true,
+    "live_or_training_authority": false
+  },
+  "scope": "PERSONAL_NONPRODUCTION_BACKTEST_ONLY",
+  "no_annualized_or_sharpe_claim": true,
+  "limits": "October known; retrospective months never forward prospective; same-user files are not sealed custody."
+}
