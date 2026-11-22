@@ -1,0 +1,55 @@
+name: Genesis pinned upstream indicator pilot
+on:
+  push:
+    branches:
+      - integration/feato1-talipp-pilot-20261123
+    paths:
+      - 'genesis_knowledge/market_replay/upstream_indicators.py'
+      - 'tests/research_math/**'
+      - 'scripts/benchmark_talipp_adapter.py'
+      - 'docs/GENESIS-OPEN-SOURCE-INTEGRATION-PILOT.md'
+      - '.github/workflows/genesis-upstream-indicator-pilot.yml'
+  pull_request:
+    paths:
+      - 'genesis_knowledge/market_replay/upstream_indicators.py'
+      - 'tests/research_math/**'
+      - 'scripts/benchmark_talipp_adapter.py'
+      - 'docs/GENESIS-OPEN-SOURCE-INTEGRATION-PILOT.md'
+      - '.github/workflows/genesis-upstream-indicator-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: upstream-talipp-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pinned-talipp-research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Install reviewed upstream pinned MIT talipp source, no dependency resolution
+        run: |
+          python -m pip install --disable-pip-version-check --no-deps "git+https://github.com/nardew/talipp.git@f65d5460d61e32ea3e3ae265d3b8fc4c664b06b5"
+          python -m pip show talipp
+      - name: Compile and test core, math, geometry, dual-speed and source-lock pilot
+        run: |
+          python -m compileall -q research_math genesis_knowledge/market_replay
+          python -m unittest discover -s tests/research_math -v
+      - name: Real 10k-event research benchmark on Actions runner
+        run: |
+          python -m scripts.benchmark_talipp_adapter --output artifacts/talipp-10k-synthetic.json
+      - name: Store research artifact without source bars or secrets
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinned-talipp-10k-indicator-pilot
+          path: artifacts/talipp-10k-synthetic.json
+          retention-days: 30
+          if-no-files-found: error
