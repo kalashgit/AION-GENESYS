@@ -103,6 +103,14 @@ class SyntheticEconomicIntegration(unittest.TestCase):
         self.assertEqual(native["score"]["net_return_pct"],talipp["score"]["net_return_pct"])
         self.assertEqual(native["score"]["max_drawdown_pct"],talipp["score"]["max_drawdown_pct"])
 
+    def test_exact_capped_passive_and_cash_baselines(self):
+        r=compare_world("mean_revert",29,factors=(1,))
+        b=r["baselines"]["1"]
+        self.assertEqual(b["cash"]["net_return_pct"],"0")
+        self.assertEqual(b["capped_passive"]["completed_round_trips"],1)
+        self.assertEqual(b["capped_passive"]["open_positions_at_end"],0)
+        self.assertFalse(b["capped_passive"]["learning_proven"])
+
     def test_regime_set_is_not_unseen_holdout(self):
         self.assertEqual(len(REGIMES)*len(SEEDS),15)
         self.assertEqual(len(set(REGIMES)),5)
