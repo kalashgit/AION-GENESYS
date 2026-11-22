@@ -62,6 +62,23 @@ Pre-register EXACTLY three modest, understandable alternative strategies based o
 3. **`sma_hysteresis_v1`**: simple SMA10/30 long/flat with an explicitly predeclared **10 bps close-to-SMA30 hysteresis** and no other adaptive retuning, to test less churn versus SMA baseline. Include minimum warmup and clean exit rules; no future bars.
 Values are **hypotheses**, not magic parameters or proof of profit. Use explicit source/parameter hash and reasons; exactly count each trial and comparison. If implementation reveals a parameter cannot be implemented causally, reject/report rather than silently substitute. Do not add a giant indicator zoo or genetic optimizer.
 
+## Owner's Run 3 addition — stronger, simpler external baseline controls (PREREGISTERED BEFORE TESTS)
+
+The founder correctly challenges the premise that the original `genesis_wick` rule deserves to be our default. A simpler SMA already beat its -5.91% October result, but SMA was still net negative; cash (0%) was the best tested October benchmark. Do not claim copy-pasting a public strategy guarantees +1%.
+
+**Read the immutable additional preregistration**
+`genesis_knowledge/strategy_iterations/run3_simple_baselines_amendment.json`.
+It adds **TWO independent, simple CONTROL strategies** to the original 3 Genesis strategy variants; it does **not replace/alter the original 3** or silently expand the candidate-tuning budget:
+
+- **4h EMA20/EMA50 long/flat:** completely closed 4h aggregated bars, 50-bar warmup; enter only above the EMA50 in EMA20>EMA50 regime; exit after a completed EMA20<=EMA50 signal.
+- **4h Donchian 20-high breakout / 10-low exit:** past-only highs/lows from *prior* 4h completed bars; buy only on a new completed-bar close breakout, sell only on a completed-bar close breakdown; no intrabar trigger inference.
+
+**Core implementation rules:** Build complete UTC-aligned 4h candles from exactly 48 consecutive completed 5m source candles; reject partial/gapped buckets, price/volume conflict, or mixed venue/quote. A signal on a 4h close fills no sooner than the NEXT eligible contiguous 5m candle open. Use same 1000 USDT capital, 10% per-entry budget, 1 position long/flat, no leverage, identical 10/5/10 bps modeled costs and 1x/2x/5x stresses. Count real round trips; disallow 4h lookahead (especially using current forming 4h bar, same-bar high/low). Normalize comparison periods to common 4h indicator warmup and compare exact risk/money as controls. Report lower trading frequency, computational effort, CPU and decision latency—do not assume lower is better if net return worsens.
+
+Academic precedent is suggestive, not transferable proof: 2024 study on simple bitcoin trading rules `https://ideas.repec.org/a/eee/reveco/v93y2024ipbp858-874.html`; 2020 breakout/trading-range study `https://dirkgerritsen.nl/uploads/gerritsen_et_al_2020_bitcoin_trading_rules.pdf`. For implementation patterns check open-source Lean `https://github.com/QuantConnect/Lean` (Apache-2.0). Do not install a full new engine, copy incompatible license, import paid data, or replace our existing executable evaluator.
+
+**Report each control side-by-side with genesis_wick, SMA, capped buy-and-hold and cash.** A control that beats Genesis on already observed periods is evidence for another hypothesis, not proof of a new profit-making Genesis ability or independent holdout success. Any control copied INTO Genesis later must have a new registered Genesis version and an unexposed test; do not promote a control retroactively. If both controls lose or are inactive, show the actual outcomes. The goal is genuine positive after-cost edge, not scores manufactured by withholding trades.
+
 ## P1 — real strategy changes, no leaked future and truthful portfolio accounting (highest priority)
 
 - Implement new small candidate signal interface that consumes **only completed past bars up to UTC decision cutoff**; reuse existing market observation types, costs, next-contiguous-bar simulated fill accounting and risk constraints **without modifying original source-hash-locked PR9/PR10 modules**. An isolated adapter/execution function is fine if its ledger equivalence is tested against the frozen `genesis_wick` and `sma_10_30` baseline on a synthetic contract fixture; do not assume results match without testing.
