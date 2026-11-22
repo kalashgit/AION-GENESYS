@@ -10,3 +10,5 @@
 .env.*
 !.env.example
 verification/
+# Personal Coinbase observations and derived replay outputs: never publish.
+.market-replay/
