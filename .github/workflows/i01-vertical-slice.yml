@@ -45,6 +45,14 @@ jobs:
           python scripts/verify-extraction.py
       - name: Full existing Genesis knowledge and market-paper Python tests
         run: python -m unittest discover -s genesis_knowledge/tests -v
+      - name: Run original Oracle adapter and full 393-case Genesis vendor core, preserving exact test-count receipts
+        run: |
+          python scripts/run-check.py oracle
+          python scripts/run-check.py core
+      - name: Prove Codex skill inputs are available locally (not actual Codex use)
+        run: |
+          python -m campaign.probe_skills
+          python -m unittest discover -s campaign/tests -v
 
       - name: Checkout actual pinned public Oracle Lab source into isolated directory
         uses: actions/checkout@v4
