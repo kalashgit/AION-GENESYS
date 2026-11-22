@@ -1,0 +1,16 @@
+{
+  "schema": "TaskAcceptance/1",
+  "task": "I02",
+  "classification": "TECHNICAL_GATE_VERIFIED",
+  "source_sha": "5ddb3c647ffb597ef779dcfab1c0a7373d83e58c",
+  "pr": 69,
+  "runs": [
+    45071535031,
+    45071535184
+  ],
+  "manifest_sha256": "0d902e64ebcf61902bb5111e4215057716802bc80f6445ae51e477fb0ad9933a",
+  "artifact_sha256": "487e3ecb7dfa3cbb3284475ef49822c52b1c90fe7aa0680baf003adb8a8f25f5",
+  "receipt_content_source": "Actions log; artifact ZIP returned403",
+  "independent_review": "NOT_APPROVED",
+  "merge_authorized": false
+}
