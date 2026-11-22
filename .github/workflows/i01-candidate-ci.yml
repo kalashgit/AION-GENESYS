@@ -7,9 +7,6 @@ on:
       - "scripts/verify_i01_integration.py"
       - "tests/i01/**"
       - ".github/workflows/i01-candidate-ci.yml"
-  push:
-    branches:
-      - integration/i01-canonical-skills-candidate-20261122
   workflow_dispatch:
 permissions:
   contents: read
