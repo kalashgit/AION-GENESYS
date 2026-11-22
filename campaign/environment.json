@@ -45,5 +45,9 @@
     ".node-version": "584f19ccde29925286e32f566a2aa06c89efb4e2eb2bb2fc9ea5d56e2d190ac4",
     "contracts/vectors.json": "0b092ae97ca9aa85a2454a444de485c6995e04c3c1ea6d79b64aaaf1a9b63fde"
   },
-  "install_policy": "Only existing npm integrity lock/cache; no imported skill setup/upgrade, model download or optional ML install."
+  "install_policy": "Only existing npm integrity lock/cache; no imported skill setup/upgrade, model download or optional ML install.",
+  "required_git_ancestors": [
+    "b7e0ec5c0117e8a89567df0116f7bfe6d7bc4aa1",
+    "648c3c8d01d627a2a8606ac89de38b1c32e5a7d1"
+  ]
 }

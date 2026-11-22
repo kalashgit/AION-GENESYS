@@ -45,7 +45,7 @@ was started. Model validity, training, economic returns and GPU performance rema
 NOT MEASURED/BLOCKED. Network guard is test-process enforcement, not an OS sandbox
 for hostile arbitrary code; stronger worker/evaluator isolation is a later gate.
 
-Tests: six environment/adversarial cases plus a two-language 13-vector matrix,
+Tests: seven environment/adversarial cases plus a two-language 13-vector matrix,
 actual clean-install manifests/offline profile, inherited source/skills/Node/build/
 browser/vendor suites. Local precommit execution completed in 11.078 seconds; the two dependency manifests
 matched at `0d902e64ebcf61902bb5111e4215057716802bc80f6445ae51e477fb0ad9933a`.
@@ -53,3 +53,9 @@ This precommit run is not exact-head proof; the receipt now records dirty state.
 Exact head, measured duration, hashes and failures/skips are
 recorded in CI artifacts and PR after execution. Rollback: revert this unit's files;
 prior source candidate and original npm/vendor locks are preserved.
+
+CI failure retained: initial run45071149533 hid subprocess output; run45071356844
+retained it and proved that shallow checkout omitted the frozen replay registration
+commit. The fix is full source history plus preflight ancestry, not weakening the
+registration or network-denial checks. Regression `HistoryTests` covers the missing
+history path. Original failures remain on their run URLs.

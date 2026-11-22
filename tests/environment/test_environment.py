@@ -30,3 +30,8 @@ class EnvironmentTests(unittest.TestCase):
   v=0
   for _ in range(34):v=[v]
   with self.assertRaises(ContractError):canonical(v)
+
+class HistoryTests(unittest.TestCase):
+ def test_missing_registration_history_denies_preflight(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   with self.assertRaises(environment.EnvironmentError):environment.verify_history(Path(tmp),["b7e0ec5c0117e8a89567df0116f7bfe6d7bc4aa1"])
