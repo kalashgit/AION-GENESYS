@@ -24,7 +24,7 @@ class ProtocolTests(unittest.TestCase):
     def test_registry_logs_reads_and_trials(self):
         with tempfile.TemporaryDirectory() as tmp:
             r=Registry(Path(tmp)/'events.jsonl');r.read('2026-10','EXPOSED_DIAGNOSTIC','a'*64)
-            self.assertEqual(r.events[0]['kind'],'DATA_READ');self.assertEqual(r.events[0]['label'],'EXPOSED_DIAGNOSTIC')
+            self.assertEqual(r.events[-1]['kind'],'DATA_READ');self.assertEqual(r.events[0]['label'],'EXPOSED_DIAGNOSTIC')
     def test_unregistered_variant_is_counted_and_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             r=Registry(Path(tmp)/'events.jsonl')
@@ -81,6 +81,6 @@ class EvidenceTests(unittest.TestCase):
     def test_diagnose_schema_and_twenty_replays(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);p=root/'capture';mock_fetch(p)
-            out=diagnose(p,root/'out',accept=True,as_of=NOW)
+            out=diagnose(p,root/'out',accept=True,as_of=NOW,contract_fixture=True)
             self.assertEqual(out['schema'],'GenesisEvaluationFeed/1');self.assertEqual(out['classification'],'EXPOSED_DIAGNOSTIC')
             self.assertEqual(out['determinism']['runs'],20);self.assertFalse(out['broker_enabled'])
