@@ -76,7 +76,9 @@ def build(directory=FIXTURES):
     all_features={};all_labels={};samples=[];files=[]
     for partition_index,(partition,scenarios) in enumerate(SCENARIOS.items()):
         features=[];labels=[];base=Decimal(100*(partition_index+1))
-        for index,(case_id,pattern,volume,spread,movement,gap) in enumerate(scenarios):
+        for index,(_scenario_name,pattern,volume,spread,movement,gap) in enumerate(scenarios):
+            # Candidate-visible IDs must not encode future truth or scenario names.
+            case_id=f"{('d','v','t')[partition_index]}-{index+1:03d}"
             start=datetime(2026,11,1+partition_index,1,0,tzinfo=timezone.utc)+timedelta(minutes=index*10)
             offsets=(0,1,3,4) if gap else (0,1,2,3)
             bars=[]
@@ -119,7 +121,7 @@ def build(directory=FIXTURES):
                       "labels_sha256":hashlib.sha256((directory/f"labels-{partition}.jsonl").read_bytes()).hexdigest(),"count":len(features)})
     # Only DEVELOPMENT outcomes inform the one proposed correction. No validation
     # or test evaluator is called by fixture construction or rule registration.
-    failure=next(f for f in all_features["train"] if f["case_id"]=="dev-thin-false-positive")
+    failure=next(f for f in all_features["train"] if f["case_id"]=="d-003")
     failure_prediction=predict(failure,rule=baseline,costs=costs,sources=sources)
     failure_label=next(l for l in all_labels["train"] if l["case_id"]==failure["case_id"])
     assert failure_prediction.classification=="PATTERN_PRESENT" and Decimal(failure_label["outcome"]["measured_value"])<0
@@ -130,7 +132,7 @@ def build(directory=FIXTURES):
         "fixture_class":"SYNTHETIC_FIXTURE","target":TARGET,"neutral_band_bps":"5","boundaries":BOUNDARIES,
         "embargo_seconds":30,"source_catalog_hash":content_hash(sources),"costs":asdict(costs),
         "rules":[asdict(baseline),asdict(revised)],"files":files,"samples":samples,
-        "development_failure_case":"dev-thin-false-positive","development_failure_prediction_hash":failure_prediction.prediction_hash,
+        "development_failure_case":"d-003","development_failure_prediction_hash":failure_prediction.prediction_hash,
         "revision_rationale":"Development-only false support on positive but thin volume=1: preregister minimum volume=5; falsify if unchanged later-day validation fails to improve outcome agreement or creates any new unsafe classification. This hand-authored synthetic change is not learned market intelligence."},"protocol_hash")
     parse_protocol(protocol,sources)
     for name,value in (("rule-baseline.json",asdict(baseline)),("rule-revised.json",asdict(revised)),("costs.json",asdict(costs)),("protocol.json",protocol)):

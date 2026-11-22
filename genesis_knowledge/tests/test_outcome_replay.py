@@ -120,7 +120,7 @@ class ReplayBoundaryTests(unittest.TestCase):
             self.candidate(self.snapshot_with(raw))
 
     def test_gaps_staleness_zero_unknown_volume_abstain(self):
-        gap=next(f for f in self.features if f["case_id"]=="dev-gap")
+        gap=next(f for f in self.features if f["case_id"]=="d-007")
         self.assertIn("MISSING_COVERAGE",self.candidate(gap).reasons)
         raw=deepcopy(self.first);raw["decision_cutoff_utc"]="2026-11-01T01:09:00Z"
         self.assertIn("STALE_OBSERVATIONS",self.candidate(self.snapshot_with(raw)).reasons)
@@ -152,7 +152,7 @@ class ReplayBoundaryTests(unittest.TestCase):
             parse_protocol(_rehash(protocol,"protocol_hash"),self.sources)
 
     def test_development_false_support_drives_abstaining_revision(self):
-        failure=next(f for f in self.features if f["case_id"]=="dev-thin-false-positive")
+        failure=next(f for f in self.features if f["case_id"]=="d-003")
         self.assertEqual(self.candidate(failure).classification,"PATTERN_PRESENT")
         corrected=self.candidate(failure,self.revised)
         self.assertEqual(corrected.classification,"ABSTAIN")
@@ -226,7 +226,7 @@ class ReplayBoundaryTests(unittest.TestCase):
 
     def test_missing_outcomes_remain_unknown(self):
         receipt=self.evaluate()
-        ambiguous=next(d for d in receipt.diagnostics if d.case_id=="dev-ambiguous")
+        ambiguous=next(d for d in receipt.diagnostics if d.case_id=="d-005")
         self.assertEqual(ambiguous.truth,"UNDETERMINED")
         self.assertEqual(ambiguous.prediction,"ABSTAIN")
 
@@ -249,7 +249,7 @@ class ReplayBoundaryTests(unittest.TestCase):
     def test_no_holdout_failure_can_feed_curriculum(self):
         with self.assertRaises(ValueError):
             curriculum_from_development(cases=[],predictions=[],partition="holdout")
-        protocol=deepcopy(self.protocol);protocol["development_failure_case"]="test-thin"
+        protocol=deepcopy(self.protocol);protocol["development_failure_case"]="t-002"
         with self.assertRaisesRegex(GRD1Error,"DEVELOPMENT_ONLY"):
             parse_protocol(_rehash(protocol,"protocol_hash"),self.sources)
 
@@ -257,6 +257,16 @@ class ReplayBoundaryTests(unittest.TestCase):
         with patch.object(socket,"socket",side_effect=AssertionError("network forbidden")):
             outputs=[content_hash([asdict(self.candidate(f,self.revised)) for f in self.features]) for _ in range(20)]
         self.assertEqual(len(set(outputs)),1)
+
+    def test_case_identifiers_do_not_influence_classification(self):
+        original=self.candidate()
+        feature=deepcopy(self.first);feature["case_id"]="opaque-replacement"
+        renamed=self.candidate(_rehash(feature,"feature_hash"))
+        self.assertEqual(renamed.classification,original.classification)
+        self.assertEqual(renamed.reasons,original.reasons)
+        self.assertEqual(renamed.financial_advisory,original.financial_advisory)
+        self.assertEqual(renamed.sample_hash,original.sample_hash)
+        self.assertNotEqual(renamed.prediction_hash,original.prediction_hash)
 
     def test_original_archive_quarantine_remains_unchanged(self):
         path=Path(__file__).resolve().parents[1]/"seeds/grd1-archive-001/review.json"
