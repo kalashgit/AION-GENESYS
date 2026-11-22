@@ -108,6 +108,8 @@ jobs:
             campaign/integration-lock.json
             artifacts/i01-lab-report.json
             artifacts/i01-evidence.json
+            artifacts/i01-static-skills.json
+            verification/genesys/
             terminal/artifacts/i01-oracle-*.png
             terminal/playwright-report/
             terminal/test-results/
