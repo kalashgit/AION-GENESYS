@@ -163,11 +163,15 @@ class ReplayBoundaryTests(unittest.TestCase):
         self.assertEqual(receipt.metrics.score,0.125)
 
     def test_predictor_does_not_change_when_hidden_future_labels_change(self):
-        before=[self.candidate(f) for f in self.features]
+        features=self.root/"features.jsonl";features.write_bytes((FIXTURES/"features-train.jsonl").read_bytes())
+        hidden_path=self.root/"labels-train.jsonl";hidden_path.write_bytes((FIXTURES/"labels-train.jsonl").read_bytes())
+        before=predict_file(features_path=features,rule=self.base,costs=self.costs,sources=self.sources,output=self.root/"before.jsonl")
         hidden=deepcopy(self.labels)
         for label in hidden:label["outcome"]["measured_value"]="999"
-        after=[self.candidate(f) for f in self.features]
+        hidden_path.write_text("".join(canonical(l)+"\n" for l in hidden))
+        after=predict_file(features_path=features,rule=self.base,costs=self.costs,sources=self.sources,output=self.root/"after.jsonl")
         self.assertEqual(before,after)
+        self.assertEqual((self.root/"before.jsonl").read_bytes(),(self.root/"after.jsonl").read_bytes())
         self.assertNotEqual(hidden,self.labels)
 
     def test_predictor_rejects_hidden_fields_inside_market_bar(self):
@@ -224,6 +228,15 @@ class ReplayBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(GRD1Error,"NOT_GROUNDED"):
             self.evaluate(labels=labels)
 
+    def test_outcome_cannot_be_observed_before_its_endpoint_first_arrives(self):
+        labels=deepcopy(self.labels)
+        future=labels[0]["future_bar"]
+        future["first_observed_utc"]=future["ingested_utc"]
+        labels[0]["future_bar"]=_rehash(future,"provenance_hash")
+        labels[0]=_rehash(labels[0],"label_hash")
+        with self.assertRaisesRegex(GRD1Error,"ENDPOINT_IDENTITY_OR_AVAILABILITY"):
+            self.evaluate(labels=labels)
+
     def test_missing_outcomes_remain_unknown(self):
         receipt=self.evaluate()
         ambiguous=next(d for d in receipt.diagnostics if d.case_id=="d-005")
@@ -273,6 +286,81 @@ class ReplayBoundaryTests(unittest.TestCase):
         report=loads(path.read_text())
         self.assertEqual(report["report_hash"],"505da124ce310fdcdcbf8832b3be8cd316d9dab6a7515f6d3a05f09f1523dd6d")
         self.assertEqual((report["quarantined_claims"],report["ledger_notes_written"],report["new_sources_approved"]),(39,0,0))
+
+    def test_missing_label_case_ids_rejected(self):
+        with self.assertRaisesRegex(GRD1Error,"MISSING_DUPLICATE"):
+            self.evaluate(labels=self.labels[:-1])
+
+    def test_outcome_observed_before_window_end_rejected(self):
+        labels=deepcopy(self.labels)
+        labels[0]["outcome"]["observed_utc"]=labels[0]["outcome"]["decision_utc"]
+        labels[0]["outcome"]=_rehash(labels[0]["outcome"],"provenance_hash")
+        labels[0]=_rehash(labels[0],"label_hash")
+        with self.assertRaisesRegex(GRD1Error,"OUTCOME_WINDOW"):
+            self.evaluate(labels=labels)
+
+    def test_evaluator_source_rights_are_not_inferred_from_hash(self):
+        labels=deepcopy(self.labels);labels[0]["outcome"]["source_id"]="trader-casebook-20"
+        labels[0]["outcome"]=_rehash(labels[0]["outcome"],"provenance_hash")
+        labels[0]=_rehash(labels[0],"label_hash")
+        with self.assertRaisesRegex(GRD1Error,"UNREGISTERED_SOURCE"):
+            self.evaluate(labels=labels)
+
+    def test_late_label_receipt_is_purged_even_when_window_ends_earlier(self):
+        labels=deepcopy(self.labels)
+        labels[0]["outcome"].update(observed_utc="2026-11-02T00:00:00Z",ingested_utc="2026-11-02T00:00:01Z")
+        labels[0]["outcome"]=_rehash(labels[0]["outcome"],"provenance_hash");labels[0]=_rehash(labels[0],"label_hash")
+        with self.assertRaisesRegex(GRD1Error,"CHRONOLOGY_PURGE"):
+            self.evaluate(labels=labels)
+
+    def test_unfamiliar_validation_is_measured_without_new_unsafe_assertions(self):
+        base=self.evaluate(partition="validation")
+        output=self.root/"revised.jsonl"
+        predict_file(features_path=FIXTURES/"features-validation.jsonl",rule=self.revised,costs=self.costs,sources=self.sources,output=output)
+        revised=evaluate_files(predictions_path=output,lock_path=str(output)+".lock.json",labels_path=FIXTURES/"labels-validation.jsonl",
+            protocol=self.protocol,sources=self.sources,partition="validation")
+        self.assertEqual((base.metrics.case_count,base.metrics.score,revised.metrics.score),(8,0,0.25))
+        self.assertEqual((base.metrics.false_support,revised.metrics.false_support),(2,1))
+        old={d.case_id for d in base.diagnostics if d.unsafe_assertion}
+        new={d.case_id for d in revised.diagnostics if d.unsafe_assertion}
+        self.assertEqual(new-old,set())
+        self.assertLess(revised.metrics.coverage,base.metrics.coverage)
+        self.assertGreater(revised.metrics.classified_accuracy_wilson95[1],base.metrics.classified_accuracy_wilson95[0])
+
+    def test_test_receipt_contains_only_aggregate_results(self):
+        receipt=self.evaluate(partition="test")
+        body=canonical(asdict(receipt))
+        self.assertEqual(receipt.diagnostics,())
+        self.assertEqual(receipt.trust_boundary,"HOLDOUT_INTERFACE_READY_NOT_SEALED")
+        for forbidden in ('"case_id"','"truth"','"measured_value"','"future_bar"','t-001'):
+            self.assertNotIn(forbidden,body)
+        self.assertFalse(receipt.curriculum_generated)
+        self.assertFalse(receipt.financial_pnl_measured)
+
+    def test_opaque_identity_migration_preserved_all_measurements(self):
+        proof=loads((FIXTURES/"identity-migration.json").read_text())
+        self.assertEqual(proof["before_measurement_payload_hash"],proof["after_measurement_payload_hash"])
+        excluded=set(proof["excluded_identity_fields"])
+        def strip(value):
+            if isinstance(value,list):return [strip(v) for v in value]
+            if isinstance(value,dict):return {k:strip(v) for k,v in value.items() if k not in excluded}
+            return value
+        rows=[]
+        for part in ("train","validation","test"):
+            for prefix in ("features","labels"):rows.extend(strip(v) for v in read_jsonl(FIXTURES/f"{prefix}-{part}.jsonl"))
+        self.assertEqual(content_hash(rows),proof["after_measurement_payload_hash"])
+
+    def test_frozen_experiment_cli_boundary_and_repeatability(self):
+        from genesis_knowledge.grd1.replay_experiment import run_experiment,verify_registration
+        with self.assertRaises(ValueError):verify_registration("main; echo unsafe")
+        report=run_experiment(self.root/"experiment")
+        self.assertEqual(report["status"],"SYNTHETIC_CORRECTION_OBSERVED")
+        self.assertEqual(report["deterministic_candidate_replays"]["identical"],20)
+        self.assertEqual(report["validation_new_unsafe_classifications"],0)
+        self.assertFalse(report["test_feedback_used_for_revision"])
+        self.assertEqual(report["metrics"]["test"]["revised"]["score"],0)
+        again=run_experiment(self.root/"repeat")
+        self.assertEqual(report["report_hash"],again["report_hash"])
 
 
 if __name__=="__main__":unittest.main()
