@@ -1,102 +1,99 @@
-# CODEX PR #10 — GENESIS EVALUATION LAB v2: REAL-MARKET FAILURE ANALYSIS + WALK-FORWARD TESTING
+# CODEX PR #11 — GENESIS STRATEGY ITERATION + LEARNING EFFECTIVENESS v2
 
-**Execute implementation, not another report.** Goal: transform the existing single-window backtest into an adversarial, reproducible **strategy research testing factory**. Prioritize the first working analysis + multi-window evaluation vertical slice in one 15–30-minute development session; do not pretend the entire longer roadmap will finish in that time.
+**Implement immediately, not a planning-only reply.** Build the first REAL strategy-correction iteration and measure improved profit-per-effort against the frozen PR10 baseline, with source rights and honest negative results. Target one focused 15–30-minute slice; prioritize working code, evidence and tests. Open a DRAFT stacked PR, no merge, training or deployment.
 
-## Existing branch, frozen baseline and truth
+## Working branch and evidence
 
-Repository: `kalashgit/AION-GENESYS`.
-**Work on EXISTING branch:** `feature/pr10-genesis-evaluation-lab`, created from PR #9 exact head `8319e2433b2049c9981f9fcb60eb78c638f1b0dd`. Verify head/working tree and any concurrent changes first. Open a DRAFT stacked PR targeting `feature/pr9-binance-vision-personal-backtest`, not main. Never merge or deploy.
+- Repository: **kalashgit/AION-GENESYS**.
+- **Existing work branch:** \`feature/pr11-profit-efficiency-iteration\`; created from PR10 exact SHA \`c231c15bca83294d20a9833892a0e43fef8094c9\`. Stay there; verify SHA/current working tree and concurrent edits first.
+- Draft PR target **\`feature/pr10-genesis-evaluation-lab\`** (PR #10), not main.
+- Read \`AGENTS.md\`, \`docs/PR10-EVALUATION-LAB-VERIFICATION.md\`, \`genesis_knowledge/evaluation_lab/{engine,protocol.json,archives,__main__}.py\`, \`genesis_knowledge/market_replay/{vision,authorized,portfolio,policy.json}.py\`, \`terminal/evaluation-feed.js\`, tests. **Do not alter the frozen original PR9 portfolio code, PR10 protocol/source hashes, underlying provider rights, the 168 vendor files or the 39 quarantined claims**.
+- Existing tests: **216 Python, 37 Node, 33 Chromium** + production build and vendor integrity. All must continue to pass.
+- Only **personal non-production Binance Vision BTCUSDT spot historical backtesting** is licensed under the owner's accepted terms. This task does **not** authorize signals or execution in live markets, eToro broker APIs, model training or redistribution. Coinbase AI prohibition remains in force. Raw ZIPs/prices/journals/private curves must stay under ignored \`.market-replay/\` and out of Drive/Git/CI.
 
-Read `AGENTS.md`, `docs/PR9-BINANCE-VISION-RESEARCH.md`, `genesis_knowledge/market_replay/{vision,authorized,portfolio,policy.json}.py`, `genesis_knowledge/grd1/{dataset,replay,replay_eval}.py`, `genesis_knowledge/tests/test_binance_vision.py`, existing `terminal/authorized-feed.js` / UI and existing test commands. Preserve rights and all inherited tests and 168 vendor-source hashes.
+## EXACT OWNER'S METRIC DEFINITION (REPLACES OLD MISINTERPRETATION)
 
-**Observed first REAL personal, non-production Binance BTCUSDT spot research experiment:**
-- 8,928 verified actual five-minute candles (October 2026); later 3,572-bar evaluation window; official ZIP checksum checked; 20/20 reproducible outputs. Data/private trades remain in ignored `.market-replay/`, NOT Git.
-- At 1× *assumed* friction: Genesis wick **-5.910440%**, 144 entries+exits, final **940.895599 USDT** of 1,000 USDT paper capital, max drawdown **5.920540%**; SMA 10/30 **-3.085288%**; 10%-capped buy-and-hold **-0.590565%**; cash **0%**. 142/144 closed Genesis trades are nonpositive net.
-- Model-charged costs **57.481729 USDT** vs total net paper loss **59.104401 USDT**. This is evidence of high cost sensitivity, NOT yet a mathematically proven gross-vs-net causal attribution. Actual spread/fills were **NOT** observed. Fixed wick geometry (3-bar previous-low sweep, wick/body ratio 2, minimum body .01, min volume 5), forced exit after 3 bars, and 10/5/10 bps fee/slippage/full spread assumptions. DO NOT change the rule in this PR simply to improve October.
-- **CRITICAL:** October's outcome has already been inspected by humans and the developer: `EXPOSED_DIAGNOSTIC` / `KNOWN_OUTCOME`, never again call October an untouched final holdout. One observed window, not market generalization, not a profitable strategy, not a sealed evaluator.
+**Trading effectiveness** = net hypothetical portfolio return after modeled costs, given a fixed identical investment period, capital/risk, product, price basis and evaluation scenario. Higher net return is better, subject to survival/risk gates. Owner stretch objective **+67% net return**, **horizon not yet fixed**; do not claim it was achieved or benchmark short historical windows against an undefined annualization.
 
-## Product outcome
+**Learning effectiveness** = relative *improvement in delivering the SAME trading task* compared with the preceding strategy version: **MORE after-cost return, FEWER unnecessary filled trades, FASTER decisions, LESS CPU/memory, FEWER model calls/tokens, LESS work per decision, and less engineering overhead while maintaining correct and safe behavior**. Owner stretch target **+95% learning-effectiveness improvement versus last comparable iteration**, NOT "95% of proposed corrections win."
 
-Testing must tell the owner **whether the system works, why it fails, how strong the evidence is, and what change might help** without outcome leakage or manufactured alpha. Test **strategy, sequence quality, cost sensitivity, holding/exits, market regime, risk, portfolio mechanics and confidence**, then feed versioned research results into the existing TV/iPhone terminal. This is the testing infrastructure for Genesis Master Intelligence, NOT a broker order router or model-training job.
+Measure the submetrics separately; output a transparent **diagnostic weighted improvement**, with weights preregistered **before** evaluating candidate outcomes:
 
-**Closed loop:** hypothesis registered -> locked experiments -> point-in-time decisions -> execution simulation -> real historical outcomes -> failure attribution -> development-only correction proposal -> out-of-sample challenge -> promote to paper-shadow observation OR reject -> new research. Adaptive rules are versioned and require a new evaluation; test outcomes never silently rewrite production decisions.
+\`\`\`
+return_progress   = (new_net_return - old_net_return) / max(abs(old_net_return), 0.01)
+entry_reduction   = (old_entries - new_entries) / old_entries
+latency_reduction = (old_p95_signal_ms - new_p95_signal_ms) / old_p95_signal_ms
+resource_savings  = mean of (old_value - new_value) / old_value across eligible
+                    observed CPU-sec-per-10k-bars, peak RSS MB and, where nonzero
+                    baseline, model calls / tokens per 10k bars
+path_savings      = (old_hotpath_ops_per_10k - new_hotpath_ops_per_10k) / old_hotpath_ops_per_10k
 
-## P0: pre-register comparison plan and tests BEFORE investigating new prices
+learning_effectiveness_improvement_pct =
+  100 * (0.50*return_progress + 0.20*entry_reduction
+       + 0.15*latency_reduction + 0.10*resource_savings + 0.05*path_savings)
+\`\`\`
 
-Write a compact machine-readable `EvaluationLabProtocol/1` specifying:
-- Rule/variant hashes, candidate source-code hashes, strategy version, simulator version, data source/rights profile, markets/currencies, initial 1000 USDT paper, 10% maximum opening allocation, unleveraged long/flat, fill model (next contiguous bar open), fee 10 bps/side, slippage 5 bps/side, spread full 10 bps **assumed only**, stress levels 0× **DIAGNOSTIC COUNTERFACTUAL**, 1×, 2×, 5×. Never treat 0× as executable.
-- Fixed research calendar, split boundaries, warmup and purges/embargo as needed, terminal/report metadata, scorer version, test registration time, dataset hash, versioned control-plane rights and embargo. Do not invent historical first-observed timestamps.
-- Strict distinct labels `EXPOSED_DIAGNOSTIC`, `DEVELOPMENT`, `VALIDATION`, `RESERVED_HOLDOUT` and `UNSEEN_FORWARD`. Those indicate what was genuinely available to the researcher; a label alone does not seal data.
-- A registry of experiment IDs, data-read events and hypothesis/parameter proposal provenance. A candidate must not access evaluation labels or mutate its own promotion authority.
+Guard division by zero, missing CPU/memory/latency/ops, incomparable workloads and tiny samples: return \`NOT_MEASURED\` / \`INCOMPARABLE\`, NEVER 0 or manufactured 95. This composite is a **provisional engineering score**, not financial return or a calibrated probability. Negative component contributions are allowed; do not cherry-pick best counters or clip away regressions. Count **measured** model calls/tokens of zero as 0; 0/0 is not a savings. Include model calls/token values in report even if 0; never invent LLM strain for a deterministic rule.
 
-## P1: forensic cost/performance decomposition (highest priority)
+**Crucial anti-gaming gate:** cash-only / zero trades, no revised strategy, altered window/costs, simply disabling an expensive process, deleted tests or wrong risk exposure CANNOT count as "successful learning." A composite efficiency gain can be \`DIAGNOSTIC_EFFICIENCY_GAIN\` when still losing. \`VALIDATED_TRADING_LEARNING\` additionally requires **positive net after costs**, outperform cash and credible risk-matched/buy-hold/simple baseline, adequate independent/unseen evidence and drawdown/risk limits. Keep validation separate from improvement score.
 
-Build small new isolated `genesis_knowledge/evaluation_lab/` modules wrapping the existing frozen replay instead of overwriting PR9 metrics or changing its historical receipts. Make a CLI:
-`python -m genesis_knowledge.evaluation_lab diagnose --capture .market-replay/pr9-binance-oct2026 --out .market-replay/pr10-diagnostic-001 --accept-vision-terms`
-(Adjust argument names only if necessary; document exact commands.)
+Existing scorecard, with the new **Effectiveness v2** tab and precommitted column names:
+https://docs.google.com/spreadsheets/d/1qZR8Sx0crU_RdrnMrhEA0DbbnnPjGMLm_rbsC6lbukw/edit
+**Do not write Google Drive with repo/CI credentials.** Export local-only a small aggregate \`scorecard-row.json\`/\`scorecard-row.csv\` compatible with that tab; users can ingest it through connected Drive later. Do not export reconstructable provider prices or full transactions.
 
-Use **the previously fetched October ZIP locally**, with official checksum re-verification and existing license opt-in. No provider request is necessary for this phase.
+## BASELINE FACTS TO PRESERVE
 
-Compute and verify from individual ledger events, not from report summaries alone:
-- Trade-by-trade entry decision UTC, next-fill UTC, close and time-in-market, price/bar IDs, reason and rule hash; transaction costs split explicitly by entry/exit fee, modeled half-spread and slippage, realized/unrealized P&L, gross hypothetical zero-friction comparison, cumulative equity and peak-to-trough drawdown.
-- Aggregate gross vs net by exposure, number of round trips, cost per trade, win/loss distribution, average/median return, average gain/loss, win percentage, payoff ratio, expectancy per trade, profit factor, break-even round-trip cost, turnover, loss streaks, and position/risk utilization. If insufficient information, output null + cause; never create fictitious Sharpe or price fills.
-- Compare frozen Genesis, SMA, capped buy-and-hold and cash under identical capital and time windows. Add **risk-normalized/equal-exposure comparators**, rather than relying only on raw portfolio return from radically different entry counts. Report annualized/time-normalized metrics only when defensible and with assumptions prominently labeled.
-- Decompose losses into gross signal behavior vs execution assumptions; use exact zero-friction counterfactual **on identical locked signals** and another simulation recomputing decisions under different costs if gates depend on costs. Keep these two types separate. Never claim all loss is fees merely because cost total is close to drawdown.
-- Segment returns/trade quality by time-of-day UTC, session, volatility quantiles, directional trend/range, realized volatility and volume liquidity bands. All **regime labels must use only completed past bars at decision time**. Mark small sample bins and unavailable intrabar MFE/MAE data honestly; OHLC alone cannot prove stop-fill order.
-- Provide clear practical question: does the current forced three-bar exit, turnover or lack of regime filters explain failure? Answer only as a falsifiable diagnostic, not automatic tuned rules.
+Run 1 PR9 and Run 2 PR10 used the SAME frozen wick rule and October evaluation: **-5.910440%**, **144 completed round trips**, 1000 USDT starting cash, 10% opening allocation, max DD 5.920540%. Return change **0.000000 percentage points**, trade change **0**, so prior learning effectiveness was **NOT MEASURED**, because no revised strategy and no hardware profiling. PR10 improved the evaluator, not the strategy.
 
-## P2: real multi-regime testing (bounded scope, no cherry-picked dates)
+PR10 exposed historical outcomes:
+- 2026-07 -6.310164%; 2026-08 -5.260377%; 2026-09 -5.599715%; 2026-10 -5.910440%. All are already inspected, so they are **NOT untouched final holdouts**. October is \`EXPOSED_DIAGNOSTIC\`. Do not relabel them.
+- October same-quantity zero-friction gross **-1.622672 USDT**, modeled costs **57.481729 USDT**, net loss **59.104401 USDT**. The main failure is high-churn short holds with weak gross signal. This does not prove which alternative exit would work.
+- SMA 10/30 is a **useful reference**, historically less negative than wick, but ALSO LOST after costs: October -3.085288%, cash 0%. Never call it a demonstrated profit strategy.
 
-Generalize **existing Binance Vision** importer to validate a bounded allowlist of **monthly spot BTCUSDT 5m archives**, using actual official checksum, correct 2025+ microsecond timestamps, UTC, provenance, gap checks, license opt-in, no redistribution, private ignored outputs, no live signals/order authority. Do not weaken PR9 frozen October capture.
+## P0 — preregister NEW candidate/measurement protocol BEFORE looking at new data
 
-- Lock month selection before downloading or scoring. Initial proposed research months: **July, August, September 2026** for exploratory multi-regime analysis; October 2026 stays **EXPOSED_DIAGNOSTIC**. Do not claim earlier months became a forward-prospective holdout just because previously unseen.
-- If some archive is unavailable, skip with reason; do NOT replace it with invented candles. Bound to at most **3 new monthly archives / checksum requests** in this work unit and no paid API/services. Existing owner acceptance of Binance Vision dataset terms is known, but enforce explicit `--accept-vision-terms` for any personal-research fetch/evaluation.
-- Each new downloaded archive must independently pass official checksum and private provenance requirements. Do not write actual vendor prices, trade journals, reconstructable derived tables or private data to Git/CI artifacts.
-- Define reproducible multi-window deterministic walk-forward folds, with overlapping outcomes purged and embargo at boundaries, warmups and complete bars; repeated 20× outputs match on each locked input. Distinguish development/research and validation. Do not use *any* month/month outcomes to retune the **original frozen Genesis rule** during the baseline audit.
-- Reserve a genuinely later, unseen forward period for a separately frozen candidate only when available (e.g. a future Nov 2026 daily/monthly span, with a separate protocol and clean access history); neither old October nor newly inspected earlier months can regain untouched status. The system should enforce holdout access logging, but same-user filesystem access does not establish a sealed evaluator.
+Create isolated \`genesis_knowledge/strategy_iterations/\` (or similar) with \`StrategyIterationProtocol/1\` (hash and stable IDs), frozen original candidate, exact comparator and rights/cost/risk models, ordered evaluation calendar, 3 candidate IDs and expected resource counters, trial budget, source/version provenance. Declare all parameters from development-only reasoning and do **not** retrospectively tune them to September/October. Hold the original PR10 protocol unchanged.
 
-**Timebox fallback:** implement forensic diagnosis + test harness FIRST; then multi-archive parser/folds, and only then optional bounded real fetches. Report exactly what was executed instead of claiming the whole factory is complete.
+Pre-register EXACTLY three modest, understandable alternative strategies based on lessons from the weak gross wick and simpler SMA:
+1. **\`wick_sma_gate_v1\`**: original wick entry accepted only when completed, contiguous SMA10 > SMA30 and last completed close > SMA30; retain baseline exit and fixed allocation.
+2. **\`wick_cooldown_v1\`**: original wick entry plus a fixed **12-bar cooldown after each exit** to test reduced turnover; same original entry/exit otherwise. Count skipped signals and preserve causality.
+3. **\`sma_hysteresis_v1\`**: simple SMA10/30 long/flat with an explicitly predeclared **10 bps close-to-SMA30 hysteresis** and no other adaptive retuning, to test less churn versus SMA baseline. Include minimum warmup and clean exit rules; no future bars.
+Values are **hypotheses**, not magic parameters or proof of profit. Use explicit source/parameter hash and reasons; exactly count each trial and comparison. If implementation reveals a parameter cannot be implemented causally, reject/report rather than silently substitute. Do not add a giant indicator zoo or genetic optimizer.
 
-## P3: robust candidate evaluation and hard promotion gates
+## P1 — real strategy changes, no leaked future and truthful portfolio accounting (highest priority)
 
-Implement a versioned `GenesisStrategyEvaluation/2` report and a promotion decision:
-- Each strategy version separately reports **after-cost results** under 1×/2×/5× friction, cash/equal-cap buy-and-hold/SMA comparisons, gross diagnostic, trade count, exposure/drawdown, per-fold summaries, regime tables, and data-quality/rights status.
-- Include paired baseline-relative returns, small sample flags and **block-bootstrap confidence intervals** (e.g. day-block resampling with fixed random seed) where adequately sampled; label dependence, method, seed, number of blocks, CI and limitations. Do not use ordinary per-bar IID confidence intervals for serially dependent prices. No bogus probability-of-profit or Sharpe without enough data.
-- Track **multiple-testing budget**: every tried rule/threshold/lookback/exit counts as a tested hypothesis. Fix variants and scoring criteria from development folds only; keep validation separate and no reuse of inspected test results as fresh evidence.
-- Provide explicit statuses `DATA_INVALID`, `INSUFFICIENT_EVIDENCE`, `FAILED_AFTER_COSTS`, `DIAGNOSTIC_ONLY`, `RESEARCH_CANDIDATE`, `PAPER_SHADOW_ELIGIBLE`. Default to no promotion.
-- Initial preregistered graduation gate (modifiable **only via new protocol**, not after results): data/rights/provenance valid; no lookahead; consistent 20/20; net positive at declared 1× and 2× costs on genuinely unseen evaluation folds; outperform no-trade and risk-matched comparison; no severe drawdown/intraday exposure breach; sample sizes and uncertainty reported; zero use of non-production Vision-derived signals for live trading. When uncertainty/power is inadequate, output `INSUFFICIENT_EVIDENCE`, not 'passed'.
-- Separate **hypothesis improvement** from **profitable performance** and from **real-money execution approval**. No Qwen, LoRA, model training, eToro orders or API credentials in this PR. This research's Binance data and derived strategies remain `PERSONAL_NONPRODUCTION_BACKTEST_ONLY` regardless of metrics.
+- Implement new small candidate signal interface that consumes **only completed past bars up to UTC decision cutoff**; reuse existing market observation types, costs, next-contiguous-bar simulated fill accounting and risk constraints **without modifying original source-hash-locked PR9/PR10 modules**. An isolated adapter/execution function is fine if its ledger equivalence is tested against the frozen \`genesis_wick\` and \`sma_10_30\` baseline on a synthetic contract fixture; do not assume results match without testing.
+- Candidate and frozen controls use **1000 USDT PAPER, max 100 USDT opening budget, unleveraged long/flat, 1 position, completed 5m bars, next contiguous 5m bar open, 10 bps fee/side + 5 bps slippage/side + 10 bps assumed full spread**. Show 1x/2x/5x net sensitivities. Mark all fills \`SIMULATED_NOT_ETORO\`, spread and slippage unobserved.
+- Evaluate the development windows **July/August 2026** using the **existing** local archives after owner terms opt-in. September and October can be separately scored only as **EXPOSED_DIAGNOSTIC / KNOWN OUTCOMES** after the candidate protocol is pinned; never cite a positive October as fresh generalization. No change to the original PR10 exact hashes/results.
+- Pre-register one or two untouched-to-this-experiment retrospective **May/June 2026** monthly data challenges **before retrieving** any archive; if the owner terms and permitted official archive access still hold, retrieve at most 2 official ZIP+checksum pairs with \`--accept-vision-terms\`, keep private. These are **UNINSPECTED_RETROSPECTIVE at preregistration**, NOT secure prospective data. May/June may be used as fresh research challenge and afterwards become exposed. Genuine forward December 2026 remains future, unavailable and protected until later.
+- If actual archives cannot be read/downloaded, finish runnable code and report real evaluation blocked; never fabricate positive real metrics with synthetic fixtures. Reuse earlier archive receipts to avoid fresh requests.
 
-## P4: terminal reports, tests and deliverables
+## P2 — lightweight performance profiler + efficiency score
 
-Add **read-only local JSON** diagnostic feed to the existing `GenesisPaperFeed/2` or a strictly versioned `GenesisEvaluationFeed/1` view. Do not replace the live chart. At 390px iPhone and 1080p TV show **research source / rights / time span**, no live quote, headline after-cost return vs cash and equal-risk buy-hold, cost attribution, trade histogram, equity/drawdown, strongest/weakest regime, uncertainty and promotion status. No broker orders, no public deployment, no insecure LAN exposure. Historical data remains private; feed imported via existing local file chooser.
+Implement reproducible per-candidate process-local telemetry:
+- **Wall-clock decision latency** p50 / p95 / max milliseconds per strategy signal, measured by monotonic clock, with warmup and repeated iterations; record system/Python/runtime info. No false deterministic timing assertions. 
+- **CPU seconds per 10k processed bars**, peak RSS MB, total decision evaluations, strategy hot-path operation/event counts per 10k, and actual model/LLM calls + tokens per 10k (0 when measured none). Batch throughput bars/s optional; track profiling overhead and warm/cold tests.
+- **Engineering complexity** measured as changed non-test source LOC, new production dependencies and algorithmic hot-path operations; changed LOC is **informational**, never rewarded by deleting tests or disabling features.
+- Benchmark baseline and candidates **in the same run, machine, input bars, repeat counts, cost/risk and market identities**, alternating candidate order; instrument **signal work separately from replay/accounting** so constant simulator overhead does not hide strategy efficiency. Mark CPU and latency as host-dependent estimates, not cryptographic replay invariants.
+- Report all primitive metrics, reference units and comparison window. Compute the exact provisional weighted learning-efficiency delta specified above only when eligible observations exist; report missing fields/nulls and gate statuses explicitly. Never reward zero trading by claiming "infinite" efficiency.
+- The user also wants **time to insight / faster results**: record end-to-end research job wall time and time from completed candle observation to first decision in a controlled local simulation, distinct from chart network latency and real broker execution.
 
-Implement **>=18 focused tests**, including:
-- 0× cost explicitly diagnostic, never executable; exact fees/slippage/spread attribution reconciles ledger.
-- Orders only after completed signal and contiguous next open; no fabricated fills across gaps.
-- No return inflation from missing costs or free infinite leverage; portfolio accounting conservation.
-- Same strategy/signal across alternative friction counterfactuals only when frozen-signal mode declared.
-- Regime classifier decisions invariant under future-bar mutation.
-- Strategy-failure root cause and outlier attribution reproducible; segmentation sums reconcile total.
-- Dataset archive official checksum and period/identity/currency; month-boundary UTC and microsecond timestamps.
-- October marked exposed; attempts to reclassify as untouched final holdout rejected.
-- Fold purging/embargo, label isolation, preregistered options, holdout-read logging and failed attempt to use test mistakes in a development curriculum.
-- Hypothesis trials counted and no unregistered rule mutation.
-- Fixed-seed block-bootstrap deterministic and honest insufficiency notices.
-- Resampling and costs do not self-grant source rights or bypass Coinbase AI prohibition.
-- 20/20 replay hash equivalence; versioned feed rejects corrupt/unlicensed/live-order hints; terminal browser viewport/paper account unchanged.
+## P3 — tests, report, native scorecard feed and decision
 
-Required regression commands:
-```sh
+- Produce versioned \`GenesisEffectivenessFeed/1\` local-only compact JSON: candidate/version, source + rights, market window/classification, portfolio net return, entries/exits, max drawdown, gross/cost attribution, benchmark returns, profiling raw numbers, weighted learning efficiency, confidence/evidence state, no-trade and validity explanation. Surface it in the **existing** terminal lab view at iPhone/TV widths; keep existing Coinbase chart and browser paper journal unchanged; no public/LAN endpoint, AI orders or eToro credentials. 
+- Produce \`docs/PR11-STRATEGY-ITERATION-VERIFICATION.md\` with exact metric definitions, Run1↔Run2 truth, Run3 candidate vs frozen same-data comparison, counts/cost stress/compute measures, data rights, attempted hypothesis budget, actual files/CI, and what was/wasn't measured.
+- Add **>=16 focused tests**: numerical replay parity for existing strategies; new strategy signal past-only/future perturbation; warmup/gaps; cooldown; SMA hysteresis; next-bar causal fills; same time/risk controls; 1×/2×/5× assumptions; preserve 39 quarantined source claims/168 vendor hashes; no live Binance signals/training; unregistered mutation rejected; known October never clean holdout; 20x hash determinism of decision/results (not timing); raw telemetry units/zero model vs missing; numerical composite weight/denominator/missing checks; no cash-only learning gaming; terminal feed schema/no broker order and 390px/1080p browser tests.
+- Do **not** numerically equate "successful correction rate" with the user's learning effectiveness. Validate learning against *new strategy version* and actual investment outcome; retain 95% as an aspiration, not an excuse to invent the result.
+- Mandatory regression:
+\`\`\`sh
 python -m unittest discover -s genesis_knowledge/tests -v
 python scripts/verify-extraction.py
-python -m genesis_knowledge.grd1 --out /tmp/pr10-grd1-new
-python -m genesis_knowledge.grd1.replay_experiment --out /tmp/pr10-outcome-new
+python -m genesis_knowledge.grd1 --out /tmp/pr11-grd1-new
+python -m genesis_knowledge.grd1.replay_experiment --out /tmp/pr11-replay-new
 cd terminal && npm test && npm run build && npm run test:browser
-```
+\`\`\`
+- **Prioritize:** (1) complete causal strategy variant implementation; (2) honest same-input return/trade comparison; (3) profiling and composite; (4) bounded new-month data; (5) UI polish. If time is short, do not stop at planning or claim unfinished parts.
 
-Write **`docs/PR10-EVALUATION-LAB-VERIFICATION.md`** with honest actual results, one exact reproduced October diagnostic, which extra periods were/weren't fetched, sample/experiment counts, comparison fairness, test names/counts, hashes, ignored private paths, explicit failure findings and current limitations. Open draft PR stacked on PR9, report exact head commit, CI result and any uncompleted scope; no merge.
+Commit on \`feature/pr11-profit-efficiency-iteration\`, open a draft stacked PR targeting PR10's branch, and report exact SHA, tests, CI status, source hashes and numeric measured outcome including negative results. No merging, paid tools, model training, real-time Binance-derived production signals, live orders or automatic changes to active strategies.
 
-**Definition of done:** for the first time, Genesis can explain in reproducible, trade-grounded terms *what happened* in real historical research, why performance changes with costs/market regimes, how it compares to risk-matched alternatives, and how to evaluate future changes without contaminating an unseen holdout. Strong negative findings are valid outputs; do not engineer a positive result.
-
-**EXECUTE. Return working code + test evidence. Do not write another Codex prompt.**
+**DONE = one actual candidate-versus-frozen-baseline measured experiment with returns + entries + real CPU/latency/model-work measurements on the SAME input, explicit success/failure distinction and a versioned Scorecard feed.** New strategies are hypotheses until evaluated, not "learning" simply because code changed.
