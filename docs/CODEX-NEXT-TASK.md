@@ -24,6 +24,22 @@ https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.
 - **Explicit human terms acceptance is necessary.** Do not automatically fetch if no opt-in. Implement an explicit `--accept-vision-terms` flag, require that the invoking user has reviewed the official terms, and save a local-only versioned receipt of opt-in/terms URL/hash/time. Do NOT assert consent was already given by a GitHub issue or by the assistant. Without opt-in, show clear next command and leave status `AWAITING_USER_DATA_TERMS_ACCEPTANCE` (not an architectural dead end). Do not request API keys or spend money.
 - Keep Coinbase's AI evaluation denial **unchanged** and keep Binance Vision rights scoped to **historical personal non-production research only**. Do not grant broad general ML-training or broker rights. Keep licensing attribution in the private report and any permitted derived outputs.
 
+## Explicit owner's priority: private research NOW, live eToro execution NEXT
+
+The owner has clarified the objective: use historical data for private, personal research **and eventually trade real money personally in eToro with Genesis alongside the TV/phone terminal**. Treat this as the product goal, not as permission to execute orders in this PR.
+
+**Separate source rights and runtime routes:** Binance Vision historical archives are for personal **non-production** backtesting only. Do **not** power production trading signals/orders, historical-to-live execution models, or an eToro real-time inference stream with Binance Vision dataset content or dataset-derived outputs unless separately licensed for that use. Avoid suggesting that independently obtaining live quotes automatically clears any restriction on strategies derived from this dataset. The live workflow needs its own suitable market-data authorization and provenance, independently evaluated/approved production research and eToro account-level permissions.
+
+The current **eToro Builders API** documents market rates and distinct demo/real trading products:
+- https://builders.etoro.com/faq
+- https://builders.etoro.com/products/market-data-realtime
+- https://builders.etoro.com/products/trading
+- https://api-portal.etoro.com/getting-started/authentication
+
+**Prioritize the next PR** as a personal eToro-backed terminal: secure **read-only** eToro quote/portfolio shadow with broker/exchange price distinction, **demo order rehearsal** through official demo endpoints, then a separate, explicitly authorized **real-money manual-confirm** execution mode after reliability and account/risk/eligibility checks. Keys stay server-side and must never enter Git, logs, model prompts or the browser; keep a fail-closed stop mechanism and audited intent/ack/fill reconciliation. The AI never silently grants itself order authority.
+
+For **this PR #9**, deliver the real historical Binance Vision test path (with explicit terms opt-in) rather than building an automated eToro order integration. Do not block research on speculative future production licensing; clearly label which findings are research-only and keep the live-trading roadmap visible on screen/docs. If the owner wishes to use real eToro manually today, that remains a separate user action in the eToro app on broker-side quotes, never an automatically derived Binance Vision order.
+
 ## P1 — download and verify ACTUAL historical BTCUSDT SPOT klines
 
 Official archive documentation:
