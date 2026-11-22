@@ -103,10 +103,16 @@ def collect(month,directory,*,accept,protocol_hash,opener=None,clock=time.time):
 def load(month,directory,*,accept,protocol_hash):
     vision.require_acceptance(accept);s=spec(month);p=Path(directory)
     receipt=strict_json(vision.read(p/'receipt.json',16384))
+    if not vision.stamp(receipt['accepted_utc'])<=vision.stamp(receipt['received_utc'])<=int(time.time()):raise Error('INVALID_ARCHIVE_RECEIPT_CHRONOLOGY')
     if (receipt.get('month')!=month or receipt.get('source')!=vision.IDENTITY or receipt.get('scope')!=vision.SCOPE or
         receipt.get('owner_accepted') is not True or receipt.get('profile_sha256')!=vision.PROFILE_HASH or
         receipt.get('protocol_sha256')!=protocol_hash or receipt.get('official_checksum_verified') is not True):raise Error('ARCHIVE_PROVENANCE_MISMATCH')
     zipped=vision.read(p/s['zip_name'],vision.MAX_ZIP);checksum=vision.read(p/(s['zip_name']+'.CHECKSUM'),1024)
     raw=unpack(zipped,checksum,s)
+    requests=receipt.get('requests',[])
+    if (len(requests)!=2 or requests[0].get('url')!=s['url']+'.CHECKSUM' or requests[1].get('url')!=s['url'] or
+        requests[0].get('sha256')!=sha(checksum) or requests[1].get('sha256')!=sha(zipped) or
+        any(not vision.stamp(r['request_utc'])<=vision.stamp(r['receipt_utc'])<=vision.stamp(receipt['received_utc']) for r in requests)):
+        raise Error('OFFICIAL_REQUEST_RECEIPTS_MISMATCH')
     if receipt['zip_sha256']!=sha(zipped) or receipt['csv_sha256']!=sha(raw) or raw!=vision.read(p/s['csv_name'],vision.MAX_CSV):raise Error('FROZEN_ARCHIVE_CHANGED')
     return parse(raw,s,received=vision.stamp(receipt['received_utc'])),receipt

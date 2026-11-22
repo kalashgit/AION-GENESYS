@@ -104,8 +104,9 @@ def _audit(obs,r):
     costs=r['cost_assumptions']
     try:
         fee=D(costs['fee_bps'])*r['stress']/10000;slip=D(costs['slippage_bps'])*r['stress']/10000;half=D(costs['spread_bps'])*r['stress']/20000
-        if half<=0 or fee<0 or slip<0:raise Error('MISSING_COST_ASSUMPTIONS')
+        if not all(x.is_finite() for x in (fee,slip,half)) or half<=0 or fee<0 or slip<0:raise Error('MISSING_COST_ASSUMPTIONS')
     except (TypeError,ValueError):raise Error('MISSING_COST_ASSUMPTIONS')
+    if r['configuration']!=PROTOCOL['risk']:raise Error('UNREGISTERED_RISK')
     by_id={b.bar_id:b for b in obs.bars};trades=[];opening=None;totals=defaultdict(lambda:D(0));last_cash=D('1000');units=D(0)
     for e in r['journal']:
         if e['event']=='REJECT':continue
@@ -133,6 +134,9 @@ def _audit(obs,r):
             if abs(residual)>D('1e-23'):raise Error('TRADE_GROSS_NET_IDENTITY_FAILED')
             cut=stamp(buy['decision_utc']);tags=regime(obs.bars,cut);hour=int(buy['decision_utc'][11:13]);tags.update(hour_utc=f'{hour:02d}',session=('ASIA' if hour<8 else 'EUROPE' if hour<16 else 'AMERICAS'))
             trades.append({'entry_decision_utc':buy['decision_utc'],'entry_fill_utc':buy['execution_utc'],'exit_fill_utc':e['execution_utc'],
+                'observation_utc':buy['observation_utc'],'entry_reference_price':fmt(entry),'exit_reference_price':fmt(raw),
+                'entry_modeled_price':buy['modeled_price'],'exit_modeled_price':e['modeled_price'],
+                'equity_after_exit':fmt(last_cash),'cumulative_net_pnl_after_exit':fmt(last_cash-1000),
                 'signal_bar_id':buy['signal_bar_id'],'entry_bar_id':buy['fill_bar_id'],'exit_bar_id':e['fill_bar_id'],
                 'rule_hash':buy['rule_hash'],'reason':buy['reason'],'hold_seconds':stamp(e['execution_utc'])-stamp(buy['execution_utc']),
                 'units':fmt(u),'gross_pnl_fixed_units':fmt(gross),'net_pnl':fmt(net),'costs':fmt(entry_charge+charge),
@@ -150,7 +154,7 @@ def _audit(obs,r):
     gross_total=sum((D(t['gross_pnl_fixed_units']) for t in trades),D(0));entry_total=sum((D(t['entry_reference_notional']) for t in trades),D(0))
     streak=worst=0
     for p in pnls:streak=streak+1 if p<=0 else 0;worst=max(worst,streak)
-    stats={'closed_trades':n,'wins':len(gains),'nonpositive':len(losses),'win_pct':fmt(D(len(gains))/n*100) if n else None,
+    stats={'closed_trades':n,'gross_positive_trades':sum(D(t['gross_pnl_fixed_units'])>0 for t in trades),'wins':len(gains),'nonpositive':len(losses),'win_pct':fmt(D(len(gains))/n*100) if n else None,
            'mean_net_pnl':fmt(sum(pnls)/n) if n else None,'median_net_pnl':fmt(statistics.median(pnls)) if n else None,
            'mean_net_return_on_debit_bps':fmt(sum(D(t['net_return_on_debit_bps']) for t in trades)/n) if n else None,
            'median_net_return_on_debit_bps':fmt(statistics.median([D(t['net_return_on_debit_bps']) for t in trades])) if n else None,
@@ -162,6 +166,12 @@ def _audit(obs,r):
            'break_even_total_cost_bps_on_entry_notional':fmt(gross_total/entry_total*10000) if entry_total else None,
            'max_nonpositive_streak':worst,'median_hold_seconds':statistics.median([t['hold_seconds'] for t in trades]) if trades else None,
            'null_cause':'NO_CLOSED_TRADES_OR_NO_FINITE_DENOMINATOR; NO_INVENTED_SHARPE_OR_ANNUALIZATION'}
+    realized=sum(pnls,D(0));unrealized=net_profit-realized
+    if abs(realized-D(r['realized_pnl']))>D('1e-23') or abs(unrealized-D(r['unrealized_pnl']))>D('1e-23'):raise Error('REALIZED_UNREALIZED_RECONCILIATION_FAILED')
+    open_tags=None
+    if opening:
+        buy=opening[0];cut=stamp(buy['decision_utc']);open_tags=regime(obs.bars,cut);hour=int(buy['decision_utc'][11:13])
+        open_tags.update(hour_utc=f'{hour:02d}',session=('ASIA' if hour<8 else 'EUROPE' if hour<16 else 'AMERICAS'))
     segments={}
     for dimension in ('hour_utc','session','trend','volatility','liquidity'):
         bins=defaultdict(list)
@@ -169,14 +179,20 @@ def _audit(obs,r):
         segments[dimension]={k:{'trades':len(ts),'net_pnl':fmt(sum(D(t['net_pnl']) for t in ts)),
                                 'gross_pnl':fmt(sum(D(t['gross_pnl_fixed_units']) for t in ts)),
                                 'mean_net_pnl':fmt(sum(D(t['net_pnl']) for t in ts)/len(ts)),
-                                'small_sample':len(ts)<5} for k,ts in sorted(bins.items())}
+                                'small_sample':len(ts)<5,'unrealized_pnl':'0','total_pnl':fmt(sum(D(t['net_pnl']) for t in ts))} for k,ts in sorted(bins.items())}
+        if open_tags:
+            label=open_tags[dimension]
+            bucket=segments[dimension].setdefault(label,{'trades':0,'net_pnl':'0','gross_pnl':'0','mean_net_pnl':None,'small_sample':True})
+            bucket.update(unrealized_pnl=fmt(unrealized),total_pnl=fmt(D(bucket['net_pnl'])+unrealized))
+        if abs(sum((D(b['total_pnl']) for b in segments[dimension].values()),D(0))-net_profit)>D('1e-23'):raise Error('SEGMENT_TOTALS_DO_NOT_RECONCILE')
     edges=[D(v) for v in PROTOCOL['histogram_net_pnl_usdt_edges']];hist=[0]*(len(edges)+1)
     for p in pnls:hist[next((i for i,b in enumerate(edges) if p<=b),len(edges))]+=1
     return {'schema':'StrategyFailureAudit/1','statistics':stats,'net_profit':fmt(net_profit),
             'cost_components':{k:fmt(v) for k,v in totals.items()},'charged_costs':fmt(charged),'hypothetical_liquidation_costs':fmt(liquidation),
             'gross_counterfactual':{'mode':'DIAGNOSTIC_FIXED_SIGNALS_FIXED_QUANTITIES','executable':False,
                 'profit':fmt(gross_profit),'return_pct':fmt(gross_profit/10),'curve':gross_curve},
-            'reconciliation_residual':fmt(residual),'trades':trades,'segments':segments,
+            'reconciliation_residual':fmt(residual),'realized_pnl':fmt(realized),'unrealized_pnl':fmt(unrealized),
+            'open_position_regime':open_tags,'trades':trades,'segments':segments,
             'histogram':{'net_pnl_usdt_edges':PROTOCOL['histogram_net_pnl_usdt_edges'],'counts':hist},
             'worst_trades':sorted(trades,key=lambda t:D(t['net_pnl']))[:3],
             'interpretation':'NET = IDENTICAL_QUANTITY_GROSS - MODELED_FEES - MODELED_HALF_SPREAD - MODELED_SLIPPAGE - OPEN_LIQUIDATION_COSTS; NOT_MEASURED_EXECUTION_CAUSALITY'}
@@ -210,11 +226,12 @@ def bootstrap(days):
     rng=random.Random(cfg['seed']);sums=sorted(sum((values[rng.randrange(n)] for _ in range(n)),D(0)) for _ in range(cfg['resamples']))
     return {**base,'interval':[fmt(sums[int((len(sums)-1)*.025)]),fmt(sums[int((len(sums)-1)*.975)])],'confidence_level':'95_PERCENTILE_DESCRIPTIVE','cause':None}
 
-def promotion(*,net1,net2,classification,blocks,trades,consistent,drawdown,relative):
+def promotion(*,net1,net2,classification,blocks,trades,consistent,drawdown,relative,unseen_folds=0):
     reasons=[]
     if D(net1)<=0 or D(net2)<=0:status='FAILED_AFTER_COSTS';reasons.append('NONPOSITIVE_1X_OR_2X')
     else:status='INSUFFICIENT_EVIDENCE'
     if classification not in ('UNSEEN_FORWARD','RESERVED_HOLDOUT'):reasons.append('NO_GENUINELY_UNEXPOSED_PROSPECTIVE_EVIDENCE')
+    if unseen_folds<3:reasons.append('FEWER_THAN_THREE_REGISTERED_UNSEEN_FOLDS')
     if blocks<30 or trades<100:reasons.append('INSUFFICIENT_SAMPLE_OR_POWER')
     if not consistent:reasons.append('DETERMINISM_FAILED')
     if D(drawdown)>10 or D(relative)<=0:reasons.append('DRAWDOWN_OR_RISK_MATCHED_COMPARATOR_GATE_FAILED')

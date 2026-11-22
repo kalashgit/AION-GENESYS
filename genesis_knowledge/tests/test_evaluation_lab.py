@@ -84,3 +84,49 @@ class EvidenceTests(unittest.TestCase):
             out=diagnose(p,root/'out',accept=True,as_of=NOW,contract_fixture=True)
             self.assertEqual(out['schema'],'GenesisEvaluationFeed/1');self.assertEqual(out['classification'],'EXPOSED_DIAGNOSTIC')
             self.assertEqual(out['determinism']['runs'],20);self.assertFalse(out['broker_enabled'])
+
+class AdditionalLabTests(unittest.TestCase):
+    def test_open_position_segments_reconcile_full_pnl(self):
+        obs,result=ledger();a=audit_strategy(obs,result['strategies']['buy_hold'])
+        self.assertEqual(a['statistics']['closed_trades'],0)
+        self.assertNotEqual(a['unrealized_pnl'],'0')
+        for bins in a['segments'].values():self.assertAlmostEqual(float(sum(Decimal(b['total_pnl']) for b in bins.values())),float(a['net_profit']),places=10)
+
+    def test_cost_replay_preserves_signals_in_declared_range(self):
+        obs,result=ledger()
+        signal_ids=lambda r:[(e['event'],e.get('signal_bar_id')) for e in r['journal']]
+        for name in result['strategies']:
+            self.assertEqual(signal_ids(result['strategies'][name]),signal_ids(result['sensitivity']['5'][name]))
+
+    def test_regime_segmentation_pnl_not_only_counts(self):
+        obs,result=ledger();a=audit_strategy(obs,result['strategies']['sma_10_30'])
+        for bins in a['segments'].values():self.assertAlmostEqual(float(sum(Decimal(b['total_pnl']) for b in bins.values())),float(a['net_profit']),places=10)
+
+    def test_negative_units_and_foreign_source_rejected(self):
+        obs,result=ledger();r=copy.deepcopy(result['strategies']['buy_hold']);r['journal'][0]['units']='-1'
+        with self.assertRaises(Error):audit_strategy(obs,r)
+        changed=replace(obs,identity={**obs.identity,'provider':'COINBASE_EXCHANGE'})
+        with self.assertRaises(Error):audit_strategy(changed,result['strategies']['buy_hold'])
+
+    def test_future_reserved_access_is_logged_before_rejection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r=Registry(Path(tmp)/'events.jsonl')
+            with self.assertRaises(Error):r.read('2026-12','RESERVED_HOLDOUT','x'*64)
+            self.assertEqual(r.events[0]['kind'],'DATA_READ_ATTEMPT')
+
+    def test_protocol_rejects_in_memory_parameter_mutation(self):
+        from unittest.mock import patch
+        from genesis_knowledge.market_replay import portfolio
+        with patch.dict(portfolio.RULE,{'lookback':4}):
+            with self.assertRaises(Error):validate_protocol()
+
+    def test_midnight_close_is_previous_utc_day_block(self):
+        from genesis_knowledge.evaluation_lab.engine import daily
+        days=daily([{'utc':'2026-10-31T23:55:00Z','equity':'1000'},{'utc':'2026-11-01T00:00:00Z','equity':'999'}])
+        self.assertEqual(list(days),['2026-10-31']);self.assertEqual(Decimal(days['2026-10-31']),Decimal('-0.1'))
+
+    def test_multiple_archive_utc_boundaries_and_refusal_of_wrong_month(self):
+        july=spec('2026-07');august=spec('2026-08');self.assertEqual(july['end'],august['start'])
+        raw=csv_bytes(offset=july['start'])
+        self.assertEqual(len(parse(raw,july,received=NOW).bars),70)
+        self.assertEqual(len(parse(raw,august,received=NOW).bars),0)
