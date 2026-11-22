@@ -130,3 +130,33 @@ class AdditionalIterationTests(unittest.TestCase):
  def test_resource_regressions_are_not_clipped(self):
   a={'p95_signal_ms':1,'cpu_seconds_per_10000_bars':1,'peak_rss_mb':1,'model_calls_per_10000_bars':0,'model_tokens_per_10000_bars':0,'hotpath_ops_per_10000_bars':1,'processed_bars':1000};b={**a,'p95_signal_ms':2,'cpu_seconds_per_10000_bars':2,'peak_rss_mb':2,'hotpath_ops_per_10000_bars':2}
   e=efficiency(-1,-1,10,10,a,b);self.assertLess(e['composite_pct'],0)
+
+class ChallengeArchiveTests(unittest.TestCase):
+ def test_two_month_allowlist_and_optin_precede_requests(self):
+  from genesis_knowledge.strategy_iterations import archives
+  self.assertEqual(archives.spec('2026-05')['end'],archives.spec('2026-06')['start'])
+  with self.assertRaises(Error):archives.spec('2026-07')
+  with tempfile.TemporaryDirectory() as tmp:
+   path=Path(tmp)/'new'
+   with self.assertRaises(Error):archives.collect('2026-05',path,accept=False,protocol_hash='a'*64,opener=lambda *a,**k:self.fail('No request before opt-in'))
+   self.assertFalse(path.exists())
+ def test_challenge_checksum_and_microsecond_period(self):
+  import io,zipfile
+  from genesis_knowledge.strategy_iterations import archives
+  s=archives.spec('2026-05');raw=csv_bytes(offset=s['start']);stream=io.BytesIO()
+  with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED) as z:z.writestr(s['csv_name'],raw)
+  data=stream.getvalue();checksum=(sha(data)+'  '+s['zip_name']+'\n').encode()
+  self.assertEqual(archives.unpack(data,checksum,s),raw)
+  o=archives.parse(raw,s,received=NOW);self.assertEqual(len(o.bars),70);self.assertEqual(o.bars[0].time,s['start'])
+  with self.assertRaises(Error):archives.unpack(data,b'0'*64+b'  '+s['zip_name'].encode(),s)
+
+class ProcessMemoryRegressionTests(unittest.TestCase):
+ def test_memory_counter_excludes_inherited_parent_peak(self):
+  import subprocess,sys
+  code="""import subprocess,sys
+allocation=bytearray(96*1024*1024)
+child='from genesis_knowledge.strategy_iterations.profiling import process_peak_rss_mb; import resource,json; print(json.dumps([process_peak_rss_mb(),resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024]))'
+print(subprocess.check_output([sys.executable,'-c',child],text=True))
+"""
+  actual,inherited=json.loads(subprocess.check_output([sys.executable,'-c',code],text=True))
+  self.assertGreater(actual,0);self.assertLess(actual,inherited)
