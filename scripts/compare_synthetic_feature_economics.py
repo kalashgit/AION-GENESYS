@@ -25,6 +25,10 @@ def main():
     for name,s in sorted(report["summary"].items()):
         print("WORLD_METRICS",name,
               "mean_net_pct",s["mean_net_return_pct"],
+              "cash_mean_pct",s["cash_mean_return_pct"],
+              "capped_passive_mean_pct",s["capped_passive_mean_return_pct"],
+              "excess_vs_passive_pp",s["mean_excess_vs_capped_passive_pct_points"],
+              "worlds_beating_passive",s["worlds_beating_capped_passive"],
               "worst_net_pct",s["worst_net_return_pct"],
               "best_net_pct",s["best_net_return_pct"],
               "plus_5_worlds",s["worlds_at_plus_5pct"],
