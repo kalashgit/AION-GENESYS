@@ -19,7 +19,7 @@ def verify_all(store):
 
 def snapshot(source,destination,*,tenant='owner'):
  source=Path(source).absolute();destination=Path(destination).absolute()
- if not source.is_dir() or source.is_symlink():raise StoreError('EXISTING_SOURCE_REQUIRED')
+ if not source.is_dir() or source.is_symlink() or not (source/'store.sqlite3').is_file() or (source/'store.sqlite3').is_symlink():raise StoreError('EXISTING_SOURCE_REQUIRED')
  if destination.exists() or destination.is_symlink():raise StoreError('NEW_DESTINATION_REQUIRED')
  if destination.resolve().is_relative_to(source.resolve()):raise StoreError('DESTINATION_OUTSIDE_SOURCE_REQUIRED')
  with EvidenceStore(source,tenant=tenant) as original:

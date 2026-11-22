@@ -108,6 +108,11 @@ class StoreTests(unittest.TestCase):
    restored.append_event('run','two',1,h)
   self.s=EvidenceStore(self.root);self.assertEqual(len(self.s.read_as_of('run')),1)
   with self.assertRaises(StoreError):snapshot(self.root,destination)
+ def test_recovery_rejects_empty_source_without_initializing_it(self):
+  from research_store.recovery import snapshot
+  empty=Path(self.tmp.name)/'empty';empty.mkdir(mode=0o700)
+  with self.assertRaises(StoreError):snapshot(empty,Path(self.tmp.name)/'wrong-restore')
+  self.assertEqual(list(empty.iterdir()),[])
  def test_other_uid_cannot_read_owned_canary(self):
   if shutil.which('sudo') is None:
    if os.environ.get('GITHUB_ACTIONS')=='true':self.fail('CI requires separate-UID denial fixture')

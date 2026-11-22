@@ -90,6 +90,10 @@ umask0077, so it was corrected to explicitly chmod0755. Adding a campaign-local
 lock review also exposed the old environment fixture's mkdir assumption; that
 failure is preserved separately and its setup now permits an existing directory.
 An intermediate SIGKILL worker indentation error was corrected before acceptance.
+A final wrong-path adversary reproduced empty-source initialization during snapshot;
+that failure is retained in `I04-recovery-path-failure.log` and recovery now requires
+an existing regular database without creating the wrong source. Benchmark receipts
+retain every measured latency and are written before an SLO-failure exit.
 Exact-head Actions and measured final receipts are linked from the draft PR and
 issue17; CI uploads only synthetic test logs/metadata, never database/CAS/key files.
 
