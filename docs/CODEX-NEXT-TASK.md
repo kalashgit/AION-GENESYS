@@ -11,6 +11,8 @@
 - Existing tests: **216 Python, 37 Node, 33 Chromium** + production build and vendor integrity. All must continue to pass.
 - Only **personal non-production Binance Vision BTCUSDT spot historical backtesting** is licensed under the owner's accepted terms. This task does **not** authorize signals or execution in live markets, eToro broker APIs, model training or redistribution. Coinbase AI prohibition remains in force. Raw ZIPs/prices/journals/private curves must stay under ignored `.market-replay/` and out of Drive/Git/CI.
 
+**Founder reporting source of truth:** Read `docs/GENESIS-FOUNDER-METRICS-CONTRACT.md` before preparing any metric output. The owner's exact Notion formulas take precedence for the concise chat summary; the existing weighted engineering efficiency score remains separately labeled.
+
 ## EXACT OWNER'S METRIC DEFINITION (REPLACES OLD MISINTERPRETATION)
 
 **Trading effectiveness** = net hypothetical portfolio return after modeled costs, given a fixed identical investment period, capital/risk, product, price basis and evaluation scenario. Higher net return is better, subject to survival/risk gates. Owner stretch objective **+67% net return**, **horizon not yet fixed**; do not claim it was achieved or benchmark short historical windows against an undefined annualization.
