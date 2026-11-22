@@ -1,9 +1,9 @@
 name: Real observation interfaces and paper terminal
 on:
   push:
-    branches: [feature/pr7-real-market-paper-terminal, feature/pr8-authorized-btc-strategy-eval]
+    branches: [feature/pr7-real-market-paper-terminal, feature/pr8-authorized-btc-strategy-eval, feature/pr9-binance-vision-personal-backtest]
   pull_request:
-    branches: [feature/grd1-outcome-grounded-replay, feature/pr7-real-market-paper-terminal]
+    branches: [feature/grd1-outcome-grounded-replay, feature/pr7-real-market-paper-terminal, feature/pr8-authorized-btc-strategy-eval]
   workflow_dispatch:
 permissions:
   contents: read

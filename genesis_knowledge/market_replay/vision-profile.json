@@ -1,0 +1,32 @@
+{
+  "schema": "BinanceVisionRights/1",
+  "profile_id": "binance-vision-personal-spot-5m-v1",
+  "identity": {
+    "provider": "BINANCE_VISION",
+    "venue": "BINANCE_SPOT",
+    "symbol": "BTC-USDT",
+    "product": "BTCUSDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "instrument_type": "SPOT",
+    "price_basis": "TRADE_LAST",
+    "interval_seconds": 300,
+    "volume_basis": "BTC_BASE_UNITS"
+  },
+  "scope": "PERSONAL_NONPRODUCTION_BACKTEST_ONLY",
+  "dataset_terms_url": "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md",
+  "dataset_terms_version": "1.0 / 2026-08-26",
+  "terms_sha256": "e0e663011b5aca448b0076fd09724491352a5dec6bcd50d8059c9cc1bf0cdedd",
+  "official_terms_blob": "d47bf55acfd83456d6fe57b31f400b42bda83c19",
+  "license": "CC BY-NC-SA 4.0 subject to Binance Vision Dataset Terms and Binance Terms of Use",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "attribution": "Binance Vision / binance-public-data; spot BTCUSDT; original dataset; modifications: validation and hypothetical backtest.",
+  "account_scope": "FREE_PUBLIC_HISTORICAL_ARCHIVE; NO_API_KEY_OR_ACCOUNT_REQUIRED",
+  "personal_historical_backtesting": true,
+  "live_execution": false,
+  "live_signals": false,
+  "ml_training": false,
+  "third_party_redistribution": false,
+  "clarification_url": "https://github.com/binance/binance-public-data/issues/502#issuecomment-6659651822",
+  "notes": "Owner accepted official terms in this session. Opt-in still required per CLI run. No live promotion of dataset-derived strategies."
+}

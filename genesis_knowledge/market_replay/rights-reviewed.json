@@ -19,6 +19,27 @@
       "verified_utc": "2026-11-22T00:01:00Z",
       "scope": "SYNTHETIC_CONTRACT_ONLY_NOT_PROVIDER_PERMISSION",
       "valid_until_utc": "2099-01-01T00:00:00Z"
+    },
+    "binance-vision-personal-spot-5m-v1": {
+      "profile_sha256": "a4de392e8df72a2e06036b1d9e02d8d8491abe641f1d1cf2e1c6f5861202ed72",
+      "identity": {
+        "provider": "BINANCE_VISION",
+        "venue": "BINANCE_SPOT",
+        "symbol": "BTC-USDT",
+        "product": "BTCUSDT",
+        "base": "BTC",
+        "quote": "USDT",
+        "instrument_type": "SPOT",
+        "price_basis": "TRADE_LAST",
+        "interval_seconds": 300,
+        "volume_basis": "BTC_BASE_UNITS"
+      },
+      "status": "PERSONAL_NONPRODUCTION_BACKTEST_ONLY",
+      "reviewer": "Owner terms acceptance 2026-11-22; agent official-text review of section 4.1",
+      "verified_utc": "2026-11-22T03:08:00Z",
+      "valid_until_utc": "2027-11-22T00:00:00Z",
+      "scope": "PERSONAL_NONPRODUCTION_BACKTEST_ONLY",
+      "max_bars": 10000
     }
   },
   "provider_reviews": [

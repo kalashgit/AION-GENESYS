@@ -134,3 +134,38 @@ rights-profile hash, account/plan scope, upstream permission evidence and validi
 window. No real provider is approved in this PR. Coinbase/eToro evaluation remains
 denied. The profile template is **unapproved**, not a license or approval switch.
 See [PR8 rights review, format and commands](../docs/PR8-AUTHORIZED-MARKET-RESEARCH.md).
+
+## PR9 Binance Vision personal historical backtest
+
+The owner has accepted Binance Vision Dataset Terms v1.0. Each CLI operation still
+requires explicit `--accept-vision-terms`; the agent may use it within the owner's
+authorized personal non-production research scope. From the repository root:
+
+```sh
+python -m genesis_knowledge.market_replay.vision fetch \
+  --out .market-replay/vision-oct26-002 --accept-vision-terms --assumed-spread-bps 10
+python -m genesis_knowledge.market_replay.vision evaluate \
+  --capture .market-replay/vision-oct26-002 --out .market-replay/vision-results-002 \
+  --accept-vision-terms
+cd terminal && npm ci && npm run dev
+```
+
+This downloads one October 2026 BTCUSDT **SPOT** five-minute ZIP and its official
+checksum, once each, with size/time/ZIP limits. It supports native **microsecond**
+timestamps. Every output directory must be new. No API key or charge is involved.
+The plan/cost/risk/split lock is saved before downloading; scoring never retunes it.
+
+Load the generated `feed.json` with **Load local replay JSON**. The existing
+terminal labels it **BINANCE BTC/USDT SPOT — HISTORICAL PERSONAL BACKTEST — NOT LIVE —
+NOT ETORO QUOTE**, with source, period, rights, results and attribution. The live
+Coinbase chart and its manual USD paper account remain independent of this USDT
+research account. Full journals and curves stay in private `performance.json`;
+the 512 KiB bounded feed exports at most 200 sampled equity marks.
+
+Permission is `PERSONAL_NONPRODUCTION_BACKTEST_ONLY`: dataset-derived results and
+strategies must not power live signals/orders or training without suitable separate
+rights. This is not a production source upgrade. The next isolated work is eToro
+read-only quote/portfolio shadow, then owner-confirmed demo rehearsal, secure phone/TV
+access and separately authorized real mode, subject to independent data/strategy
+rights and account permissions. No broker action or LAN access is added here.
+See [actual data, negative results and verification](../docs/PR9-BINANCE-VISION-RESEARCH.md).
