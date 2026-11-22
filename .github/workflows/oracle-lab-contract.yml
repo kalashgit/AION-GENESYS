@@ -1,0 +1,25 @@
+name: Oracle research laboratory contract
+on:
+  pull_request:
+    paths:
+      - "terminal/campaign-feed.js"
+      - "terminal/tests/lab-campaign-feed.test.js"
+      - "terminal/paper-panel.js"
+      - "terminal/index.html"
+      - ".github/workflows/oracle-lab-contract.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-contract-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # official checkout v4 pin
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # official setup-node v4 pin
+        with:
+          node-version: '24'
+      - run: node --test terminal/tests/lab-campaign-feed.test.js
+      - run: node --check terminal/paper-panel.js
