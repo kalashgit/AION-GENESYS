@@ -14,5 +14,7 @@ for(const width of [390,1920])test(`evaluation lab is read-only and responsive $
  await page.locator('#paperFile').setInputFiles({name:'SYNTHETIC-lab-contract.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await expect(page.locator('#paperSnapshot')).toContainText('EXPOSED_DIAGNOSTIC');await expect(page.locator('#paperComparison')).toContainText('0× diagnostic only');await expect(page.locator('#paperComparison')).toContainText('block bootstrap');
  await expect(page.locator('#paperComparison figure')).toBeAttached();await expect(page.locator('#paperBalance')).toHaveText(balance);await expect(page.locator('#chartTitle')).toHaveText(chart);
+ const rows=page.locator('#paperComparison figure > div');await expect(rows).toHaveCount(6);
+ for(const row of await rows.all())expect((await row.boundingBox()).height).toBeLessThan(24);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

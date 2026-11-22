@@ -34,11 +34,18 @@ export function renderEvaluationFeed(f,summary,container){
  const paragraph=text=>{const p=document.createElement('p');p.textContent=text;container.append(p);};
  const number=v=>v===null?'unavailable':Number(v).toFixed(6);
  paragraph(`After assumed costs: Genesis ${number(net.net_return_pct)}% · cash ${number(f.strategies.cash.after_costs['1'].net_return_pct)}% · downscaled capital-matched buy/hold ${number(f.strategies.buy_hold.risk_matched.net_return_pct)}%. This matches time-weighted capital, not volatility risk.`);
- paragraph(`Identical-signal/quantity gross: ${number(a.gross_counterfactual.profit)} USDT (0× diagnostic only). Fees ${number(a.cost_components.fee??'0')} · modeled half-spread ${number(a.cost_components.half_spread??'0')} · slippage ${number(a.cost_components.slippage??'0')}. Net ${number(a.net_profit)} USDT. Accounting residual ${a.reconciliation_residual}.`);
+ paragraph(`Identical-signal/quantity gross: ${number(a.gross_counterfactual.profit)} USDT (0× diagnostic only). Fees ${number(a.cost_components.fee??'0')} · modeled half-spread ${number(a.cost_components.half_spread??'0')} · slippage ${number(a.cost_components.slippage??'0')}. Net ${number(a.net_profit)} USDT. Accounting residual ${Number(a.reconciliation_residual).toExponential(2)} USDT.`);
  paragraph(`${a.statistics.closed_trades} closed trades · equity ${number(net.equity)} USDT · drawdown ${number(net.max_drawdown_pct)}% · median hold ${a.statistics.median_hold_seconds??'unavailable'}s · expectancy ${number(a.statistics.expectancy_usdt)} USDT/trade. Intrabar MFE/MAE and stop-fill order unavailable.`);
- const histogram=document.createElement('figure');const caption=document.createElement('figcaption');caption.textContent='Net trade P&L histogram (USDT): ≤−1 / −1…−0.5 / −0.5…0 / 0…0.5 / 0.5…1 / >1';histogram.append(caption);
+ const histogram=document.createElement('figure');histogram.style.margin='12px 0';const caption=document.createElement('figcaption');caption.textContent='Net closed-trade P&L (USDT) · count';histogram.append(caption);
  const peak=Math.max(1,...a.histogram.counts);
- a.histogram.counts.forEach((n,i)=>{const bar=document.createElement('div');bar.textContent=`Bin ${i+1}: ${n}`;bar.style.background='#1b4e57';bar.style.width=`${Math.max(12,n/peak*100)}%`;bar.style.margin='3px 0';histogram.append(bar);});container.append(histogram);
+ const labels=['≤ −1','(−1, −0.5]','(−0.5, 0]','(0, 0.5]','(0.5, 1]','> 1'];
+ a.histogram.counts.forEach((n,i)=>{
+  const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:6.5em minmax(0,1fr) 3ch;gap:6px;align-items:center;margin:4px 0';
+  const label=document.createElement('span');label.textContent=labels[i];label.style.whiteSpace='nowrap';
+  const track=document.createElement('div');track.style.cssText='background:#11272c;height:12px';track.setAttribute('aria-hidden','true');
+  const bar=document.createElement('div');bar.style.cssText=`background:#347a86;height:100%;width:${n/peak*100}%`;track.append(bar);
+  const count=document.createElement('span');count.textContent=String(n);count.style.textAlign='right';row.append(label,track,count);histogram.append(row);
+ });container.append(histogram);
  const eligible=Object.entries(a.segments.trend??{}).filter(([,b])=>!b.small_sample).sort(([,a],[,b])=>Number(a.mean_net_pnl)-Number(b.mean_net_pnl));
  paragraph(`Past-only trend bins: weakest ${eligible[0]?.[0]??'insufficient sample'}; strongest ${eligible.at(-1)?.[0]??'insufficient sample'}. Ex-post diagnosis, no tuned filter or promotion.`);
  const ci=g.paired_block_bootstrap.buy_hold;paragraph(`Paired UTC-day block bootstrap vs capital-matched buy/hold: ${ci.blocks} blocks, seed ${ci.seed}, ${ci.resamples} resamples; ${ci.interval?ci.interval.map(number).join(' to ')+' percentage points':'insufficient blocks'}. Descriptive exposed-history interval; cross-day dependence and power unresolved. No Sharpe or probability-of-profit claim.`);
