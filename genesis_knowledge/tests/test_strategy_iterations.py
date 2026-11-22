@@ -52,7 +52,7 @@ class IterationTests(unittest.TestCase):
  def test_four_hour_partial_not_fabricated(self):
   self.assertEqual(aggregate_4h(fixture().bars[:47]),[])
  def test_four_hour_exact_ohlc_and_gap_rejected(self):
-  bars=fixture().bars;out=aggregate_4h(bars[:48]);self.assertEqual(len(out),1)
+  bars=vision.parse_csv(csv_bytes(offset=vision.START),received=NOW).bars;out=aggregate_4h(bars[:48]);self.assertEqual(len(out),1)
   self.assertEqual(out[0].volume,sum(b.volume for b in bars[:48]));self.assertEqual(out[0].high,max(b.high for b in bars[:48]))
   self.assertEqual(aggregate_4h(bars[:20]+bars[21:49]),[])
  def test_four_hour_mixed_identity_rejected(self):
