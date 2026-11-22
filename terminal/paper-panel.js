@@ -1,3 +1,5 @@
+import {validateResearchEnvelope} from './research-contract.js';
+import {renderResearchEnvelope} from './research-view.js';
 import { validateCampaignFeed, renderCampaignFeed } from './campaign-feed.js';
 import { validateEffectivenessFeed, renderEffectivenessFeed } from './effectiveness-feed.js';
 import { validateEvaluationFeed, renderEvaluationFeed } from './evaluation-feed.js';
@@ -64,6 +66,7 @@ export function attachPaperPanel(getContext){
  $('paperFile').addEventListener('change',async event=>{
   try{
    const file=event.target.files?.[0];if(!file||file.size>MAX_FEED_BYTES)throw new Error('Snapshot too large');const raw=await file.text();const parsed=JSON.parse(raw);
+   if(parsed?.schema==='ResearchEnvelope/1'){const e=await validateResearchEnvelope(raw);if(e.tenant!=='owner')throw new Error('Cross-tenant local research');renderResearchEnvelope(e,$('paperSnapshot'),$('paperComparison'));return;}
    if(parsed?.schema==='CampaignResearchCycle/1'){renderCampaignFeed(await validateCampaignFeed(parsed),$('paperSnapshot'),$('paperComparison'));return;}
    const f=validatePaperFeed(raw);
    if(f.schema==='GenesisEffectivenessFeed/1'){renderEffectivenessFeed(f,$('paperSnapshot'),$('paperComparison'));return;}

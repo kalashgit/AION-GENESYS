@@ -1,0 +1,9 @@
+import {test,expect} from '@playwright/test';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../../../',import.meta.url));const raw=execFileSync('python3',['-c',"from contracts.fixtures import fixtures; from contracts.research import envelope; from contracts.codec import canonical; print(canonical(envelope(fixtures()['hypothesis'],tenant='owner',created_ms=200,as_of_ms=100,producer_sha='a'*40)).decode())"],{cwd:root,encoding:'utf8'});
+for(const width of [390,1920])test(`I03 read-only research inspection ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:width===390?844:1080});await page.route('https://api.exchange.coinbase.com/**',r=>r.abort());await page.routeWebSocket('wss://ws-feed.exchange.coinbase.com',()=>{});await page.goto('/');const balance=await page.locator('#paperBalance').innerText(),chart=await page.locator('#chartTitle').innerText();
+ await page.locator('#paperFile').setInputFiles({name:'SYNTHETIC-unverified-hypothesis.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+ for(const text of ['Unapproved hypothesis','Competing explanation','Falsifier','Registration/evaluation NOT VERIFIED','No genuine model inference'])await expect(page.locator('#paperComparison')).toContainText(text);
+ await expect(page.locator('#paperSnapshot')).toContainText('UNVERIFIED SOURCE');await expect(page.locator('#paperBalance')).toHaveText(balance);await expect(page.locator('#chartTitle')).toHaveText(chart);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const changed=JSON.parse(raw);changed.payload.tool_authority=true;await page.locator('#paperFile').setInputFiles({name:'forged.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(changed))});await expect(page.locator('#paperSnapshot')).toContainText('Snapshot rejected');
+});

@@ -313,21 +313,25 @@
         },
         "signature": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          "minLength": 88,
+          "maxLength": 88,
+          "pattern": "^[A-Za-z0-9+/]{86}==$"
         },
         "anchor_ref": {
           "type": "string",
           "minLength": 1,
           "maxLength": 100,
           "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "algorithm": {
+          "const": "Ed25519"
         }
       },
       "required": [
         "key_id",
         "signature",
-        "anchor_ref"
+        "anchor_ref",
+        "algorithm"
       ],
       "additionalProperties": false
     },
@@ -378,9 +382,13 @@
         "quality": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
+            "enum": [
+              "SYNTHETIC_FIXTURE",
+              "SOURCE_REPORTED",
+              "CONFLICTING",
+              "STALE",
+              "QUARANTINED"
+            ]
           },
           "minItems": 1,
           "maxItems": 8
@@ -1324,6 +1332,236 @@
         "payload_sha256",
         "payload",
         "authority_ref"
+      ],
+      "additionalProperties": false
+    },
+    "ModelManifest_1": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "ModelManifest/1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "checkpoint_digest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "quantization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "runtime": {
+          "const": "OLLAMA_NATIVE"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "base_url": {
+          "const": "http://127.0.0.1:11434"
+        },
+        "decoding": {
+          "type": "object",
+          "properties": {
+            "temperature": {
+              "const": "0"
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "context_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8192
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 32,
+              "maximum": 2048
+            }
+          },
+          "required": [
+            "temperature",
+            "seed",
+            "context_tokens",
+            "max_tokens"
+          ],
+          "additionalProperties": false
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90000
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "checkpoint_digest",
+        "license",
+        "quantization",
+        "runtime",
+        "model",
+        "base_url",
+        "decoding",
+        "timeout_ms",
+        "attempts",
+        "output_bytes",
+        "approval_ref"
+      ],
+      "additionalProperties": false
+    },
+    "OracleResearchInspection_1": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "OracleResearchInspection/1"
+        },
+        "envelope_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "payload_sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_state": {
+          "const": "UNVERIFIED_SOURCE_REPORTED"
+        },
+        "as_of_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 253402300799999
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "hypothesis": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "competing_explanation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "falsifier": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "model_state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "memory_change": {
+          "const": "NOT_APPROVED"
+        },
+        "reasoning_gain": {
+          "const": "NOT_MEASURED"
+        },
+        "weights_change": {
+          "const": "NOT_MEASURED"
+        },
+        "orders_authorized": {
+          "const": false
+        }
+      },
+      "required": [
+        "schema",
+        "envelope_id",
+        "kind",
+        "payload_sha256",
+        "source_state",
+        "as_of_ms",
+        "observations",
+        "hypothesis",
+        "competing_explanation",
+        "falsifier",
+        "unknowns",
+        "model_state",
+        "memory_change",
+        "reasoning_gain",
+        "weights_change",
+        "orders_authorized"
       ],
       "additionalProperties": false
     }
