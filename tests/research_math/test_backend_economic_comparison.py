@@ -1,6 +1,9 @@
 """Paired-world adversarial economic checks, owned synthetic only."""
 from decimal import Decimal as D
+import importlib.util
 import unittest
+
+HAS_TALIPP = importlib.util.find_spec('talipp') is not None
 
 from research_math.backend_economic_comparison import (
     REGIMES,SEEDS,PROTOCOL,WORLD_MINUTES,
@@ -93,6 +96,7 @@ class SyntheticEconomicIntegration(unittest.TestCase):
         self.assertEqual(lower["signal_times"],higher["signal_times"])
         self.assertGreaterEqual(D(lower["score"]["net_return_pct"]),D(higher["score"]["net_return_pct"]))
 
+    @unittest.skipUnless(HAS_TALIPP, 'Pinned optional talipp installed only in dedicated CI')
     def test_talipp_and_native_produce_identical_paired_decisions_and_returns(self):
         r=compare_world("mean_revert",29,factors=(1,))
         self.assertEqual(len(r["cases"]),4)
@@ -103,6 +107,7 @@ class SyntheticEconomicIntegration(unittest.TestCase):
         self.assertEqual(native["score"]["net_return_pct"],talipp["score"]["net_return_pct"])
         self.assertEqual(native["score"]["max_drawdown_pct"],talipp["score"]["max_drawdown_pct"])
 
+    @unittest.skipUnless(HAS_TALIPP, 'Paired case calls both backends; requires pinned talipp')
     def test_exact_capped_passive_and_cash_baselines(self):
         r=compare_world("mean_revert",29,factors=(1,))
         b=r["baselines"]["1"]
