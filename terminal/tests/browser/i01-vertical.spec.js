@@ -39,6 +39,14 @@ for(const viewport of [{width:390,height:844},{width:1920,height:1080}]){
   await expect(page.locator('#paperComparison')).toContainText('cost_factor_2x');
   await expect(page.locator('#paperComparison')).toContainText('cost_factor_5x');
   await expect(page.locator('#paperComparison')).toContainText('Independent promotion DENIED');
+  await expect(page.getByRole('heading',{name:'Genesis research · evidence overview'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'After-cost experimental trials'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Genesis research decision'})).toBeVisible();
+  await page.locator('.lab-chain summary').click();
+  await expect(page.locator('.lab-chain')).toContainText('SELF-HASHED / NOT SIGNED');
+  await expect(page.locator('.lab-chain')).toContainText('#0 REGISTERED');
+  await expect(page.locator('.lab-chain')).toContainText('#8 FUTURE_WORK_PROPOSED');
+  await expect(page.locator('.lab-chain')).toContainText(realPythonOutput.event_log_head_sha256);
   await expect(page.locator('#paperComparison')).toContainText('Real market returns: NOT MEASURED');
   await expect(page.locator('#paperBalance')).toContainText('0 fills');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
