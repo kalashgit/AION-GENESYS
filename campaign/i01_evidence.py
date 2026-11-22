@@ -37,6 +37,24 @@ def main():
     for path in shots:
         if not path.is_file() or path.stat().st_size < 1000:
             raise ValueError("MISSING_REAL_BROWSER_SCREENSHOT:" + str(path))
+    skill_probe = ROOT / "artifacts" / "i01-static-skills.json"
+    vendor_receipts = [
+        ROOT / "verification" / "genesys" / "oracle.json",
+        ROOT / "verification" / "genesys" / "core.json",
+    ]
+    if not skill_probe.is_file() or not all(p.is_file() for p in vendor_receipts):
+        raise ValueError("MISSING_STATIC_SKILL_OR_VENDOR_REGRESSION_RECEIPT")
+    skill_info = json.loads(skill_probe.read_text(encoding="utf-8"))
+    if (skill_info.get("selected_skill_count") != 4 or
+        skill_info.get("codex_model_actually_followed_skills") is not False):
+        raise ValueError("INVALID_SKILL_DISCOVERY_SCOPE")
+    vendor_info = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in vendor_receipts}
+    if (not all(x.get("passed") is True for x in vendor_info.values()) or
+        vendor_info["oracle"].get("tests") != 11 or
+        vendor_info["core"].get("tests") != 393 or
+        vendor_info["core"].get("skipped") != 3):
+        raise ValueError("INCOMPLETE_ORIGINAL_VENDOR_OR_ORACLE_TESTS")
+
     evidence = {
         "schema": "I01VerticalSlice/1",
         "utc_completed": datetime.now(timezone.utc).isoformat(),
@@ -45,6 +63,11 @@ def main():
         "lab_source_sha": locked["lab_source_pin"],
         "skill_source_sha": locked["skill_source_pin"],
         "app_source_tree": locked["tree_sha"],
+        "skill_discovery_sha256": sha_file(skill_probe),
+        "skill_discovery_scope": "STATIC_ONLY_NOT_CODEX_MODEL_TRACE",
+        "original_regressions": {k: {"tests": v["tests"], "skipped": v["skipped"],
+                                   "receipt_sha256": sha_file(ROOT / "verification" / "genesys" / (k+".json"))}
+                                 for k,v in vendor_info.items()},
         "report_file_sha256": sha_file(REPORT),
         "report_experiment_id": report["experiment_id"],
         "report_event_log_head_sha256": report["event_log_head_sha256"],
@@ -55,6 +78,9 @@ def main():
             "app private PR1-13 ancestry lock",
             "skill pin/dependency checks",
             "vendor extraction identity",
+            "11 original Oracle Python adapter tests",
+            "393 original Genesis core tests with three declared skips",
+            "4 pinned skill discovery static read and adversarial checks",
             "app Python research tests",
             "lab 43 stdlib tests and report replay",
             "JS report structural/event-chain validation",
