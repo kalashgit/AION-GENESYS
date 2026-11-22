@@ -13,7 +13,7 @@ These are price **ruler measurements** visible in screenshots supplied by the fo
 | 3 | 64,397.61 → 65,249.23 | +1.32% | 8 | local range support-to-resistance rise | small gross room; must clear full cost |
 | 4 | 76,947.70 → 80,630.15 | +4.79% | 74 (tool ruler backwards) | impulse / relief rally near multi-day levels | potential long room, entry trigger unverified |
 | 5 | 55,667.37 → 61,202.01 | +9.94% | 5 | deep reversal and strong upward impulse | meaningful after-cost upside if captured early |
-| 6 | 64,415.26 → 61,190.90 | −5.27% | **0** | vertical price difference at one ruler timestamp | NOT a temporally demonstrated trade or usable round trip |
+| 6 | 61,190.90 → 64,415.26 | +5.27% | **0** | upward vertical price ruler without elapsed-bar evidence | NOT a temporally demonstrated trade or usable round trip |
 
 **Important source subtlety**: the red 1.93% is a *bearish price range*, not automatically a +0.93% portfolio gain, and the large 5.27% measurement displays 0 bars elapsed. Both can motivate hypotheses but cannot be counted as executed trades.
 
