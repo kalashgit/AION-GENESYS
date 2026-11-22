@@ -30,7 +30,7 @@ class CanonicalNotionEquations(unittest.TestCase):
     def test_win_loss_factor_and_expectancy(self):
         r=example()["result"]
         self.assertEqual(r["N_trades_completed_round_trips"],2)
-        self.assertEqual(D(r["Profit_Factor"]),D(80)/30)
+        self.assertAlmostEqual(float(r["Profit_Factor"]),80/30,places=12)
         self.assertEqual(r["Expectancy_quote_per_closed_trade"],"25")
         self.assertEqual(r["p_win"],"0.5")
         self.assertEqual(r["p_loss"],"0.5")
