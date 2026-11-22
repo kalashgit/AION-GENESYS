@@ -74,4 +74,3 @@
 **kalashgit/AION-ORACLE-LAB**
 
 - [AION Master — Phase 1: Contracts and environment](https://github.com/kalashgit/AION-ORACLE-LAB/milestone/1)
-
