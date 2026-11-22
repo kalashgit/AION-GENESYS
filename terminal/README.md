@@ -113,3 +113,24 @@ Phone/TV viewport tests exercise the local browser layout, including D-pad focus
 Physical iPhone/Android TV access and LAN pairing are pending. Servers still bind
 to localhost and reject remote peers; no tunnel, public deployment or LAN URL exists.
 See [PR7 verification](../docs/PR7-REAL-DATA-PAPER-TERMINAL-VERIFICATION.md).
+
+## PR8 rights-aware research import
+
+The chart/manual Coinbase account remain independent. From the repository root:
+
+```sh
+python -m genesis_knowledge.market_replay.authorized demo --out .market-replay/pr8-demo-002
+```
+
+Load `.market-replay/pr8-demo-002/feed.json` through the same **Load local replay
+JSON** button. This is an invented **SYNTHETIC_FIXTURE**, with four rules,
+1×/2×/5× costs, equity/drawdown and a `REAL_EVALUATION_NOT_EXECUTED` label.
+The v2 importer independently checks rights against a repository review catalog;
+an imported snapshot cannot make its own source authorized. The panel distinguishes
+research venue/product/quote currency from the Coinbase live chart and eToro.
+
+Real-file preparation is blocked until independent review registers an exact
+rights-profile hash, account/plan scope, upstream permission evidence and validity
+window. No real provider is approved in this PR. Coinbase/eToro evaluation remains
+denied. The profile template is **unapproved**, not a license or approval switch.
+See [PR8 rights review, format and commands](../docs/PR8-AUTHORIZED-MARKET-RESEARCH.md).

@@ -1,0 +1,64 @@
+{
+  "schema": "RightsReviewCatalog/1",
+  "reviewed_profiles": {
+    "synthetic-spot-contract-1": {
+      "profile_sha256": "1a6a9fc71a1be2d19a02046a2a4708c32079d41a69ac5276e8c03ac82e4bd8ba",
+      "identity": {
+        "provider": "SYNTHETIC_LAB",
+        "venue": "SYNTHETIC_SPOT",
+        "symbol": "BTC-USD",
+        "base": "BTC",
+        "quote": "USD",
+        "instrument_type": "SPOT",
+        "price_basis": "TRADE_LAST",
+        "interval_seconds": 300,
+        "volume_basis": "BTC_BASE_UNITS"
+      },
+      "status": "VERIFIED_SYNTHETIC_ONLY",
+      "reviewer": "repository-contract-fixture-review",
+      "verified_utc": "2026-11-22T00:01:00Z",
+      "scope": "SYNTHETIC_CONTRACT_ONLY_NOT_PROVIDER_PERMISSION",
+      "valid_until_utc": "2099-01-01T00:00:00Z"
+    }
+  },
+  "provider_reviews": [
+    {
+      "provider": "CANDLEFEED",
+      "status": "BLOCKED_DATA_RIGHTS",
+      "checked_utc": "2026-11-22T02:38:00Z",
+      "terms_version": "2026-10-18",
+      "terms_url": "https://candlefeed.ai/terms/",
+      "docs_url": "https://candlefeed.ai/docs/",
+      "plan_scope": "NO_ACCOUNT_OR_KEY_CONFIGURED; FREE_SCOPE_UNVERIFIED",
+      "finding": "Section 5.3 permits internal research/backtests/models; section 6 leaves applicable exchange terms to user.",
+      "blockers": [
+        "NO_ACCOUNT_SCOPE_EVIDENCE",
+        "NO_UPSTREAM_RIGHTS_VERIFICATION",
+        "NO_LICENSED_SPOT_FILE"
+      ],
+      "reviewer": "Codex official-text review; account/upstream rights NOT verified"
+    },
+    {
+      "provider": "COINAPI",
+      "status": "BLOCKED_DATA_RIGHTS",
+      "checked_utc": "2026-11-22T02:38:00Z",
+      "terms_version": "Customer Agreement effective 2025-08-18",
+      "terms_url": "https://www.coinapi.io/legal",
+      "guidance_url": "https://www.coinapi.io/blog/coinapi-data-commercial-use-policy",
+      "docs_url": "https://www.coinapi.io/products/market-data-api/docs",
+      "plan_scope": "NO_ACCOUNT_ORDER_CREDIT_OR_KEY_VERIFIED",
+      "finding": "Internal-use guidance does not settle account entitlements or upstream licenses (agreement 2.3); 2.6 allows usage billing.",
+      "blockers": [
+        "NO_ACCOUNT_SCOPE_EVIDENCE",
+        "NO_UPSTREAM_RIGHTS_VERIFICATION",
+        "NO_LICENSED_SPOT_FILE"
+      ],
+      "reviewer": "Codex official-text review; account/upstream rights NOT verified"
+    }
+  ],
+  "permanent_denials": [
+    "COINBASE",
+    "ETORO"
+  ],
+  "review_policy": "Data cannot approve itself. Real profile hashes require independent human rights review and a separate catalog change. No training approval."
+}
