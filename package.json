@@ -1,0 +1,26 @@
+{
+  "name": "aion-market-intelligence-radar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "migrate": "node radar/migrate.js",
+    "test": "node --test radar/tests/*.test.js",
+    "lint": "eslint .",
+    "check": "npm test && npm run lint",
+    "dev": "node scripts/dev.js",
+    "build": "vite build --config terminal/vite.config.js",
+    "start": "node radar/server.js",
+    "ingest": "node radar/poller.js --once",
+    "poll": "node radar/poller.js",
+    "seed": "node radar/seed.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0"
+  }
+}
