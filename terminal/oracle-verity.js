@@ -193,7 +193,7 @@ export function evaluateSpotCostWindow({
  */
 export function scanSpotCostWindows({ nowMs, records, policy = {} }) {
   if (!Array.isArray(records) || records.length > 100) throw new Error('INVALID_RECORD_BATCH');
-  const results = records.map(record => evaluateSpotCostWindow({nowMs, ...record, policy}));
+  const results = records.map(record => evaluateSpotCostWindow({...record, nowMs, policy}));
   results.sort((a,b) =>
     Number(a.status !== MEASURED) - Number(b.status !== MEASURED) ||
     (a.roundTripBreakEvenBpsCeil ?? Infinity) - (b.roundTripBreakEvenBpsCeil ?? Infinity) ||
