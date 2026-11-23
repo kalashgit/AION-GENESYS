@@ -12,3 +12,6 @@
 verification/
 # Personal Coinbase observations and derived replay outputs: never publish.
 .market-replay/
+
+# Local MCP runtime, private data/state and generated strategy drafts.
+.local/
