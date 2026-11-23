@@ -7,6 +7,7 @@ on:
       - 'terminal/tests/oracle-verity.test.js'
       - 'terminal/tests/oracle-verity-v2.test.js'
       - 'docs/ORACLE-VERITY-SPOT-COST-SCANNER.md'
+      - 'docs/ORACLE-VERITY-V2-ECONOMIC-TRUTH.md'
       - '.github/workflows/oracle-verity-software-only.yml'
   workflow_dispatch:
 permissions:
