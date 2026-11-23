@@ -7,12 +7,14 @@ on:
       - 'terminal/tests/sentinel-core.test.js'
       - 'scripts/sentinel_replay.mjs'
       - '.github/workflows/oracle-sentinel-core.yml'
+      - 'docs/ORACLE-SENTINEL-01-*'
   pull_request:
     paths:
       - 'terminal/sentinel-core.js'
       - 'terminal/tests/sentinel-core.test.js'
       - 'scripts/sentinel_replay.mjs'
       - '.github/workflows/oracle-sentinel-core.yml'
+      - 'docs/ORACLE-SENTINEL-01-*'
   workflow_dispatch:
 permissions:
   contents: read
