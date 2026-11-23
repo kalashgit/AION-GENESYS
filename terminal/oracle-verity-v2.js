@@ -81,8 +81,8 @@ function policyFrom(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       Object.keys(input).some(key => !POLICY_KEYS.has(key))) throw Error('INVALID_POLICY_KEYS');
   const p = { ...DEFAULT_POLICY, ...input };
-  if (!TIME_KEYS.every(key => Number.isSafeInteger(p[key]) && p[key] > 0 && p[key] <= 86400000) ||
-      !safeBps(p.maxRoundTripCostBps, 10000) ||
+  if (!TIME_KEYS.every(key => Number.isSafeInteger(p[key]) && p[key] > 0 && p[key] <= DEFAULT_POLICY[key]) ||
+      !safeBps(p.maxRoundTripCostBps, DEFAULT_POLICY.maxRoundTripCostBps) ||
       !safeBps(p.buySlippageBps, 1000) || !safeBps(p.sellSlippageBps, 1000)) {
     throw Error('INVALID_POLICY_VALUES');
   }
@@ -167,7 +167,8 @@ export function evaluateVerityV2({ nowMs, observation, brokerQuote, feeProfile, 
     if (!sameIdentity(brokerQuote, feeProfile) || !validReceipt(feeProfile) ||
         feeProfile.status !== 'ACCOUNT_VERIFIED' ||
         !['ACCOUNT_API_VERIFIED', 'ACCOUNT_UI_ATTESTED'].includes(feeProfile.source) ||
-        feeProfile.feeBasis !== 'BUY_ADDED_TO_CASH_SELL_DEDUCTED_FROM_PROCEEDS') {
+        feeProfile.feeBasis !== 'BUY_ADDED_TO_CASH_SELL_DEDUCTED_FROM_PROCEEDS' ||
+        feeProfile.feeRule !== 'PERCENT_ONLY_NO_MINIMUM') {
       reasons.push('FEE_IDENTITY_SOURCE_OR_BASIS_UNVERIFIED');
     }
     if (!validTime(feeProfile.verifiedAtMs, nowMs) ||
@@ -211,12 +212,26 @@ export function evaluateVerityV2({ nowMs, observation, brokerQuote, feeProfile, 
   if (hurdleBps > BigInt(Number.MAX_SAFE_INTEGER)) {
     return abstain(instrumentId, ['COST_CALCULATION_OVERFLOW']);
   }
-  const quantityAtoms = budget * SCALE * BPS * BPS / (ask * buyFactor);
-  if (quantityAtoms === 0n) return abstain(instrumentId, ['NOTIONAL_BELOW_QUANTITY_PRECISION']);
+  const rawQuantityAtoms = budget * SCALE * BPS * BPS / (ask * buyFactor);
+  if (rawQuantityAtoms === 0n) return abstain(instrumentId, ['NOTIONAL_BELOW_QUANTITY_PRECISION']);
+  let quantityAtoms = rawQuantityAtoms;
+  let stepVerified = false;
+  if (feeProfile.quantityStepBase != null) {
+    let step;
+    try { step = parseAtoms(feeProfile.quantityStepBase); }
+    catch { return abstain(instrumentId, ['INVALID_BROKER_QUANTITY_STEP']); }
+    quantityAtoms = rawQuantityAtoms / step * step;
+    if (quantityAtoms === 0n) return abstain(instrumentId, ['NOTIONAL_BELOW_BROKER_QUANTITY_STEP']);
+    stepVerified = true;
+  }
+  const grossNotionalAtoms = ceilDiv(quantityAtoms * ask, SCALE);
+  if (grossNotionalAtoms < minNotional) {
+    return abstain(instrumentId, ['ROUNDED_QUANTITY_BELOW_MINIMUM_NOTIONAL']);
+  }
 
   let sizeEvidence = 'UNKNOWN_SIZE_FEASIBILITY';
   if (brokerQuote.askSizeBase != null || brokerQuote.bidSizeBase != null) {
-    if (brokerQuote.askSizeBase == null || brokerQuote.bidSizeBase == null) {
+    if (brokerQuote.askSizeBase == null || brokerQuote.bidSizeBase == null || !stepVerified) {
       sizeEvidence = 'UNKNOWN_SIZE_FEASIBILITY';
     } else {
       let askSize, bidSize;
@@ -251,7 +266,8 @@ export function evaluateVerityV2({ nowMs, observation, brokerQuote, feeProfile, 
     jurisdiction: brokerQuote.jurisdiction,
     bid: brokerQuote.bid, ask: brokerQuote.ask,
     buyFeeBps: feeProfile.buyFeeBps, sellFeeBps: feeProfile.sellFeeBps,
-    feeBasis: feeProfile.feeBasis, feeSource: feeProfile.source,
+    feeBasis: feeProfile.feeBasis, feeRule: feeProfile.feeRule,
+    feeSource: feeProfile.source, quantityStepBase: feeProfile.quantityStepBase ?? null,
     policy: p,
     requestedNotionalUsd: p.notionalUsd,
     sizeEvidence,
