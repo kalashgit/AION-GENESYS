@@ -31,9 +31,9 @@ test('two venues losing near-side bid depth is withdrawal, not a buy/sell foreca
   assert.equal(r.primarySide, 'BID');
   assert.equal(r.findings.find(s => s.side === 'BID').withdrawingVenues.length, 2);
 });
-test('balanced venue-to-venue shift is relocation, not global evaporation', () => {
+test('balanced venue-to-venue shift is an offsetting depth change, not global evaporation', () => {
   const r = analyzeLiquidityField(input(venue('A', '3'), venue('B', '17')));
-  assert.equal(r.classification, 'CROSS_VENUE_RELOCATION');
+  assert.equal(r.classification, 'OFFSETTING_CROSS_VENUE_CHANGE');
   assert.equal(r.primarySide, 'BID');
   assert.equal(r.findings.find(s => s.side === 'BID').totalDepthNowUsd > 0, true);
 });
