@@ -154,6 +154,8 @@ def correction(worlds):
         for case in world["cases"]:
             if case["backend"] != "stdlib" or case["strategy"] != "genesis_ema" or case["cost_multiplier"] != 1:
                 continue
+            if case["audit"]["canonical"]["truths"]["T03_expectancy_positive"]["value"] != "NO":
+                continue
             for intent,pnl in zip(case["intents"],case["audit"]["closed_trade_pnls"]):
                 if D(pnl) >= 0:
                     continue
@@ -167,8 +169,9 @@ def correction(worlds):
                     "analysis_kind": "DETERMINISTIC_AFTER_OUTCOME_REVIEW_NOT_INFERENCE",
                     "observed_failure": {"entry_bar": intent["entry_decision_bar"], "net_trade_pnl": pnl,
                                          "canonical_truth": case["audit"]["canonical"]["truths"]["T03_expectancy_positive"]},
-                    "hypothesis": "Fee drag can dominate gross breakout gains; test one stricter movement threshold on NEW development seeds.",
-                    "proposed_change": {"parameter": "atr_cost_multiple", "from": "2", "to": "3", "bounds": ["2","3"]},
+                    "hypothesis": "RSI selection reduces fee drag but remains below cash; test one stricter RSI ceiling on NEW development seeds, retaining missed winners.",
+                    "paired_outcomes": [{"strategy":x["strategy"],"net_pct":x["score"]["net_return_pct"],"trades":x["score"]["completed_round_trips"]} for x in world["cases"] if x["backend"]=="stdlib" and x["cost_multiplier"]==1],
+                    "proposed_change": {"parameter": "rsi_upper_bound", "from": "70", "to": "65", "bounds": ["65","70"]},
                     "review_status": "PENDING_HUMAN_REVIEW", "review_receipt": None,
                     "applied": False, "model_calls": 0, "tokens": None,
                     "prompt_version": None, "model_checkpoint": None,
@@ -184,7 +187,7 @@ def campaign(backends=("stdlib","talipp")):
         worlds = [run_world(r,s,backends) for r in REGISTRY["regimes"] for s in REGISTRY["seeds"]]
         return {"schema": "GenesisFEAT02Campaign/1", "experiment_id": REGISTRY["experiment_id"],
             "registry_sha256": REGISTRY_HASH, "partition": "DEVELOPMENT_ONLY", "worlds": worlds,
-            "summary": summary(worlds), "trial_count": sum(len(w["cases"]) for w in worlds),
+            "summary": summary(worlds), "regime_summary": {r:summary([w for w in worlds if w["regime"]==r]) for r in REGISTRY["regimes"]}, "trial_count": sum(len(w["cases"]) for w in worlds),
             "system2_proposal": correction(worlds), "backtrader_mcp": "BLOCKED_MCP_UNAVAILABLE",
             "langfuse": "NOT_CONNECTED", "holdout_access": False, "live_orders": 0,
             "model_calls": 0, "training_runs": 0, "can_promote": False,

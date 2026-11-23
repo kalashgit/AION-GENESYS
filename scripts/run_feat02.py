@@ -66,13 +66,14 @@ def main():
     sha = subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
     if subprocess.check_output(["git","status","--porcelain","--untracked-files=no"],text=True).strip():
         raise SystemExit("Commit implementation before research execution")
+    benchmarks = [json.loads(subprocess.check_output([sys.executable,"-m","scripts.run_feat02","--benchmark",b],text=True)) for b in backends]
     results = campaign(backends)
     results["source_commit"] = sha
     results["python_version"] = platform.python_version()
-    results["benchmark"] = [json.loads(subprocess.check_output([sys.executable,"-m","scripts.run_feat02","--benchmark",b],text=True)) for b in backends]
+    results["benchmark"] = benchmarks
     results["content_sha256"] = digest(results)
     write_new(args.output_dir/"campaign.json",results)
-    view = {k:results[k] for k in ("schema","experiment_id","source_commit","registry_sha256","summary","trial_count","benchmark","system2_proposal","backtrader_mcp","langfuse","holdout_access","live_orders","model_calls","training_runs","can_promote","decision_accuracy","limitations")}
+    view = {k:results[k] for k in ("schema","experiment_id","source_commit","registry_sha256","summary","regime_summary","trial_count","benchmark","system2_proposal","backtrader_mcp","langfuse","holdout_access","live_orders","model_calls","training_runs","can_promote","decision_accuracy","limitations")}
     view["full_report_sha256"] = results["content_sha256"]
     view["worlds"] = [{"world_id":w["world_id"],"regime":w["regime"],"source_sha256":w["source_sha256"],
                        "parity_max_abs_error":w["parity_max_abs_error"],"feature_count_by_frame":w["feature_count_by_frame"],
