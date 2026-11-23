@@ -35,6 +35,7 @@ const make = (instrumentId = 'BTC-USD') => ({
     verifiedAtMs: nowMs - 10000, effectiveFromMs: nowMs - 50000,
     buyFeeBps: 100, sellFeeBps: 100,
     minNotionalUsd: '10.00', maxNotionalUsd: '1000.00',
+    feeRule: 'PERCENT_ONLY_NO_MINIMUM', quantityStepBase: '0.00000001',
     receiptId: 'synthetic_fee_1', payloadSha256: sha('c'),
   },
 });
@@ -242,4 +243,34 @@ test('unknown policy keys and unreasonable time settings throw', () => {
 test('missing quote or fees abstain', () => {
   has(evaluate(x => { x.brokerQuote = null; }), 'MISSING_BROKER_QUOTE');
   has(evaluate(x => { x.feeProfile = null; }), 'MISSING_ACCOUNT_FEE_PROFILE');
+});
+
+test('unverified fee minimums cannot be silently omitted', () => {
+  has(evaluate(x => { x.feeProfile.feeRule = 'MINIMUM_FEE_APPLIES'; }),
+    'FEE_IDENTITY_SOURCE_OR_BASIS_UNVERIFIED');
+});
+test('quantity step is enforced and cannot invent precision', () => {
+  has(evaluate(x => { x.feeProfile.quantityStepBase = '1.00'; }),
+    'NOTIONAL_BELOW_BROKER_QUANTITY_STEP');
+  has(evaluate(x => { x.feeProfile.quantityStepBase = 'not-a-decimal'; }),
+    'INVALID_BROKER_QUANTITY_STEP');
+});
+test('unverified quantity step cannot turn displayed depth into fillability proof', () => {
+  const r = evaluate(x => {
+    delete x.feeProfile.quantityStepBase;
+    x.brokerQuote.askSizeBase = '2'; x.brokerQuote.bidSizeBase = '2';
+  });
+  assert.equal(r.status, 'COST_HURDLE_MEASURED_SIZE_UNVERIFIED');
+});
+test('policy can tighten but not loosen quote freshness or cost budgets', () => {
+  assert.throws(() => evaluateVerityV2({ ...make(), policy: { maxQuoteAgeMs: 5001 } }),
+    /INVALID_POLICY_VALUES/);
+  assert.throws(() => evaluateVerityV2({ ...make(), policy: { maxRoundTripCostBps: 351 } }),
+    /INVALID_POLICY_VALUES/);
+  const r = evaluateVerityV2({ ...make(), policy: { maxQuoteAgeMs: 1500 } });
+  assert.notEqual(r.status, 'ABSTAIN');
+});
+test('fee minimum notional is checked again after fee-aware quantity rounding', () => {
+  has(evaluate(x => { x.feeProfile.minNotionalUsd = '100.00'; }),
+    'ROUNDED_QUANTITY_BELOW_MINIMUM_NOTIONAL');
 });
