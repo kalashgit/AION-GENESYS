@@ -13,7 +13,7 @@ function newFeed() {
     status: 'STARTING', highestTradeId: null, maxSequence: null,
     transportDiscontinuities: 0, gaps: [], tradeById: new Map(),
     bars: new Map(BAR_SECONDS.map(s => [s, new Map()])),
-    episodes: [], lastEventAtMs: null, lastReceivedAtMs: null,
+    episodes: [], episodeHistory: [], lastEventAtMs: null, lastReceivedAtMs: null,
     rejected: 0, duplicates: 0, corrections: 0
   };
 }
@@ -83,9 +83,11 @@ function updateTransport(feed, seq) {
 function computeBar(bucket) {
   const ordered = [...bucket.trades].sort((a,b) => a.eventAtMs - b.eventAtMs || a.tradeId - b.tradeId);
   const first = ordered[0], last = ordered.at(-1);
+  const high = ordered.reduce((n,t) => Math.max(n,t.price), -Infinity);
+  const low = ordered.reduce((n,t) => Math.min(n,t.price), Infinity);
   return {
-    t: bucket.t, o: first.price, h: Math.max(...ordered.map(t => t.price)),
-    l: Math.min(...ordered.map(t => t.price)), c: last.price,
+    t: bucket.t, o: first.price, h: high,
+    l: low, c: last.price,
     v: ordered.reduce((v,t) => v + t.size, 0),
     firstTradeId: first.tradeId, lastTradeId: last.tradeId,
     tradeCount: ordered.length, revision: bucket.revision,
@@ -128,6 +130,25 @@ function median(xs) {
   const a = [...xs].sort((a,b) => a-b), i = Math.floor(a.length/2);
   return a.length % 2 ? a[i] : (a[i-1]+a[i])/2;
 }
+function recordEpisode(feed, episode, reason) {
+  feed.episodeHistory.push({
+    id:episode.id, revision:episode.revision, reason, state:episode.state,
+    sourceQuality:episode.sourceQuality, firstDetectedAtMs:episode.firstDetectedAtMs,
+    lastChangedAtMs:episode.lastChangedAtMs,
+    evidenceTradeIds:[...episode.evidenceTradeIds]
+  });
+}
+function propagateQuality(feed, receivedAtMs) {
+  for (const episode of feed.episodes) {
+    if (['CLOSED','INVALIDATED'].includes(episode.state)) continue;
+    if (episode.sourceQuality !== feed.status) {
+      episode.revision += 1;
+      episode.sourceQuality = feed.status;
+      episode.lastChangedAtMs = receivedAtMs;
+      recordEpisode(feed, episode, 'SOURCE_QUALITY_CHANGED');
+    }
+  }
+}
 function episodeFromTrade(feed, product, trade, receivedAtMs) {
   const currentStart = Math.floor(trade.eventAtMs / 15000) * 15000;
   const prior = [...feed.bars.get(15).values()]
@@ -160,6 +181,7 @@ function episodeFromTrade(feed, product, trade, receivedAtMs) {
     previous.evidenceTradeIds = [...previous.evidenceTradeIds, trade.tradeId].slice(-20);
     previous.sourceQuality = sourceQuality;
     previous.state = movePct >= 2*thresholdPct ? 'DEVELOPING' : 'WATCHING';
+    recordEpisode(feed, previous, 'NEW_EXTREME');
     return { ...previous, evidenceTradeIds: [...previous.evidenceTradeIds] };
   }
   const opposed = [...feed.episodes].reverse().find(e =>
@@ -172,6 +194,7 @@ function episodeFromTrade(feed, product, trade, receivedAtMs) {
     opposed.revision += 1;
     opposed.invalidationReason = 'OPPOSING_STRUCTURAL_BREAK';
     opposed.lastChangedAtMs = receivedAtMs;
+    recordEpisode(feed, opposed, 'OPPOSING_STRUCTURAL_BREAK');
   }
   const episode = {
     id: product + '/' + direction + '/' + trade.tradeId + '/' + SENTINEL_VERSION,
@@ -184,6 +207,7 @@ function episodeFromTrade(feed, product, trade, receivedAtMs) {
     confirmed: false, forecast: null, tradingAuthorized: false
   };
   feed.episodes.push(episode);
+  recordEpisode(feed, episode, 'FIRST_QUALIFYING_OBSERVATION');
   return { ...episode, evidenceTradeIds: [...episode.evidenceTradeIds] };
 }
 
@@ -199,6 +223,7 @@ export function ingestSentinelReceipt(state, r) {
       addGap(feed, feed.highestTradeId + 1, r.lastTradeId);
     }
     feed.status = feed.gaps.length ? 'GAP_OPEN' : 'LIVE_UNVERIFIED';
+    propagateQuality(feed, r.receivedAtMs);
     return { result: 'HEARTBEAT', sourceQuality: feed.status, episode: null };
   }
   const trade = { tradeId:r.tradeId, eventAtMs:r.eventAtMs, price:r.price, size:r.size };
@@ -206,6 +231,7 @@ export function ingestSentinelReceipt(state, r) {
   if (existing) {
     if (JSON.stringify(existing) !== JSON.stringify(trade)) {
       feed.status = 'QUARANTINED';
+      propagateQuality(feed, r.receivedAtMs);
       feed.rejected += 1;
       return { result:'CONFLICT_QUARANTINED', sourceQuality:feed.status, episode:null };
     }
@@ -216,7 +242,8 @@ export function ingestSentinelReceipt(state, r) {
     feed.status = 'CAPACITY_BLOCKED';
     throw new Error('CAPACITY_BLOCKED_NEEDS_DURABLE_STREAMING_ENGINE');
   }
-  const late = feed.lastEventAtMs !== null && trade.eventAtMs < feed.lastEventAtMs;
+  const late = (feed.lastEventAtMs !== null && trade.eventAtMs < feed.lastEventAtMs) ||
+    (feed.highestTradeId !== null && trade.tradeId < feed.highestTradeId);
   if (feed.highestTradeId !== null && trade.tradeId > feed.highestTradeId + 1) {
     addGap(feed, feed.highestTradeId + 1, trade.tradeId - 1);
   }
@@ -226,6 +253,7 @@ export function ingestSentinelReceipt(state, r) {
   updateBars(feed, trade);
   feed.lastEventAtMs = Math.max(feed.lastEventAtMs ?? trade.eventAtMs, trade.eventAtMs);
   feed.status = feed.gaps.length ? 'GAP_OPEN' : 'LIVE_UNVERIFIED';
+  propagateQuality(feed, r.receivedAtMs);
   // A late backfill may correct past bars but may NEVER backdate a live alert.
   const episode = late ? null : episodeFromTrade(feed, r.product, trade, r.receivedAtMs);
   return { result:late ? 'LATE_CORRECTION' : 'ACCEPTED', sourceQuality:feed.status, episode };
@@ -243,7 +271,9 @@ export function sentinelSnapshot(state, asOfMs) {
         highestTradeId:f.highestTradeId, transportDiscontinuities:f.transportDiscontinuities,
         gaps:f.gaps.map(g => ({...g})), tradeCount:f.tradeById.size,
         duplicates:f.duplicates, rejected:f.rejected, corrections:f.corrections,
-        episodes:f.episodes.map(e => ({...e, evidenceTradeIds:[...e.evidenceTradeIds]})),
+        episodes:f.episodes.map(e => ({...e, sourceQuality:stale ? 'STALE' : e.sourceQuality,
+          evidenceTradeIds:[...e.evidenceTradeIds]})),
+        episodeHistory:f.episodeHistory.map(e => ({...e, evidenceTradeIds:[...e.evidenceTradeIds]})),
         bars:Object.fromEntries(BAR_SECONDS.map(s => [
           String(s), [...f.bars.get(s).values()].sort((a,b)=>a.t-b.t)
             .slice(-30).map(b => ({...computeBar(b), history:b.history.map(h=>({...h}))}))
