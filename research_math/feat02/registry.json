@@ -1,0 +1,27 @@
+{
+  "experiment_id": "FEAT02-RECOVERY-20261123-v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "baseline_sha": "2b21b5bd77f902472b9f62192e55f129bb8df4cc",
+  "partition": "NEW_DEVELOPMENT_ONLY",
+  "seeds": [211, 307, 401],
+  "regimes": ["trend_up", "trend_down", "mean_revert", "high_vol", "regime_shift"],
+  "minutes_per_world": 4320,
+  "cost_multipliers": [1, 2, 5],
+  "starting_cash": "1000",
+  "entry_budget_cap": "100",
+  "fee_bps_per_side": "10",
+  "slippage_bps_per_side": "5",
+  "full_spread_bps": "10",
+  "variants": {
+    "genesis_ema": "Unchanged PR84 EMA5>SMA5 prior20 bullish breakout; six 5m bar hold",
+    "rsi_filter": "genesis_ema entry AND RSI14 >= 50 AND RSI14 <= 70; unchanged exit",
+    "atr_cost_filter": "genesis_ema entry AND ATR14/close >= 2 * modeled roundtrip cost fraction; unchanged exit",
+    "donchian_retest": "genesis_ema entry AND previous close > its prior20 high AND current low <= previous close; unchanged exit",
+    "atr_exit": "genesis_ema entry; exit on CLOSED close <= running CLOSED peak minus 2*entry ATR14, or six bars; next open fill"
+  },
+  "indicators": {"rsi_period":14,"atr_period":14,"donchian_period":20,"tolerance_abs":1e-9,"tolerance_rel":1e-10},
+  "selection_rule": "No automatic selection/promotion. Report paired net changes for all variants and costs; propose review only. New independent confirmation registration required before confirmation access.",
+  "protected_objective_pct": "5",
+  "holdout_access": false,
+  "model_calls": 0
+}
