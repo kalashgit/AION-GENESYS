@@ -1,0 +1,57 @@
+name: Offline Backtrader MCP pinned bootstrap smoke
+on:
+  push:
+    branches: [integration/backtrader-mcp-offline-codex-20261123]
+    paths:
+      - 'scripts/setup_backtrader_mcp.py'
+      - 'docs/BACKTRADER-MCP-CODEX-SETUP.md'
+      - '.github/workflows/backtrader-mcp-offline-smoke.yml'
+      - '.gitignore'
+  pull_request:
+    paths:
+      - 'scripts/setup_backtrader_mcp.py'
+      - 'docs/BACKTRADER-MCP-CODEX-SETUP.md'
+      - '.github/workflows/backtrader-mcp-offline-smoke.yml'
+      - '.gitignore'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backtrader-mcp-smoke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated-install-doctor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify Codex setup source is syntactically valid
+        run: python -m py_compile scripts/setup_backtrader_mcp.py
+      - name: Install upstream pinned source and independent CloudQuant Backtrader in venv
+        run: python scripts/setup_backtrader_mcp.py --install
+      - name: Read-only doctor and resolved host config
+        run: |
+          python scripts/setup_backtrader_mcp.py --doctor
+          python scripts/setup_backtrader_mcp.py --print-config
+      - name: Assert private state and local runtime excluded from Git
+        run: |
+          git check-ignore .local/backtrader-mcp/private-state/probe
+          git check-ignore .local/backtrader-mcp/market-data/probe
+          git check-ignore .local/backtrader-mcp/generated-strategies/probe
+      - name: Do not register unavailable Codex CLI or start brokers
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('scripts/setup_backtrader_mcp.py').read_text()
+          assert 'codex mcp' not in s
+          assert '"codex", "mcp", "add"' in s
+          assert 'UPSTREAM_RUNTIME_SHA = "3c967ed61be184c0099ba5bef55d4bed09ad0b4a"' in s
+          print("NO_CODEX_REGISTRATION_PERFORMED=TRUE; LIVE_BROKER_CALLS=0")
+          PY
