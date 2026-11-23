@@ -75,7 +75,7 @@ function choose(venues, side) {
   if (withdrawals.length >= 2 && delta <= -0.35)
     state = 'SYNCHRONIZED_WITHDRAWAL';
   else if (withdrawals.length >= 1 && growth.length >= 1 && Math.abs(delta) <= 0.2)
-    state = 'CROSS_VENUE_RELOCATION';
+    state = 'OFFSETTING_CROSS_VENUE_CHANGE';
   return { side, state, totalDepthBeforeUsd: round2(prev / 100),
     totalDepthNowUsd: round2(now / 100), changePct: round2(delta * 100),
     withdrawingVenues: withdrawals.map(v => v.venue), gainingVenues: growth.map(v => v.venue) };
