@@ -1,0 +1,56 @@
+name: Oracle Sentinel 01 - synthetic evidence core
+on:
+  push:
+    branches: ['feature/oracle-sentinel-evidence-core-20261123']
+    paths:
+      - 'terminal/sentinel-core.js'
+      - 'terminal/tests/sentinel-core.test.js'
+      - 'scripts/sentinel_replay.mjs'
+      - '.github/workflows/oracle-sentinel-core.yml'
+  pull_request:
+    paths:
+      - 'terminal/sentinel-core.js'
+      - 'terminal/tests/sentinel-core.test.js'
+      - 'scripts/sentinel_replay.mjs'
+      - '.github/workflows/oracle-sentinel-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oracle-sentinel-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic-replay-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Adversarial synthetic source/episode tests
+        run: node --test terminal/tests/sentinel-core.test.js
+      - name: Bounded synthetic replay smoke
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const rights={observation:'ALLOW',profileId:'SYNTHETIC_CI'};
+          const receipts=Array.from({length:15},(_,i)=>({
+            provider:'COINBASE_EXCHANGE',product:'BTC-USD',priceBasis:'TRADE_LAST',
+            kind:'TRADE',tradeId:i+1,eventAtMs:(i+1)*15000,
+            receivedAtMs:(i+1)*15000+100,price:i===14?103:100,size:1,rights
+          }));
+          fs.writeFileSync('/tmp/sentinel-input.json',JSON.stringify({syntheticOnly:true,asOfMs:300000,receipts}));
+          JS
+          node scripts/sentinel_replay.mjs /tmp/sentinel-input.json /tmp/sentinel-output.json
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const o=JSON.parse(fs.readFileSync('/tmp/sentinel-output.json','utf8'));
+          if(o.isLiveMarketEvidence!==false || o.feeds[0].episodes.length!==1 ||
+             o.feeds[0].episodes[0].confirmed!==false ||
+             o.aiInferenceAuthorized!==false || o.tradingAuthorized!==false) process.exit(1);
+          console.log('SENTINEL_SYNTHETIC_ONLY_PASS');
+          JS
