@@ -132,6 +132,32 @@ def doctor(p):
     report = json.loads(result.stdout)
     if report.get("status") != "passed":
         raise RuntimeError("Backtrader MCP doctor did not pass")
+    # Important: upstream doctor can derive a runtime Git SHA from the
+    # surrounding application checkout rather than from wheel metadata.
+    # Validate the ACTUAL installed VCS provenance independently instead.
+    direct_url_script = (
+        "import importlib.metadata as m, json; "
+        "d=m.distribution('backtrader'); "
+        "print(d.read_text('direct_url.json') or '')"
+    )
+    metadata_process = subprocess.run(
+        [str(executable(p["venv"], "python")), "-c", direct_url_script],
+        check=True, text=True, stdout=subprocess.PIPE
+    )
+    try:
+        record = json.loads(metadata_process.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Backtrader direct_url.json missing or invalid") from exc
+    expected_origin = "https://github.com/cloudQuant/backtrader.git"
+    url = record.get("url", "").rstrip("/").removesuffix(".git").lower()
+    if url != expected_origin.removesuffix(".git").lower():
+        raise RuntimeError("Unexpected installed Backtrader source origin")
+    actual_runtime_sha = record.get("vcs_info", {}).get("commit_id")
+    if actual_runtime_sha != UPSTREAM_RUNTIME_SHA:
+        raise RuntimeError(
+            "Installed Backtrader commit does not match pinned trusted runtime"
+        )
+    print("BACKTRADER_RUNTIME_VCS_COMMIT_VERIFIED", actual_runtime_sha)
     print("BACKTRADER_MCP_DOCTOR_PASSED")
     return report
 
