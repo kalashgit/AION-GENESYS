@@ -1,0 +1,18 @@
+{
+  "schema": "GenesisMarketScanWatchlist/1",
+  "researchOnly": true,
+  "notTradingOrExecutionAuthorization": true,
+  "userCanConfigure": ["thresholdPct", "lookbackBars", "timeframeSeconds"],
+  "defaultDetectionThresholdPct": 2,
+  "notes": "These are watchlist preferences, not optimized trading parameters or measured performance. All provider adapters are currently DISABLED until connected and rights-verified.",
+  "markets": [
+    {"asset":"BTC","display":"Bitcoin spot","providerCandidate":"COINBASE_EXCHANGE","providerSymbol":"BTC-USD","assetClass":"CRYPTO","priceBasis":"TRADE_LAST","timeframesSeconds":[300,3600],"feedStatus":"NOT_CONNECTED","lookbackBarsByTimeframe":{"300":288,"3600":72}},
+    {"asset":"ETH","display":"Ethereum spot","providerCandidate":"COINBASE_EXCHANGE","providerSymbol":"ETH-USD","assetClass":"CRYPTO","priceBasis":"TRADE_LAST","timeframesSeconds":[300,3600],"feedStatus":"NOT_CONNECTED","lookbackBarsByTimeframe":{"300":288,"3600":72}},
+    {"asset":"SOL","display":"Solana spot","providerCandidate":"COINBASE_EXCHANGE","providerSymbol":"SOL-USD","assetClass":"CRYPTO","priceBasis":"TRADE_LAST","timeframesSeconds":[300,3600],"feedStatus":"NOT_CONNECTED","lookbackBarsByTimeframe":{"300":288,"3600":72}},
+    {"asset":"NVDA","display":"NVIDIA common stock","providerCandidate":"ALPACA_IEX","providerSymbol":"NVDA","assetClass":"EQUITY","priceBasis":"IEX_TRADE_LAST","timeframesSeconds":[300,3600],"feedStatus":"NOT_CONNECTED_REQUIRES_ACCOUNT_AND_DATA_RIGHTS","exchangeSession":"US_STOCKS_REGULAR"},
+    {"asset":"AAPL","display":"Apple common stock","providerCandidate":"ALPACA_IEX","providerSymbol":"AAPL","assetClass":"EQUITY","priceBasis":"IEX_TRADE_LAST","timeframesSeconds":[300,3600],"feedStatus":"NOT_CONNECTED_REQUIRES_ACCOUNT_AND_DATA_RIGHTS","exchangeSession":"US_STOCKS_REGULAR"},
+    {"asset":"TSLA","display":"Tesla common stock","providerCandidate":"ALPACA_IEX","providerSymbol":"TSLA","assetClass":"EQUITY","priceBasis":"IEX_TRADE_LAST","timeframesSeconds":[300,3600],"feedStatus":"NOT_CONNECTED_REQUIRES_ACCOUNT_AND_DATA_RIGHTS","exchangeSession":"US_STOCKS_REGULAR"},
+    {"asset":"SPX","display":"S&P 500 index reference","providerCandidate":"AUTHORIZED_INDEX_SOURCE_REQUIRED","providerSymbol":"SPX","assetClass":"INDEX","priceBasis":"INDEX_REFERENCE","timeframesSeconds":[300,3600],"feedStatus":"BLOCKED_INDEX_FEED_NOT_VERIFIED","notDirectlyTradable":true},
+    {"asset":"SPY","display":"SPDR S&P 500 ETF, NOT S&P 500 index","providerCandidate":"ALPACA_IEX","providerSymbol":"SPY","assetClass":"ETF","priceBasis":"IEX_TRADE_LAST","timeframesSeconds":[300,3600],"feedStatus":"NOT_CONNECTED_REQUIRES_ACCOUNT_AND_DATA_RIGHTS","notAnSPXQuote":true}
+  ]
+}
