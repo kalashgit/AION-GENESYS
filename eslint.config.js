@@ -9,5 +9,5 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
     rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
-  { files: ['terminal/**/*.js'], languageOptions: { globals: globals.browser } },
+  { files: ['terminal/**/*.js', 'radar/tests/browser/**/*.js'], languageOptions: { globals: globals.browser } },
 ];
