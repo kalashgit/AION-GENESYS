@@ -274,3 +274,8 @@ test('fee minimum notional is checked again after fee-aware quantity rounding', 
   has(evaluate(x => { x.feeProfile.minNotionalUsd = '100.00'; }),
     'ROUNDED_QUANTITY_BELOW_MINIMUM_NOTIONAL');
 });
+
+test('oversized decimal input is bounded before BigInt parsing', () => {
+  has(evaluate(x => { x.brokerQuote.ask = '9'.repeat(100000); }),
+    'INVALID_QUOTE_OR_ORDER_LIMIT_DECIMAL');
+});
