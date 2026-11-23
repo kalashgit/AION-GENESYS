@@ -1,0 +1,181 @@
+import './style.css';
+import { PriceChart } from './chart.js';
+
+const $ = id => document.getElementById(id);
+const chart = new PriceChart($('btc-chart'), $('chart-readout'));
+const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+const utc = value => value ? new Date(value).toLocaleString('en-GB', { timeZone: 'UTC', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC' : '—';
+const pct = value => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
+let data;
+let eventFilter = 'all';
+let refreshing = false;
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function showError(message) {
+  $('connection-error').textContent = message;
+  $('connection-error').hidden = false;
+}
+
+function alertControls(kind, record) {
+  if (!record.outbox) return node('span', 'reviewed', '✓ Reviewed');
+  const controls = node('div', 'alert-actions');
+  for (const action of ['acknowledge', 'dismiss']) {
+    const button = node('button', action === 'dismiss' ? 'dismiss' : '', action === 'dismiss' ? 'Dismiss' : 'Acknowledge');
+    button.setAttribute('aria-label', `${action === 'dismiss' ? 'Dismiss' : 'Acknowledge'} ${kind} alert ${record.row_id}`);
+    button.addEventListener('click', async () => {
+      for (const item of controls.children) item.disabled = true;
+      try {
+        const response = await fetch('/api/alerts/receipt', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'alert-receipt' },
+          body: JSON.stringify({ kind, row_id: record.row_id, action }), signal: AbortSignal.timeout(10_000) });
+        if (!response.ok) throw new Error(`Receipt HTTP ${response.status}`);
+        await refresh();
+      } catch (error) { showError(`Alert was not confirmed: ${error.message}. Retry when the local API is available.`); }
+      finally { for (const item of controls.children) item.disabled = false; }
+    });
+    controls.append(button);
+  }
+  return controls;
+}
+
+function renderEvents() {
+  const list = $('event-list');
+  list.replaceChildren();
+  const events = data.events.filter(event => event.rights_tag.display &&
+    (eventFilter === 'all' || (eventFilter === 'new' ? event.outbox : event.instrument_tags.includes('crypto'))));
+  $('events-count').textContent = events.length;
+  for (const event of events) {
+    const card = node('article', `event-card${event.outbox ? ' pending' : ''}`);
+    const meta = node('div', 'event-meta');
+    meta.append(node('span', 'event-source', 'FEDERAL RESERVE'), node('time', '', utc(event.published_at)));
+    const summary = node('h3', 'event-summary', event.summary);
+    summary.title = event.summary;
+    const tags = node('div', 'event-tags');
+    for (const tag of event.instrument_tags) tags.append(node('span', 'tag', tag));
+    tags.append(node('span', 'tag unverified', event.status));
+    const bottom = node('div', 'event-bottom');
+    const link = node('a', '', 'Read release ↗');
+    const url = new URL(event.url);
+    if (url.protocol === 'https:' && url.hostname === 'www.federalreserve.gov') link.href = url.href;
+    link.target = '_blank'; link.rel = 'noopener noreferrer';
+    bottom.append(link, alertControls('event', event));
+    card.append(meta, summary, tags, bottom);
+    list.append(card);
+  }
+  if (!events.length) {
+    const empty = node('div', 'empty-state');
+    empty.append(node('span', '', '▤'), node('b', '', 'No releases in this view'), node('p', '', eventFilter === 'new' ? 'All displayed alerts have been reviewed.' : 'Official releases appear after a successful hourly feed poll.'));
+    list.append(empty);
+  }
+}
+
+function renderEpisodes() {
+  const list = $('episode-list');
+  const filter = $('episode-filter').value;
+  const episodes = data.episodes.filter(episode => episode.rights_tag.display && (filter === 'all' || episode.status === filter));
+  list.replaceChildren();
+  $('episode-empty').hidden = episodes.length > 0;
+  for (const episode of episodes) {
+    const row = node('tr');
+    const instrument = node('td');
+    instrument.append(node('strong', '', episode.instrument), node('small', '', utc(episode.observed_at)));
+    const move = node('td', episode.price_change_pct >= 0 ? 'up' : 'down', pct(episode.price_change_pct));
+    const status = node('td');
+    status.append(node('span', `status-pill${episode.status === 'active' ? ' ok' : ''}`, episode.status.toUpperCase()));
+    status.title = episode.end_at ? `Resolved ${utc(episode.end_at)}` : `Detected ${utc(episode.observed_at)}; anchored to ${money(episode.start_price)}`;
+    const revision = node('td', '', `r${episode.revision}`);
+    const alert = node('td'); alert.append(alertControls('episode', episode));
+    row.append(instrument, move, status, revision, alert);
+    list.append(row);
+  }
+}
+
+function renderSources() {
+  const list = $('source-list'); list.replaceChildren();
+  let fresh = 0;
+  for (const source of data.sources) {
+    const isFresh = source.status === 'ok' && !source.stale;
+    if (isFresh) fresh++;
+    const row = node('article', 'source-row');
+    const top = node('div', 'source-top');
+    top.append(node('strong', '', source.id === 'coinbase-btc-usd' ? 'Coinbase Exchange' : 'Federal Reserve Board'),
+      node('span', `status-pill${isFresh ? ' ok' : ' warning'}`, source.status === 'error' ? 'ERROR' : isFresh ? 'FRESH' : source.status === 'waiting' ? 'WAITING' : 'STALE'));
+    const details = node('div', 'source-details');
+    for (const [label, value] of [['Updated at', utc(source.updated_at)], ['Latest data', utc(source.data_at)], ['Poll interval', source.interval_ms === 60_000 ? '1 minute · public REST' : '1 hour · official RSS']]) {
+      const pair = node('div'); pair.append(node('span', '', label), node('b', '', value)); details.append(pair);
+    }
+    row.append(top, details);
+    if (source.error) row.append(node('p', 'source-error', `${source.error} · last attempt ${utc(source.attempted_at)}`));
+    list.append(row);
+  }
+  $('source-coverage').textContent = `${fresh} / 2`;
+  const market = data.sources.find(source => source.id === 'coinbase-btc-usd');
+  const healthy = market.status === 'ok' && !market.stale;
+  $('market-health').textContent = healthy ? 'FEED FRESH' : market.status === 'error' ? 'FEED ERROR' : market.stale && market.updated_at ? 'DATA STALE' : 'WAITING';
+  $('market-health').className = `status-pill ${healthy ? 'ok' : 'warning'}`;
+  $('chart-updated').textContent = `Updated ${utc(market.updated_at)}`;
+}
+
+function render() {
+  const latest = data.candles.at(-1);
+  $('last-price').textContent = latest ? money(latest.close) : '—';
+  $('active-count').textContent = data.counts.active;
+  $('pending-count').textContent = data.counts.pending;
+  $('threshold-label').textContent = `|move| > ${data.detector.threshold_pct.toFixed(2)}%`;
+  $('detector-description').textContent = `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
+  $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
+  $('chart-empty').hidden = data.candles.length > 0;
+  chart.setData(data.candles, data.episodes.filter(episode => episode.rights_tag.display));
+  updateWindowChange();
+  renderEvents(); renderEpisodes(); renderSources();
+}
+
+function updateWindowChange() {
+  const latest = data?.candles.at(-1);
+  const first = data?.candles.find(bar => bar.start_ts > latest.start_ts - chart.range * 60);
+  const change = latest && first ? (latest.close - first.open) / first.open * 100 : null;
+  $('window-change').textContent = change === null ? '—' : `${pct(change)} window`;
+  $('window-change').className = `metric-change ${change >= 0 ? 'up' : 'down'}`;
+}
+
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  $('refresh').disabled = true;
+  try {
+    const response = await fetch('/api/radar', { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error(`API HTTP ${response.status}`);
+    data = await response.json();
+    $('connection-error').hidden = true;
+    render();
+  } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }
+  finally { refreshing = false; $('refresh').disabled = false; }
+}
+
+function segmented(id, attribute, onChange) {
+  for (const button of $(id).querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.classList.contains('active')));
+    button.addEventListener('click', () => {
+      for (const sibling of button.parentElement.children) {
+        sibling.classList.toggle('active', sibling === button);
+        sibling.setAttribute('aria-pressed', String(sibling === button));
+      }
+      onChange(button.dataset[attribute]);
+    });
+  }
+}
+segmented('range-controls', 'range', value => { chart.range = Number(value); chart.draw(); updateWindowChange(); });
+segmented('style-controls', 'style', value => { chart.style = value; chart.draw(); });
+segmented('event-controls', 'filter', value => { eventFilter = value; if (data) renderEvents(); });
+$('overlay-toggle').addEventListener('change', event => { chart.overlays = event.target.checked; chart.draw(); });
+$('episode-filter').addEventListener('change', () => { if (data) renderEpisodes(); });
+$('refresh').addEventListener('click', refresh);
+function updateClock() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false }) + ' UTC'; }
+updateClock(); setInterval(updateClock, 1000);
+refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 15_000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
