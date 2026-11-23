@@ -1,0 +1,33 @@
+name: Oracle Cascade software-only contracts
+
+on:
+  pull_request:
+    paths:
+      - 'terminal/oracle-cascade.js'
+      - 'terminal/tests/oracle-cascade.test.js'
+      - 'docs/ORACLE-CASCADE-01.md'
+      - '.github/workflows/oracle-cascade-software-only.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-leverage-pressure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax checks
+        run: |
+          node --check terminal/oracle-cascade.js
+          node --check terminal/tests/oracle-cascade.test.js
+      - name: Adversarial synthetic tests
+        run: node --test terminal/tests/oracle-cascade.test.js
+      - name: Explicit evidence boundary
+        run: |
+          echo "CASCADE-01: SYNTHETIC SOFTWARE TESTS ONLY"
+          echo "No live derivatives feed, calibrated liquidation risk, profitable trade, AI use or production deployment verified"
