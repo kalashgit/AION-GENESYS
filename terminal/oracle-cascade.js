@@ -18,9 +18,10 @@ const MAX_FIELD_AGE = Object.freeze({
 const BPS_PRECISION = 1000000n;
 
 function atoms(value, allowSigned = false) {
-  if (typeof value !== 'string' ||
-      !(allowSigned ? /^-?(?:0|[1-9]\d{0,14})(?:\.\d{1,8})?$/
-                    : /^(?:0|[1-9]\d{0,14})(?:\.\d{1,8})?$/.test(value))) {
+  const pattern = allowSigned
+    ? /^-?(?:0|[1-9]\d{0,14})(?:\.\d{1,8})?$/
+    : /^(?:0|[1-9]\d{0,14})(?:\.\d{1,8})?$/;
+  if (typeof value !== 'string' || !pattern.test(value)) {
     throw new Error('REJECTED_DECIMAL_FORMAT');
   }
   const negative = value.startsWith('-');
