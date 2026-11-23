@@ -14,6 +14,7 @@ function newFeed() {
     transportDiscontinuities: 0, gaps: [], tradeById: new Map(),
     bars: new Map(BAR_SECONDS.map(s => [s, new Map()])),
     episodes: [], episodeHistory: [], lastEventAtMs: null, lastReceivedAtMs: null,
+    lastHeartbeatAtMs: null, lastHeartbeatTradeId: null,
     rejected: 0, duplicates: 0, corrections: 0
   };
 }
@@ -219,6 +220,8 @@ export function ingestSentinelReceipt(state, r) {
   updateTransport(feed, r.sequence);
   feed.lastReceivedAtMs = Math.max(feed.lastReceivedAtMs ?? 0, r.receivedAtMs);
   if (r.kind === 'HEARTBEAT') {
+    feed.lastHeartbeatAtMs = r.receivedAtMs;
+    feed.lastHeartbeatTradeId = r.lastTradeId;
     if (feed.highestTradeId !== null && r.lastTradeId > feed.highestTradeId) {
       addGap(feed, feed.highestTradeId + 1, r.lastTradeId);
     }
@@ -268,15 +271,21 @@ export function sentinelSnapshot(state, asOfMs) {
     version:state.version, tradingAuthorized:false, aiInferenceAuthorized:false,
     feeds:SENTINEL_PRODUCTS.map(product => {
       const f = state.feeds.get(product);
-      const stale = f.lastReceivedAtMs !== null &&
-        (asOfMs - f.lastReceivedAtMs > 120000 ||
-         (f.lastEventAtMs !== null && asOfMs - f.lastEventAtMs > 120000));
+      const transportStale = f.lastReceivedAtMs !== null && asOfMs - f.lastReceivedAtMs > 120000;
+      const marketActivityLagged = f.lastEventAtMs !== null && asOfMs - f.lastEventAtMs > 120000;
+      const quietExplainedByHeartbeat = f.lastHeartbeatAtMs !== null &&
+        asOfMs - f.lastHeartbeatAtMs <= 120000 &&
+        f.lastHeartbeatTradeId === f.highestTradeId && f.gaps.length === 0;
+      const eventLagged = marketActivityLagged && !quietExplainedByHeartbeat;
+      const quality = ['QUARANTINED','CAPACITY_BLOCKED'].includes(f.status) ? f.status :
+        transportStale ? 'STALE' : eventLagged ? 'EVENT_LAGGED' : f.status;
       return {
-        product, sourceQuality:stale ? 'STALE' : f.status,
+        product, sourceQuality:quality, transportStale, marketActivityLagged,
+        quietExplainedByHeartbeat,
         highestTradeId:f.highestTradeId, transportDiscontinuities:f.transportDiscontinuities,
         gaps:f.gaps.map(g => ({...g})), tradeCount:f.tradeById.size,
         duplicates:f.duplicates, rejected:f.rejected, corrections:f.corrections,
-        episodes:f.episodes.map(e => ({...e, sourceQuality:stale ? 'STALE' : e.sourceQuality,
+        episodes:f.episodes.map(e => ({...e, sourceQuality:quality,
           evidenceTradeIds:[...e.evidenceTradeIds]})),
         episodeHistory:f.episodeHistory.map(e => ({...e, evidenceTradeIds:[...e.evidenceTradeIds]})),
         bars:Object.fromEntries(BAR_SECONDS.map(s => [
