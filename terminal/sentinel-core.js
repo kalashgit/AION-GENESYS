@@ -261,11 +261,16 @@ export function ingestSentinelReceipt(state, r) {
 
 export function sentinelSnapshot(state, asOfMs) {
   if (!Number.isSafeInteger(asOfMs)) throw new Error('REJECTED_ASOF');
+  if ([...state.feeds.values()].some(f => f.lastReceivedAtMs !== null && f.lastReceivedAtMs > asOfMs)) {
+    throw new Error('REJECTED_ASOF_BEFORE_RECEIPT_REPLAY_PREFIX_REQUIRED');
+  }
   return {
     version:state.version, tradingAuthorized:false, aiInferenceAuthorized:false,
     feeds:SENTINEL_PRODUCTS.map(product => {
       const f = state.feeds.get(product);
-      const stale = f.lastReceivedAtMs !== null && asOfMs - f.lastReceivedAtMs > 120000;
+      const stale = f.lastReceivedAtMs !== null &&
+        (asOfMs - f.lastReceivedAtMs > 120000 ||
+         (f.lastEventAtMs !== null && asOfMs - f.lastEventAtMs > 120000));
       return {
         product, sourceQuality:stale ? 'STALE' : f.status,
         highestTradeId:f.highestTradeId, transportDiscontinuities:f.transportDiscontinuities,
