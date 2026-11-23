@@ -1,9 +1,8 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
-const reportPath=process.env.FEAT02_INSPECTION;
-test.skip(!reportPath,'Run with FEAT02_INSPECTION pointing to a genuine generated inspection.json');
+const reportPath=process.env.FEAT02_INSPECTION || new URL('../fixtures/feat02-inspection.json',import.meta.url).pathname;
 for(const size of [{width:390,height:844},{width:1920,height:1080}]){
- test(`read-only FEAT02 outcomes ${size.width}`,async({page})=>{
+ test(`read-only FEAT02 outcomes ${size.width}`,async({page},testInfo)=>{
   await page.setViewportSize(size);await page.goto('/feat02.html');
   await page.locator('#report').setInputFiles(reportPath);
   await expect(page.getByRole('status')).toHaveText('Local synthetic artifact loaded · no external upload');
@@ -12,6 +11,7 @@ for(const size of [{width:390,height:844},{width:1920,height:1080}]){
   await expect(page.locator('button')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.locator('#report').focus();await expect(page.locator('#report')).toBeFocused();
+  await page.screenshot({path:testInfo.outputPath('inspection.png')});
  });
 }
 test('unsafe and HTML-injected artifact rejected',async({page})=>{

@@ -40,7 +40,7 @@ class FamilyTests(unittest.TestCase):
         bad = (replace(self.minutes[0],observed_ms=self.minutes[0].open_ms),
                replace(self.minutes[0],volume=None),replace(self.minutes[0],volume="-1"),
                replace(self.minutes[0],close="NaN"),replace(self.minutes[0],high="Infinity"),
-               replace(self.minutes[0],high="1e400"),replace(self.minutes[0],close="1e-400"),
+               replace(self.minutes[0],high="1e400"),replace(self.minutes[0],high="1e308"),replace(self.minutes[0],close="1e-400"),
                replace(self.minutes[0],source_id="EXCHANGE_UNLICENSED"),
                replace(self.minutes[0],low="200"),replace(self.minutes[0],open_ms=self.minutes[0].open_ms+1))
         for bar in bad:
@@ -77,6 +77,19 @@ class FamilyTests(unittest.TestCase):
         self.assertIsNone(rows[19]["donchian_prior_high"])
         self.assertEqual(rows[20]["donchian_prior_high"],120)
         self.assertEqual(rows[20]["donchian_prior_low"],99)
+
+    def test_known_mixed_wilder_rsi(self):
+        prices=[44.34,44.09,44.15,43.61,44.33,44.83,45.10,45.42,45.84,46.08,45.89,46.03,45.61,46.28,46.28]
+        stream=FamilyFeatureStream()
+        for price,b in zip(prices,self.minutes):
+            row=stream.append(replace(b,opening=str(price),close=str(price),high=str(price+.1),low=str(price-.1)))[0]
+        self.assertAlmostEqual(row["RSI14"],70.4641350211,places=8)
+
+    def test_twenty_normalized_paper_replays(self):
+        snapshots=[x for x in features(self.minutes,"stdlib") if x["frame_ms"]==300000]
+        bars=tuple(Bar(x["start_ms"],x["opening"],x["close"]) for x in snapshots)
+        receipts={execute(bars,snapshots,"atr_exit",2)["receipt_sha256"] for _ in range(20)}
+        self.assertEqual(len(receipts),1)
 
     def test_source_hash_binds_volume_and_timestamp(self):
         a = features(self.minutes[:1],"stdlib")[0]

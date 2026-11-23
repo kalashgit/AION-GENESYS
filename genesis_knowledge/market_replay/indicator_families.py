@@ -98,7 +98,9 @@ class FamilyFeatureStream(ClosedMinuteFeatureStream):
             raise GateError("REJECTED_CANDLE_TYPE")
         for key in ("opening", "high", "low", "close", "volume"):
             val = number(getattr(candle, key), positive=key != "volume")
-            if not isfinite(float(val)) or (key != "volume" and float(val) <= 0):
+            # Bound the research float domain so rolling sums/differences cannot
+            # overflow and subnormal Decimal values cannot silently become zero.
+            if not isfinite(float(val)) or abs(val) > number("1e100") or (key != "volume" and val < number("1e-100")):
                 raise GateError("REJECTED_FLOAT_BOUNDARY")
         if (self.last_observed_ms is not None and type(candle.observed_ms) is int
                 and candle.observed_ms < self.last_observed_ms):
