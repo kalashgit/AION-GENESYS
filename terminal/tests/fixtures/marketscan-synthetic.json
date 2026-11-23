@@ -1,0 +1,24 @@
+{
+  "schema": "GenesisMarketScanInput/1",
+  "description": "Owned synthetic software-only fixture. NOT Bitcoin prices, market evidence, a backtest, or a trading signal.",
+  "streams": [
+    {
+      "provider": "SYNTHETIC_FIXTURE",
+      "instrument": "BTC-USD",
+      "assetClass": "CRYPTO",
+      "priceBasis": "SYNTHETIC_LAST",
+      "timeframeSeconds": 300,
+      "asOfMs": 1500000,
+      "thresholdPct": 2,
+      "lookbackBars": 72,
+      "candles": [
+        {"t":0,"received_ms":300000,"first_observed_ms":300000,"provider":"SYNTHETIC_FIXTURE","instrument":"BTC-USD","priceBasis":"SYNTHETIC_LAST","finalized":true,"o":100,"h":100.1,"l":99.8,"c":100,"v":1},
+        {"t":300000,"received_ms":600000,"first_observed_ms":600000,"provider":"SYNTHETIC_FIXTURE","instrument":"BTC-USD","priceBasis":"SYNTHETIC_LAST","finalized":true,"o":99,"h":99.2,"l":98.5,"c":99,"v":1},
+        {"t":600000,"received_ms":900000,"first_observed_ms":900000,"provider":"SYNTHETIC_FIXTURE","instrument":"BTC-USD","priceBasis":"SYNTHETIC_LAST","finalized":true,"o":97,"h":97.2,"l":96.9,"c":97,"v":1},
+        {"t":900000,"received_ms":1200000,"first_observed_ms":1200000,"provider":"SYNTHETIC_FIXTURE","instrument":"BTC-USD","priceBasis":"SYNTHETIC_LAST","finalized":true,"o":100,"h":100.2,"l":99.9,"c":100,"v":1},
+        {"t":1200000,"received_ms":1500000,"first_observed_ms":1500000,"provider":"SYNTHETIC_FIXTURE","instrument":"BTC-USD","priceBasis":"SYNTHETIC_LAST","finalized":true,"o":104,"h":104.1,"l":103.8,"c":104,"v":1}
+      ]
+    }
+  ],
+  "seen_registry": {}
+}
