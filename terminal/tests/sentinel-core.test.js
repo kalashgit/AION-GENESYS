@@ -100,7 +100,8 @@ test('future-dated trades are rejected',()=>{
 test('old event newly received does not appear fresh',()=>{
   const s=createSentinelState();
   ingestSentinelReceipt(s,trade(1,100,{eventAtMs:1000,receivedAtMs:300000}));
-  assert.equal(btc(s,300001).sourceQuality,'STALE');
+  assert.equal(btc(s,300001).sourceQuality,'EVENT_LAGGED');
+  assert.equal(btc(s,300001).marketActivityLagged,true);
 });
 test('point-in-time replay is deterministic and forbids backdated snapshots',()=>{
   const s1=createSentinelState(), s2=createSentinelState();
@@ -143,4 +144,14 @@ test('explicit version and all products remain research-only',()=>{
   assert.deepEqual(snap.feeds.map(x=>x.product),['BTC-USD','ETH-USD','SOL-USD']);
   assert.equal(snap.tradingAuthorized,false);
   assert.equal(snap.aiInferenceAuthorized,false);
+});
+
+test('quiet market with fresh matching heartbeat is not mislabeled a transport outage',()=>{
+  const s=createSentinelState();
+  ingestSentinelReceipt(s,trade(1,100,{eventAtMs:1000,receivedAtMs:1000}));
+  ingestSentinelReceipt(s,beat(1,{receivedAtMs:300000}));
+  const f=btc(s,300001);
+  assert.equal(f.sourceQuality,'LIVE_UNVERIFIED');
+  assert.equal(f.marketActivityLagged,true);
+  assert.equal(f.quietExplainedByHeartbeat,true);
 });
