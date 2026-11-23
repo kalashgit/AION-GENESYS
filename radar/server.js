@@ -80,7 +80,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     stopping = true;
     controller.abort();
     await new Promise(resolve => server.close(resolve));
-    await polling;
+    try { await polling; } catch { /* Fatal polling failure is reported below. */ }
     db.close();
   };
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { stop().catch(error => { console.error(error); process.exitCode = 1; }); });

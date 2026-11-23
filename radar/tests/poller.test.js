@@ -49,3 +49,14 @@ test('transport rejects foreign URLs and oversized responses', async () => {
   await assert.rejects(fetchPublicFeed('https://paid.example/feed'), /not allowlisted/);
   await assert.rejects(fetchPublicFeed(SOURCES[0].url, { fetchImpl: async () => new Response('x'.repeat(2_000_001)) }), /2 MB/);
 });
+
+test('market requests cover exactly 300 closed minutes and reject arbitrary query parameters', async () => {
+  const { marketFeedUrl } = await import('../poller.js');
+  const nowMs = Date.parse('2026-01-02T12:34:45Z');
+  const url = new URL(marketFeedUrl(nowMs));
+  assert.equal(url.searchParams.get('end'), '2026-01-02T12:33:00.000Z');
+  assert.equal(url.searchParams.get('start'), '2026-01-02T07:34:00.000Z');
+  assert.equal(await fetchPublicFeed(url.href, { fetchImpl: async () => new Response('[]') }), '[]');
+  url.searchParams.set('api_key', 'forbidden');
+  await assert.rejects(fetchPublicFeed(url.href), /not allowlisted/);
+});

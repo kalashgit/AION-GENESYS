@@ -19,5 +19,5 @@ const server = createApp(db, config);
 server.listen(config.port, '127.0.0.1');
 for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => {
   server.close(() => { db.close(); rmSync(directory, { recursive: true }); });
-  server.closeIdleConnections();
+  server.closeAllConnections();
 });

@@ -47,3 +47,20 @@ test('alert receipts clear only the selected revision, preserving all history', 
     assert.throws(() => db.exec('DELETE FROM alert_receipts'), /append-only/);
   } finally { db.close(); }
 });
+
+test('SQLite REPLACE cannot overwrite immutable records or alert receipts', () => {
+  const db = openDatabase(':memory:');
+  try {
+    seedSynthetic(db);
+    clearAlert(db, 'event', 'synthetic-event:1', 'acknowledge');
+    // Explicitly test with SQLite's default nonrecursive trigger behavior.
+    db.exec('PRAGMA recursive_triggers = OFF');
+    for (const table of ['episodes', 'events', 'alert_receipts', 'schema_migrations']) {
+      const before = db.prepare(`SELECT * FROM ${table}`).all();
+      const fields = Object.keys(before[0]);
+      const values = { ...before[0], recorded_at: '2099-01-01T00:00:00.000Z', applied_at: '2099-01-01T00:00:00.000Z' };
+      db.prepare(`INSERT OR REPLACE INTO ${table} (${fields.join(',')}) VALUES (${fields.map(() => '?').join(',')})`).run(...fields.map(field => values[field]));
+      assert.deepEqual(db.prepare(`SELECT * FROM ${table}`).all(), before);
+    }
+  } finally { db.close(); }
+});

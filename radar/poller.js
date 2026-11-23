@@ -7,8 +7,31 @@ import { ingestCandles } from './market.js';
 import { ingestNews } from './news.js';
 import { nowISO } from './store.js';
 
+export function marketFeedUrl(nowMs) {
+  const closedMinute = Math.floor(nowMs / 60_000) * 60_000;
+  const url = new URL(SOURCES[0].url);
+  // A distinct closed-minute window avoids the unbounded endpoint's five-minute cache.
+  url.searchParams.set('start', new Date(closedMinute - 300 * 60_000).toISOString());
+  url.searchParams.set('end', new Date(closedMinute - 60_000).toISOString());
+  return url.href;
+}
+
+function allowedFeed(url) {
+  if (SOURCES.some(source => source.url === url)) return true;
+  try {
+    const candidate = new URL(url), market = new URL(SOURCES[0].url);
+    const start = Date.parse(candidate.searchParams.get('start'));
+    const end = Date.parse(candidate.searchParams.get('end'));
+    return candidate.origin === market.origin && candidate.pathname === market.pathname &&
+      !candidate.username && !candidate.password && !candidate.hash &&
+      candidate.searchParams.size === 3 && candidate.searchParams.get('granularity') === '60' &&
+      [...candidate.searchParams.keys()].every(key => ['start', 'end', 'granularity'].includes(key)) &&
+      Number.isFinite(start) && Number.isFinite(end) && start % 60_000 === 0 && end - start === 299 * 60_000;
+  } catch { return false; }
+}
+
 export async function fetchPublicFeed(url, { fetchImpl = fetch, signal } = {}) {
-  if (!SOURCES.some(source => source.url === url)) throw new Error('Feed not allowlisted');
+  if (!allowedFeed(url)) throw new Error('Feed not allowlisted');
   const response = await fetchImpl(url, { redirect: 'error',
     headers: { 'User-Agent': 'AION-Market-Intelligence-Radar/0.1', Accept: 'application/json, application/rss+xml, application/xml' },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000) });
@@ -37,7 +60,7 @@ export async function pollOnce(db, { config = loadConfig(), nowMs = Date.now(), 
     if (!force && last && nowMs - Date.parse(last.recorded_at) < source.interval_ms) continue;
     const recordedAt = nowISO();
     try {
-      const content = await fetchPublicFeed(source.url, { fetchImpl, signal });
+      const content = await fetchPublicFeed(source.id === MARKET_SOURCE ? marketFeedUrl(nowMs) : source.url, { fetchImpl, signal });
       const result = source.id === MARKET_SOURCE
         ? ingestCandles(db, JSON.parse(content), { ...config, nowMs, recordedAt })
         : ingestNews(db, content, { nowMs, recordedAt });
