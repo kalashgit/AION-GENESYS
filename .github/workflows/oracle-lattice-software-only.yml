@@ -1,0 +1,33 @@
+name: Oracle Lattice software-only contracts
+
+on:
+  pull_request:
+    paths:
+      - 'terminal/oracle-lattice.js'
+      - 'terminal/tests/oracle-lattice.test.js'
+      - 'docs/ORACLE-LATTICE-LIQUIDITY-INTELLIGENCE.md'
+      - '.github/workflows/oracle-lattice-software-only.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-l2-depth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check Lattice core and test syntax
+        run: |
+          node --check terminal/oracle-lattice.js
+          node --check terminal/tests/oracle-lattice.test.js
+      - name: Test synthetic-only liquidity observations
+        run: node --test terminal/tests/oracle-lattice.test.js
+      - name: Explicit evidence boundary
+        run: |
+          echo "LATTICE/1 CI: SYNTHETIC SOFTWARE TESTS ONLY"
+          echo "No real market feed, licensed data, model inference or profitability verified"
