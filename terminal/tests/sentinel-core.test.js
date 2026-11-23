@@ -17,7 +17,7 @@ function seedBreak() {
   for(let i=1;i<=15;i++)ingestSentinelReceipt(s,trade(i,i===15?103:100));
   return s;
 }
-const btc=(s,now=300000)=>sentinelSnapshot(s,now).feeds[0];
+const btc=(s,now)=>sentinelSnapshot(s,now ?? Math.max(0,...[...s.feeds.values()].map(f=>f.lastReceivedAtMs ?? 0))).feeds[0];
 
 test('15-second bars come from actual trades, not fabricated one-minute slices',()=>{
   const s=createSentinelState();
@@ -62,7 +62,7 @@ test('trade-ID gap and transport-sequence discontinuity are separate evidence',(
 test('heartbeat cannot prove source health; missing trade IDs stay visible',()=>{
   const s=createSentinelState();
   ingestSentinelReceipt(s,trade(1));
-  ingestSentinelReceipt(s,beat(4));
+  ingestSentinelReceipt(s,beat(4,{receivedAtMs:20000}));
   assert.deepEqual(btc(s).gaps,[{from:2,to:4}]);
   assert.equal(btc(s).sourceQuality,'GAP_OPEN');
 });
