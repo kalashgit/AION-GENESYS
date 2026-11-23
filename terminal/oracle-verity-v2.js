@@ -28,7 +28,7 @@ const IDENTITIES = ['broker', 'brokerEntity', 'accountFingerprint', 'accountEnvi
 const SENSITIVE_KEY = /^(?:api.?key|user.?key|authorization|access.?token|refresh.?token|password|secret|private.?key)$/i;
 
 function parseAtoms(value, allowZero = false) {
-  if (typeof value !== 'string' || !DECIMAL.test(value)) throw Error('INVALID_DECIMAL');
+  if (typeof value !== 'string' || value.length > 32 || !DECIMAL.test(value)) throw Error('INVALID_DECIMAL');
   const [whole, frac = ''] = value.split('.');
   const n = BigInt(whole) * SCALE + BigInt(frac.padEnd(8, '0') || '0');
   if (!allowZero && n === 0n) throw Error('ZERO_AMOUNT');
