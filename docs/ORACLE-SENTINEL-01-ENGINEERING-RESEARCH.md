@@ -18,7 +18,7 @@ Detect a **meaningful developing crypto market event** sooner and with less fals
 | Previous weakness | Sentinel correction | Current implementation evidence |
 | --- | --- | --- |
 | Caller asserts finalized=true | No confirmed observation without a future authoritative reconciliation contract | All 15s/1m/5m/1h bars remain PROVISIONAL_NOT_RECONCILED |
-| Receipt time masquerades as market freshness | Event time and receipt time tracked separately | Snapshot stale check uses both clocks |
+| Receipt time masquerades as market freshness | Event time and receipt time tracked separately | Snapshot distinguishes transport staleness, delayed trade events and heartbeat-explained quiet markets |
 | Overlapping 5m/1h alerts | One episode ID established by first qualifying trade, revisions for continued movement | Same-direction synthetic fixtures |
 | Both directions collapsed | Opposing structural break invalidates and links a new episode | Synthetic reversal fixture |
 | Gap ignored | Separate trade-ID gap ledger and transport sequence uncertainty | Missing ID and heartbeat fixtures |
