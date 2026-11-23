@@ -3,7 +3,9 @@ on:
   pull_request:
     paths:
       - 'terminal/oracle-verity.js'
+      - 'terminal/oracle-verity-v2.js'
       - 'terminal/tests/oracle-verity.test.js'
+      - 'terminal/tests/oracle-verity-v2.test.js'
       - 'docs/ORACLE-VERITY-SPOT-COST-SCANNER.md'
       - '.github/workflows/oracle-verity-software-only.yml'
   workflow_dispatch:
@@ -21,8 +23,10 @@ jobs:
       - name: Parse module and test source
         run: |
           node --check terminal/oracle-verity.js
+          node --check terminal/oracle-verity-v2.js
           node --check terminal/tests/oracle-verity.test.js
+          node --check terminal/tests/oracle-verity-v2.test.js
       - name: Execute adversarial synthetic tests (NO MARKET DATA)
-        run: node --test terminal/tests/oracle-verity.test.js
+        run: node --test terminal/tests/oracle-verity.test.js terminal/tests/oracle-verity-v2.test.js
       - name: Preserve accurate release status
         run: echo "SOFTWARE_ONLY — NOT LIVE CONNECTED, NOT TRADING EVIDENCE"
