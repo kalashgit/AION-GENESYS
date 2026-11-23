@@ -75,3 +75,14 @@ test('invalid OHLCV and configuration fail without partial writes', () => {
     }
   } finally { db.close(); }
 });
+
+test('exact threshold does not trigger, and resolution at the exact recovery boundary does', () => {
+  const db = openDatabase(':memory:');
+  try {
+    const t = 1767225600;
+    ingestCandles(db, [[t, 100, 102, 100, 102, 1]], { nowMs: cutoff });
+    assert.equal(db.prepare('SELECT count(*) AS n FROM episodes').get().n, 0);
+    ingestCandles(db, [[t + 60, 100, 103, 100, 103, 1], [t + 120, 100, 103, 103, 101, 1]], { nowMs: cutoff });
+    assert.equal(db.prepare('SELECT status FROM current_episodes').get().status, 'resolved');
+  } finally { db.close(); }
+});

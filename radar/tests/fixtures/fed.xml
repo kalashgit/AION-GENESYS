@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel>
+  <title>Federal Reserve Board</title>
+  <item><title>Board publishes digital assets release</title>
+    <link>https://www.federalreserve.gov/newsevents/pressreleases/test20260101.htm</link>
+    <guid isPermaLink="true">fed-release-001</guid>
+    <description><![CDATA[<p>Publication concerning Bitcoin &amp; stablecoins.</p>]]></description>
+    <pubDate>Thu, 01 Jan 2026 12:00:00 GMT</pubDate>
+  </item>
+  <item><title>Board announces policy meeting</title>
+    <link>https://www.federalreserve.gov/newsevents/pressreleases/test20260102.htm</link>
+    <description>Official meeting schedule.</description>
+    <pubDate>Fri, 02 Jan 2026 12:00:00 GMT</pubDate>
+  </item>
+</channel></rss>

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=24.5.0"
   },
   "scripts": {
     "migrate": "node radar/migrate.js",
@@ -13,14 +13,18 @@
     "check": "npm test && npm run lint",
     "dev": "node scripts/dev.js",
     "build": "vite build --config terminal/vite.config.js",
-    "start": "node radar/server.js",
-    "ingest": "node radar/poller.js --once",
-    "poll": "node radar/poller.js",
+    "start": "node --use-env-proxy radar/server.js",
+    "ingest": "node --use-env-proxy radar/poller.js --once",
+    "poll": "node --use-env-proxy radar/poller.js",
     "seed": "node radar/seed.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.15.0",
     "globals": "^17.14.0"
+  },
+  "dependencies": {
+    "entities": "^6.0.1",
+    "fast-xml-parser": "^5.12.1"
   }
 }

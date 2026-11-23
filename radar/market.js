@@ -38,7 +38,7 @@ export function ingestCandles(db, payload, { nowMs = Date.now(), threshold = 2, 
       inserted++;
       const observedAt = iso(bar.start_ts + 60);
       if (active) {
-        const change = (bar.close / active.start_price - 1) * 100;
+        const change = (bar.close - active.start_price) / active.start_price * 100;
         const direction = Math.sign(active.price_change_pct);
         if (direction * change <= active.resolve_pct) {
           alerts += appendRecord(db, 'episodes', { ...active, row_id: `${active.id}:${active.revision + 1}`,
@@ -50,7 +50,7 @@ export function ingestCandles(db, payload, { nowMs = Date.now(), threshold = 2, 
         continue;
       }
       if (!active) {
-        const change = (bar.close / bar.open - 1) * 100;
+        const change = (bar.close - bar.open) / bar.open * 100;
         if (Math.abs(change) > threshold) {
           const sourceItemId = `BTC-USD:${bar.start_ts}`;
           const id = hash(`${MARKET_SOURCE}:${sourceItemId}`);
