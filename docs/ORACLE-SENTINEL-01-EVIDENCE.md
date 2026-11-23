@@ -17,7 +17,8 @@
 - 72-hour live soak: NOT RUN
 - Performance/latency benchmark: NOT RUN
 - Financial return / predictive accuracy: NOT MEASURED
-- Synthetic tests: 15 source/episode contract cases, CI status to be recorded after exact-head run
+- Synthetic tests: 16 source/episode contract cases including quiet-market heartbeat semantics
+- Verified earlier synthetic CI: successful Node 24 tests and replay at SHA 60bcb070d3e98ff3fd25daff64dd33145ab5e002, GitHub Actions run 45166548150. Latest head must be checked separately in PR checks.
 - Test command: node --test terminal/tests/sentinel-core.test.js
 - Replay command: node scripts/sentinel_replay.mjs /tmp/sentinel-input.json /tmp/sentinel-output.json
 - Replay input: generated synthetic 15-trade BTC fixture in workflow; never a real provider dataset
