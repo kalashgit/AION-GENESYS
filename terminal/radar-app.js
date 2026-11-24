@@ -1,6 +1,7 @@
 import './radar-style.css';
 import { renderBroker } from './radar-broker.js';
 import { PriceChart } from './radar-chart.js';
+import { startRemoteNavigation } from './remote-navigation.js';
 
 const $ = id => document.getElementById(id);
 const chart = new PriceChart($('btc-chart'), $('chart-readout'));
@@ -792,3 +793,5 @@ function updateClock() { $('clock').textContent = new Date().toLocaleTimeString(
 updateClock(); setInterval(updateClock, 1000);
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 15_000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+startRemoteNavigation();
