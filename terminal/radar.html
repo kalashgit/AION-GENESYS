@@ -48,6 +48,31 @@
             </details>
             <div class="chart-footer"><div><span class="legend-dot cyan-bg"></span> Up candle <span class="legend-dot violet-bg"></span> Down candle <span class="legend-region"></span> Active episode</div><span id="chart-updated">Updated —</span></div>
           </section>
+          <section class="panel events-panel" id="events" aria-labelledby="events-title">
+            <div class="panel-header"><div><p class="eyebrow">INTELLIGENCE BUREAU</p><h2 id="events-title"><span id="release-title">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2></div><span class="live-label" id="release-mode"><i></i> SYNTHETIC RSS</span></div>
+            <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All releases</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div></div>
+            <form id="official-search" class="event-toolbar official-search" hidden>
+              <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
+              <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
+              <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option><option value="watchlist">Watchlist</option></select>
+              <button class="button" type="submit">Apply</button>
+              <button class="button" id="follow-asset" type="button">Follow asset</button>
+              <div id="watched-assets" class="watched-assets" aria-label="Followed assets"></div>
+            </form>
+            <div class="event-toolbar" id="notification-controls" hidden>
+              <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>
+              <small id="notification-status" role="status"></small>
+            </div>
+            <div id="event-list" class="event-list" aria-live="polite"></div>
+            <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
+            <details class="radar-details" id="economic-calendar" hidden><summary>Upcoming economic releases</summary>
+              <ul id="upcoming-releases"></ul><a id="calendar-source" target="_blank" rel="noopener noreferrer"></a>
+            </details>
+            <details class="radar-details" id="company-fundamentals" hidden><summary>Company fundamentals</summary>
+              <ul id="fundamental-metrics"></ul>
+            </details>
+            <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
+          </section>
           <section class="panel" id="pressure-panel" aria-labelledby="pressure-title" hidden>
             <div class="panel-header"><div><p class="eyebrow">SENTINEL / MULTI-TIMEFRAME</p><h2 id="pressure-title">Market pressure matrix</h2></div><span class="count-tag">LIVE · CLOSED BARS</span></div>
             <p id="pressure-status" class="radar-details" role="status"></p>
@@ -81,31 +106,6 @@
               <p id="hurdle-status" role="status"></p><ul id="hurdle-output"></ul>
             </details>
             <div class="panel-footer"><span id="opportunity-footer">Attention priority, not probability</span><span>READ-ONLY</span></div>
-          </section>
-          <section class="panel events-panel" id="events" aria-labelledby="events-title">
-            <div class="panel-header"><div><p class="eyebrow">INTELLIGENCE BUREAU</p><h2 id="events-title"><span id="release-title">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2></div><span class="live-label" id="release-mode"><i></i> SYNTHETIC RSS</span></div>
-            <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All releases</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div></div>
-            <form id="official-search" class="event-toolbar official-search" hidden>
-              <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
-              <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
-              <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option><option value="watchlist">Watchlist</option></select>
-              <button class="button" type="submit">Apply</button>
-              <button class="button" id="follow-asset" type="button">Follow asset</button>
-              <div id="watched-assets" class="watched-assets" aria-label="Followed assets"></div>
-            </form>
-            <div class="event-toolbar" id="notification-controls" hidden>
-              <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>
-              <small id="notification-status" role="status"></small>
-            </div>
-            <div id="event-list" class="event-list" aria-live="polite"></div>
-            <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
-            <details class="radar-details" id="economic-calendar" hidden><summary>Upcoming economic releases</summary>
-              <ul id="upcoming-releases"></ul><a id="calendar-source" target="_blank" rel="noopener noreferrer"></a>
-            </details>
-            <details class="radar-details" id="company-fundamentals" hidden><summary>Company fundamentals</summary>
-              <ul id="fundamental-metrics"></ul>
-            </details>
-            <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
           </section>
           <section class="panel episodes-panel" id="episodes" aria-labelledby="episodes-title">
             <div class="panel-header"><div><p class="eyebrow">ORACLE SENTINEL</p><h2 id="episodes-title">Episode ledger</h2></div><select id="episode-filter" aria-label="Episode status"><option value="all">All episodes</option><option value="active">Active only</option><option value="resolved">Resolved only</option></select></div>
