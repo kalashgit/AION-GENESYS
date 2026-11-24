@@ -74,6 +74,9 @@ CUSTOM = {
     "TWEEZER_TOP": "Exact-high Tweezers Top",
     "FAKEY": "Three-bar Fakey",
     "RANGE_SWEEP_WICK": "Prior-range sweep wick",
+    "HEIKIN_ASHI_CONTINUATION": "Heikin-Ashi trend continuation",
+    "VOLUME_CLIMAX_REVERSAL": "Volume climax with price rejection",
+    "DAILY_EMA_CONFLUENCE": "Bullish reversal at a rising daily EMA",
 }
 
 SESSION_GAP_PATTERNS = {
@@ -172,6 +175,23 @@ def custom_patterns(ohlcv, index):
     return matches
 
 
+def heikin_ashi_continuations(ohlcv):
+    """Mark the third consecutive transformed candle without an opposing wick."""
+    opn, high, low, close = (ohlcv[key] for key in ("open", "high", "low", "close"))
+    ha_close = opn / 4 + high / 4 + low / 4 + close / 4
+    ha_open = opn[0] / 2 + close[0] / 2
+    run, previous = 0, 0
+    results = {}
+    for index, value in enumerate(ha_close):
+        direction = 1 if low[index] >= ha_open and value > ha_open else -1 if high[index] <= ha_open and value < ha_open else 0
+        run = run + 1 if direction == previous else 1
+        if direction and run == 3:
+            results[index] = direction
+        previous = direction
+        ha_open = ha_open / 2 + value / 2
+    return results
+
+
 def analyze(payload):
     if talib.__version__ != "0.6.8" or version("talipp") != "2.7.0":
         raise ValueError("Unexpected analysis library version")
@@ -214,9 +234,12 @@ def analyze(payload):
             if np.isfinite(values[-1])
         }
 
+    long_emas = {}
     for period in (50, 200):
         if len(tail) >= period:
-            indicators[f"EMA{period}"] = {"real": float(talib.EMA(ohlcv["close"], timeperiod=period)[-1])}
+            values = talib.EMA(ohlcv["close"], timeperiod=period)
+            long_emas[period] = values
+            indicators[f"EMA{period}"] = {"real": float(values[-1])}
 
     atr = talib.ATR(ohlcv["high"], ohlcv["low"], ohlcv["close"], timeperiod=14)
     means = {}
@@ -236,6 +259,7 @@ def analyze(payload):
 
     patterns = []
     registry = []
+    morning_stars = set()
     standard = talib.get_function_groups()["Pattern Recognition"]
     transformed = {
         "reflect": {"open": -ohlcv["open"], "high": -ohlcv["low"], "low": -ohlcv["high"], "close": -ohlcv["close"]},
@@ -258,14 +282,42 @@ def analyze(payload):
         scores = -func(transformed[variant[2]]) if variant else func(ohlcv)
         for index in range(max(func.lookback, len(tail) - 40), len(tail)):
             if scores[index]:
+                if key == "CDLMORNINGSTAR" and scores[index] > 0:
+                    morning_stars.add(index)
                 patterns.append({"key": key, "name": name, "time": tail[index]["start_ts"],
                                  "value": int(scores[index]), "engine": "TA-Lib", "context": contexts[index]})
+    heikin_ashi = heikin_ashi_continuations(ohlcv)
     for index in range(max(0, len(tail) - 40), len(tail)):
         matches = [*custom_patterns(ohlcv, index), *guide_patterns(ohlcv, index, means[index])]
+        local = dict(matches)
+        evidence = {}
+        if index in heikin_ashi:
+            matches.append(("HEIKIN_ASHI_CONTINUATION", heikin_ashi[index]))
+        pin = local.get("GUIDE_HAMMER_PIN") or local.get("GUIDE_BEARISH_PIN")
+        if pin and index >= 20:
+            previous_volume = ohlcv["volume"][index - 20:index]
+            current_volume = ohlcv["volume"][index]
+            if np.isfinite(current_volume) and np.all(np.isfinite(previous_volume) & (previous_volume >= 0)):
+                mean = float(previous_volume.mean())
+                if mean > 0 and current_volume >= 2 * mean:
+                    matches.append(("VOLUME_CLIMAX_REVERSAL", pin))
+                    evidence["VOLUME_CLIMAX_REVERSAL"] = {"priorVolumeRatio": float(current_volume / mean)}
+        if interval == 86_400 and (local.get("GUIDE_BULLISH_ENGULFING") or index in morning_stars):
+            periods = [period for period, values in long_emas.items() if index >= period and values[index] > values[index - 1]
+                       and ohlcv["low"][index] <= values[index] <= ohlcv["high"][index]]
+            if periods:
+                matches.append(("DAILY_EMA_CONFLUENCE", 1))
+                evidence["DAILY_EMA_CONFLUENCE"] = {"emaPeriods": periods}
         for key, value in matches:
             patterns.append({"key": key, "name": CUSTOM[key], "time": tail[index]["start_ts"],
-                             "value": value, "engine": "Genesis", "context": contexts[index]})
-    registry.extend({"key": key, "name": name, "guideAliases": (), "engine": "Genesis"} for key, name in CUSTOM.items())
+                             "value": value, "engine": "Genesis", "context": {**contexts[index], **evidence.get(key, {})}})
+    contracts = {
+        "HEIKIN_ASHI_CONTINUATION": {"lookback": 2, "priceTransform": "HEIKIN_ASHI"},
+        "VOLUME_CLIMAX_REVERSAL": {"lookback": 20, "requiresVolume": True, "relativeVolumeMinimum": 2},
+        "DAILY_EMA_CONFLUENCE": {"lookback": 50, "eligible": interval == 86_400, "intervalSeconds": 86_400},
+    }
+    registry.extend({"key": key, "name": name, "guideAliases": (), "engine": "Genesis", **contracts.get(key, {})}
+                    for key, name in CUSTOM.items())
     patterns.sort(key=lambda item: (-item["time"], item["key"]))
     prior = tail[-21:-1]
     structure = {"priorHigh": max(bar["high"] for bar in prior) if len(prior) == 20 else None,

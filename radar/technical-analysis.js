@@ -64,7 +64,7 @@ export function createTechnicalAnalysis(python) {
 }
 
 const evidenceKind = 'TECHNICAL_OBSERVATION';
-const producerVersion = 'GenesisMarketAnalysis/3';
+const producerVersion = 'GenesisMarketAnalysis/4';
 const liveFrames = [15, 60, 300, 900, 3600];
 
 export async function captureTechnicalObservation(db, analyze, instrument, timeframe, signal, clock = Date.now) {

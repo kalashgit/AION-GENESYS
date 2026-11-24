@@ -383,7 +383,10 @@ function render() {
         ? `coinbase-history/${exchangeHistory.instrument}/${exchangeHistory.interval_seconds}/${exchangeHistory.contentHash}`
         : `coinbase/${data.instrument}/${data.interval_seconds}/${latest.start_ts}/${latest.revision}`
     : null;
-  chart.technical = analysisKey && analysisIdentity === analysisKey ? analysisResult : null;
+  const selectedPattern = $('technical-pattern-filter').value;
+  chart.technical = analysisKey && analysisIdentity === analysisKey && analysisResult
+    ? { ...analysisResult, patterns: selectedPattern ? analysisResult.patterns.filter(pattern => pattern.key === selectedPattern) : analysisResult.patterns }
+    : null;
   if ($('technical-analysis').open && analysisKey && analysisIdentity !== analysisKey) void loadTechnicalAnalysis(analysisKey);
   if (selectedHistory) {
     $('chart-title').textContent = selectedHistory.instrument.name;
@@ -611,12 +614,30 @@ $('official-search').addEventListener('submit', async event => {
   }
 });
 
+const formatTechnical = value => value == null ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: 4 });
+
+function renderTechnicalPatterns(result) {
+  const selected = $('technical-pattern-filter').value;
+  const matches = selected ? result.patterns.filter(pattern => pattern.key === selected) : result.patterns.slice(0, 20);
+  $('technical-patterns').replaceChildren(...matches.map(pattern => {
+    const context = pattern.context;
+    const details = [utc(pattern.time * 1000), pattern.name, pattern.engine];
+    if (context?.precedingTrend) details.push(`prior trend ${context.precedingTrend.toLowerCase()}`);
+    if (context?.priorVolumeRatio) details.push(`${formatTechnical(context.priorVolumeRatio)}× prior volume`);
+    if (context?.emaPeriods) details.push(context.emaPeriods.map(period => `EMA${period}`).join(', '));
+    return node('li', '', details.join(' · '));
+  }));
+  if (!matches.length) $('technical-patterns').append(node('li', '', 'No recognized patterns in the available window.'));
+}
+
 async function loadTechnicalAnalysis(key) {
   if (pendingAnalysis === key) return;
   pendingAnalysis = key;
   $('technical-status').textContent = 'Calculating from closed candles…';
   $('technical-output').replaceChildren();
   $('technical-patterns').replaceChildren();
+  const filter = $('technical-pattern-filter');
+  filter.hidden = true;
   const [venue, instrument, interval, history] = key.split('/');
   try {
     const broker = venue === 'etoro';
@@ -634,18 +655,20 @@ async function loadTechnicalAnalysis(key) {
       ? `${basis[result.basis] ?? ''}${result.candlesUsed} contiguous candles · TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`
       : 'Waiting for a closed candle.';
     if (!result) return;
-    const formatted = value => value == null ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: 4 });
     const values = Object.entries(result.indicators).flatMap(([name, outputs]) =>
-      Object.entries(outputs).map(([field, value]) => node('li', '', `${name} ${field} · ${formatted(value)}`)));
+      Object.entries(outputs).map(([field, value]) => node('li', '', `${name} ${field} · ${formatTechnical(value)}`)));
     $('technical-output').replaceChildren(...[
-      node('li', '', `talipp SMA5 (violet) · ${formatted(result.incremental.at(-1)?.SMA5)} · EMA5 (amber) · ${formatted(result.incremental.at(-1)?.EMA5)}`),
-      node('li', '', `Prior range · ${formatted(result.structure.priorLow)} to ${formatted(result.structure.priorHigh)}`),
+      node('li', '', `talipp SMA5 (violet) · ${formatTechnical(result.incremental.at(-1)?.SMA5)} · EMA5 (amber) · ${formatTechnical(result.incremental.at(-1)?.EMA5)}`),
+      node('li', '', `Prior range · ${formatTechnical(result.structure.priorLow)} to ${formatTechnical(result.structure.priorHigh)}`),
       ...values,
     ]);
-    $('technical-patterns').replaceChildren(...result.patterns.slice(0, 20).map(pattern =>
-      node('li', '', `${utc(pattern.time * 1000)} · ${pattern.name} · ${pattern.engine}${pattern.context?.precedingTrend
-        ? ` · prior trend ${pattern.context.precedingTrend.toLowerCase()}` : ''}`)));
-    if (!result.patterns.length) $('technical-patterns').append(node('li', '', 'No recognized patterns in the available window.'));
+    const previous = filter.value;
+    const available = [...new Map(result.patterns.map(pattern => [pattern.key, pattern.name]))]
+      .sort((a, b) => a[1].localeCompare(b[1]));
+    filter.replaceChildren(new Option('All observed patterns', ''), ...available.map(([id, name]) => new Option(name, id)));
+    if (available.some(([id]) => id === previous)) filter.value = previous;
+    filter.hidden = !available.length;
+    renderTechnicalPatterns(result);
     render();
   } catch {
     if (pendingAnalysis === key) $('technical-status').textContent = 'Technical analysis unavailable. Reopen to retry.';
@@ -656,6 +679,11 @@ async function loadTechnicalAnalysis(key) {
 
 $('technical-analysis').addEventListener('toggle', () => {
   if (data && $('technical-analysis').open) render();
+});
+$('technical-pattern-filter').addEventListener('change', () => {
+  if (!analysisResult) return;
+  renderTechnicalPatterns(analysisResult);
+  render();
 });
 
 async function refreshBrokerChart() {

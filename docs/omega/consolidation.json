@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C46_RETAINED_COINBASE_HISTORICAL_ANALYSIS",
+  "checkpoint": "C47_CONTEXTUAL_PATTERNS_AND_FILTER",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -1990,7 +1990,22 @@
     "ta_lib_native": "0.6.4",
     "talipp": "2.7.0",
     "technical_chart_live_chromium_viewports": 2,
-    "technical_pattern_registry_count": 82,
+    "technical_pattern_registry_count": 85,
+    "contextual_pattern_verification": {
+      "real_coinbase_windows": 5,
+      "rows_per_window": 250,
+      "heikin_ashi_marks": 10,
+      "daily_ema_marks": 1,
+      "volume_climax_marks": 0,
+      "chromium_pattern_filter_viewports": 2,
+      "owned_worker_tests": 6
+    },
+    "hosted_ci": {
+      "last_green_head": "859e386b6b01197f45e663029d754e6dd73db99a",
+      "success": 13,
+      "frozen_skips": 3,
+      "startup_block_on_following_heads": "GITHUB_BILLING_OR_SPENDING_LIMIT"
+    },
     "coinbase_historical_analysis": {
       "real_btc_usd_daily_candles": 250,
       "ema200": true,

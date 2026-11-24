@@ -77,9 +77,9 @@ node --use-env-proxy scripts/unified-radar.js
    with independently labeled, identical time-visible inputs. Measure
    delay, recall, false attention, duplicates, recovery and resources.
    Run the 72-hour prospective test on an existing private host with
-   capacity. The measured mix projects about 11.6 GiB. The prior
-   workspace had about 6 GiB free and the app defaults to a 2 GiB
-   evidence cap. Set `GENESIS_EVIDENCE_MAX_MIB` only against verified
+   capacity. The pre-C37 workload projected about 11.6 GiB. C37 reduced a
+   bounded replay by 56.2%, and the production storage envelope still
+   needs measurement. The app defaults to a 2 GiB evidence cap. Set `GENESIS_EVIDENCE_MAX_MIB` only against verified
    available capacity. Evaluate SQLite single-host durability against
    the PostgreSQL deployment requirement. Existing WAL tests cover
    contention, process kills, disk pressure and atomic outbox. Production
@@ -114,9 +114,9 @@ node --use-env-proxy scripts/unified-radar.js
    market-session schedule route.
 
 4. **Finish compatible technology and mathematical scope.** TA-Lib and
-   talipp already run in the chart and durable technical worker. C36 has
-   82 registry entries, including transformed pinned TA-Lib variants and
-   explicitly defined custom geometry. Complete canonical coverage from
+   talipp already run in the chart and durable technical worker. C47 has
+   85 entries with a pattern filter and explicit technical context. The
+   retained Coinbase historical and broker bid chart paths share the worker. Complete canonical coverage from
    the full guide for additional compatible variants. Keep session-based,
    harmonic and transformed-bar rules gated on their required data and
    definitions. Resolve product candidates according to the authoritative
@@ -127,6 +127,11 @@ node --use-env-proxy scripts/unified-radar.js
    for specific overlaps. Backtrader MCP is installed and exercised in
    isolation. Keep all held, research-only and reference roles within their
    documented scope.
+
+The last fully green hosted head was C43. Subsequent hosted jobs were
+blocked before starting by the repository's GitHub billing or spending
+limit. Preserve zero additional spend and use local regressions until
+the existing hosted allowance is available.
 
 Record verification after each change, commit through the existing
 branch, update the consolidation manifest and draft PR, and keep the

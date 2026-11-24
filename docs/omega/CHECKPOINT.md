@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C46 is the current runnable checkpoint. Its exact SHA and hosted checks
+C47 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -991,3 +991,29 @@ pinned worker, and displayed them in both Chromium layouts. It produced
 zero episodes. Tests also verified wrong-instrument hash rejection and
 no repeated fetch. The 59 Radar tests, ESLint, three standard Chromium
 regressions and three pinned Python tests passed.
+
+## C47 contextual candle rules and chart pattern filtering
+
+The registry includes 85 entries. Heikin-Ashi continuation marks the
+third same-direction transformed candle without an opposing wick.
+Volume climax requires pin-shaped rejection and at least twice the mean
+genuine volume of the prior 20 candles. Bullish daily EMA confluence
+requires a qualifying bullish formation intersecting a rising daily
+EMA50 or EMA200. The one-time Heikin-Ashi and volume rules use bounded
+contiguous candles. The durable technical worker records new outputs
+under producer version 4.
+
+The chart can filter any observed pattern, including matches older than
+the short unfiltered list, and highlights its candles. Five real Coinbase
+windows of 250 candles each yielded ten Heikin-Ashi transitions and one
+BTC daily EMA match. Both selected pattern views passed in phone and
+TV Chromium. The volume rule passed the owned threshold and missing-data
+regressions and had no qualifying match in those sampled real windows.
+These are rule observations without performance calibration.
+
+Local verification passed 59 Radar and 160 inherited Terminal tests,
+three standard Chromium regressions, six pinned analysis tests, 11
+other Python tests, 246 Genesis knowledge tests and 16 skill integrity
+checks. GitHub reported a billing or spending-limit startup block for
+the earlier C44 through C46 hosted jobs. The last fully green hosted
+head was C43. Account spending settings were untouched.

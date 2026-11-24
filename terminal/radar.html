@@ -42,7 +42,8 @@
             <div class="chart-toolbar" id="broker-chart-controls" hidden><select id="broker-instrument" aria-label="eToro instrument"></select><select id="broker-interval" aria-label="Candle interval"><option>1m</option><option>5m</option><option>15m</option><option>1h</option><option>4h</option><option>1d</option></select></div><div class="chart-readout" id="chart-readout">Waiting for closed candles…</div>
             <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="BTC USD closed one-minute candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for market evidence</b><p id="chart-empty-detail">Owned candles are loaded from the local evidence store.</p></div></div>
             <details class="radar-details" id="technical-analysis" hidden><summary>Indicators and candlestick patterns</summary>
-              <p id="technical-status" role="status"></p><ul id="technical-output"></ul><ul id="technical-patterns"></ul>
+              <p id="technical-status" role="status"></p><ul id="technical-output"></ul>
+              <select id="technical-pattern-filter" aria-label="Filter chart patterns" hidden></select><ul id="technical-patterns"></ul>
             </details>
             <div class="chart-footer"><div><span class="legend-dot cyan-bg"></span> Up candle <span class="legend-dot violet-bg"></span> Down candle <span class="legend-region"></span> Active episode</div><span id="chart-updated">Updated —</span></div>
           </section>

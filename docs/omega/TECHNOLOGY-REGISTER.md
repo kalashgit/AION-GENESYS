@@ -34,8 +34,8 @@ review before adoption. The campaign engineering owner maintains this table.
 
 ## Technical pattern registry
 
-The 82-entry response enumerates all 61 pinned TA-Lib functions and five
-derived rules with engine IDs, names, aliases, actual lookbacks and
+The 85-entry response enumerates all 61 pinned TA-Lib functions, five
+pinned-rule transformations and 19 Genesis rules with engine IDs, names, aliases, actual lookbacks and
 eligibility. Nine session-gap registry entries are gated on the
 continuous crypto contract. Each function's nonzero
 detections can mark the corresponding closed candle in the chart. The
@@ -61,6 +61,14 @@ guide’s five explicit formulas add hammer/pin-bar geometry, bullish
 engulfing, marubozu, doji and genuine-volume confirmation. Pattern results
 carry preceding trend, ATR-normalized geometry and volume ratio when
 available. EMA50 and EMA200 appear after their warm-up.
+The canonical chart filter exposes any observed rule in its current
+window. Three additional roles cover wick-free Heikin-Ashi continuation,
+volume-climax reversal with genuine volume, and bullish confluence with
+rising daily EMA50 or EMA200. The volume multiplier is a Genesis rule
+parameter. The former and latter appeared in real authorized daily
+windows. The volume rule produced zero matches across the five sampled
+windows and passed controlled threshold tests.
+
 Implementation and function guards are in `scripts/terminal_market_analysis.py`.
 
 The new TA-Lib variants are Opening Marubozu, Matching High, Descending
@@ -69,8 +77,7 @@ mirrored bearish pin geometry, exact high/low tweezers, three-bar Fakey
 and a range sweep wick against the preceding 20 bars. The sweep is a
 candle-geometry observation. The strict tweezer variant awaits a separate
 venue-aware near-equality rule. Pending guide variants include tower,
-dumpling and fry pan, squeeze and multi-line Sakata variants, volume
-climax and Heikin-Ashi. Structural and
+dumpling and fry pan, squeeze and multi-line Sakata variants. Structural and
 harmonic families require frozen swing identification and ratio tolerances.
 Session opening and gap patterns need the venue's session contract. Renko,
 Kagi, range and point-and-figure bars need separate transformed-bar
