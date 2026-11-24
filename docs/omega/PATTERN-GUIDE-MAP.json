@@ -1,0 +1,2032 @@
+{
+ "schema": "GenesisPatternGuideMap/1",
+ "guide": {
+  "title": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+  "sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c"
+ },
+ "requirement": "S05.01",
+ "registry_source": "scripts/terminal_market_analysis.py (85 entries at C55)",
+ "statuses": {
+  "MAPPED": "engine keys implement the named closed-candle geometry",
+  "MAPPED_SESSION_GATED": "engine keys exist but stay gated until a verified session/gap basis applies",
+  "MAPPED_PARTIAL": "keys cover part of the entry; the named qualifier or variant is open",
+  "IMPLEMENTED_OUTSIDE_REGISTRY": "engine capability implemented outside the pattern registry",
+  "UNRESOLVED": "no implementation; the named dependency must be resolved"
+ },
+ "caveat": "Mapping is a closed-candle geometric match, not a context-qualified or follow-through-confirmed signal, and carries no calibrated reliability. Independent review is pending.",
+ "counts": {
+  "MAPPED": 90,
+  "MAPPED_PARTIAL": 3,
+  "MAPPED_SESSION_GATED": 15,
+  "UNRESOLVED": 52,
+  "IMPLEMENTED_OUTSIDE_REGISTRY": 2
+ },
+ "entries": [
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Hammer",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLHAMMER",
+    "GUIDE_HAMMER_PIN"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Inverted Hammer",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLINVERTEDHAMMER"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Bullish Marubozu",
+   "candles": "1",
+   "type": "Continuation / Reversal",
+   "keys": [
+    "CDLMARUBOZU",
+    "GUIDE_MARUBOZU"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Bullish Belt Hold",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLBELTHOLD"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Dragonfly Doji",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLDRAGONFLYDOJI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Long-Legged Doji (Support)",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLLONGLEGGEDDOJI"
+   ],
+   "unresolved": "LOCATION_QUALIFIER_NOT_EVALUATED",
+   "note": "support location not evaluated",
+   "status": "MAPPED_PARTIAL"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Bullish Spinning Top",
+   "candles": "1",
+   "type": "Reversal / Neutral",
+   "keys": [
+    "CDLSPINNINGTOP"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Paper Umbrella",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLHAMMER"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Takuri Line",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLTAKURI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "White Opening Marubozu",
+   "candles": "1",
+   "type": "Continuation",
+   "keys": [
+    "OPENING_MARUBOZU"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "White Closing Marubozu",
+   "candles": "1",
+   "type": "Continuation",
+   "keys": [
+    "CDLCLOSINGMARUBOZU"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Single-candle",
+   "name": "Bullish High-Wave Candle",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLHIGHWAVE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Engulfing",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLENGULFING",
+    "GUIDE_BULLISH_ENGULFING"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Piercing Line",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLPIERCING"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Harami",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLHARAMI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Harami Cross",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLHARAMICROSS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Tweezer Bottom",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "TWEEZER_BOTTOM"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Kicker",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLKICKING",
+    "CDLKICKINGBYLENGTH"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Counterattack",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLCOUNTERATTACK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Homing Pigeon",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLHOMINGPIGEON"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Matching Low",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLMATCHINGLOW"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Separating Lines",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLSEPARATINGLINES"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "In-Neck (Bullish Variation)",
+   "candles": "2",
+   "type": "Reversal / Cont.",
+   "keys": [],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "TA-Lib CDLINNECK detects only the bearish form",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Thrusting Line (Bullish)",
+   "candles": "2",
+   "type": "Reversal / Cont.",
+   "keys": [],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "TA-Lib CDLTHRUSTING detects only the bearish form",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish On-Neck (Variation)",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "TA-Lib CDLONNECK detects only the bearish form",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Doji Star",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLDOJISTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Bullish Tasuki Gap (Upside)",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLTASUKIGAP"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Side-by-Side White Lines",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLGAPSIDESIDEWHITE"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Two-candle",
+   "name": "Concealing Baby Swallow (Start)",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "two-candle start stage undefined; four-candle form is CDLCONCEALBABYSWALL",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Morning Star",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLMORNINGSTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Morning Doji Star",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLMORNINGDOJISTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Three White Soldiers",
+   "candles": "3",
+   "type": "Reversal / Cont.",
+   "keys": [
+    "CDL3WHITESOLDIERS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Three Inside Up",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDL3INSIDE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Three Outside Up",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDL3OUTSIDE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Three Stars in the South",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDL3STARSINSOUTH"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Stick Sandwich",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLSTICKSANDWICH"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Unique Three River Bottom",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLUNIQUE3RIVER"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Bullish Abandoned Baby",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLABANDONEDBABY"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Bullish Tri-Star",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLTRISTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Bullish Breakaway (3-Core)",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "three-candle core undefined; CDLBREAKAWAY is the five-candle form",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Upside Gap Two Crows (Failure)",
+   "candles": "3",
+   "type": "Reversal / Cont.",
+   "keys": [
+    "CDLUPSIDEGAP2CROWS"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": "failure reading requires follow-through confirmation",
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Deliberation (Bullish Pause)",
+   "candles": "3",
+   "type": "Reversal / Pause",
+   "keys": [
+    "CDLSTALLEDPATTERN"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Advance Block (Bullish Slowing)",
+   "candles": "3",
+   "type": "Reversal / Pause",
+   "keys": [
+    "CDLADVANCEBLOCK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Bullish Three-Line Strike",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDL3LINESTRIKE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Three-candle",
+   "name": "Morning Pin Bar",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": "three-candle composition undefined; single-bar pin geometry is GUIDE_HAMMER_PIN",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Rising Three Methods",
+   "candles": "5",
+   "type": "Continuation",
+   "keys": [
+    "CDLRISEFALL3METHODS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Mat Hold",
+   "candles": "5",
+   "type": "Continuation",
+   "keys": [
+    "CDLMATHOLD"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Bullish Breakaway",
+   "candles": "5",
+   "type": "Reversal",
+   "keys": [
+    "CDLBREAKAWAY"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Concealing Baby Swallow",
+   "candles": "4",
+   "type": "Reversal",
+   "keys": [
+    "CDLCONCEALBABYSWALL"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Ladder Bottom",
+   "candles": "5",
+   "type": "Reversal",
+   "keys": [
+    "CDLLADDERBOTTOM"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Bullish Tower Bottom",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Upside Tasuki Gap",
+   "candles": "3+",
+   "type": "Continuation",
+   "keys": [
+    "CDLTASUKIGAP"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Upside Gap Three Methods",
+   "candles": "3+",
+   "type": "Continuation",
+   "keys": [
+    "CDLXSIDEGAP3METHODS"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Bullish Dumpling Top (Inverted)",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Fry Pan Bottom",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Bullish Slow Uptrend",
+   "candles": "4+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "I Bullish",
+   "group": "Four+ candle",
+   "name": "Bullish Vanguard",
+   "candles": "4",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Hanging Man",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLHANGINGMAN"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Shooting Star",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLSHOOTINGSTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Bearish Marubozu",
+   "candles": "1",
+   "type": "Continuation / Reversal",
+   "keys": [
+    "CDLMARUBOZU",
+    "GUIDE_MARUBOZU"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Bearish Belt Hold",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLBELTHOLD"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Gravestone Doji",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLGRAVESTONEDOJI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Bearish Spinning Top",
+   "candles": "1",
+   "type": "Reversal / Neutral",
+   "keys": [
+    "CDLSPINNINGTOP"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Black Opening Marubozu",
+   "candles": "1",
+   "type": "Continuation",
+   "keys": [
+    "OPENING_MARUBOZU"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Black Closing Marubozu",
+   "candles": "1",
+   "type": "Continuation",
+   "keys": [
+    "CDLCLOSINGMARUBOZU"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Bearish High-Wave Candle",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLHIGHWAVE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Long-Legged Doji (Resistance)",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "CDLLONGLEGGEDDOJI"
+   ],
+   "unresolved": "LOCATION_QUALIFIER_NOT_EVALUATED",
+   "note": "resistance location not evaluated",
+   "status": "MAPPED_PARTIAL"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Single-candle",
+   "name": "Bearish Pin Bar",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "GUIDE_BEARISH_PIN"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Bearish Engulfing",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLENGULFING"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Dark Cloud Cover",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLDARKCLOUDCOVER"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Bearish Harami",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLHARAMI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Bearish Harami Cross",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLHARAMICROSS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Tweezer Top",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "TWEEZER_TOP"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Bearish Kicker",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLKICKING",
+    "CDLKICKINGBYLENGTH"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Bearish Counterattack",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLCOUNTERATTACK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Descending Hawk",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "DESCENDING_HAWK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Matching High",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "MATCHING_HIGH"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Bearish Separating Lines",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLSEPARATINGLINES"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "On-Neck Line",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLONNECK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "In-Neck Line",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLINNECK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Thrusting Line",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLTHRUSTING"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Bearish Doji Star",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [
+    "CDLDOJISTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Downside Tasuki Gap",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLTASUKIGAP"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Two-candle",
+   "name": "Side-by-Side White Lines (Down)",
+   "candles": "2",
+   "type": "Continuation",
+   "keys": [
+    "CDLGAPSIDESIDEWHITE"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Evening Star",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLEVENINGSTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Evening Doji Star",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLEVENINGDOJISTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Three Black Crows",
+   "candles": "3",
+   "type": "Reversal / Cont.",
+   "keys": [
+    "CDL3BLACKCROWS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Three Inside Down",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDL3INSIDE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Three Outside Down",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDL3OUTSIDE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Identical Three Crows",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLIDENTICAL3CROWS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Upside Gap Two Crows",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLUPSIDEGAP2CROWS"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Two Crows",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDL2CROWS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Bearish Abandoned Baby",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLABANDONEDBABY"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Bearish Tri-Star",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLTRISTAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Advance Block",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLADVANCEBLOCK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Deliberation (Stalled Pattern)",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "CDLSTALLEDPATTERN"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Bearish Three-Line Strike",
+   "candles": "3",
+   "type": "Continuation / Rev.",
+   "keys": [
+    "CDL3LINESTRIKE"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Three-candle",
+   "name": "Collapsing Doji Star",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": "not a pinned TA-Lib function; guide gives no formula",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Falling Three Methods",
+   "candles": "5",
+   "type": "Continuation",
+   "keys": [
+    "CDLRISEFALL3METHODS"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Bearish Breakaway",
+   "candles": "5",
+   "type": "Reversal",
+   "keys": [
+    "CDLBREAKAWAY"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Bearish Mat Hold",
+   "candles": "5",
+   "type": "Continuation",
+   "keys": [
+    "BEARISH_MAT_HOLD"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Ladder Top",
+   "candles": "5",
+   "type": "Reversal",
+   "keys": [
+    "LADDER_TOP"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Bearish Tower Top",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Downside Gap Three Methods",
+   "candles": "3+",
+   "type": "Continuation",
+   "keys": [
+    "CDLXSIDEGAP3METHODS"
+   ],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "MAPPED_SESSION_GATED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Dumpling Top",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Bearish Slow Downtrend",
+   "candles": "4+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Three-Gap Downside",
+   "candles": "4+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": "gap-dependent; no engine rule",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "II Bearish",
+   "group": "Four+ candle",
+   "name": "Bearish Concealing Baby Swallow",
+   "candles": "4",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "CDLCONCEALBABYSWALL detects only the bullish form",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "III Neutral",
+   "group": "Neutral / context",
+   "name": "Standard Doji",
+   "candles": "1",
+   "type": "Neutral",
+   "keys": [
+    "CDLDOJI",
+    "GUIDE_DOJI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "III Neutral",
+   "group": "Neutral / context",
+   "name": "Rickshaw Man",
+   "candles": "1",
+   "type": "Neutral",
+   "keys": [
+    "CDLRICKSHAWMAN"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "III Neutral",
+   "group": "Neutral / context",
+   "name": "Four-Price Doji",
+   "candles": "1",
+   "type": "Neutral",
+   "keys": [
+    "FOUR_PRICE_DOJI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "III Neutral",
+   "group": "Neutral / context",
+   "name": "Inside Bar",
+   "candles": "2",
+   "type": "Neutral / Cont.",
+   "keys": [
+    "INSIDE_BAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "III Neutral",
+   "group": "Neutral / context",
+   "name": "Outside Bar",
+   "candles": "2",
+   "type": "Neutral / Rev.",
+   "keys": [
+    "OUTSIDE_BAR"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "III Neutral",
+   "group": "Neutral / context",
+   "name": "Narrow Range (NR4 / NR7)",
+   "candles": "4/7",
+   "type": "Volatility Setup",
+   "keys": [
+    "NR4",
+    "NR7"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Modern price action",
+   "name": "Fakey (False Breakout) Bar",
+   "candles": "3",
+   "type": "Reversal",
+   "keys": [
+    "FAKEY"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Modern price action",
+   "name": "Liquidity Sweep / Stop-Hunt Wick",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "RANGE_SWEEP_WICK"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Modern price action",
+   "name": "Imbalance / Fair Value Gap (FVG) Candle",
+   "candles": "3",
+   "type": "Continuation",
+   "keys": [
+    "FVG"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Rare Japanese / Sakata",
+   "name": "Squeeze Alert",
+   "candles": "3",
+   "type": "Volatility Setup",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Rare Japanese / Sakata",
+   "name": "Eight / Ten New Price Lines",
+   "candles": "8-10",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": "candidate native rule: eight or more consecutive new closing highs or lows",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Rare Japanese / Sakata",
+   "name": "High-Price / Low-Price Gapping Plays",
+   "candles": "5+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Volume and bar-type",
+   "name": "Volume Climax / Exhaustion Bar",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [
+    "VOLUME_CLIMAX_REVERSAL"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Volume and bar-type",
+   "name": "Heikin-Ashi Trend-Continuation Structures",
+   "candles": "3+",
+   "type": "Continuation",
+   "keys": [
+    "HEIKIN_ASHI_CONTINUATION"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Macro chart patterns",
+   "name": "Flags & Pennants",
+   "candles": "5+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Macro chart patterns",
+   "name": "Wedges (Rising & Falling)",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Macro chart patterns",
+   "name": "Double Tops / Double Bottoms",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "IV Advanced",
+   "group": "Macro chart patterns",
+   "name": "Head & Shoulders",
+   "candles": "5+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Gap and opening range",
+   "name": "Breakaway Gap",
+   "candles": "1+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Gap and opening range",
+   "name": "Runaway (Measuring) Gap",
+   "candles": "1+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Gap and opening range",
+   "name": "Exhaustion Gap",
+   "candles": "1+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Gap and opening range",
+   "name": "Island Reversal",
+   "candles": "3+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Gap and opening range",
+   "name": "Opening Range Breakout (ORB)",
+   "candles": "1+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": "requires a verified session open",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Harmonic and geometric",
+   "name": "ABCD Pattern",
+   "candles": "4-leg",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Harmonic and geometric",
+   "name": "Gartley Pattern",
+   "candles": "5-point",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Harmonic and geometric",
+   "name": "Bat Pattern",
+   "candles": "5-point",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Harmonic and geometric",
+   "name": "Butterfly Pattern",
+   "candles": "5-point",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Harmonic and geometric",
+   "name": "Crab Pattern",
+   "candles": "5-point",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Harmonic and geometric",
+   "name": "Cypher Pattern",
+   "candles": "5-point",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Harmonic and geometric",
+   "name": "Three Drives",
+   "candles": "5-point",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Alternative charts",
+   "name": "Renko Bricks",
+   "candles": "N/A (Price)",
+   "type": "Neutral / Cont.",
+   "keys": [],
+   "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Alternative charts",
+   "name": "Kagi Charts",
+   "candles": "N/A (Price)",
+   "type": "Neutral / Rev.",
+   "keys": [],
+   "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Alternative charts",
+   "name": "Range Bars",
+   "candles": "N/A (Price)",
+   "type": "Volatility Setup",
+   "keys": [],
+   "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Alternative charts",
+   "name": "Point & Figure (P&F)",
+   "candles": "N/A (Price)",
+   "type": "Neutral / Rev.",
+   "keys": [],
+   "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Tape-reading and breakout",
+   "name": "Hook Reversal",
+   "candles": "2",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Tape-reading and breakout",
+   "name": "Key Reversal Bar",
+   "candles": "1",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Tape-reading and breakout",
+   "name": "2B Reversal",
+   "candles": "2+",
+   "type": "Reversal",
+   "keys": [],
+   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Tape-reading and breakout",
+   "name": "Cup and Handle",
+   "candles": "5+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "V Gap/Harmonic/Alternative",
+   "group": "Tape-reading and breakout",
+   "name": "Darvas Box (Rectangle)",
+   "candles": "5+",
+   "type": "Continuation",
+   "keys": [],
+   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Indicator combos",
+   "name": "RSI Divergence + Reversal Candle",
+   "candles": "n/a",
+   "type": "Combo",
+   "keys": [],
+   "unresolved": "INDICATOR_COMBINATION_NOT_IMPLEMENTED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Indicator combos",
+   "name": "Bollinger Band Squeeze + Expansion Bar",
+   "candles": "n/a",
+   "type": "Combo",
+   "keys": [],
+   "unresolved": "INDICATOR_COMBINATION_NOT_IMPLEMENTED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Indicator combos",
+   "name": "VWAP Rejection + Pin Bar (Intraday)",
+   "candles": "n/a",
+   "type": "Combo",
+   "keys": [],
+   "unresolved": "SESSION_GAP_GATED",
+   "note": "VWAP anchor requires a verified session",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Indicator combos",
+   "name": "Moving Average Confluence",
+   "candles": "n/a",
+   "type": "Combo",
+   "keys": [
+    "DAILY_EMA_CONFLUENCE"
+   ],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "bullish daily EMA50/200 only; bearish and intraday forms absent",
+   "status": "MAPPED_PARTIAL"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Scan rules",
+   "name": "Scan: Hammer / Pin Bar",
+   "candles": "1",
+   "type": "Scan rule",
+   "keys": [
+    "GUIDE_HAMMER_PIN"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Scan rules",
+   "name": "Scan: Bullish Engulfing",
+   "candles": "2",
+   "type": "Scan rule",
+   "keys": [
+    "GUIDE_BULLISH_ENGULFING"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Scan rules",
+   "name": "Scan: Marubozu",
+   "candles": "1",
+   "type": "Scan rule",
+   "keys": [
+    "GUIDE_MARUBOZU"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Scan rules",
+   "name": "Scan: Doji",
+   "candles": "1",
+   "type": "Scan rule",
+   "keys": [
+    "GUIDE_DOJI"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "VI Combos and scan rules",
+   "group": "Scan rules",
+   "name": "Scan: Volume Confirmation",
+   "candles": "1",
+   "type": "Scan rule",
+   "keys": [
+    "GUIDE_VOLUME_CONFIRMATION"
+   ],
+   "unresolved": null,
+   "note": null,
+   "status": "MAPPED"
+  },
+  {
+   "part": "VIII Engine specification",
+   "group": "Engine specification",
+   "name": "Multi-timeframe OHLCV ingestion (1m to weekly)",
+   "candles": "n/a",
+   "type": "Engine",
+   "keys": [],
+   "unresolved": null,
+   "note": "implemented by the Sentinel event-time engine (S04.01), not a registry key",
+   "status": "IMPLEMENTED_OUTSIDE_REGISTRY"
+  },
+  {
+   "part": "VIII Engine specification",
+   "group": "Engine specification",
+   "name": "ATR14-normalized geometry",
+   "candles": "n/a",
+   "type": "Engine",
+   "keys": [],
+   "unresolved": null,
+   "note": "implemented in context_for() of the analysis worker",
+   "status": "IMPLEMENTED_OUTSIDE_REGISTRY"
+  },
+  {
+   "part": "VIII Engine specification",
+   "group": "Engine specification",
+   "name": "Asset-class and session tagging",
+   "candles": "n/a",
+   "type": "Engine",
+   "keys": [],
+   "unresolved": "VARIANT_UNDEFINED",
+   "note": "marketClass contract exists; per-instrument verified session basis absent",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "VIII Engine specification",
+   "group": "Engine specification",
+   "name": "Composite opportunity score (30/25/20/15/10)",
+   "candles": "n/a",
+   "type": "Engine",
+   "keys": [],
+   "unresolved": "ENGINE_SPEC_NOT_IMPLEMENTED",
+   "note": "S07 attention model uses different disclosed factors; a 0-100 composite is not a probability",
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "VIII Engine specification",
+   "group": "Engine specification",
+   "name": "Regime-adaptive signal routing",
+   "candles": "n/a",
+   "type": "Engine",
+   "keys": [],
+   "unresolved": "ENGINE_SPEC_NOT_IMPLEMENTED",
+   "note": null,
+   "status": "UNRESOLVED"
+  },
+  {
+   "part": "VIII Engine specification",
+   "group": "Engine specification",
+   "name": "Next-candle confirmation, wick + 0.25-0.50 ATR invalidation, 3-5 bar time decay",
+   "candles": "n/a",
+   "type": "Engine",
+   "keys": [],
+   "unresolved": "ENGINE_SPEC_NOT_IMPLEMENTED",
+   "note": "S05.04 follow-through interpretation",
+   "status": "UNRESOLVED"
+  }
+ ]
+}
