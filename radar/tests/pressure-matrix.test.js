@@ -124,6 +124,11 @@ test('cross-asset correlation uses only aligned contiguous closed returns and ab
   const stale = crossAssetCorrelation({ A: series(61, wave), B: series(61, wave) }, { nowMs: lastClose + 6 * 60_000 }).pairs[0];
   assert.equal(stale.rho, null, 'a window that ended before an outage is not shown as current');
   assert.equal(stale.reason, 'STALE_WINDOW');
+  const before = series(61, wave), after = series(10, wave, T0 + 600 * 60);
+  const gapped = crossAssetCorrelation({ A: [...before, ...after], B: [...before, ...after] }, { nowMs: (T0 + 611 * 60) * 1000 }).pairs[0];
+  assert.equal(gapped.rho, null, 'a 60-sample window cannot reach back across a gap');
+  assert.equal(gapped.reason, 'NEED_30_ALIGNED_RETURNS');
+  assert.equal(gapped.samples, 9);
   const flat = crossAssetCorrelation({ A: series(61, () => 0), B: series(61, wave) });
   assert.equal(flat.pairs[0].reason, 'ZERO_VARIANCE');
 });

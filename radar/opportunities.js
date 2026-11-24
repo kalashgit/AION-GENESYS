@@ -141,7 +141,9 @@ export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum =
   const pairs = [];
   for (let a = 0; a < names.length; a += 1) for (let b = a + 1; b < names.length; b += 1) {
     const left = returns[names[a]], right = returns[names[b]];
-    const common = [...left.keys()].filter(time => right.has(time)).sort((x, y) => x - y).slice(-window);
+    // With a clock, only returns inside the latest `window` minutes count: a window may not span an outage.
+    const earliest = nowMs === null ? -Infinity : nowMs / 1000 - (window + 1) * 60;
+    const common = [...left.keys()].filter(time => right.has(time) && time >= earliest).sort((x, y) => x - y).slice(-window);
     if (common.length < minimum) { pairs.push({ a: names[a], b: names[b], rho: null, samples: common.length, reason: `NEED_${minimum}_ALIGNED_RETURNS` }); continue; }
     if (nowMs !== null && nowMs - (common.at(-1) + 60) * 1000 > maxAgeMs) {
       pairs.push({ a: names[a], b: names[b], rho: null, samples: common.length, reason: 'STALE_WINDOW', to: new Date((common.at(-1) + 60) * 1000).toISOString() });
