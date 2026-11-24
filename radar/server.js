@@ -13,6 +13,7 @@ import { liveInvestigations } from './live-investigations.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
 import { readCoinbaseHistoryWindow } from './coinbase-history.js';
 import { marketPollFreshnessMs } from './coinbase-stream.js';
+import { hurdleFromRequest, opportunityBoard } from './opportunities.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -140,6 +141,17 @@ export function createApp(db, config) {
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           return json(503, { error: 'Technical analysis unavailable' });
+        }
+      }
+      if (url.pathname === '/api/opportunities' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && config.coinbaseLive) {
+        return json(200, opportunityBoard(db, config, Date.now()));
+      }
+      if (url.pathname === '/api/hurdle' && request.method === 'GET') {
+        try {
+          return json(200, hurdleFromRequest(url.searchParams, config));
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof RangeError) return json(400, { error: error.message });
+          throw error;
         }
       }
       if (url.pathname === '/api/broker/search' && request.method === 'GET' && config.broker) {

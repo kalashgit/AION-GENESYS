@@ -1,0 +1,71 @@
+// Live S07 leaderboard and U04 hurdle projection over the canonical evidence store (read-only).
+import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
+import { ATTENTION_MODEL, rankAttention } from './opportunity-attention.js';
+import { solveNetHurdle } from './net-hurdle.js';
+import { coinbaseSourceId, sentinelMarketView } from './sentinel-live.js';
+import { liveInvestigations } from './live-investigations.js';
+import { providerRights } from './provider-rights.js';
+import { marketPollFreshnessMs } from './coinbase-stream.js';
+
+function brokerQuoteFor(config, product) {
+  const instrument = config.broker?.snapshot().instruments?.find(item => item.marketInstrument === product);
+  const quote = instrument?.quote;
+  return quote ? { id: instrument.id, symbol: instrument.symbol, bid: quote.bid, ask: quote.ask, stale: quote.stale, sourceAt: quote.sourceAt } : null;
+}
+
+export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
+  const asOf = new Date(nowMs).toISOString();
+  const lastPoll = db.prepare(`SELECT recorded_at FROM source_polls WHERE source_id=? AND status='ok' AND recorded_at<=?
+    ORDER BY id DESC LIMIT 1`);
+  const episodes = db.prepare(`SELECT e.id,e.revision,e.status,e.observed_at,e.recorded_at FROM episodes e
+    WHERE e.source_id=? AND e.instrument=? AND e.recorded_at<=? AND NOT EXISTS (SELECT 1 FROM episodes n
+      WHERE n.id=e.id AND n.revision>e.revision AND n.recorded_at<=?)
+    ORDER BY e.observed_at DESC LIMIT 20`);
+  const investigations = liveInvestigations(db, true, asOf, Boolean(config.brokerQuoteCustody));
+  return SENTINEL_PRODUCTS.map(product => {
+    const poll = lastPoll.get(`${coinbaseSourceId}:${product}`, asOf);
+    const catalysts = investigations.filter(item => item.instrument === product && item.body.supporting?.length)
+      .map(item => ({ id: item.id, at: item.first_known_at, title: String(item.body.supporting[0].title ?? '').slice(0, 160),
+        url: item.body.supporting[0].url ?? null, attribution: item.body.attribution ?? 'ABSTAIN' }));
+    return {
+      instrument: product, basis: 'COINBASE_TRADE_LAST',
+      bars: sentinelMarketView(db, product, model.timeframeSeconds),
+      sourceStale: !poll || nowMs - Date.parse(poll.recorded_at) > marketPollFreshnessMs,
+      rightsAllowed: providerRights(coinbaseSourceId, 'derive', product).allowed && providerRights(coinbaseSourceId, 'private_display', product).allowed,
+      episodes: episodes.all(coinbaseSourceId, product, asOf, asOf),
+      catalysts, brokerQuote: brokerQuoteFor(config, product),
+    };
+  });
+}
+
+export function opportunityBoard(db, config, nowMs = Date.now(), model = ATTENTION_MODEL) {
+  const started = process.hrtime.bigint();
+  const board = rankAttention(opportunityInputs(db, config, nowMs, model), nowMs, model);
+  return { ...board, modelDefinition: model, computeMs: Number(process.hrtime.bigint() - started) / 1e6,
+    universe: { scope: 'COINBASE_SENTINEL_PRODUCTS', instruments: SENTINEL_PRODUCTS, brokerUniverse: config.broker ? 'QUOTES_ONLY' : 'UNAVAILABLE' } };
+}
+
+const hurdleFields = ['capital', 'entryAsk', 'exitBid', 'entryFeeRate', 'exitFeeRate', 'entryFeeFixed', 'exitFeeFixed',
+  'otherCosts', 'priceTick', 'invalidationBid', 'targetNet'];
+
+// The founder supplies the scenario (capital and fee model); an executable broker quote is used when one exists.
+export function hurdleFromRequest(params, config) {
+  const input = { convention: params.get('convention') ?? 'ALL_IN_BUDGET' };
+  for (const field of hurdleFields) {
+    const value = params.get(field);
+    if (value !== null && value !== '') input[field] = value;
+  }
+  const product = params.get('instrument');
+  let quoteBasis = 'FOUNDER_SCENARIO_INPUT';
+  if (product && !input.entryAsk && !input.exitBid) {
+    const quote = brokerQuoteFor(config, product);
+    if (quote && !quote.stale) {
+      input.entryAsk = String(quote.ask);
+      input.exitBid = String(quote.bid);
+      quoteBasis = `ETORO_BROKER_BID_ASK@${quote.sourceAt}`;
+    } else quoteBasis = quote ? 'ETORO_QUOTE_STALE' : 'NO_EXECUTABLE_BROKER_QUOTE';
+  }
+  const unknown = params.get('unknownCosts');
+  if (unknown) input.unknownCosts = unknown.split(',').map(item => item.trim()).filter(Boolean);
+  return solveNetHurdle({ ...input, quoteBasis });
+}

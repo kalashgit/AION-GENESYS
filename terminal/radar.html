@@ -47,6 +47,30 @@
             </details>
             <div class="chart-footer"><div><span class="legend-dot cyan-bg"></span> Up candle <span class="legend-dot violet-bg"></span> Down candle <span class="legend-region"></span> Active episode</div><span id="chart-updated">Updated —</span></div>
           </section>
+          <section class="panel" id="opportunity-panel" aria-labelledby="opportunity-title" hidden>
+            <div class="panel-header"><div><p class="eyebrow">SENTINEL / ATTENTION</p><h2 id="opportunity-title">Opportunity attention</h2></div><span id="opportunity-coverage" class="count-tag">0 / 0</span></div>
+            <p id="opportunity-status" class="radar-details" role="status"></p>
+            <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Rank</th><th>Attention</th><th>Phase</th><th>z long / short</th><th>Move</th><th>Tier</th></tr></thead><tbody id="opportunity-list"></tbody></table></div>
+            <div id="opportunity-detail" class="radar-details" aria-live="polite"></div>
+            <details id="hurdle-card" class="radar-details">
+              <summary>Net hurdle · <span id="hurdle-instrument">—</span></summary>
+              <form id="hurdle-form" class="event-toolbar official-search">
+                <label>Convention <select name="convention"><option value="ALL_IN_BUDGET">All-in budget A</option><option value="PRE_FEE_NOTIONAL">Pre-fee notional N</option></select></label>
+                <label>Capital <input name="capital" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
+                <label>Entry fee rate <input name="entryFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="e.g. 0.01" required /></label>
+                <label>Exit fee rate <input name="exitFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
+                <label>Other known costs <input name="otherCosts" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                <label>Target net <input name="targetNet" inputmode="decimal" pattern="-?[0-9]+(\.[0-9]+)?" value="0.05" /></label>
+                <label>Invalidation bid <input name="invalidationBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                <label>Scenario ask <input name="entryAsk" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
+                <label>Scenario bid <input name="exitBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
+                <label>Unknown costs <input name="unknownCosts" maxlength="200" placeholder="e.g. overnight financing" /></label>
+                <button class="button" type="submit">Solve hurdle</button>
+              </form>
+              <p id="hurdle-status" role="status"></p><ul id="hurdle-output"></ul>
+            </details>
+            <div class="panel-footer"><span id="opportunity-footer">Attention priority, not probability</span><span>READ-ONLY</span></div>
+          </section>
           <section class="panel events-panel" id="events" aria-labelledby="events-title">
             <div class="panel-header"><div><p class="eyebrow">INTELLIGENCE BUREAU</p><h2 id="events-title"><span id="release-title">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2></div><span class="live-label" id="release-mode"><i></i> SYNTHETIC RSS</span></div>
             <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All releases</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div></div>

@@ -1,6 +1,7 @@
 import './radar-style.css';
 import { renderBroker } from './radar-broker.js';
 import { PriceChart } from './radar-chart.js';
+import { refreshOpportunities } from './radar-opportunities.js';
 
 const $ = id => document.getElementById(id);
 const chart = new PriceChart($('btc-chart'), $('chart-readout'));
@@ -547,6 +548,7 @@ async function refresh() {
     if (officialQuery) await loadOfficialEvents();
     $('connection-error').hidden = true;
     render();
+    void refreshOpportunities(data.mode === 'LIVE_INTELLIGENCE' && Boolean(data.market));
     if (inspectedEpisode) void loadEpisodeInspection();
     if (browserNotifications) void deliverBrowserNotifications();
     if (data.broker?.instruments.length && (!data.market || chartSource === 'broker') && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
