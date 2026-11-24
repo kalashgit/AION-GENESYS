@@ -13,6 +13,7 @@ let refreshing = false;
 let brokerHistory;
 let lastHistoryRequest = 0;
 let historySequence = 0;
+let chartSource = 'exchange';
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -144,7 +145,7 @@ function renderSources() {
     list.append(row);
   }
   $('source-coverage').textContent = `${fresh} live`;
-  const market = data.sources.find(source => source.kind === 'market');
+  const market = (data.market && data.sources.find(source => source.id === data.market.sourceId)) ?? data.sources.find(source => source.kind === 'market');
   const healthy = market.status === 'ok' && !market.stale;
   $('market-health').textContent = market.status === 'synthetic' ? 'SYNTHETIC' : healthy ? 'FEED FRESH' : market.status === 'error' ? 'FEED ERROR' : market.stale && market.updated_at ? 'DATA STALE' : 'WAITING';
   $('market-health').className = `status-pill ${healthy ? 'ok' : 'warning'}`;
@@ -168,7 +169,17 @@ function render() {
     $('radar-subtitle').textContent = 'Market observations and official releases';
   }
   renderBroker(data.broker);
-  const selectedHistory = brokerHistory?.instrument.id === Number($('broker-instrument').value) ? brokerHistory : null;
+  $('exchange-chart-controls').hidden = !data.market;
+  const selectedHistory = (!data.market || chartSource === 'broker') &&
+    brokerHistory?.instrument.id === Number($('broker-instrument').value) ? brokerHistory : null;
+  if (data.market && !selectedHistory) {
+    $('chart-title').textContent = data.instrument;
+    $('chart-source').textContent = 'Coinbase Exchange · provisional trade-derived candles';
+    $('chart-empty-detail').textContent = 'Waiting for a later trade to close the first candle.';
+    $('market-symbol').textContent = data.instrument;
+    $('market-mode').textContent = 'COINBASE';
+    $('last-price-label').textContent = 'Latest provisional close';
+  }
   const candles = selectedHistory?.candles ?? data.candles;
   const latest = candles.at(-1);
   if (selectedHistory) {
@@ -186,7 +197,8 @@ function render() {
   $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
   $('chart-empty').hidden = candles.length > 0;
   chart.setData(candles, selectedHistory ? [] : data.episodes.filter(episode => episode.rights_tag.display),
-    selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' } : undefined);
+    selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' }
+      : data.market ? { interval: data.interval_seconds, symbol: data.instrument, volumeUnit: data.instrument.split('-')[0] } : undefined);
   for (const [range, label] of [['60', '1H'], ['180', '3H']]) {
     const button = $('range-controls').querySelector(`[data-range="${range}"]`);
     button.textContent = chart.interval === 60 ? label : `${range} BARS`;
@@ -217,9 +229,18 @@ function render() {
   }
   for (const item of data.investigations) {
     const evidence = item.body;
-    if (evidence.state === 'OBSERVATION_WINDOW_OPEN') continue;
+    if (data.mode === 'SYNTHETIC' && evidence.state === 'OBSERVATION_WINDOW_OPEN') continue;
     const state = evidence.state.replaceAll('_', ' ').toLowerCase();
-    investigations.append(node('li', '', `${item.instrument} · ${evidence.direction.replaceAll('_', ' ').toLowerCase()} · ${state} · causation unestablished`));
+    const response = typeof evidence.observed === 'number' ? ` · ${pct(evidence.observed)}` : '';
+    const entry = node('li', '', `${item.instrument} · ${evidence.direction.replaceAll('_', ' ').toLowerCase()} · ${state}${response} · causation unestablished`);
+    if (data.mode === 'LIVE_INTELLIGENCE') for (const source of evidence.supporting ?? []) {
+      const link = node('a', '', ` · ${source.title}`);
+      link.href = source.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      entry.append(link);
+    }
+    investigations.append(entry);
   }
   for (const review of data.investigationReviews) {
     investigations.append(node('li', '', `Advisory review · ${review.body.decision}`));
@@ -250,12 +271,13 @@ async function refresh() {
   refreshing = true;
   $('refresh').disabled = true;
   try {
-    const response = await fetch('/api/radar', { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+    const params = new URLSearchParams({ instrument: $('exchange-instrument').value, seconds: $('exchange-interval').value });
+    const response = await fetch(`/api/radar?${params}`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
     if (!response.ok) throw new Error(`API HTTP ${response.status}`);
     data = await response.json();
     $('connection-error').hidden = true;
     render();
-    if (data.broker?.instruments.length && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
+    if (data.broker?.instruments.length && (!data.market || chartSource === 'broker') && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
   } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }
   finally { refreshing = false; $('refresh').disabled = false; }
 }
@@ -283,8 +305,14 @@ async function refreshBrokerChart() {
 
 for (const id of ['broker-instrument', 'broker-interval']) $(id).addEventListener('change', () => {
   brokerHistory = null;
+  chartSource = 'broker';
   render();
   void refreshBrokerChart();
+});
+
+for (const id of ['exchange-instrument', 'exchange-interval']) $(id).addEventListener('change', () => {
+  chartSource = 'exchange';
+  void refresh();
 });
 
 function segmented(id, attribute, onChange) {

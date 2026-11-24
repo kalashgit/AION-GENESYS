@@ -33,6 +33,38 @@
       "fallback": "Return unavailable; no substitute feed, no stored market data"
     },
     {
+      "id": "coinbase-exchange-private",
+      "status": "CONNECTED_PROVISIONAL",
+      "endpoints": [
+        "wss://ws-feed.exchange.coinbase.com matches and heartbeat",
+        "GET https://api.exchange.coinbase.com/products/{product}/trades?limit=100"
+      ],
+      "coverage": "BTC-USD, ETH-USD, SOL-USD trades and heartbeats. Correctable trade-derived bars with observed ID spans.",
+      "auth": "Public Exchange API, founder-authorized private deterministic usage under Issue #90.",
+      "delay": "Separate provider event, receipt and recorded times. No SLA or outage recovery benchmark.",
+      "quota": "One multiplexed socket, bounded sample REST reconciliation and retry backoff.",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "blocked": [
+        "ai_inference",
+        "external_model_transfer",
+        "model_training",
+        "redistribute",
+        "broker_write"
+      ],
+      "evidence": [
+        "https://github.com/kalashgit/AION-GENESYS/issues/90",
+        "https://www.coinbase.com/legal/market_data",
+        "https://docs.cdp.coinbase.com/exchange/websocket-feed/channels"
+      ],
+      "fallback": "Show provisional bars and stale/disconnected source status; no substitute broker quote."
+    },
+    {
       "id": "etoro",
       "status": "CONNECTOR_VERIFIED_TERMINAL_STAGED",
       "endpoints": [

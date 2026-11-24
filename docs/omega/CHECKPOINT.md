@@ -330,3 +330,33 @@ regression run passed 29 Radar tests and lint, the production build and
 three Chromium tests. The runtime keeps broker data in memory at this
 checkpoint. Persistent receipts and live Sentinel/OIB consumers require
 the applicable eToro data-use permission and a live runtime test.
+
+## C15 live Coinbase and OIB investigation paths
+
+Run `GENESIS_MODE=LIVE_INTELLIGENCE GENESIS_COINBASE_LIVE=1 npm start` after
+building. In the proxy-enabled environment use
+`node --use-env-proxy scripts/unified-radar.js` with the same environment.
+The opt-in is for the founder's private deterministic research. Issue #90
+asserts rights for this scanner, including its custody workstream. Coinbase's
+market-data terms permit internal personal/research use and restrict external
+display, redistribution and AI. The Terminal uses loopback, a private SQLite
+journal, and explicit purpose gates. Its existing Genesis AI path receives
+owned fixtures only.
+
+From 03:13:53 to 03:17:53 UTC, the accepted live journal contained 12,067
+BTC-USD trades, 1,228 ETH-USD trades and 613 SOL-USD trades. BTC, ETH and SOL
+source heartbeats and the Federal Reserve feed were visible in the same app.
+SQLite quick check was clean and the live chart and releases rendered on both
+Chromium viewport sizes after a real process restart. There were zero Genesis
+research evaluations in the live store. Figures describe the private smoke
+window, with no prediction or trade evaluation.
+
+Market-to-news and news-to-market now use the live evidence journal and share
+the case identity for a matching development. Both pathways passed a controlled
+receipt test, including timestamp cutoff, deduplication, and abstention. A
+naturally occurring qualifying case was not captured during the smoke window.
+Bars are provisional; filtered transport sequence jumps and observed trade-ID
+coverage are recorded separately. The source's 72-hour stability, full failure
+injections, complete reconciliation, detector comparison, and notification
+delivery gates remain open. The original PR #89 detector and FEAT02 remain
+unchanged. The 33 Radar tests, lint, build and three browser regressions passed.

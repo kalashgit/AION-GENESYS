@@ -26,7 +26,10 @@ export function createApp(db, config) {
         db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
         const poll = config.fixtureMode ? null : db.prepare('SELECT status, recorded_at FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(config.newsSource);
         const intelligenceLive = poll?.status === 'ok' && Date.now() - Date.parse(poll.recorded_at) < 300_000;
-        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: false, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
+        const marketPoll = config.coinbaseLive && db.prepare(`SELECT status, recorded_at FROM source_polls
+          WHERE source_id = ? ORDER BY id DESC LIMIT 1`).get(`${config.marketSource}:BTC-USD`);
+        const marketLive = Boolean(marketPoll && marketPoll.status === 'ok' && Date.now() - Date.parse(marketPoll.recorded_at) < 60_000);
+        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence/timeline' && request.method === 'GET') {
         try {
@@ -50,7 +53,11 @@ export function createApp(db, config) {
           throw error;
         }
       }
-      if (url.pathname === '/api/radar' && request.method === 'GET') return json(200, snapshot(db, config));
+      if (url.pathname === '/api/radar' && request.method === 'GET') {
+        return json(200, snapshot(db, config, Date.now(), {
+          instrument: url.searchParams.get('instrument'), seconds: Number(url.searchParams.get('seconds')),
+        }));
+      }
       if (url.pathname === '/api/alerts/receipt' && request.method === 'POST') {
         if (request.headers['x-radar-action'] !== 'alert-receipt' || request.headers['content-type'] !== 'application/json') {
           return json(403, { error: 'JSON alert receipt header required' });

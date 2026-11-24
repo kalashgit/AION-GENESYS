@@ -1,16 +1,22 @@
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
+import { liveInvestigations } from './live-investigations.js';
 import { evidenceByKind } from './evidence.js';
 import { providerStatuses } from './provider-rights.js';
+import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
+import { coinbaseSourceId, sentinelFrames, sentinelMarketView } from './sentinel-live.js';
 import { sentinelEvidence } from './sentinel-fixture.js';
 import { buildFixtureIntelligence } from './unified-analysis.js';
 import { clearAlert, decodeRecord, nowISO, transaction } from './store.js';
 
-export function snapshot(db, config, nowMs = Date.now()) {
+export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
   const fixture = config.fixtureMode === true;
   const marketSource = config.marketSource ?? MARKET_SOURCE;
+  const coinbase = config.coinbaseLive === true;
+  const instrument = coinbase && SENTINEL_PRODUCTS.includes(selection.instrument) ? selection.instrument : 'BTC-USD';
+  const interval = coinbase && sentinelFrames.includes(selection.seconds) ? selection.seconds : 60;
   const newsSource = config.newsSource ?? NEWS_SOURCE;
   return transaction(db, () => {
-    const candles = db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
+    const candles = coinbase ? sentinelMarketView(db, instrument, interval) : db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
     const episodes = db.prepare("SELECT * FROM current_episodes WHERE source_id = ? ORDER BY (status = 'active') DESC, observed_at DESC LIMIT 100").all(marketSource).map(decodeRecord);
     const events = db.prepare('SELECT * FROM current_events WHERE source_id = ? ORDER BY published_at DESC LIMIT 50').all(newsSource).map(decodeRecord);
     const sources = (config.sources ?? SOURCES).map(source => {
@@ -26,15 +32,20 @@ export function snapshot(db, config, nowMs = Date.now()) {
     const pendingEpisodes = db.prepare('SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND pending_outbox = 1').get(marketSource).n;
     const pendingEvents = db.prepare('SELECT count(*) AS n FROM current_events WHERE source_id = ? AND pending_outbox = 1').get(newsSource).n;
     const unified = fixture ? buildFixtureIntelligence({ candles, episodes, events, asOfMs: config.fixtureCutoffMs }) : null;
-    const sentinel = fixture ? sentinelEvidence(db, config.fixtureCutoffMs) : [];
+    const sentinel = fixture ? sentinelEvidence(db, config.fixtureCutoffMs) : coinbase ?
+      db.prepare(`SELECT id, body, first_known_at FROM evidence WHERE kind = 'EPISODE_REVISION' AND source_id = ?
+        AND instrument = ? ORDER BY first_known_at DESC, id DESC LIMIT 20`).all(coinbaseSourceId, instrument)
+        .reverse().map(row => ({ ...row, body: JSON.parse(row.body) })) : [];
     const timeframeContext = fixture ? evidenceByKind(db, 'MARKET_CONTEXT', new Date(config.fixtureCutoffMs).toISOString()).at(-1)?.body : null;
     const advisory = fixture ? evidenceByKind(db, 'ADVISORY_REVIEW', new Date(config.fixtureCutoffMs).toISOString()) : [];
     const cutoff = fixture ? new Date(config.fixtureCutoffMs).toISOString() : null;
-    const investigations = cutoff ? evidenceByKind(db, 'INVESTIGATION', cutoff) : [];
+    const investigations = cutoff ? evidenceByKind(db, 'INVESTIGATION', cutoff)
+      : config.mode === 'LIVE_INTELLIGENCE' ? liveInvestigations(db, coinbase, new Date(nowMs).toISOString()) : [];
     const investigationReviews = cutoff ? evidenceByKind(db, 'INVESTIGATION_REVIEW', cutoff) : [];
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
-    return { broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => source.id === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
+    return { market: coinbase ? { provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
+      basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => source.id === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,

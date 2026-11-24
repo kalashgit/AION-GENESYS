@@ -2,6 +2,7 @@ import { parseNews } from './news.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash } from './store.js';
 import { NEWS_SOURCE, SOURCES } from './config.js';
+import { requestMarketObservation } from './live-investigations.js';
 import { providerRights, RIGHTS_VERSION } from './provider-rights.js';
 
 const version = 'OfficialIntelligence/1';
@@ -51,7 +52,7 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
     const key = [id, revision];
     const previous = revision > 1 ? [evidenceId('INTELLIGENCE_CLAIM', source.id, [id, revision - 1])] : [];
     const outbox = revision > 1 || Date.parse(recordedAt) - Date.parse(item.publishedAt) <= notifyWindowMs;
-    appendEvidence(db, {
+    const claimId = appendEvidence(db, {
       kind: 'INTELLIGENCE_CLAIM', source: source.id, key, instrument: item.instrument,
       publishedAt: item.publishedAt, eventAt: item.publishedAt, receivedAt: recordedAt,
       processedAt: recordedAt, producerVersion: version, rightsProfile: source.rightsProfile,
@@ -63,6 +64,8 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
         rightsPolicyVersion: RIGHTS_VERSION, attribution: 'ABSTAIN',
       },
     });
+    requestMarketObservation(db, { caseId: id, claimId, title: item.title,
+      publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
     inserted += appendRecord(db, 'events', {
       row_id: `${id}:${revision}`, id, revision, recorded_at: recordedAt,
       published_at: item.publishedAt, status: 'verified', source_id: source.id,

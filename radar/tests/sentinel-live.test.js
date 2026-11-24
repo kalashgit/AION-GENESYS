@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openDatabase } from '../migrate.js';
+import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades, sentinelMarketView } from '../sentinel-live.js';
+import { providerRights } from '../provider-rights.js';
+import { openCoinbaseStream } from '../coinbase-stream.js';
+
+const epoch = Date.parse('2026-11-24T12:00:00Z');
+const product = 'BTC-USD';
+const raw = (id, ms, price, size = '0.001') => ({
+  trade_id: id, time: new Date(epoch + ms).toISOString(), price, size, sequence: id + 99, product_id: product,
+});
+const trade = (id, ms, price, receive, channel = 'WS_MATCHES') =>
+  normalizeCoinbaseTrade(raw(id, ms, price), product, epoch + receive, channel);
+const run = db => {
+  const initial = [
+    [trade(1, 10_000, '100', 10_001)], [trade(3, 35_000, '100', 35_001)],
+    [trade(4, 65_000, '105', 65_001)], [trade(5, 125_000, '105', 125_001)],
+    [trade(2, 15_000, '99', 130_001, 'REST_TRADES')],
+  ];
+  for (const group of initial) persistSentinelTrades(db, product, group, group[0].receivedMs + 1);
+  persistSentinelTrades(db, product, initial[0], epoch + 132_000);
+  return db.prepare('SELECT id, kind, body, lineage FROM evidence ORDER BY rowid').all();
+};
+
+test('durable event-time bars append late revisions, deduplicate trade IDs, and replay the same receipt sequence', () => {
+  const a = openDatabase(':memory:'), b = openDatabase(':memory:');
+  try {
+    const journal = run(a);
+    assert.deepEqual(run(b), journal);
+    const minute = sentinelMarketView(a, product, 60)[0];
+    assert.equal(minute.low, 99);
+    assert.equal(minute.volume, 0.003);
+    assert.equal(minute.quality, 'PROVISIONAL_CONTIGUOUS_IDS');
+    assert(journal.some(row => row.kind === 'BAR_REVISION' && JSON.parse(row.body).reason === 'LATE_TRADE_CORRECTION'));
+    assert.equal(journal.filter(row => row.kind === 'MARKET_OBSERVATION').length, 5);
+    assert.equal(journal.filter(row => row.kind === 'EPISODE_REVISION').length, 0, 'gap and late receipt cannot create a backdated episode');
+    assert.equal(providerRights(coinbaseSourceId, 'ai_inference', product).allowed, false);
+    assert.equal(providerRights(coinbaseSourceId, 'retain', 'SPY').allowed, false);
+  } finally { a.close(); b.close(); }
+});
+
+test('closed observed move writes a provisional episode and idempotent local notification together', () => {
+  const db = openDatabase(':memory:');
+  try {
+    for (const item of [trade(1, 25_000, '100', 25_001), trade(2, 65_000, '103', 65_001), trade(3, 125_000, '103', 125_001)]) {
+      persistSentinelTrades(db, product, [item], item.receivedMs);
+    }
+    const row = db.prepare("SELECT body FROM evidence WHERE kind = 'EPISODE_REVISION'").get();
+    assert.equal(JSON.parse(row.body).firstDetectedAtMs, epoch + 125_001);
+    assert.equal(JSON.parse(row.body).confirmed, false);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM current_episodes WHERE pending_outbox = 1').get().n, 1);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind = 'NOTIFICATION_INTENT'").get().n, 1);
+  } finally { db.close(); }
+});
+
+test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and liveness', () => {
+  let socket;
+  class Socket extends EventTarget {
+    constructor(url) { super(); assert.match(url, /^wss:\/\/ws-feed\.exchange\.coinbase\.com$/); socket = this; }
+    send(raw) { assert.deepEqual(JSON.parse(raw).channels, ['matches', 'heartbeat']); }
+    close() { this.dispatchEvent(new Event('close')); }
+  }
+  let clock = epoch + 20_000;
+  const stream = openCoinbaseStream({ Socket, clock: () => clock });
+  socket.dispatchEvent(new Event('open'));
+  for (const payload of [
+    { type: 'match', ...raw(1, 15_000, '100') },
+    { type: 'heartbeat', sequence: 115, last_trade_id: 2, product_id: product },
+    { type: 'match', ...raw(2, 17_000, '101') },
+  ]) socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(payload) }));
+  assert.equal(stream.heartbeat(product).highTrade, 2);
+  assert.deepEqual(stream.transport(product), { max: 115, jumps: 1, reordered: 1 });
+  assert.deepEqual(stream.drain(product).map(row => row.id), [1, 2]);
+  assert.equal(stream.status(), 'OPEN');
+  clock += 15001;
+  assert.equal(stream.status(), 'STALE');
+  stream.close();
+});
+
+test('the same persistent case connects contemporaneous official metadata to an episode and a subsequent market response', async () => {
+  const { ingestOfficialItems, fedSource } = await import('../official-intelligence.js');
+  const { settleMarketObservations, liveInvestigations } = await import('../live-investigations.js');
+  const { transaction } = await import('../store.js');
+  const db = openDatabase(':memory:');
+  try {
+    const stamp = ms => new Date(epoch + ms).toISOString();
+    transaction(db, () => ingestOfficialItems(db, fedSource, [{
+      key: 'board-record-1', url: 'https://www.federalreserve.gov/newsevents/pressreleases/test.htm',
+      title: 'Federal Reserve publishes Bitcoin research note', publishedAt: stamp(20_000), tags: ['crypto'],
+    }], stamp(22_000)));
+    const trades = [[1, 25_000, '100'], [2, 65_000, '103'], [3, 125_000, '103'], [4, 310_000, '102']];
+    for (const [id, ms, price] of trades) {
+      persistSentinelTrades(db, product, [trade(id, ms, price, ms + 1)], epoch + ms + 1);
+    }
+    assert.equal(settleMarketObservations(db, epoch + 321_000, true), 0);
+    assert.equal(settleMarketObservations(db, epoch + 323_000, true), 1);
+    assert.equal(settleMarketObservations(db, epoch + 324_000, true), 0);
+    const slices = liveInvestigations(db, true, stamp(324_000));
+    assert.equal(new Set(slices.map(row => row.body.caseId)).size, 1);
+    const context = slices.find(row => row.body.direction === 'MARKET_TO_NEWS');
+    assert.equal(context.body.state, 'CONTEXT_ONLY');
+    assert.equal(context.body.supporting.length, 1);
+    const response = slices.find(row => row.body.revision === 2);
+    assert.equal(response.body.state, 'OBSERVED_PROVISIONAL_RESPONSE');
+    assert.ok(Math.abs(response.body.observed - 2) < 1e-9);
+    assert.equal(response.body.attribution, 'ABSTAIN');
+    assert.equal(liveInvestigations(db, false, stamp(324_000)).length, 1);
+  } finally { db.close(); }
+});

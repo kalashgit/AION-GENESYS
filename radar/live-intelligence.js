@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fedSource, ingestOfficialItems } from './official-intelligence.js';
+import { settleMarketObservations } from './live-investigations.js';
 import { providerRights } from './provider-rights.js';
 import { readFeed } from './poller.js';
 import { transaction } from './store.js';
@@ -48,10 +49,11 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
   }
 }
 
-export async function runIntelligence(db, signal) {
+export async function runIntelligence(db, signal, marketEnabled = false) {
   while (!signal.aborted) {
     try {
       await pollIntelligence(db, fedSource, { signal });
+      if (!signal.aborted) settleMarketObservations(db, Date.now(), marketEnabled);
     } catch {
       console.error('Official intelligence could not persist its latest poll');
     }

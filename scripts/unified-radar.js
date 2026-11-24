@@ -6,6 +6,9 @@ import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
 import { fedSource } from '../radar/official-intelligence.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
+import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
+import { runCoinbaseMarket } from '../radar/coinbase-stream.js';
+import { coinbaseSourceId } from '../radar/sentinel-live.js';
 import { runIntelligence } from '../radar/live-intelligence.js';
 
 const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
@@ -17,11 +20,20 @@ if (mode === 'LIVE_INTELLIGENCE') {
   Object.assign(config, {
     fixtureMode: false,
     database: resolve(process.env.GENESIS_DB ?? 'data/genesis-live.sqlite'),
-    sources: [{ ...config.sources[0], name: 'Market data · no authorized continuous feed' }, fedSource],
+    sources: [{ id: 'market-not-configured', kind: 'market', name: 'Market data · continuous feed disabled', interval_ms: 60_000 }, fedSource],
     newsSource: fedSource.id,
     broker: process.env.GENESIS_ETORO_CREDENTIAL_FILE
       ? createBrokerRuntime(process.env.GENESIS_ETORO_CREDENTIAL_FILE) : null,
   });
+  if (process.env.GENESIS_COINBASE_LIVE === '1') {
+    process.umask(0o077);
+    config.coinbaseLive = true;
+    config.marketSource = coinbaseSourceId;
+    config.sources = [...SENTINEL_PRODUCTS.map(product => ({
+      id: `${coinbaseSourceId}:${product}`, kind: 'market', name: `Coinbase Exchange · ${product}`,
+      interval_ms: 15_000,
+    })), fedSource];
+  }
 }
 const db = openGenesisDatabase(config.database, config.fixtureMode);
 try {
@@ -49,8 +61,9 @@ try {
   });
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
-    if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal));
+    if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive));
     if (config.broker) workers.push(config.broker.run(controller.signal));
+    if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal));
   });
 } catch (error) {
   db.close();

@@ -1,0 +1,198 @@
+import { appendEvidence, evidenceId } from './evidence.js';
+import { appendRecord, hash, transaction } from './store.js';
+import { linkMarketEpisode } from './live-investigations.js';
+import { providerRights } from './provider-rights.js';
+import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
+
+export const coinbaseSourceId = 'coinbase-exchange-private';
+export const sentinelFrames = Object.freeze([15, 60, 300, 900, 3600, 14_400, 86_400, 604_800]);
+const rightsProfile = 'coinbase-founder-private-deterministic/1';
+const version = 'SentinelTradeBars/4.0';
+const iso = ms => new Date(ms).toISOString();
+const weekShiftMs = 3 * 86_400_000;
+
+function bucketStart(eventMs, seconds) {
+  const shift = seconds === 604_800 ? weekShiftMs : 0;
+  return Math.floor((eventMs + shift) / (seconds * 1000)) * seconds * 1000 - shift;
+}
+
+const allowed = instrument => ['observe', 'retain', 'derive', 'private_display']
+  .every(purpose => providerRights(coinbaseSourceId, purpose, instrument).allowed);
+
+export function normalizeCoinbaseTrade(row, product, receivedMs, channel) {
+  if (!SENTINEL_PRODUCTS.includes(product) || !Number.isSafeInteger(receivedMs) ||
+      !['REST_TRADES', 'WS_MATCHES'].includes(channel) ||
+      (channel === 'WS_MATCHES' && row.product_id !== product)) return null;
+  const eventMs = Date.parse(row.time);
+  if (typeof row.time !== 'string' || !/Z$/.test(row.time) || !Number.isSafeInteger(eventMs) ||
+      eventMs > receivedMs || receivedMs - eventMs > (channel === 'REST_TRADES' ? 600_000 : 30_000)) return null;
+  const numeric = value => typeof value === 'string' && /^\d{1,18}(\.\d{1,12})?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 0;
+  if (!Number.isSafeInteger(row.trade_id) || row.trade_id < 1 || !numeric(row.price) || !numeric(row.size) ||
+      (channel === 'WS_MATCHES' && (!Number.isSafeInteger(row.sequence) || row.sequence < 1))) return null;
+  return { product, eventMs, sourceTime: row.time, receivedMs, id: row.trade_id, sequence: row.sequence ?? null,
+    price: row.price, size: row.size, channel, basis: 'TRADE_LAST' };
+}
+
+const sizeUnits = size => {
+  const [integer, fractional = ''] = size.split('.');
+  return BigInt(integer + fractional.padEnd(12, '0'));
+};
+const sortKey = edge => [edge.eventMs, edge.subMilli.padEnd(9, '0'), edge.tradeId];
+function compareEdges(left, right) {
+  const [leftMs, leftSub, leftId] = sortKey(left);
+  const [rightMs, rightSub, rightId] = sortKey(right);
+  return leftMs - rightMs || leftSub.localeCompare(rightSub) || leftId - rightId;
+}
+
+function reviseBar(db, product, seconds, startMs, processedMs, watermark, previous, trades) {
+  const prior = previous ? JSON.parse(previous.body) : null;
+  const edges = trades.map(({ trade, id }) => ({
+    id, tradeId: trade.id, eventMs: trade.eventMs, subMilli: /\.(\d+)Z$/.exec(trade.sourceTime)?.[1] ?? '',
+    price: Number(trade.price),
+  })).sort(compareEdges);
+  const closed = startMs + seconds * 1000 <= watermark;
+  if (!trades.length && (!prior || prior.closed === closed)) return;
+  const open = prior?.openEdge && (!edges.length || compareEdges(prior.openEdge, edges[0]) <= 0) ? prior.openEdge : edges[0];
+  const close = prior?.closeEdge && (!edges.length || compareEdges(prior.closeEdge, edges.at(-1)) >= 0) ? prior.closeEdge : edges.at(-1);
+  const low = Math.min(prior?.low ?? Infinity, ...edges.map(edge => edge.price));
+  const high = Math.max(prior?.high ?? -Infinity, ...edges.map(edge => edge.price));
+  const volume = trades.reduce((acc, { trade }) => acc + sizeUnits(trade.size), BigInt(prior?.volumeUnits ?? 0));
+  const firstId = Math.min(prior?.firstId ?? Infinity, ...edges.map(edge => edge.tradeId));
+  const lastId = Math.max(prior?.lastId ?? -Infinity, ...edges.map(edge => edge.tradeId));
+  const count = (prior?.count ?? 0) + trades.length;
+  const revision = (previous?.revision ?? 0) + 1;
+  const quality = lastId - firstId + 1 === count ? 'PROVISIONAL_CONTIGUOUS_IDS' : 'PROVISIONAL_ID_GAP';
+  const lineage = [...trades.map(item => item.id), ...(previous ? [previous.evidence_id] : [])];
+  const time = iso(processedMs);
+  const id = appendEvidence(db, { kind: 'BAR_REVISION', source: coinbaseSourceId, key: [product, seconds, startMs, revision],
+    instrument: product, eventAt: iso(startMs), receivedAt: time, processedAt: time,
+    producerVersion: version, rightsProfile, lineage,
+    body: { start_ts: startMs / 1000, interval_seconds: seconds, open: open.price, close: close.price,
+      openEdge: open, closeEdge: close, firstId, lastId, high, low, volume: Number(volume) / 1e12,
+      volumeUnits: volume.toString(), count, quality, closed, revision,
+      reason: prior?.closed ? 'LATE_TRADE_CORRECTION' : closed ? 'LATER_TRADE_OBSERVED' : 'DEVELOPING' } });
+  db.prepare(`INSERT INTO sentinel_bar_heads VALUES (?,?,?,?,?) ON CONFLICT(instrument,timeframe,start_ms)
+    DO UPDATE SET revision=excluded.revision,evidence_id=excluded.evidence_id`).run(product, seconds, startMs, revision, id);
+  return id;
+}
+
+function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
+  const bars = db.prepare(`SELECT b.start_ms, b.evidence_id, e.body FROM sentinel_bar_heads b
+    JOIN evidence e ON e.id = b.evidence_id WHERE b.instrument = ? AND b.timeframe = 60
+      AND b.start_ms <= ? AND json_extract(e.body, '$.closed') = 1 ORDER BY b.start_ms DESC LIMIT 2`).all(product, startMs);
+  if (bars.length !== 2 || bars[0].start_ms !== startMs || bars[0].start_ms - bars[1].start_ms !== 60_000) return;
+  const [current, previous] = bars.map(bar => JSON.parse(bar.body));
+  if ([current, previous].some(bar => bar.quality !== 'PROVISIONAL_CONTIGUOUS_IDS')) return;
+  const change = 100 * (current.close / previous.close - 1);
+  const active = db.prepare(`SELECT * FROM current_episodes WHERE instrument = ? AND source_id = ? AND status = 'active'
+    ORDER BY observed_at DESC LIMIT 1`).get(product, coinbaseSourceId);
+  const threshold = 2, resolve = 1;
+  const direction = change >= 0 ? 'UP' : 'DOWN';
+  const sameDirection = active && Math.sign(active.price_change_pct) === Math.sign(change);
+  if (active && (Math.abs(change) <= resolve || !sameDirection)) {
+    const entry = active;
+    const revision = entry.revision + 1;
+    const updated = { ...entry, row_id: `${entry.id}:${revision}`, revision, status: 'resolved',
+      recorded_at: receivedAt, end_at: receivedAt, outbox: 0 };
+    appendRecord(db, 'episodes', updated);
+    appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId,
+      key: [entry.id, revision], instrument: product, eventAt: iso(startMs), receivedAt,
+      processedAt: receivedAt, rightsProfile, producerVersion: version,
+      lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [entry.id, entry.revision]), ...bars.map(bar => bar.evidence_id), triggerId],
+      body: { episodeId: entry.id, revision, firstDetectedAtMs: Date.parse(entry.observed_at),
+        reason: 'MOVEMENT_SUBSIDED_OR_REVERSED', direction: Math.sign(entry.price_change_pct) > 0 ? 'UP' : 'DOWN',
+        state: 'RESOLVED', confirmed: false, mode: 'LIVE_RECONSTRUCTED' } });
+  }
+  if (Math.abs(change) <= threshold || sameDirection) return;
+  const id = hash(JSON.stringify([coinbaseSourceId, product, direction, version, startMs]));
+  const key = [id, 1];
+  const revisionId = appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId, key, instrument: product,
+    eventAt: iso(startMs + 60_000), receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version,
+    lineage: [...bars.map(bar => bar.evidence_id), triggerId],
+    body: { episodeId: id, revision: 1, firstDetectedAtMs: Date.parse(receivedAt),
+      direction, state: 'DEVELOPING', confirmed: false, mode: 'LIVE_RECONSTRUCTED',
+      detector: 'ADJACENT_CLOSED_MINUTE_DISPLACEMENT', change } });
+  appendRecord(db, 'episodes', { row_id: `${id}:1`, id, revision: 1, recorded_at: receivedAt, observed_at: receivedAt,
+    start_at: iso(startMs), end_at: null, status: 'active', source_id: coinbaseSourceId, source_item_id: id,
+    instrument: product, price_change_pct: change, start_price: previous.close, end_price: current.close,
+    threshold_pct: threshold, resolve_pct: resolve, outbox: 1,
+    rights_tag: JSON.stringify({ display: true, profile: rightsProfile, ai: false }) });
+  linkMarketEpisode(db, { revisionId, episodeId: id, instrument: product,
+    marketAt: iso(startMs + 60_000), receiptAt: receivedAt });
+  appendEvidence(db, { kind: 'NOTIFICATION_INTENT', source: coinbaseSourceId, key: [id, 1], instrument: product,
+    receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version, lineage: [revisionId],
+    body: { episodeId: id, status: 'LOCAL_ONLY', externalDelivery: false } });
+}
+
+export function persistSentinelTrades(db, product, trades, processedMs, ownsLease = () => true) {
+  if (!allowed(product) || !trades.length || trades.length > 750) return 0;
+  return transaction(db, () => {
+    if (!ownsLease()) return 0;
+    const processedAt = iso(processedMs);
+    const latest = db.prepare(`SELECT max(event_at) as event FROM evidence WHERE source_id = ? AND instrument = ?
+      AND kind = 'MARKET_OBSERVATION'`).get(coinbaseSourceId, product).event;
+    const previousWatermark = latest ? Date.parse(latest) : null;
+    let watermark = previousWatermark ?? -Infinity;
+    const forward = trades.filter(trade => trade.product === product && trade.receivedMs <= processedMs);
+    const affected = new Map(sentinelFrames.map(frame => [frame, new Map()]));
+    let triggerId;
+    let inserted = 0;
+    for (const trade of forward) {
+      const id = evidenceId('MARKET_OBSERVATION', coinbaseSourceId, [product, trade.id]);
+      const existing = db.prepare('SELECT body FROM evidence WHERE id = ?').get(id);
+      if (existing) {
+        const old = JSON.parse(existing.body);
+        if (Number(old.price) !== Number(trade.price) || Number(old.size) !== Number(trade.size) || old.eventMs !== trade.eventMs) {
+          const conflict = [id, trade.price, trade.size, trade.sourceTime];
+          if (!db.prepare('SELECT 1 FROM evidence WHERE id = ?').get(evidenceId('SOURCE_INTEGRITY', coinbaseSourceId, conflict))) {
+            appendEvidence(db, { kind: 'SOURCE_INTEGRITY', source: coinbaseSourceId, key: conflict, instrument: product,
+              eventAt: iso(trade.eventMs), receivedAt: iso(trade.receivedMs), firstKnownAt: processedAt, processedAt, rightsProfile, producerVersion: version,
+              lineage: [id], body: { state: 'TRADE_ID_CONFLICT', channel: trade.channel, tradeId: trade.id } });
+          }
+        }
+        continue;
+      }
+      const rawId = appendEvidence(db, { kind: 'MARKET_OBSERVATION', source: coinbaseSourceId, key: [product, trade.id],
+        instrument: product, eventAt: iso(trade.eventMs), receivedAt: iso(trade.receivedMs), processedAt,
+        rightsProfile, producerVersion: version, body: trade });
+      for (const seconds of sentinelFrames) {
+        const start = bucketStart(trade.eventMs, seconds);
+        const buckets = affected.get(seconds);
+        if (!buckets.has(start)) buckets.set(start, []);
+        buckets.get(start).push({ trade, id: rawId });
+      }
+      if (trade.eventMs > watermark) {
+        watermark = trade.eventMs;
+        triggerId = rawId;
+      }
+      inserted++;
+    }
+    if (!inserted) return 0;
+    const lookup = db.prepare(`SELECT b.revision, b.evidence_id, e.body
+      FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
+      WHERE b.instrument = ? AND b.timeframe = ? AND b.start_ms = ?`);
+    for (const [seconds, starts] of affected) {
+      const oldStart = previousWatermark === null ? null : bucketStart(previousWatermark, seconds);
+      if (oldStart !== null && oldStart + seconds * 1000 <= watermark && !starts.has(oldStart)) starts.set(oldStart, []);
+      const ordered = [...starts.keys()].sort((a, b) => a - b);
+      for (const start of ordered) reviseBar(db, product, seconds, start, processedMs,
+        watermark, lookup.get(product, seconds, start), starts.get(start));
+    }
+    if (triggerId && previousWatermark !== null && bucketStart(previousWatermark, 60) !== bucketStart(watermark, 60) && forward.some(t => t.channel === 'WS_MATCHES')) {
+      // Backfills can repair evidence. Only an observed live transition can open an alert.
+      const liveOpen = bucketStart(watermark, 60) - 60_000;
+      evaluateClosedMinute(db, product, liveOpen, triggerId, processedAt);
+    }
+    return inserted;
+  });
+}
+
+export function sentinelMarketView(db, product, seconds) {
+  if (!allowed(product) || !sentinelFrames.includes(seconds)) return [];
+  return db.prepare(`SELECT e.body FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
+    WHERE b.instrument = ? AND b.timeframe = ? AND json_extract(e.body, '$.closed') = 1
+    ORDER BY b.start_ms DESC LIMIT 350`).all(product, seconds).reverse().map(row => {
+      const { start_ts, interval_seconds, open, high, low, close, volume, quality, revision } = JSON.parse(row.body);
+      return { start_ts, interval_seconds, open, high, low, close, volume, quality, revision };
+    });
+}

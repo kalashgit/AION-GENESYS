@@ -7,6 +7,13 @@ const purposes = [
 const restricted = ['ai_inference', 'external_model_transfer', 'model_training', 'redistribute', 'broker_write'];
 
 const providers = {
+  'coinbase-exchange-private': {
+    name: 'Coinbase Exchange private research', status: 'AUTHORIZED_PRIVATE_RESEARCH',
+    evidence: ['https://github.com/kalashgit/AION-GENESYS/issues/90', 'https://www.coinbase.com/legal/market_data'],
+    approval: 'FOUNDER_ASSERTED_PRIVATE_DETERMINISTIC', instruments: ['BTC-USD', 'ETH-USD', 'SOL-USD'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Private deterministic observation for the founder in the local Terminal.',
+  },
   'coinbase-btc-usd': {
     name: 'Coinbase Exchange BTC-USD',
     evidence: ['https://github.com/kalashgit/AION-GENESYS/issues/90', 'https://www.coinbase.com/legal/market_data'],
@@ -37,7 +44,7 @@ const providers = {
 export function providerRights(source, purpose, instrument) {
   const entry = Object.hasOwn(providers, source) ? providers[source] : null;
   const allowed = purposes.includes(purpose) && !restricted.includes(purpose) &&
-    entry && entry.instrument === instrument && entry[purpose] === 'ALLOW';
+    entry && (entry.instruments?.includes(instrument) ?? entry.instrument === instrument) && entry[purpose] === 'ALLOW';
   return { policy: RIGHTS_VERSION, source, purpose, instrument, allowed: Boolean(allowed) };
 }
 
@@ -45,6 +52,6 @@ export function providerStatuses() {
   return Object.entries(providers).map(([id, provider]) => ({
     id, name: provider.name, status: provider.status, reason: provider.reason,
     decision: provider.approval ?? 'UNVERIFIED',
-    purposes: Object.fromEntries(purposes.map(purpose => [purpose, providerRights(id, purpose, provider.instrument).allowed])),
+    purposes: Object.fromEntries(purposes.map(purpose => [purpose, providerRights(id, purpose, (provider.instrument ?? provider.instruments?.[0])).allowed])),
   }));
 }
