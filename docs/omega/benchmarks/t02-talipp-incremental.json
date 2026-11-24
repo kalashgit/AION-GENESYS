@@ -1,0 +1,30 @@
+{
+ "requirement": "T02 talipp: measure savings against repeated batch recomputation",
+ "workload": "SMA5 + EMA5 + RSI14, 2000-bar window, 500 new closed bars, owned synthetic random walk",
+ "versions": {
+  "talipp": "2.7.0",
+  "TA-Lib": "0.6.8",
+  "numpy": "2.4.3",
+  "python": "3.12.3"
+ },
+ "host": "Linux-6.18.44-fc-v819-x86_64-with-glibc2.39",
+ "perNewBar": {
+  "talippIncremental": {
+   "medianUs": 43.85,
+   "p95Us": 67.96
+  },
+  "talippFullRebuild": {
+   "medianUs": 4462.32,
+   "p95Us": 6843.14
+  },
+  "talibBatchRecompute": {
+   "medianUs": 25.4,
+   "p95Us": 33.25
+  }
+ },
+ "ratios": {
+  "rebuildOverIncremental": 101.8,
+  "talibBatchOverIncremental": 0.58
+ },
+ "interpretation": "Incremental talipp is far cheaper than rebuilding talipp each bar, but native C TA-Lib recomputing the whole window is faster than talipp's Python incremental update at this window size (negative speed result). talipp's distinct role is correction-aware in-place updates, bounded state and an independent cross-check, not throughput against TA-Lib. Ratios are host-specific."
+}
