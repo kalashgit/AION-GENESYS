@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C59 is the latest tested application checkpoint. It is on branch
+C60 is the latest tested application checkpoint. It is on branch
 `claude/oracle-genesis-terminal-resume-baoojd`, which fast-forwards from
 the PR #103 integration head `5e2d20a` (documentation-only constitution
 commits after the C53 engineering baseline `389998a`). The
@@ -1139,7 +1139,7 @@ seconds at the comparison. The controlled regression verified the
 freshness boundary, as-of cutoff and resumed polling. All 63 Radar
 tests, ESLint, build and three Chromium regressions passed.
 
-## C54–C59 Claude Code session (24 November 2026)
+## C54–C60 Claude Code session (24 November 2026)
 
 Constitution v1.1, gate baseline `MVP-GATE-BASELINE.json`. Session start:
 remote PR #103 head `5e2d20a` was documentation-only; the last tested
@@ -1160,9 +1160,10 @@ Oracle Python tests passed.
 | C57 | `e18d93e` | All 162 pattern-guide entries mapped to registry keys or named dependencies | S05.01, S05.06 |
 | C58 | `f7e08c9`, `fc12c29` | Live multi-timeframe market pressure matrix and selected-asset context; TV layout fix | U01.02, U01.09, U01.10 |
 | C59 | `a0a2595` | Official release markers on the price chart at publication time with late-intake flags (OIB V2 Phase 4) | I06.11 |
+| C60 | `57be86e` | Append-only attention history (first detection, deterioration, re-detection) and a 30-minute per-instrument urgent interruption cap; live recorder worker | S07.07, S07.12 |
 
-Exact-head local verification at `a0a2595` (Node 22.23.5, Python 3.12.3,
-Chromium 1243): 97 Radar tests, ESLint, build, 160 Terminal tests, 8
+Exact-head local verification at `57be86e` (Node 22.23.5, Python 3.12.3,
+Chromium 1243): 101 Radar tests, ESLint, build, 160 Terminal tests, 8
 Chromium checks (phone and TV for the synthetic radar, drawing persistence
 and the pressure matrix, release markers, plus process restart), 8 pinned analysis tests,
 11 Oracle tests, 246 Genesis knowledge tests and 16/16 skill integrity
@@ -1183,9 +1184,10 @@ official feeds from a private database outside the repository.
   HTTP 403 and is retained as negative evidence.
 - The attention board served live and correctly abstained with
   `INSUFFICIENT_COVERAGE` during its 61-bar warmup.
-- Three graceful SIGTERM restarts moved the runtime onto isolated pinned
-  worktrees of `f7e08c9`, `fc12c29` and `a0a2595`; the 1-minute bar
-  series stayed contiguous across them. SQLite `quick_check` returned ok
+- Four graceful SIGTERM restarts moved the runtime onto isolated pinned
+  worktrees of `f7e08c9`, `fc12c29`, `a0a2595` and `57be86e`; the 1-minute
+  bar series stayed contiguous across them. At `57be86e` the attention
+  recorder appended live `INITIAL_STATE` revisions for BTC, ETH and SOL. SQLite `quick_check` returned ok
   with 45,476 retained trades; a later read-only check found 51,041 trade
   receipts with 51,041 distinct product/trade-ID pairs (zero duplicates).
 - The live pressure matrix returned real BTC, ETH and SOL 15s and 1m
@@ -1212,9 +1214,9 @@ branch as `fb09793`; original binaries remain in the founder's archive.
 ### Gate status
 
 `node scripts/mvp-crosswalk.mjs`: 202 subrequirements, 139 with original
-section locators. Status counts: 59 TESTED_CONTROLLED, 5 VERIFIED_LIVE
+section locators. Status counts: 60 TESTED_CONTROLLED, 5 VERIFIED_LIVE
 (pending independent review), 56 IN_PROGRESS, 8 IMPLEMENTED_UNVERIFIED,
-59 OPEN, 15 BLOCKED, 0 FAILED. P = 0/47, X = 0/47, remaining 47/47; per
+58 OPEN, 15 BLOCKED, 0 FAILED. P = 0/47, X = 0/47, remaining 47/47; per
 objective 0/20, 0/6, 0/21. No row has an independent non-agent review, so
 no gate can pass yet. These counts are a draft roster, not a score.
 
