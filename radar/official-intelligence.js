@@ -1,4 +1,5 @@
 import { parseSecSubmissions } from './sec-submissions.js';
+import { extractBeaFacts } from './bea-facts.js';
 import { parseNews } from './news.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash } from './store.js';
@@ -6,7 +7,7 @@ import { NEWS_SOURCE, SOURCES } from './config.js';
 import { eligibleAssets, linkLateOfficialEvidence, requestMarketObservation } from './live-investigations.js';
 import { providerRights, RIGHTS_VERSION } from './provider-rights.js';
 
-const version = 'OfficialIntelligence/2';
+const version = 'OfficialIntelligence/3';
 const fedProfile = 'fed-board-release-metadata/1';
 const fedPolicy = 'https://www.federalreserve.gov/disclaimer.htm';
 const notifyWindowMs = 24 * 60 * 60_000;
@@ -71,15 +72,15 @@ export const beaSource = {
   accept: 'text/xml',
   publisher: 'U.S. Bureau of Economic Analysis',
   license: beaRights,
-  rightsProfile: 'bea-public-release-metadata/1',
+  rightsProfile: 'bea-public-release-facts/2',
   parse: xml => {
     const items = parseNews(xml, 'www.bea.gov', link => {
       const match = beaRelease.exec(link);
       return match ? `https://www.bea.gov${match[1]}` : null;
-    });
+    }, extractBeaFacts);
     if (!items.length) throw new Error('No recognized BEA release metadata');
     return items.filter(item => nationalBeaRelease.test(item.title)).map(item => ({
-      key: item.url, url: item.url, title: item.title.slice(0, 400), publishedAt: item.publishedAt,
+      key: item.url, url: item.url, title: item.title.slice(0, 400), publishedAt: item.publishedAt, facts: item.facts,
       // National aggregates warrant observing the monitored crypto markets as
       // broad macro context. This mapping makes no claim about expected direction.
       instruments: ['BTC-USD', 'ETH-USD', 'SOL-USD'],
@@ -130,8 +131,9 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
   for (const purpose of ['observe', 'retain', 'derive', 'private_display']) {
     if (!providerRights(source.policyId ?? source.id, purpose).allowed) throw new Error('RIGHTS_BLOCKED');
   }
-  const latestById = db.prepare('SELECT revision FROM current_events WHERE id = ?');
+  const latestById = db.prepare('SELECT revision,summary,published_at FROM current_events WHERE id = ?');
   const seenContent = db.prepare('SELECT 1 FROM events WHERE id = ? AND content_hash = ?');
+  const priorClaim = db.prepare('SELECT body FROM evidence WHERE id=?');
   let inserted = 0;
   let dataAt = null;
   for (const item of items) {
@@ -139,24 +141,36 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
     if (!dataAt || item.publishedAt > dataAt) dataAt = item.publishedAt;
     const id = hash(JSON.stringify([source.id, item.key]));
     // Keep content identity independent of the derived asset classification.
-    const contentHash = hash(JSON.stringify([item.title, item.publishedAt, item.tags]));
+    const content = [item.title, item.publishedAt, item.tags];
+    const facts = item.facts ?? [];
+    if (facts.length) content.push(facts);
+    const contentHash = hash(JSON.stringify(content));
     const instruments = item.instruments ?? (item.instrument ? [item.instrument] : eligibleAssets(item.title));
     const tags = [...new Set([...item.tags, ...instruments])];
     if (seenContent.get(id, contentHash)) continue;
-    const revision = (latestById.get(id)?.revision ?? 0) + 1;
+    const latest = latestById.get(id);
+    const revision = (latest?.revision ?? 0) + 1;
     const key = [id, revision];
     const previous = revision > 1 ? [evidenceId('INTELLIGENCE_CLAIM', source.id, [id, revision - 1])] : [];
-    const outbox = revision > 1 || Date.parse(recordedAt) - Date.parse(item.publishedAt) <= notifyWindowMs;
+    const previousFacts = previous.length ? JSON.parse(priorClaim.get(previous[0])?.body ?? '{}').facts ?? [] : [];
+    const sameMetadata = latest?.summary === item.title && latest?.published_at === item.publishedAt;
+    if (sameMetadata && !facts.length && previousFacts.length) continue;
+    const enriched = sameMetadata && facts.length && !previousFacts.length;
+    const factsChanged = sameMetadata && previousFacts.length && JSON.stringify(facts) !== JSON.stringify(previousFacts);
+    let change = 'FIRST_OBSERVATION';
+    if (revision > 1) change = enriched ? 'OFFICIAL_FACTS_ADDED' : factsChanged ? 'OFFICIAL_FACT_CORRECTION' : 'METADATA_CORRECTION';
+    const outbox = (revision > 1 && !enriched) || Date.parse(recordedAt) - Date.parse(item.publishedAt) <= notifyWindowMs;
     const claimId = appendEvidence(db, {
       kind: 'INTELLIGENCE_CLAIM', source: source.id, key, instrument: item.instrument,
       publishedAt: item.publishedAt, eventAt: item.publishedAt, receivedAt: recordedAt,
       processedAt: recordedAt, producerVersion: version, rightsProfile: source.rightsProfile,
       lineage: previous,
       body: {
-        eventId: id, revision, state: 'VERIFIED', verificationScope: 'OFFICIAL_PUBLICATION_METADATA',
-        change: revision === 1 ? 'FIRST_OBSERVATION' : 'METADATA_CORRECTION', summary: item.title,
+        eventId: id, revision, state: 'VERIFIED',
+        verificationScope: facts.length ? 'OFFICIAL_REPORTED_VALUES' : 'OFFICIAL_PUBLICATION_METADATA',
+        change, summary: item.title,
         url: item.url, publisher: source.publisher, license: source.license,
-        instruments,
+        instruments, ...(facts.length ? { facts } : {}),
         rightsPolicyVersion: RIGHTS_VERSION, attribution: 'ABSTAIN',
       },
     });

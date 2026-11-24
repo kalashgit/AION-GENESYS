@@ -242,6 +242,47 @@ test('a late official release adds source evidence to an existing market case wi
   } finally { db.close(); }
 });
 
+test('BEA preserves typed reported values, enrichment and revisions on the as-of timeline', async () => {
+  const db = openDatabase(':memory:');
+  try {
+    const publication = '2026-10-29T12:30:00.000Z';
+    let now = Date.parse('2026-11-24T10:00:00.000Z');
+    const feed = value => `<rss><channel><item><title>GDP (Advance Estimate), 3rd Quarter 2026</title>
+      <link>https://www.bea.gov/news/2026/gdp-estimate</link><pubDate>${publication}</pubDate>
+      ${value === undefined ? '' : `<data><main><current><infoDate>Q3 2026</infoDate><percentChange>${value}</percentChange></current>
+        <previous><infoDate>Q2 2026</infoDate><percentChange>ignore untyped content</percentChange></previous></main></data>`}
+      </item></channel></rss>`;
+    const poll = value => pollIntelligence(db, beaSource, {
+      clock: () => now, fetchImpl: async () => new Response(feed(value)),
+    });
+    assert.equal((await poll()).inserted, 1);
+    const eventId = db.prepare('SELECT id FROM events').get().id;
+    const originalTime = new Date(now).toISOString();
+    now += 18 * 60_000;
+    await poll('+3.4');
+    const enrichmentTime = new Date(now).toISOString();
+    const timeline = cutoff => officialTimeline(db, beaSource.id, { eventId, cutoff });
+    assert.equal(timeline(originalTime)[0].body.facts, undefined);
+    const [enriched] = timeline(enrichmentTime);
+    assert.equal(enriched.body.change, 'OFFICIAL_FACTS_ADDED');
+    assert.equal(enriched.body.verificationScope, 'OFFICIAL_REPORTED_VALUES');
+    assert.deepEqual(enriched.body.facts.map(({ id, value, unit }) => [id, value, unit]),
+      [['REAL_GDP:2026-Q3', 3.4, 'ANNUAL_RATE_PERCENT']]);
+    assert.equal(db.prepare('SELECT outbox FROM current_events WHERE id=?').get(eventId).outbox, 0);
+    now += 18 * 60_000;
+    assert.equal((await poll(undefined)).inserted, 0);
+    now += 18 * 60_000;
+    assert.equal((await poll(3.5)).inserted, 1);
+    const [corrected] = timeline(new Date(now).toISOString());
+    assert.equal(corrected.body.change, 'OFFICIAL_FACT_CORRECTION');
+    assert.equal(corrected.body.facts[0].value, 3.5);
+    assert.equal(corrected.lineage[0], enriched.id);
+    assert.equal(db.prepare('SELECT outbox FROM current_events WHERE id=?').get(eventId).outbox, 1);
+    assert.equal(timeline(enrichmentTime)[0].body.facts[0].value, 3.4);
+    assert.equal(db.prepare("SELECT count(*) n FROM evidence WHERE kind='INVESTIGATION'").get().n, 0);
+  } finally { db.close(); }
+});
+
 test('SEC company facts use a matched filing and period with bitemporal dossier visibility', async () => {
   const { companyFactSources, projectCompanyFundamentals } = await import('../company-fundamentals.js');
   const db = openDatabase(':memory:');

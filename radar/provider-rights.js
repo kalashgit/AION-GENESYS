@@ -45,11 +45,11 @@ const providers = {
     reason: 'Official SEC publication title, time and canonical link only.',
   },
   'bea-releases': {
-    name: 'Bureau of Economic Analysis national releases', status: 'PUBLIC_METADATA_RIGHTS_VERIFIED',
+    name: 'Bureau of Economic Analysis national releases', status: 'PUBLIC_AGENCY_FACTS_RIGHTS_VERIFIED',
     approval: 'US_GOVERNMENT_PUBLIC_DOMAIN',
     evidence: ['https://apps.bea.gov/rss/rss.xml', 'https://www.copyright.gov/title17/92chap1.html#105'],
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
-    reason: 'Agency-authored national release title, publication time and canonical URL with attribution.',
+    reason: 'Agency-authored national release metadata and reported aggregate values with source attribution.',
   },
   'sec-edgar': {
     name: 'SEC EDGAR', status: 'CONTACT_REQUIRED',

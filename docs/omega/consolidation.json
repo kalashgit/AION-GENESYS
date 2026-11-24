@@ -1940,11 +1940,11 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C39_POSTGRESQL_STORAGE_INVARIANT_COMPARISON",
+  "checkpoint": "C40_TYPED_BEA_RELEASE_EVIDENCE",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 54,
+    "radar_tests": 55,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -2054,6 +2054,13 @@
       "poll_interval_minutes": 17,
       "chromium_viewports": 2
     },
+    "bea_typed_release_evidence": {
+      "real_feed_parsed_releases": 10,
+      "real_feed_parsed_values": 27,
+      "official_release_checks": ["REAL_GDP", "PERSONAL_INCOME", "NOMINAL_CONSUMPTION", "GOODS_SERVICES_BALANCE"],
+      "timeline_and_correction": "VERIFIED_OWNED_RECEIPTS",
+      "live_typed_projection": "NEXT_SCHEDULED_POLL_PENDING"
+    },
     "late_official_claim_amendments": "VERIFIED_OWNED_BITEMPORAL_CASE",
     "sqlite_process_crash": "VERIFIED_BEFORE_AFTER_COMMIT_AND_WRITER_CONTENTION",
     "sqlite_terminal_read_snapshot": "VERIFIED_DURING_CONCURRENT_WRITE",
@@ -2117,7 +2124,7 @@
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "1a88d6dad31ea0b38db00b3618e6336b736842b2",
+  "last_prior_runnable_commit": "d82dd3441faccf7f0862968d395c79886d5120d4",
   "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {

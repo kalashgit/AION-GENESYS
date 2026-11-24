@@ -7,7 +7,7 @@ const parser = new XMLParser({ ignoreAttributes: false, processEntities: true, t
 const asArray = value => value == null ? [] : Array.isArray(value) ? value : [value];
 const plainText = value => decodeHTML(String(value ?? '')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-export function parseNews(xml, hostname = 'www.federalreserve.gov', normalizeLink = null) {
+export function parseNews(xml, hostname = 'www.federalreserve.gov', normalizeLink = null, extractFacts = null) {
   if (typeof xml !== 'string' || /<!DOCTYPE|<!ENTITY/i.test(xml) || XMLValidator.validate(xml) !== true) {
     throw new Error('Invalid or unsafe RSS');
   }
@@ -32,7 +32,7 @@ export function parseNews(xml, hostname = 'www.federalreserve.gov', normalizeLin
     if (/\b(bitcoin|btc)\b/i.test(summary)) tags.push('BTC', 'crypto');
     else if (/\b(crypto\w*|digital assets?|stablecoins?)\b/i.test(summary)) tags.push('crypto');
     const publishedAt = new Date(date).toISOString();
-    return [{ sourceItemId, title, summary, url: url.href, tags, publishedAt,
+    return [{ sourceItemId, title, summary, url: url.href, tags, publishedAt, facts: extractFacts?.(item, title) ?? [],
       contentHash: hash(JSON.stringify({ summary, url: url.href, tags, publishedAt })) }];
   });
 }

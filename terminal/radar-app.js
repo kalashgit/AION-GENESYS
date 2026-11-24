@@ -24,6 +24,14 @@ let pendingAnalysis;
 let officialQuery;
 let officialResults;
 let officialRequest = 0;
+const eventEvidence = new Map();
+const officialMetrics = {
+  REAL_GDP: 'Real GDP',
+  GOODS_SERVICES_BALANCE: 'Goods and services balance',
+  PERSONAL_INCOME: 'Personal income',
+  NOMINAL_CONSUMPTION: 'Current-dollar consumer spending',
+};
+const officialUnits = { ANNUAL_RATE_PERCENT: '% annualized', MONTHLY_PERCENT: '% month over month', BILLION_USD: ' billion USD' };
 let browserNotifications = false;
 let pollingNotifications = false;
 let inspectedEpisode;
@@ -64,6 +72,7 @@ function alertControls(kind, record) {
 
 function renderEvents() {
   const list = $('event-list');
+  const open = new Set([...list.querySelectorAll('details[open]')].map(details => details.dataset.eventId));
   list.replaceChildren();
   const events = (officialResults ?? data.events).filter(event => event.rights_tag.display &&
     (eventFilter === 'all' || (eventFilter === 'new' ? event.outbox : event.instrument_tags.includes('crypto'))));
@@ -78,7 +87,7 @@ function renderEvents() {
     const tags = node('div', 'event-tags');
     for (const tag of event.instrument_tags) tags.append(node('span', 'tag', tag));
     tags.append(node('span', 'tag unverified', event.status === 'verified' ? 'Official publication' : event.status));
-    if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') tags.append(node('span', 'tag', `Updated metadata · r${event.revision}`));
+    if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') tags.append(node('span', 'tag', `Updated evidence · r${event.revision}`));
     const bottom = node('div', 'event-bottom');
     const link = node('a', '', 'Read release ↗');
     if (data.mode === 'SYNTHETIC') link.textContent = 'Owned fixture';
@@ -105,17 +114,34 @@ function renderEvents() {
       bottom.append(mute);
     }
     card.append(meta, summary, tags, bottom);
-    if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') {
+    if (data.mode === 'LIVE_INTELLIGENCE') {
       const history = node('details', 'radar-details');
+      history.dataset.eventId = event.id;
+      history.open = open.has(event.id);
       const entries = node('ul');
       history.append(node('summary', '', 'Evidence history'), entries);
       history.addEventListener('toggle', async () => {
         if (!history.open || entries.children.length) return;
         try {
-          const response = await fetch(`/api/intelligence/timeline?id=${encodeURIComponent(event.id)}&source=${encodeURIComponent(event.source_id)}`, { signal: AbortSignal.timeout(5000) });
-          if (!response.ok) throw new Error('Failed to load evidence history');
-          for (const revision of await response.json()) {
-            entries.append(node('li', '', `r${revision.body.revision} · known ${utc(revision.first_known_at)} · ${revision.body.summary}`));
+          const identity = `${event.id}/${event.revision}`;
+          let timeline = eventEvidence.get(identity);
+          if (!timeline) {
+            const response = await fetch(`/api/intelligence/timeline?id=${encodeURIComponent(event.id)}&source=${encodeURIComponent(event.source_id)}`, { signal: AbortSignal.timeout(5000) });
+            if (!response.ok) throw new Error('Failed to load evidence history');
+            timeline = await response.json();
+            if (eventEvidence.size >= 100) eventEvidence.delete(eventEvidence.keys().next().value);
+            eventEvidence.set(identity, timeline);
+          }
+          for (const revision of timeline) {
+            const item = node('li', '', `r${revision.body.revision} · known ${utc(revision.first_known_at)} · ${revision.body.publisher} · ${revision.body.summary}`);
+            if (revision.body.facts?.length) {
+              const values = node('ul');
+              for (const fact of revision.body.facts) {
+                values.append(node('li', '', `${officialMetrics[fact.metric]} · ${fact.period} · ${fact.value}${officialUnits[fact.unit]}`));
+              }
+              item.append(values);
+            }
+            entries.append(item);
           }
         } catch {
           showError('Evidence history is unavailable. Reopen the timeline to retry.');

@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C39 is the current runnable checkpoint. Its exact SHA and hosted checks
+C40 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -840,3 +840,23 @@ store. Its tests cover the corresponding single-writer crash, concurrent
 reader and retry invariants, and C37 measured compact storage over
 retained trades. Production scale, backup from another host, failover and
 the 72-hour retention evidence remain open.
+
+## C40 typed economic release evidence
+
+OIB now extracts Real GDP, personal income, nominal consumption and the
+goods and services balance from the national BEA release RSS fields.
+Each value has a metric-period identity, explicit measurement unit and
+current or prior-period role. GDP claims identify the estimate vintage.
+The same official event ID preserves publication and receipt times across
+metadata, fact enrichment and corrections. A missing value does not
+retract an earlier official report. Historical metadata enrichment opens
+no market-response window and generates no new alert.
+
+The actual BEA response contained ten eligible releases and 27 valid
+values. The release pages agreed with the checked primary figures and
+units. The new Timeline UI exposes these facts with source attribution.
+Owned regressions verified as-of visibility, historical enrichment,
+preserved values during an incomplete update and an explicit correction
+alert. The 55 Radar tests, lint, build and three Chromium regressions
+passed. The restarted private Terminal keeps the 17-minute BEA poll
+interval. The first scheduled ingestion on this version is still pending.
