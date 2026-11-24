@@ -73,3 +73,39 @@ prior runnable SHA. Use a separate database path or an intact offline
 snapshot verified against that SHA. Never downgrade a migrated file or
 overwrite the current database. The canonical branch advances only
 through normal fast-forward pushes.
+
+## C03 evidence checkpoint
+
+The runtime now calls the inherited Sentinel detector with a versioned,
+owned trade fixture. The same SQLite file holds the raw receipts,
+rights decision, validated market observations, trade-ID gap and
+transport integrity events, late bar corrections, episode revisions,
+and one transactional local notification intent. The 2% Radar rule
+remains a separate baseline. Sentinel keeps its detector version and
+provisional status. Duplicate fixture startup preserves the same
+receipt lineage and notification count.
+
+`npm run check` passed 20 tests. The updated production UI passed both
+browser sizes and displayed the persisted Sentinel revision. The
+same-host recovery test copied a running WAL database, rejected an
+existing destination, restored into a new path, and reopened it with
+equivalent Sentinel evidence. The inherited vendor Python suite ran
+393 tests with three optional skips.
+
+```sh
+node radar/recovery.js backup data/genesis-synthetic.sqlite data/backup.sqlite
+node radar/recovery.js restore data/backup.sqlite data/restored.sqlite
+GENESIS_DB=data/restored.sqlite npm start
+```
+
+A same-host snapshot does not establish independent disaster recovery.
+This store is bounded for one local process and owned fixtures.
+The I04 Python custody store is preserved for its separate research
+authority, and does not start or open a database from the Terminal.
+
+Opening the draft triggered inherited CI at `1983e1d`. The FEAT02
+run [45309338369](https://github.com/kalashgit/AION-GENESYS/actions/runs/45309338369)
+was cancelled and GitHub reports the 630-case step skipped. The
+paired economics and reachability workflow runs were also cancelled.
+Canonical PR and branch events skip these frozen experiment jobs
+going forward. Their historical workflows and results are retained.

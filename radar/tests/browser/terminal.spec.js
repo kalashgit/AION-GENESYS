@@ -20,6 +20,7 @@ for (const [name, viewport] of [
     await expect(page.locator('#last-price')).toHaveText('$105.00');
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /4 closed candles/);
     await expect(page.locator('#episode-list')).toContainText('ACTIVE');
+    await expect(page.locator('#sentinel-evidence')).toContainText('UP · DEVELOPING');
     await expect(page.locator('#event-list')).toContainText('Board publishes digital assets release');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(foreign).toEqual([]);

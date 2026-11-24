@@ -131,6 +131,10 @@ function render() {
   $('chart-empty').hidden = data.candles.length > 0;
   chart.setData(data.candles, data.episodes.filter(episode => episode.rights_tag.display));
   updateWindowChange();
+  const sentinel = data.sentinel.at(-1);
+  $('sentinel-evidence').textContent = sentinel
+    ? `Sentinel · ${sentinel.body.direction} · ${sentinel.body.state} · revision ${sentinel.body.revision} · provisional`
+    : 'Sentinel · no qualifying observation';
   renderEvents(); renderEpisodes(); renderSources();
 }
 

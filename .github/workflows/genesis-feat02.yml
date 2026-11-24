@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   full-paper-campaign:
+    # Consolidation preserves the frozen campaign without rerunning experiments.
+    if: github.head_ref != 'integration/genesis-terminal-omega5' && github.ref_name != 'integration/genesis-terminal-omega5'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

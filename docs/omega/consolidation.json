@@ -859,8 +859,8 @@
           }
         ]
       },
-      "status": "INTEGRATION_REQUIRED",
-      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "RESEARCH_CUSTODY_ONLY",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
       "known_defects": [
         "External scientific custody blocked"
@@ -869,7 +869,7 @@
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Reuse verified backup and recovery practices. Keep research custody out of Terminal startup."
+      "next_action": "Keep research custody isolated. Runtime verified equivalent same-host SQLite copy and restore using node:sqlite."
     },
     {
       "branch": "codex/founder-terminal-vision-handoff-20261122",
@@ -1180,15 +1180,15 @@
           }
         ]
       },
-      "status": "INHERITED_UNVERIFIED",
-      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "SYNTHETIC_DURABLE_RECEIPTS_EPISODE_CORRECTIONS_NOTIFICATION_UI",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
       "known_defects": [],
       "acceptance_criteria": [
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Keep the Sentinel detector unchanged and wire its validated observations to the canonical evidence store."
+      "next_action": "Connect rights-cleared provider adapters and bounded OIB review."
     },
     {
       "branch": "feature/oracle-verity-spot-cost-truth-20261123",
@@ -1937,12 +1937,15 @@
     "Coinbase founder approval recorded in the campaign directive. Exact permitted operation scope and applicable provider terms remain unverified.",
     "Issue #102 describes OIB and Sentinel plus read-only venue boundaries but exposes no authenticated account, verified instrument mapping or credential entitlement."
   ],
-  "checkpoint": "C02",
+  "checkpoint": "C03",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 19,
+    "radar_tests": 20,
     "browser_tests": 2,
-    "persistent_restart": true
-  }
+    "persistent_restart": true,
+    "sqlite_backup_and_restore": true,
+    "sentinel_episode_lineage": true
+  },
+  "last_prior_runnable_commit": "1983e1d8b1ecf99e36a86d58de978e159a41b2c3"
 }

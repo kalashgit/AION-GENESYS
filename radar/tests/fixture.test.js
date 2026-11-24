@@ -38,3 +38,37 @@ test('owned observation and alert receipt survive an idempotent runtime restart'
     assert.throws(() => openFixtureDatabase(old), /GENESIS_SYNTHETIC_DATABASE_REQUIRED/);
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
+
+test('Sentinel episode lineage, correction and notification survive backup and restore', async () => {
+  const { copyFixtureDatabase } = await import('../recovery.js');
+  const folder = mkdtempSync(join(tmpdir(), 'genesis-restore-'));
+  const config = fixtureConfig({ GENESIS_DB: join(folder, 'evidence.sqlite') });
+  const backup = join(folder, 'backup.sqlite');
+  const restored = join(folder, 'restore.sqlite');
+  try {
+    const original = openFixtureDatabase(config.database);
+    let initial;
+    try {
+      loadOwnedFixtures(original, config);
+      initial = snapshot(original, config).sentinel;
+      assert.ok(initial.length > 1);
+      assert.equal(initial[0].body.mode, 'SYNTHETIC');
+      assert.equal(initial[0].body.confirmed, false);
+      assert.ok(initial.every(row => row.body.firstDetectedAtMs === initial[0].body.firstDetectedAtMs));
+      assert.equal(original.prepare("SELECT count(*) AS n FROM evidence WHERE kind = 'NOTIFICATION_INTENT'").get().n, 1);
+      assert.equal(original.prepare("SELECT count(*) AS n FROM evidence WHERE kind = 'MARKET_CORRECTION'").get().n, 2);
+      assert.ok(original.prepare("SELECT 1 FROM evidence WHERE kind = 'SOURCE_INTEGRITY' AND json_array_length(body, '$.tradeGaps') > 0").get());
+      assert.throws(() => original.exec("UPDATE evidence SET kind = 'bad'"), /append-only/);
+      await copyFixtureDatabase(config.database, backup);
+      await assert.rejects(copyFixtureDatabase(config.database, backup), /EEXIST/);
+    } finally { original.close(); }
+    await copyFixtureDatabase(backup, restored);
+    const db = openFixtureDatabase(restored);
+    try {
+      loadOwnedFixtures(db, config);
+      assert.deepEqual(snapshot(db, config).sentinel, initial);
+      assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind = 'NOTIFICATION_INTENT'").get().n, 1);
+      assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind = 'RAW_OBSERVATION'").get().n, 17);
+    } finally { db.close(); }
+  } finally { rmSync(folder, { recursive: true, force: true }); }
+});

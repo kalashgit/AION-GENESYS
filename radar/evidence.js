@@ -1,0 +1,48 @@
+import { hash } from './store.js';
+
+export const ownedRightsProfile = 'owned-synthetic/1';
+
+export function evidenceId(kind, source, key) {
+  return hash(JSON.stringify([kind, source, key]));
+}
+
+// Callers persist a whole batch in one transaction, including notification intents.
+export function appendEvidence(db, record) {
+  const {
+    kind, source, key, instrument = null, eventAt = null, publishedAt = null,
+    receivedAt, firstKnownAt = receivedAt, processedAt, producerVersion,
+    lineage = [], body,
+  } = record;
+  const times = [eventAt, publishedAt, receivedAt, firstKnownAt, processedAt];
+  if (times.some(time => time !== null && (!time || new Date(time).toISOString() !== time)) ||
+      !receivedAt || !firstKnownAt || !processedAt || receivedAt > firstKnownAt || firstKnownAt > processedAt ||
+      (eventAt && eventAt > firstKnownAt) || (publishedAt && publishedAt > firstKnownAt)) {
+    throw new Error('EVIDENCE_TIME_ORDER');
+  }
+  for (const id of lineage) {
+    if (!db.prepare('SELECT 1 FROM evidence WHERE id = ? AND first_known_at <= ?').get(id, firstKnownAt)) {
+      throw new Error('EVIDENCE_LINEAGE_UNAVAILABLE');
+    }
+  }
+  const id = evidenceId(kind, source, key);
+  const payload = JSON.stringify(body);
+  const existing = db.prepare('SELECT * FROM evidence WHERE id = ?').get(id);
+  if (existing) {
+    if (existing.body !== payload || existing.lineage !== JSON.stringify(lineage) ||
+        existing.received_at !== receivedAt || existing.first_known_at !== firstKnownAt ||
+        existing.event_at !== eventAt || existing.published_at !== publishedAt ||
+        existing.instrument !== instrument || existing.producer_version !== producerVersion) {
+      throw new Error('EVIDENCE_IDENTITY_CONFLICT');
+    }
+    return id;
+  }
+  db.prepare('INSERT INTO evidence VALUES (?,1,?,?,?,?,?,?,?,?,?,?,?,?)')
+    .run(id, kind, source, instrument, eventAt, publishedAt, receivedAt, firstKnownAt, processedAt,
+      ownedRightsProfile, producerVersion, JSON.stringify(lineage), payload);
+  return id;
+}
+
+export function evidenceByKind(db, kind, asOf) {
+  return db.prepare('SELECT * FROM evidence WHERE kind = ? AND first_known_at <= ? ORDER BY first_known_at, id LIMIT 100')
+    .all(kind, asOf).map(row => ({ ...row, lineage: JSON.parse(row.lineage), body: JSON.parse(row.body) }));
+}
