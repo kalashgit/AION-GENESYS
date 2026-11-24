@@ -21,7 +21,7 @@ const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta
 accessSync(fileURLToPath(new URL('../terminal/dist/genesis/radar.html', import.meta.url)));
 const mode = process.env.GENESIS_MODE ?? 'SYNTHETIC';
 if (!['SYNTHETIC', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsupported GENESIS_MODE');
-const config = { ...fixtureConfig(), staticRoot, mode };
+const config = { ...fixtureConfig(), staticRoot, mode, remoteToken: process.env.GENESIS_REMOTE_TOKEN };
 if (mode === 'LIVE_INTELLIGENCE') {
   process.umask(0o077);
   const officialSources = [fedSource, secPressSource, ecbSource, beaSource, blsCalendarSource, blsIndicatorSource,
