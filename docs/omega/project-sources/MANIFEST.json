@@ -1,0 +1,169 @@
+{
+  "snapshot": "2026-11-24",
+  "representation": "extracted text",
+  "sources": [
+    {
+      "name": "Project Lattice agent output 1 .docx",
+      "id": "file_000000000b148210b540762e7d132200",
+      "path": "docs/omega/project-sources/Project-Lattice-agent-output-1-.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 135
+    },
+    {
+      "name": "Project Cascade 1.docx",
+      "id": "file_000000008bc4821082c703a279f67fd6",
+      "path": "docs/omega/project-sources/Project-Cascade-1.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 727
+    },
+    {
+      "name": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade.docx",
+      "id": "file_0000000032448210b9997bfdecd0e436",
+      "path": "docs/omega/project-sources/Project-Oracle-Final-Crypto-Market-Event-Scanner-Independent-Adversarial-Review-and-V4-Upgrade.md",
+      "role": "Original technical specification or scientific reference; constitution controls scope.",
+      "lines": 417
+    },
+    {
+      "name": "AION_Genesis_5pct_Mathematical_Success_Criteria_2026-11-23.docx",
+      "id": "file_0000000070d0821099aa9c1a80ef9274",
+      "path": "docs/omega/project-sources/AION_Genesis_5pct_Mathematical_Success_Criteria_2026-11-23.md",
+      "role": "Original technical specification or scientific reference; constitution controls scope.",
+      "lines": 604
+    },
+    {
+      "name": "Mrkt rsrch 2 .odt",
+      "id": "file_00000000eb688210aa8ed23bad23a708",
+      "path": "docs/omega/project-sources/Mrkt-rsrch-2-.md",
+      "role": "Supporting reference; not a new mandate.",
+      "lines": 1710
+    },
+    {
+      "name": "Project lattice 1 (2).docx",
+      "id": "file_000000001e888210a5f056424607a7a1",
+      "path": "docs/omega/project-sources/Project-lattice-1-2-.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 1146
+    },
+    {
+      "name": "17%20%E2%80%94%20Binance%20Vision%20%7C%20Written%20Non-Commercial%20Control-Gro.pdf",
+      "id": "file_0000000017fc8210b5b3744653557231",
+      "path": "docs/omega/project-sources/17-Binance-Vision-Written-Non-Commercial-Control-Gro.md",
+      "role": "Rights correspondence/draft; not blanket data or AI permission.",
+      "lines": 159
+    },
+    {
+      "name": "Coinbase approval confirmed.docx",
+      "id": "file_0000000049008210a10af694bb748669",
+      "path": "docs/omega/project-sources/Coinbase-approval-confirmed.md",
+      "role": "Rights correspondence/draft; not blanket data or AI permission.",
+      "lines": 6
+    },
+    {
+      "name": "Independent Deep-Research Audit_ Project Oracle _ AION Genesis — ORACLE VERITY.docx",
+      "id": "file_00000000ffe4821093df8a405bd1a5c6",
+      "path": "docs/omega/project-sources/Independent-Deep-Research-Audit_-Project-Oracle-_-AION-Genesis-ORACLE-VERITY.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 602
+    },
+    {
+      "name": "MASTER AUDIT — PROJECT ORACLE Ω² → MASTER ORACLE Ω³.docx",
+      "id": "file_00000000de688210a16f629a8ca96c21",
+      "path": "docs/omega/project-sources/MASTER-AUDIT-PROJECT-ORACLE-2-MASTER-ORACLE-3.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 1153
+    },
+    {
+      "name": "Oracle Intelligence Bureau v2_ Enhanced Event-Driven Market Intelligence.docx",
+      "id": "file_000000002b188210aa2b8e13fa7c7f7a",
+      "path": "docs/omega/project-sources/Oracle-Intelligence-Bureau-v2_-Enhanced-Event-Driven-Market-Intelligence.md",
+      "role": "Original technical specification or scientific reference; constitution controls scope.",
+      "lines": 699
+    },
+    {
+      "name": "Critical Review of Original Guardian Concept.docx",
+      "id": "file_00000000b0b4821091877c29e376c193",
+      "path": "docs/omega/project-sources/Critical-Review-of-Original-Guardian-Concept.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 397
+    },
+    {
+      "name": "Comprehensive%20Guide%20to%20100+%20Bullish%20&%20Bearish%20Candlestick%20Patter.pdf",
+      "id": "file_00000000d7f48210a7279f21dba61e67",
+      "path": "docs/omega/project-sources/Comprehensive-Guide-to-100-Bullish-Bearish-Candlestick-Patter.md",
+      "role": "Original technical specification or scientific reference; constitution controls scope.",
+      "lines": 1029
+    },
+    {
+      "name": "Oracle%20Genesis%20Terminal%20%E2%80%94%20Free%20Market%20&%20Social%20Data%20So.pdf",
+      "id": "file_0000000025348210aa54eeab3c41dcac",
+      "path": "docs/omega/project-sources/Oracle-Genesis-Terminal-Free-Market-Social-Data-So.md",
+      "role": "Original technical specification or scientific reference; constitution controls scope.",
+      "lines": 253
+    },
+    {
+      "name": "AION_Genesis___Project_Oracle___Step-by-Step_Execution_Playbook(1).md",
+      "id": "file_00000000c8ec8210842815bbe873dc00",
+      "path": "docs/omega/project-sources/AION_Genesis___Project_Oracle___Step-by-Step_Execution_Playbook-1-.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 261
+    },
+    {
+      "name": "Project_Oracle_Personal_Market_Intelligence_Benchmark(1).docx",
+      "id": "file_00000000fc8c82108eac9e37741abc7c",
+      "path": "docs/omega/project-sources/Project_Oracle_Personal_Market_Intelligence_Benchmark-1-.md",
+      "role": "Supporting reference; not a new mandate.",
+      "lines": 170
+    },
+    {
+      "name": "Genesis_Terminal_MVP_Constitution_v1.1(1).docx",
+      "id": "file_00000000be9c8210af8e72a8e86958ce",
+      "path": "docs/omega/project-sources/Genesis_Terminal_MVP_Constitution_v1.1-1-.md",
+      "role": "Constitution mirror; canonical MVP-CONSTITUTION.md governs.",
+      "lines": 573
+    },
+    {
+      "name": "eToro%205x%20CFD%20Compounding%20&%2060,000%20Target%20Plan%20V3.pdf.pdf",
+      "id": "file_000000004ff88210a5f2a25daacbb77a",
+      "path": "docs/omega/project-sources/eToro-5x-CFD-Compounding-60-000-Target-Plan-V3.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 179
+    },
+    {
+      "name": "Personal%20Pre-Trade%20Terminal%20Checklist.pdf.pdf",
+      "id": "file_00000000584c8210b1f29baef76f7af8",
+      "path": "docs/omega/project-sources/Personal-Pre-Trade-Terminal-Checklist.md",
+      "role": "Historical/deferred; do not implement conflicting or leverage/order/research instructions.",
+      "lines": 56
+    },
+    {
+      "name": "Project_Oracle_Genesis_Technology_Register(1).docx",
+      "id": "file_00000000aa34821090c26e67cee29590",
+      "path": "docs/omega/project-sources/Project_Oracle_Genesis_Technology_Register-1-.md",
+      "role": "Original technical specification or scientific reference; constitution controls scope.",
+      "lines": 234
+    },
+    {
+      "name": "ai_trading_terminals.docx",
+      "id": "file_00000000e8c08210a2eb3f1dd784b62f",
+      "path": "docs/omega/project-sources/ai_trading_terminals.md",
+      "role": "Supporting reference; not a new mandate.",
+      "lines": 31
+    },
+    {
+      "name": "Trade_Ideas_Holly_AI_Features.docx",
+      "id": "file_000000005ba88210bd1296f35005d166",
+      "path": "docs/omega/project-sources/Trade_Ideas_Holly_AI_Features.md",
+      "role": "Supporting reference; not a new mandate.",
+      "lines": 33
+    },
+    {
+      "name": "Project_Oracle_MVP_Founder_Directive.docx",
+      "id": "file_0000000001ec82109f93fc7c8eaff3f8",
+      "path": "docs/omega/project-sources/Project_Oracle_MVP_Founder_Directive.md",
+      "role": "Supporting reference; not a new mandate.",
+      "lines": 53
+    }
+  ],
+  "failed": [],
+  "held": []
+}
