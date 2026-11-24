@@ -1203,8 +1203,9 @@ source pack. SHA-256 matched the recorded custody values for Sentinel V4,
 OIB V2, the register, the pattern guide and Free Market & Social Data
 Sources. The Unified Trading MCP Blueprint (`8ae9dbfe…`), the seven-source
 pattern reference collection and the Drive UX, SLO and Data/eToro
-documents are still absent. Source text stays in the gitignored
-`.local/project-sources/`; only titles, hashes and locators are committed.
+documents are still absent. The founder then committed the extracted text
+library at `docs/omega/project-sources/` (`0e20204`), merged into this
+branch as `fb09793`; original binaries remain in the founder's archive.
 
 ### Gate status
 

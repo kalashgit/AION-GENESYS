@@ -351,7 +351,7 @@ doc = {
     'state': 'MOSTLY_RESTORED',
     'restored': [{'document': DOCS[k][0], 'sha256': DOCS[k][1], 'hash_verified': k not in ('FOUNDER', 'BENCHMARK')} for k in ('SENTINEL_V4', 'OIB_V2', 'TECH_REGISTER', 'PATTERN_GUIDE', 'FREE_SOURCES', 'FOUNDER', 'BENCHMARK')],
     'still_absent': [DOCS[k][0] for k in ('MCP_BLUEPRINT', 'DRIVE_UX', 'DRIVE_SLO', 'DRIVE_ETORO')] + ['Seven-source pattern reference collection'],
-    'detail': 'The founder supplied the controlling attachments in session and in the Project Oracle source pack. Five match the SHA-256 values recorded in MVP-REQUIREMENTS.md; the founder directive and benchmark had no recorded hash, so their pack hashes are recorded here. Text stays in the gitignored .local/project-sources path, never in git. Rows for still-absent documents keep original_section null.',
+    'detail': 'The founder supplied the controlling attachments in session and in the Project Oracle source pack. Five match the SHA-256 values recorded in MVP-REQUIREMENTS.md; the founder directive and benchmark had no recorded hash, so their pack hashes are recorded here. Extracted text is in the founder-committed private library docs/omega/project-sources/ (0e20204); original binaries are in the founder source archive. Rows for still-absent documents keep original_section null.',
     'founder_action': 'Supply the Unified Trading MCP Blueprint (SHA-256 8ae9dbfe...), the seven-source pattern reference collection and the Drive UX, SLO and Data/eToro documents.',
   },
   'status_vocabulary': ['OPEN', 'IN_PROGRESS', 'IMPLEMENTED_UNVERIFIED', 'TESTED_CONTROLLED', 'VERIFIED_LIVE', 'VERIFIED_REQUIRED', 'BLOCKED', 'FAILED'],

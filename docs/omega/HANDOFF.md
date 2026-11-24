@@ -5,8 +5,9 @@
 ## Latest session: C54–C58 (24 November 2026)
 
 Latest tested application checkpoint: C58 `fc12c29` on
-`claude/oracle-genesis-terminal-resume-baoojd`, a fast-forward of the PR #103
-integration head `5e2d20a`. The integration branch was not pushed by this
+`claude/oracle-genesis-terminal-resume-baoojd`. The branch started from PR #103
+head `5e2d20a` and merged the founder's later docs-only head `0e20204`
+(`fb09793`), so it fast-forwards from the current integration head. The integration branch was not pushed by this
 session; fast-forward it after founder review (`git merge --ff-only
 origin/claude/oracle-genesis-terminal-resume-baoojd`). Details are in
 [CHECKPOINT.md](CHECKPOINT.md) under C54–C58.
@@ -18,8 +19,8 @@ context, the audited [requirement crosswalk](MVP-CROSSWALK.json)
 (`node scripts/mvp-crosswalk.mjs`) and the full
 [pattern-guide map](PATTERN-GUIDE-MAP.json).
 
-Founder source pack: place it in the gitignored `.local/project-sources/`
-of the checkout (never commit source text). Still missing: the Unified
+Founder source library: `docs/omega/project-sources/` (extracted text, founder
+commit `0e20204`); originals stay in the founder's archive. Still missing: the Unified
 Trading MCP Blueprint (`8ae9dbfe…`), the seven-source pattern reference
 collection and the Drive UX, SLO and Data/eToro documents.
 
