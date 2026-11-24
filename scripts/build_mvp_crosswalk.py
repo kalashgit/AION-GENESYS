@@ -276,7 +276,7 @@ r('I04.06', 'Quantified links require authorized historical base-rate evidence a
 r('I06.08', 'Staleness downgrade (e.g. unresolved after 12 h) and correction push updates', ['controlled'], 'OPEN', [], [], None, 'Not implemented', doc=O2)
 r('I06.09', 'Deduplicate and cluster related reports into at most one summary alert', ['controlled'], 'OPEN', [], [], None, 'Not implemented', doc=O2)
 r('I06.10', 'Event detail timeline with highlighted corrections, analyst notes/flags, and per-asset dossiers charting price versus events', ['controlled'], 'IN_PROGRESS', ['terminal/radar-app.js'], [BR], reported('C51'), 'Notes, flags and price-versus-event dossier absent', doc=O2)
-r('I06.11', 'Annotate price charts with OIB event markers', ['controlled'], 'OPEN', ['terminal/radar-chart.js'], [], None, 'Chart shows episodes, not release markers', doc=O2)
+r('I06.11', 'Annotate price charts with OIB event markers', ['controlled', 'live'], 'TESTED_CONTROLLED', ['terminal/radar-chart.js', 'terminal/chart-geometry.js'], ['radar/tests/chart-drawings.test.js', 'radar/tests/browser/releases.spec.js'], rep('markers at publication time with first-receipt readout and late-intake flag'), doc=O2)
 r('T21.03', 'Register status vocabulary DISCOVERED/APPROVED/STAGED/TESTED/CONNECTED/DEFERRED/REJECTED/BLOCKED; CONNECTED only with end-to-end Terminal evidence', ['role_specific'], 'IN_PROGRESS', ['docs/omega/TECHNOLOGY-REGISTER.md'], [], None, 'Register uses partial vocabulary', doc=TR)
 r('T21.04', 'Custom detectors for harmonic, chart-structure and microstructure patterns unsupported by TA-Lib; seven-source pattern reference collection mapped', ['controlled'], 'OPEN', [], [], None, 'Seven-source reference collection not restored; ' + GUIDE, doc=TR)
 

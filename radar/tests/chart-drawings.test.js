@@ -93,3 +93,23 @@ test('the drawing route requires the JSON action header, bounds the body and rej
     assert.equal((await fetch(`${base}?instrument=BTC-USD&basis=NOPE`)).status, 400);
   } finally { server.close(); db.close(); }
 });
+
+test('release markers sit at publication time, keep the latest revision and flag late intake', async () => {
+  const { releaseMarkers, LATE_INTAKE_SECONDS } = await import('../../terminal/chart-geometry.js');
+  const at = iso => Date.parse(iso) / 1000;
+  const row = (id, revision, published, recorded, extra = {}) => ({ id, revision, published_at: published, recorded_at: recorded,
+    source_id: 'federal-reserve', summary: `release ${id}`, status: 'unverified', rights_tag: { display: true }, ...extra });
+  const events = [
+    row('a', 1, '2026-11-24T12:00:00Z', '2026-11-24T12:00:30Z'),
+    row('a', 2, '2026-11-24T12:00:00Z', '2026-11-24T12:20:00Z', { summary: 'corrected' }),
+    row('b', 1, '2026-11-24T12:05:00Z', '2026-11-24T12:05:10Z', { source_id: 'ecb-releases' }),
+    row('c', 1, '2026-11-24T11:00:00Z', '2026-11-24T11:00:10Z'),
+    row('d', 1, '2026-11-24T12:06:00Z', '2026-11-24T12:06:10Z', { rights_tag: { display: false } }),
+  ];
+  const markers = releaseMarkers(events, at('2026-11-24T11:30:00Z'), at('2026-11-24T12:30:00Z'));
+  assert.deepEqual(markers.map(marker => [marker.id, marker.code, marker.late]), [['a', 'FED', true], ['b', 'ECB', false]]);
+  assert.equal(markers[0].title, 'corrected', 'the latest revision is shown');
+  assert.equal(markers[0].atSec, at('2026-11-24T12:00:00Z'), 'position stays at publication time');
+  assert.equal(LATE_INTAKE_SECONDS, 300);
+  assert.deepEqual(releaseMarkers(null, 0, 1), []);
+});

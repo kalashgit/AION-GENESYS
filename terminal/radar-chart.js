@@ -1,6 +1,6 @@
-import { clampOffset, fibLevels, priceAtY, visibleBars, zoomRange } from './chart-geometry.js';
+import { clampOffset, fibLevels, priceAtY, releaseMarkers, visibleBars, zoomRange } from './chart-geometry.js';
 
-const colors = { grid: '#1b2735', muted: '#72869f', up: '#65ddd4', down: '#b39af7', text: '#cfdae6', level: '#edc283', fib: '#8fb7ff' };
+const colors = { grid: '#1b2735', muted: '#72869f', up: '#65ddd4', down: '#b39af7', text: '#cfdae6', level: '#edc283', fib: '#8fb7ff', release: '#e6b450' };
 const price = value => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const time = seconds => new Date(seconds * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });
 
@@ -22,6 +22,8 @@ export class PriceChart {
     this.observer.observe(canvas);
     this.offset = 0;          // closed bars hidden to the right (pan)
     this.drawings = [];       // [{ type: 'LEVEL', price } | { type: 'FIB', from, to }]
+    this.releases = [];       // official release rows (published_at, recorded_at, source_id, summary)
+    this.markers = [];
     this.tool = 'none';       // 'none' | 'level' | 'fib'
     this.pendingFib = null;
     this.onDrawingsChange = null;
@@ -95,6 +97,11 @@ export class PriceChart {
       this.pendingFib = null;
       this.setDrawings([...this.drawings, { type: 'FIB', from, to: value }]);
     }
+  }
+
+  setReleases(events) {
+    this.releases = events ?? [];
+    this.draw();
   }
 
   setDrawings(drawings, notify = true) {
@@ -239,6 +246,20 @@ export class PriceChart {
       ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
       tag(y, 'FIB ANCHOR · select second point', colors.fib);
     }
+    const markers = releaseMarkers(this.releases, bars[0].start_ts, bars.at(-1).start_ts + interval);
+    let lastLabelX = -Infinity, row = 0;
+    for (const marker of markers) {
+      const x = xAt(marker.atSec);
+      if (x < left || x > right) continue;
+      ctx.strokeStyle = colors.release; ctx.globalAlpha = 0.55; ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(x, top + 2); ctx.lineTo(x + 4, top + 6); ctx.lineTo(x, top + 10); ctx.lineTo(x - 4, top + 6); ctx.closePath();
+      if (marker.late) { ctx.strokeStyle = colors.release; ctx.stroke(); } else { ctx.fillStyle = colors.release; ctx.fill(); }
+      row = x - lastLabelX < 34 ? (row + 1) % 3 : 0;
+      lastLabelX = x;
+      ctx.fillStyle = colors.release; ctx.fillText(marker.code, Math.min(x + 6, right - 22), top + 9 + row * 10);
+    }
+    this.markers = markers.map(marker => ({ ...marker, x: xAt(marker.atSec) }));
     if (this.offset > 0) { ctx.fillStyle = colors.muted; ctx.fillText(`◀ PANNED ${this.offset} BARS · HOME TO RETURN`, left + 3, top - 8); }
     const latest = bars.at(-1);
     const latestY = yAt(latest.close);
@@ -258,7 +279,11 @@ export class PriceChart {
         ctx.fillStyle = colors.text; ctx.fillText(pointerPrice, right + 8, this.pointer.y + 3);
       }
     }
-    this.readout.textContent = `${labelTime(focused.start_ts)} UTC   O ${price(focused.open)}   H ${price(focused.high)}   L ${price(focused.low)}   C ${price(focused.close)}   VOL ${focused.volume == null ? '—' : focused.volume.toFixed(3)} ${this.volumeUnit}`;
-    canvas.setAttribute('aria-label', `${this.symbol}: ${bars.length} closed candles${this.offset ? `, panned ${this.offset} bars back` : ''}. Latest visible close ${price(latest.close)} at ${labelTime(latest.start_ts + interval)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'} ${this.drawings.length} drawing(s). Arrow keys pan, plus and minus zoom, Home returns to the latest bar.`);
+    const nearRelease = this.pointer && this.markers.find(marker => Math.abs(marker.x - this.pointer.x) <= 6 && this.pointer.y >= top && this.pointer.y <= bottom);
+    if (nearRelease) {
+      const known = new Date(nearRelease.receivedSec * 1000).toISOString().slice(11, 16);
+      this.readout.textContent = `${nearRelease.code} RELEASE · published ${labelTime(nearRelease.atSec)} UTC · first received ${known} UTC${nearRelease.late ? ' (LATE INTAKE — not known at the marked time)' : ''} · ${nearRelease.title}`;
+    } else this.readout.textContent = `${labelTime(focused.start_ts)} UTC   O ${price(focused.open)}   H ${price(focused.high)}   L ${price(focused.low)}   C ${price(focused.close)}   VOL ${focused.volume == null ? '—' : focused.volume.toFixed(3)} ${this.volumeUnit}`;
+    canvas.setAttribute('aria-label', `${this.symbol}: ${bars.length} closed candles${this.offset ? `, panned ${this.offset} bars back` : ''}. Latest visible close ${price(latest.close)} at ${labelTime(latest.start_ts + interval)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'} ${this.drawings.length} drawing(s). ${this.markers.length} official release marker(s) in view${this.markers.some(marker => marker.late) ? `, ${this.markers.filter(marker => marker.late).length} late intake` : ''}. Arrow keys pan, plus and minus zoom, Home returns to the latest bar.`);
   }
 }

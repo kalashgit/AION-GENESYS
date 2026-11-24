@@ -422,6 +422,7 @@ function render() {
     : `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
   $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
   $('chart-empty').hidden = candles.length > 0;
+  chart.releases = data.events ?? [];
   chart.setData(candles, useExchangeHistory ? [] : data.episodes.filter(episode => {
     if (!episode.rights_tag.display) return false;
     const broker = episode.source_id === 'etoro-private-quotes';

@@ -36,3 +36,25 @@ export function validDrawing(item) {
   if (item?.type === 'FIB') return finite(item.from) && finite(item.to) && item.from !== item.to;
   return false;
 }
+
+const sourceCodes = { 'federal-reserve': 'FED', 'sec-press': 'SEC', 'ecb-releases': 'ECB', 'bea-releases': 'BEA',
+  'bls-indicators': 'BLS', 'bls-calendar': 'BLS' };
+export const LATE_INTAKE_SECONDS = 300;
+
+// Official releases inside the visible window, at publication time. A release first received more than
+// five minutes after publication is flagged late: the system did not know it at the marked moment.
+export function releaseMarkers(events, firstSec, lastSec) {
+  const latest = new Map();
+  for (const event of events ?? []) {
+    if (!event?.rights_tag?.display || !event.published_at || !event.recorded_at) continue;
+    const current = latest.get(event.id);
+    if (!current || event.revision > current.revision) latest.set(event.id, event);
+  }
+  return [...latest.values()].map(event => {
+    const atSec = Date.parse(event.published_at) / 1000, receivedSec = Date.parse(event.recorded_at) / 1000;
+    return { id: event.id, atSec, receivedSec, late: receivedSec - atSec > LATE_INTAKE_SECONDS,
+      code: sourceCodes[event.source_id] ?? String(event.source_id).slice(0, 3).toUpperCase(),
+      title: String(event.summary ?? '').slice(0, 140), status: event.status };
+  }).filter(marker => Number.isFinite(marker.atSec) && marker.atSec >= firstSec && marker.atSec <= lastSec)
+    .sort((a, b) => a.atSec - b.atSec || a.id.localeCompare(b.id));
+}
