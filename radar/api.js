@@ -104,7 +104,7 @@ export function inspectEpisode(db, config, id, cutoff = nowISO()) {
     ...(config.coinbaseLive ? [coinbaseSourceId] : []),
     ...(config.brokerQuoteCustody ? [brokerEvidenceSource] : []),
   ];
-  const episode = db.prepare('SELECT * FROM current_episodes WHERE id=? AND recorded_at<=?').get(id, cutoff);
+  const episode = db.prepare('SELECT * FROM episodes WHERE id=? AND recorded_at<=? ORDER BY revision DESC LIMIT 1').get(id, cutoff);
   if (!episode || !sources.includes(episode.source_id) || !JSON.parse(episode.rights_tag).display) return null;
   const marketSource = episode.source_id;
   const broker = marketSource === brokerEvidenceSource;

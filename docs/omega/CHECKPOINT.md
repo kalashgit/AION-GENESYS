@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C50 is the current runnable checkpoint. Its exact SHA and hosted checks
+C51 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -1073,3 +1073,23 @@ look-ahead across the report cutoff. The real pinned C48 sample reached
 4,444 trades and 57 healthy polls at almost five minutes, with zero
 failed polls, qualifying new releases or Genesis review invocations.
 The 60 Radar tests, ESLint and upstream integrity check passed.
+
+## C51 release-to-episode evidence navigation
+
+When private broker quote custody is enabled, a contemporaneous official
+release can append source-linked context to an existing eToro bid episode.
+The evidence keeps the broker price basis and original knowledge cutoff.
+The release and market episode dossiers expose the same link, with a
+direct Terminal control to inspect the episode. An as-of episode
+inspection selects the latest revision known at that cutoff.
+
+Owned ordered receipts verified that the link appears after official
+intake, is withheld outside permitted broker custody, and never rewrites
+the earlier episode. The paired release and episode controls passed in
+both Chromium layouts. The 61 Radar tests, ESLint, build and three
+standard Chromium regressions passed locally. Real broker eligibility for
+this path still requires the host credential and permitted quote custody.
+
+The isolated C48 prospective run had 6,160 real trades and 90 healthy
+polls with zero failures at the C51 check. There was no qualifying fresh
+official release in that sample.

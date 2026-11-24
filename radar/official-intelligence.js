@@ -151,7 +151,7 @@ export function secSources(contact) {
 }
 
 // The caller owns the transaction so registry, evidence and poll success commit together.
-export function ingestOfficialItems(db, source, items, recordedAt) {
+export function ingestOfficialItems(db, source, items, recordedAt, { brokerEnabled = false } = {}) {
   for (const purpose of ['observe', 'retain', 'derive', 'private_display']) {
     if (!providerRights(source.policyId ?? source.id, purpose).allowed) throw new Error('RIGHTS_BLOCKED');
   }
@@ -208,7 +208,7 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
       requestMarketObservation(db, { caseId: id, claimId, instruments,
         publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
       linkLateOfficialEvidence(db, { caseId: id, claimId, instruments, title: item.title, url: item.url,
-        publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
+        publishedAt: item.publishedAt, receiptAt: recordedAt, revision, brokerEnabled });
     }
     inserted += appendRecord(db, 'events', {
       row_id: `${id}:${revision}`, id, revision, recorded_at: recordedAt,

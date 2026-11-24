@@ -9,7 +9,7 @@ import { transaction } from './store.js';
 const leaseMs = 30_000;
 const clockISO = clock => new Date(clock()).toISOString();
 
-export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl = fetch, signal } = {}) {
+export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl = fetch, signal, brokerEnabled = false } = {}) {
   const started = clock();
   if (signal?.aborted || !providerRights(source.policyId ?? source.id, 'observe').allowed) return;
   const owner = randomUUID();
@@ -42,7 +42,7 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
       if (!db.prepare('SELECT 1 FROM worker_leases WHERE worker = ? AND owner = ? AND expires_at > ?')
         .get(source.id, owner, clock())) return;
       const result = failure ? { dataAt: null, inserted: 0 }
-        : source.ingest ? source.ingest(db, items, recordedAt) : ingestOfficialItems(db, source, items, recordedAt);
+        : source.ingest ? source.ingest(db, items, recordedAt) : ingestOfficialItems(db, source, items, recordedAt, { brokerEnabled });
       db.prepare('INSERT INTO source_polls(source_id, recorded_at, status, data_at, inserted_count, error) VALUES (?, ?, ?, ?, ?, ?)')
         .run(source.id, recordedAt, failure ? 'error' : 'ok', result.dataAt, result.inserted, failure);
       return result;
@@ -57,7 +57,7 @@ export async function runIntelligence(db, signal, marketEnabled = false, sources
     try {
       for (const source of sources) {
         try {
-          await pollIntelligence(db, source, { signal });
+          await pollIntelligence(db, source, { signal, brokerEnabled });
         } catch {
           console.error('Official intelligence could not persist a source poll');
         }

@@ -175,6 +175,17 @@ function renderEvents() {
             const samples = typeof body.count === 'number' ? ` · ${body.count} observations` : '';
             entries.append(node('li', '', `${instrument}${basis} · ${status}${observed}${samples} · ${utc(body.windowStart)} to ${utc(windowEnd)} · causation unestablished`));
           }
+          const linked = new Set();
+          for (const { instrument, body } of cached.investigations) {
+            if (body.relatedEventId !== event.id || !body.episodeId || linked.has(body.episodeId)) continue;
+            linked.add(body.episodeId);
+            const item = node('li', '', `${instrument} · ${body.basis === 'ETORO_BID' ? 'eToro bid' : 'Coinbase trades'} · related market episode`);
+            const inspect = node('button', 'button', 'Inspect episode');
+            inspect.type = 'button';
+            inspect.addEventListener('click', () => beginEpisodeInspection(body.episodeId));
+            item.append(' ', inspect);
+            entries.append(item);
+          }
         } catch {
           showError('Evidence history is unavailable. Reopen the timeline to retry.');
         }
@@ -211,21 +222,23 @@ function renderEpisodes() {
       inspect.type = 'button';
       inspect.dataset.episodeId = episode.id;
       inspect.setAttribute('aria-label', `Inspect ${episode.instrument} episode evidence`);
-      inspect.addEventListener('click', () => {
-        inspectedEpisode = episode.id;
-        $('episode-inspection').hidden = false;
-        $('episode-inspection-title').focus();
-        $('episode-inspection-status').textContent = 'Loading episode evidence…';
-        $('episode-revisions').replaceChildren();
-        $('episode-investigations').replaceChildren();
-        void loadEpisodeInspection();
-      });
+      inspect.addEventListener('click', () => beginEpisodeInspection(episode.id));
       revision.append(node('br'), inspect);
     }
     const alert = node('td'); alert.append(alertControls('episode', episode));
     row.append(instrument, move, status, revision, alert);
     list.append(row);
   }
+}
+
+function beginEpisodeInspection(id) {
+  inspectedEpisode = id;
+  $('episode-inspection').hidden = false;
+  $('episode-inspection-title').focus();
+  $('episode-inspection-status').textContent = 'Loading episode evidence…';
+  $('episode-revisions').replaceChildren();
+  $('episode-investigations').replaceChildren();
+  void loadEpisodeInspection();
 }
 
 async function loadEpisodeInspection() {

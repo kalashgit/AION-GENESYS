@@ -242,6 +242,42 @@ test('a late official release adds source evidence to an existing market case wi
   } finally { db.close(); }
 });
 
+test('late official evidence reaches an entitled broker episode and preserves point-in-time inspection', async () => {
+  const { inspectEpisode } = await import('../api.js');
+  const { persistBrokerQuotes, brokerRightsProfile } = await import('../broker-evidence.js');
+  const { liveInvestigations } = await import('../live-investigations.js');
+  const db = openDatabase(':memory:');
+  const base = Date.parse(initial);
+  const iso = offset => new Date(base + offset).toISOString();
+  const quote = (offset, bid) => persistBrokerQuotes(db, [{ id: 1137, symbol: 'NVDA', type: 'EQUITY',
+    bid, ask: bid + 0.2, sourceAt: iso(offset) }], { enabled: true, receivedAt: iso(offset + 1) });
+  try {
+    quote(5000, 100);
+    quote(10_000, 103);
+    quote(20_000, 103.5);
+    const episode = db.prepare('SELECT id FROM current_episodes').get();
+    const poll = (date, brokerEnabled, title, key) => pollIntelligence(db, fedSource, {
+      clock: () => base + date, brokerEnabled, fetchImpl: async () => new Response(feed(title, iso(1000)).replace('/test.htm', `/${key}.htm`)),
+    });
+    await poll(30_000, false, 'NVIDIA context without broker custody', 'nvda-first');
+    const off = db.prepare("SELECT id FROM current_events WHERE summary LIKE '%without%'").get().id;
+    assert(!liveInvestigations(db, false, iso(30_000), true, off).some(row => row.body.episodeId));
+    await poll(150_000, true, 'NVIDIA official context is received later', 'nvda-second');
+    const on = db.prepare("SELECT id FROM current_events WHERE summary LIKE '%received%'").get().id;
+    assert(!liveInvestigations(db, false, iso(150_000), false, on).some(row => row.body.episodeId));
+    const [linked] = liveInvestigations(db, false, iso(150_000), true, on).filter(row => row.body.episodeId);
+    assert.equal(linked.body.episodeId, episode.id);
+    assert.equal(linked.body.basis, 'ETORO_BID');
+    assert.equal(linked.body.attribution, 'ABSTAIN');
+    assert.equal(db.prepare('SELECT rights_profile FROM evidence WHERE id=?').get(linked.id).rights_profile, brokerRightsProfile);
+    const config = { brokerQuoteCustody: true };
+    assert.equal(inspectEpisode(db, config, episode.id, iso(150_100)).episode.revision, 2);
+    const earlier = inspectEpisode(db, config, episode.id, iso(10_002));
+    assert.equal(earlier.episode.revision, 1);
+    assert(!earlier.investigations.some(row => row.body.relatedEventId));
+  } finally { db.close(); }
+});
+
 test('BEA preserves typed reported values, enrichment and revisions on the as-of timeline', async () => {
   const db = openDatabase(':memory:');
   try {

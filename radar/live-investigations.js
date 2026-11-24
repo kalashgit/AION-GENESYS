@@ -14,22 +14,24 @@ const relevanceMs = 30 * 60_000;
 const tracked = Object.freeze(['BTC-USD', 'ETH-USD', 'SOL-USD']);
 const asISO = ms => new Date(ms).toISOString();
 
-export function linkLateOfficialEvidence(db, { caseId, claimId, instruments, title, url, publishedAt, receiptAt, revision }) {
+export function linkLateOfficialEvidence(db, { caseId, claimId, instruments, title, url, publishedAt, receiptAt, revision, brokerEnabled }) {
   if (Date.parse(receiptAt) - Date.parse(publishedAt) > relevanceMs) return;
   const end = asISO(Date.parse(publishedAt) + relevanceMs);
-  const findCases = db.prepare(`SELECT id, body, event_at FROM evidence WHERE source_id=? AND instrument=?
-    AND rights_profile=? AND kind='INVESTIGATION' AND event_at BETWEEN ? AND ? AND first_known_at<=?
+  const findCases = db.prepare(`SELECT id, body, event_at, rights_profile FROM evidence WHERE source_id=? AND instrument=?
+    AND rights_profile IN (?,?) AND kind='INVESTIGATION' AND event_at BETWEEN ? AND ? AND first_known_at<=? AND processed_at<=?
     AND json_extract(body,'$.direction')='MARKET_TO_NEWS'
     AND json_extract(body,'$.state') IN ('CONTEXT_ONLY','NO_MATCH')
     ORDER BY event_at DESC, id LIMIT 20`);
   for (const instrument of instruments) {
-    if (!providerRights(marketSource, 'derive', instrument).allowed) continue;
-    for (const row of findCases.all(source, instrument, privateMarketProfile, publishedAt, end, receiptAt)) {
+    const exchangeProfile = providerRights(marketSource, 'derive', instrument).allowed ? privateMarketProfile : null;
+    const brokerProfile = brokerEnabled ? brokerMarketProfile : null;
+    if (!exchangeProfile && !brokerProfile) continue;
+    for (const row of findCases.all(source, instrument, exchangeProfile, brokerProfile, publishedAt, end, receiptAt, receiptAt)) {
       const known = JSON.parse(row.body);
       appendEvidence(db, {
         kind: 'INVESTIGATION', source, key: ['MARKET_TO_NEWS_SOURCE', known.episodeId, claimId],
         instrument, eventAt: row.event_at, receivedAt: receiptAt, processedAt: receiptAt,
-        producerVersion: version, rightsProfile: privateMarketProfile, lineage: [row.id, claimId],
+        producerVersion: version, rightsProfile: row.rights_profile, lineage: [row.id, claimId],
         body: {
           caseId: known.caseId, episodeId: known.episodeId, direction: 'MARKET_TO_NEWS',
           state: revision > 1 ? 'SOURCE_METADATA_UPDATED' : 'SOURCE_ADDED',
@@ -164,9 +166,9 @@ export function liveInvestigations(db, marketEnabled, cutoff, brokerEnabled = fa
   return db.prepare(`SELECT id, body, instrument, first_known_at FROM evidence WHERE source_id = ?
     AND kind IN ('INVESTIGATION', 'MARKET_RESPONSE') AND first_known_at <= ? AND processed_at <= ?
     AND (rights_profile = ? OR (rights_profile = ? AND ? = 1) OR (rights_profile = ? AND ? = 1))
-    AND (? IS NULL OR json_extract(body,'$.caseId')=?)
+    AND (? IS NULL OR json_extract(body,'$.caseId')=? OR json_extract(body,'$.relatedEventId')=?)
     ORDER BY first_known_at DESC, rowid DESC LIMIT 100`).all(source, cutoff, cutoff, publicMetadataProfile, privateMarketProfile, Number(marketEnabled),
-      brokerMarketProfile, Number(brokerEnabled), caseId, caseId)
+      brokerMarketProfile, Number(brokerEnabled), caseId, caseId, caseId)
     .map(row => ({ ...row, body: JSON.parse(row.body) }));
 }
 
