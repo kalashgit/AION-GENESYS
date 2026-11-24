@@ -60,7 +60,7 @@ function selfTest() {
 }
 const html = String.raw`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oracle Remote V1</title>
 <style>
-*{box-sizing:border-box}body{background:#10151b;color:#ecf0f2;font:16px system-ui;margin:0;padding:20px}h1{font-size:22px}small{color:#aab9c6}button,input{font:inherit;border:1px solid #45515d;border-radius:8px;padding:12px;background:#202a34;color:white}button{cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}#pad{height:44vh;min-height:150px;touch-action:none;display:grid;place-items:center;border:1px solid #536674;border-radius:16px;background:#17212b;user-select:none}canvas{width:100%;height:min(70vh,650px);display:block;background:#111b25;border-radius:12px}#status{min-height:1.5em}#phone,#tv{max-width:1200px;margin:auto}#command{width:65%}
+[hidden]{display:none!important}*{box-sizing:border-box}body{background:#10151b;color:#ecf0f2;font:16px system-ui;margin:0;padding:20px}h1{font-size:22px}small{color:#aab9c6}button,input{font:inherit;border:1px solid #45515d;border-radius:8px;padding:12px;background:#202a34;color:white}button{cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}#pad{height:44vh;min-height:150px;touch-action:none;display:grid;place-items:center;border:1px solid #536674;border-radius:16px;background:#17212b;user-select:none}canvas{width:100%;height:min(70vh,650px);display:block;background:#111b25;border-radius:12px}#status{min-height:1.5em}#phone,#tv{max-width:1200px;margin:auto}#command{width:65%}
 </style>
 <section id="tv" hidden><small>ORACLE / REMOTE V1 · SYNTHETIC INTERACTION DEMO</small><h1 id="heading">Overview</h1><nav id="pages"></nav><canvas id="chart" hidden></canvas><p id="note"></p></section>
 <section id="phone" hidden><small>ORACLE / REMOTE V1 · CONTROLLER</small><h1>Remote</h1><nav id="buttons"></nav><div id="pad">Touch to move the TV cursor</div><nav><button id="draw">Draw line</button><button id="select">Select point</button><button id="undo">Undo</button><button id="cancel">Cancel</button></nav><button id="listen">Listen</button> <input id="command" aria-label="Voice or typed command" placeholder="Charts, draw line…"><button id="send">Send</button><p id="status" role="status"></p><small>Watch audio input depends on iOS routing. Keyboard dictation is a fallback. No spoken response.</small></section>
@@ -71,6 +71,8 @@ const label=s=>s[0].toUpperCase()+s.slice(1);
 let queue=Promise.resolve(), pendingMove=null, moveInFlight=false, revision=-1;
 const headers={'Content-Type':'application/json','Authorization':'Bearer '+token};
 function send(action,extra={}) {
+  const selection=action==='select'||(action==='voice'&&typeof extra.text==='string'&&extra.text.trim().toLowerCase().replace(/[.!?]+$/,'')==='select');
+  if(selection&&pendingMove){const p=pendingMove;pendingMove=null;send('move',p);}
   queue=queue.catch(()=>{}).then(async()=>{const r=await fetch('/command',{method:'POST',headers,body:JSON.stringify({action,...extra})});if(!r.ok)throw Error('Command rejected or session expired');});
   queue.catch(e=>{$('status').textContent=e.message;});return queue;
 }
@@ -88,10 +90,10 @@ async function poll(){try{const r=await fetch('/state',{headers,cache:'no-store'
 if(isTV){$('tv').hidden=false;addButtons('pages');poll();}
 else{$('phone').hidden=false;addButtons('buttons');const pad=$('pad');pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pendingMove=position(e);flushMove();};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId)){pendingMove=position(e);flushMove();}};pad.onpointerup=e=>{pendingMove=position(e);flushMove();};
 for(const a of ['draw','undo','cancel'])$(a).onclick=()=>send(a);
-$('select').onclick=async()=>{if(pendingMove){const p=pendingMove;pendingMove=null;await send('move',p);}send('select');};
+$('select').onclick=()=>send('select');
 $('send').onclick=()=>send('voice',{text:$('command').value});
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-$('listen').onclick=()=>{if(!SR){$('status').textContent='Speech unavailable: use keyboard dictation.';return;}const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.continuous=true;rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)send('voice',{text:e.results[i][0].transcript});};rec.onerror=()=>{$('status').textContent='Speech unavailable: use keyboard dictation.';};rec.onend=()=>{$('listen').textContent='Listen';};rec.onstart=()=>{$('listen').textContent='Stop';};$('listen').onclick=()=>{rec.stop();location.reload();};try{rec.start();}catch{$('status').textContent='Unable to start speech';}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let activeRec=null;
+$('listen').onclick=()=>{if(activeRec){activeRec.stop();return;}if(!SR){$('status').textContent='Speech unavailable: use keyboard dictation.';return;}const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.continuous=true;rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)send('voice',{text:e.results[i][0].transcript});};rec.onerror=()=>{$('status').textContent='Speech unavailable: use keyboard dictation.';};rec.onend=()=>{activeRec=null;$('listen').textContent='Listen';};rec.onstart=()=>{$('listen').textContent='Stop';};try{activeRec=rec;rec.start();}catch{activeRec=null;$('status').textContent='Unable to start speech';}};
 }
 </script></html>`;
 function main() {
