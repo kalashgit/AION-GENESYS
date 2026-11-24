@@ -22,6 +22,10 @@ for (const [name, viewport] of [
     await expect(page.locator('#episode-list')).toContainText('ACTIVE');
     await expect(page.locator('#sentinel-evidence')).toContainText('UP · DEVELOPING');
     await expect(page.locator('#event-list')).toContainText('Board publishes digital assets release');
+    await expect(page.locator('#verity-review')).toContainText('ABSTAIN');
+    await page.getByText('OIB investigation evidence', { exact: true }).click();
+    await expect(page.locator('#investigations')).toContainText('BTC-USD · market to news');
+    await expect(page.locator('#investigations')).toContainText('NVDA · news to market · insufficient coverage');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(foreign).toEqual([]);
     expect(errors).toEqual([]);

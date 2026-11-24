@@ -5,6 +5,7 @@ import { loadConfig } from './config.js';
 import { ingestCandles } from './market.js';
 import { ingestNews } from './news.js';
 import { migrate } from './migrate.js';
+import { persistFixtureInvestigations } from './investigation.js';
 import { persistFixtureAdvisory } from './advisory.js';
 import { persistSentinelFixture } from './sentinel-fixture.js';
 
@@ -58,4 +59,5 @@ export function loadOwnedFixtures(db, config) {
   ingestNews(db, news, { ...opts, sourceId: config.newsSource });
   persistSentinelFixture(db, config.fixtureCutoffMs);
   persistFixtureAdvisory(db, config.fixtureCutoffMs);
+  persistFixtureInvestigations(db, config.fixtureCutoffMs);
 }

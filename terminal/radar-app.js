@@ -156,6 +156,20 @@ function render() {
       : `${frame.status} · ${frame.reason.replaceAll('_', ' ').toLowerCase()}`;
     frames.append(node('li', '', `${label} · ${result}`));
   }
+  const investigations = $('investigations');
+  investigations.replaceChildren();
+  for (const claim of data.claims) {
+    investigations.append(node('li', '', `${claim.body.family} · ${claim.body.summary}`));
+  }
+  for (const item of data.investigations) {
+    const evidence = item.body;
+    if (evidence.state === 'OBSERVATION_WINDOW_OPEN') continue;
+    const state = evidence.state.replaceAll('_', ' ').toLowerCase();
+    investigations.append(node('li', '', `${item.instrument} · ${evidence.direction.replaceAll('_', ' ').toLowerCase()} · ${state} · causation unestablished`));
+  }
+  for (const review of data.investigationReviews) {
+    investigations.append(node('li', '', `Advisory review · ${review.body.decision}`));
+  }
   renderEvents(); renderEpisodes(); renderSources();
 }
 

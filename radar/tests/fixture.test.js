@@ -78,3 +78,34 @@ test('Sentinel episode lineage, correction and notification survive backup and r
     } finally { db.close(); }
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
+
+test('release and Sentinel evidence share a bounded case with an advisory review and explicit abstention', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'genesis-investigation-'));
+  const config = fixtureConfig({ GENESIS_DB: join(folder, 'evidence.sqlite') });
+  const db = openFixtureDatabase(config.database);
+  try {
+    loadOwnedFixtures(db, config);
+    const data = snapshot(db, config);
+    assert.deepEqual(data.claims.map(row => row.body.family), ['FED_RSS_FIXTURE', 'SEC_EDGAR_FIXTURE']);
+    const market = data.investigations.find(row => row.body.direction === 'MARKET_TO_NEWS');
+    const response = data.investigations.find(row => row.body.direction === 'NEWS_TO_MARKET' && row.body.revision === 2 && row.instrument === 'BTC-USD');
+    const unmatched = data.investigations.find(row => row.instrument === 'NVDA' && row.body.revision === 2);
+    assert.equal(market.body.caseId, response.body.caseId);
+    assert.equal(market.body.attribution, 'ABSTAIN');
+    assert.deepEqual(market.body.supporting, [data.claims[0].id]);
+    assert.ok(!market.lineage.includes(data.claims[1].id));
+    assert.equal(response.body.state, 'OBSERVED_PARTIAL_WINDOW');
+    assert.equal(response.body.observed, 3);
+    assert.equal(unmatched.body.observed, null);
+    assert.equal(unmatched.body.state, 'INSUFFICIENT_COVERAGE');
+    const review = data.investigationReviews[0];
+    assert.ok(review.lineage.includes(market.id));
+    assert.equal(review.body.decision, 'ABSTAIN');
+    assert.equal(review.body.brokerWrites, false);
+    loadOwnedFixtures(db, config);
+    assert.deepEqual(snapshot(db, config).investigations, data.investigations);
+  } finally {
+    db.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
+});

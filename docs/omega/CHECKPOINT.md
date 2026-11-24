@@ -170,3 +170,20 @@ Firstlight FL-001 is a research specification and falsification plan
 in `projects/oracle-firstlight/`, not a runtime. A separate Guardian
 implementation was not established. No external telemetry is enabled.
 The 23-test suite includes assertions on Verity's persisted abstention.
+
+## C08 investigation checkpoint
+
+Owned Fed RSS and SEC submissions-shaped inputs produce claims in the
+same evidence store. The BTC market-to-news path considers only a
+same-instrument release already known by detection. The news-to-market
+path records a five-minute observation window and returns the actual
+synthetic displacement when samples exist. Both paths share the release
+case ID. The unmatched synthetic NVDA filing records insufficient
+market coverage, with no invented return. The advisory review links
+back to the stored investigation. All case paths abstain on causation.
+
+The 24-test Radar suite and two production Chromium widths passed.
+This is a bounded owned-fixture implementation of the issue #102
+contract. Full OIB v2 source, retractions and multi-publisher
+syndication, unknown alternatives, live market responses, and
+independent validation of real catalysts remain open.
