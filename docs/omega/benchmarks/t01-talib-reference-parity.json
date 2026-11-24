@@ -1,0 +1,22 @@
+{
+ "requirement": "C1 / T01",
+ "library": "TA-Lib 0.6.8",
+ "python": "3.12.3",
+ "numpy": "2.4.3",
+ "fixture": "owned synthetic geometric random walk, seeds 3/17/42, 2,000 bars each",
+ "periods": [
+  5,
+  14,
+  50
+ ],
+ "tolerance": "|a-b| <= 1e-8 * max(1,|b|)",
+ "comparedValues": 71190,
+ "maxNormalizedError": {
+  "SMA": 3.876e-15,
+  "EMA": 1.472e-15,
+  "RSI": 3.225e-15,
+  "ATR": 0.0
+ },
+ "result": "PASS",
+ "test": "tests/terminal_analysis/test_talib_reference_parity.py"
+}
