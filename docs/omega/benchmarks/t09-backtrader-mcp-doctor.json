@@ -1,0 +1,27 @@
+{
+ "requirement": "T09 Backtrader MCP: preserve verified isolated install, transport and catalog; no strategy or backtest runs under FEAT02",
+ "command": "python3.12 scripts/setup_backtrader_mcp.py --install && --doctor (isolated .local/backtrader-mcp)",
+ "upstreamServerSha": "ad6312a11c2fe7ff9a4c3fcfcfab5037a951b58c",
+ "upstreamServerHeadAtCheck": "ad6312a11c2fe7ff9a4c3fcfcfab5037a951b58c",
+ "runtimeCommitVerified": "3c967ed61be184c0099ba5bef55d4bed09ad0b4a",
+ "doctor": "PASSED",
+ "capabilityKeys": [
+  "approval_channels",
+  "data_adapters",
+  "offline_backtest_only",
+  "run_profiles",
+  "tasks_extension",
+  "transport"
+ ],
+ "capabilityCounts": {
+  "approval_channels": 2,
+  "data_adapters": 7,
+  "run_profiles": 5
+ },
+ "licences": {
+  "server": "MIT (pinned source)",
+  "runtime": "GPL-3.0 (cloudQuant/backtrader fork), kept isolated"
+ },
+ "backtestsRun": 0,
+ "codexRegistration": "Not attempted: no Codex host in this session"
+}
