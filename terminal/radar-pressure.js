@@ -1,4 +1,5 @@
 // Multi-timeframe market pressure matrix and selected-asset context (read-only; computed by the local runtime).
+import { selectAsset, selectedAsset } from './selection.js';
 const $ = id => document.getElementById(id);
 const frameLabels = { 15: '15s', 60: '1m', 300: '5m', 900: '15m', 3600: '1H', 14400: '4H', 86400: '1D', 604800: '1W' };
 const stateLabels = { STRONG_UP: 'strong up pressure', UP: 'up pressure', MIXED: 'mixed', DOWN: 'down pressure',
@@ -8,7 +9,7 @@ const reasonLabels = { ETORO_CREDENTIAL_PENDING: 'eToro credential pending', BRO
   SOURCE_STALE: 'source stale', NO_CLOSED_BARS: 'no closed bars yet', STALE: 'stale bars', ID_GAPS: 'trade-ID gaps', ZERO_VARIANCE: 'no price variation',
   RIGHTS_NOT_ALLOWED: 'rights not allowed' };
 let board;
-let selected = 'BTC-USD';
+let selected = selectedAsset() ?? 'BTC-USD';
 let request = 0;
 
 function node(tag, className, text) {
@@ -20,12 +21,7 @@ function node(tag, className, text) {
 
 function select(instrument) {
   selected = instrument;
-  document.dispatchEvent(new CustomEvent('genesis:select', { detail: instrument }));
-  const picker = $('exchange-instrument');
-  if (picker && [...picker.options].some(option => option.value === instrument) && picker.value !== instrument) {
-    picker.value = instrument;
-    picker.dispatchEvent(new Event('change'));
-  }
+  selectAsset(instrument);
   render();
 }
 

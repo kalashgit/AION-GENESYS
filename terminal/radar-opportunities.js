@@ -1,9 +1,10 @@
 // S07 attention leaderboard and U04 net-hurdle card. Read-only: no order, sizing or trading route.
+import { selectAsset, selectedAsset } from './selection.js';
 const $ = id => document.getElementById(id);
 const phaseLabels = { INITIAL_MOMENTUM: 'Initial momentum', CONTINUATION: 'Continuation', PULLBACK: 'Pullback',
   POTENTIAL_REVERSAL: 'Potential reversal', QUIET: 'Quiet', UNASSESSED: 'Unassessed' };
 let board;
-let selected;
+let selected = selectedAsset() ?? undefined;
 let request = 0;
 
 function node(tag, className, text) {
@@ -94,12 +95,7 @@ function renderDetail(item) {
 
 function selectInstrument(instrument) {
   selected = instrument;
-  document.dispatchEvent(new CustomEvent('genesis:select', { detail: instrument }));
-  const picker = $('exchange-instrument');
-  if (picker && [...picker.options].some(option => option.value === instrument) && picker.value !== instrument) {
-    picker.value = instrument;
-    picker.dispatchEvent(new Event('change'));
-  }
+  selectAsset(instrument);
   $('hurdle-instrument').textContent = instrument;
   render();
 }

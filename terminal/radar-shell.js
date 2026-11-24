@@ -1,4 +1,5 @@
 // Shared Genesis shell: routes, theme, watchlist strip, chart header, overlay switches, cross-asset watch and status footer.
+import { selectAsset, selectedAsset } from './selection.js';
 // Presentation only: every value comes from the local runtime; missing evidence is shown as unavailable.
 const $ = id => document.getElementById(id);
 const ROUTES = ['radar', 'charts', 'intelligence', 'portfolio', 'strategies', 'sources', 'alerts', 'calendar', 'settings'];
@@ -11,7 +12,7 @@ let chart;
 let pressure;
 let attention;
 let snapshot;
-let selected = 'BTC-USD';
+let selected = selectedAsset() ?? 'BTC-USD';
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -59,12 +60,7 @@ function showRoute() {
 
 function selectInstrument(instrument) {
   selected = instrument;
-  const picker = $('exchange-instrument');
-  if ([...picker.options].some(option => option.value === instrument) && picker.value !== instrument) {
-    picker.value = instrument;
-    picker.dispatchEvent(new Event('change'));
-  }
-  document.dispatchEvent(new CustomEvent('genesis:select', { detail: instrument }));
+  selectAsset(instrument);
   render();
 }
 

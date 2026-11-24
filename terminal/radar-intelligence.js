@@ -1,11 +1,12 @@
 // Intelligence page: deterministic investigation view over the shared attention and pressure results.
+import { selectAsset, selectedAsset } from './selection.js';
 // No model calls, probabilities, targets or recommendations without a disclosed validated method.
 const $ = id => document.getElementById(id);
 const PHASES = { INITIAL_MOMENTUM: 'Initial momentum', CONTINUATION: 'Continuation', PULLBACK: 'Pullback', POTENTIAL_REVERSAL: 'Potential reversal', QUIET: 'Quiet', UNASSESSED: 'Warming up' };
 const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana', NVDA: 'NVIDIA', AAPL: 'Apple', TSLA: 'Tesla', SPX500: 'S&P 500' };
 let attention;
 let pressure;
-let selected = 'BTC-USD';
+let selected = selectedAsset() ?? 'BTC-USD';
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -149,7 +150,7 @@ function render() {
     const tr = node('tr', entryRow.instrument === selected ? 'selected-row' : '');
     const name = node('button', 'link-button', entryRow.instrument);
     name.type = 'button';
-    name.addEventListener('click', () => { selected = entryRow.instrument; document.dispatchEvent(new CustomEvent('genesis:select', { detail: selected })); render(); });
+    name.addEventListener('click', () => { selected = entryRow.instrument; selectAsset(selected); render(); });
     const cell = node('td'); cell.append(name);
     tr.append(node('td', '', entryRow.rank ? String(entryRow.rank) : '—'), cell, node('td', '', entryRow.eligible ? PHASES[entryRow.phase] ?? entryRow.phase : 'Warming up'),
       node('td', entryRow.direction === 'UP' ? 'up' : entryRow.direction === 'DOWN' ? 'down' : '', entryRow.eligible && entryRow.direction !== 'NONE' ? entryRow.direction.toLowerCase() : '—'),
