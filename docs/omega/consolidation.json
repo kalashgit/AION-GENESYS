@@ -1067,8 +1067,8 @@
         "headRefOid": "8bef8c092bbf9c5af9808666af166c95215e0d32",
         "statusCheckRollup": []
       },
-      "status": "INTEGRATION_REQUIRED",
-      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "SYNTHETIC_CANVAS_RELEASES_ALERTS_SQLITE",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
       "known_defects": [
         "Release UI assets missing in inherited integration checkpoint",
@@ -1078,7 +1078,7 @@
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Selectively restore app.js and index.html from PR #101 and reuse its Canvas and SQLite functions."
+      "next_action": "Keep live transports blocked pending operation-specific rights and integrate Sentinel episode revisions."
     },
     {
       "branch": "feature/oracle-lattice-liquidity-field-20261123",
@@ -1936,5 +1936,13 @@
     "Exact Genesis Technology & Capability Register and the two named C05/C06 documents were not located in Drive or Notion search. Related references are not equivalent.",
     "Coinbase founder approval recorded in the campaign directive. Exact permitted operation scope and applicable provider terms remain unverified.",
     "Issue #102 describes OIB and Sentinel plus read-only venue boundaries but exposes no authenticated account, verified instrument mapping or credential entitlement."
-  ]
+  ],
+  "checkpoint": "C02",
+  "runtime_verification": {
+    "mode": "SYNTHETIC",
+    "inherited_terminal_tests": 160,
+    "radar_tests": 19,
+    "browser_tests": 2,
+    "persistent_restart": true
+  }
 }

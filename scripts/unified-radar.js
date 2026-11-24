@@ -1,12 +1,28 @@
-import { spawn } from 'node:child_process';
+import { accessSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const mode=process.argv[2]||'dev';
-if(!['dev','build','preview'].includes(mode))throw new Error('Use dev, build or preview');
-const cwd=fileURLToPath(new URL('../terminal/',import.meta.url));
-const executable=fileURLToPath(new URL('../terminal/node_modules/vite/bin/vite.js',import.meta.url));
-const args=[...(mode==='dev'?[]:[mode]),'--config','vite.unified.config.js','--configLoader','runner'];
-if(mode!=='build')console.log('Offline fixture Radar: http://127.0.0.1:'+(mode==='dev'?'5173':'4173')+'/radar.html');
-const child=spawn(process.execPath,[executable,...args],{cwd,stdio:'inherit',env:process.env});
-for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>child.kill(signal));
-child.once('error',error=>{console.error(error.message);process.exitCode=1;});
-child.once('exit',(code,signal)=>{process.exitCode=code??(signal?1:0);});
+import { createApp } from '../radar/server.js';
+import { fixtureConfig, loadOwnedFixtures, openFixtureDatabase } from '../radar/fixture.js';
+
+const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
+accessSync(fileURLToPath(new URL('../terminal/dist/genesis/radar.html', import.meta.url)));
+const config = { ...fixtureConfig(), staticRoot };
+const db = openFixtureDatabase(config.database);
+try {
+  loadOwnedFixtures(db, config);
+  const server = createApp(db, config);
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, () => server.close(() => db.close()));
+  }
+  server.once('error', () => {
+    console.error('Genesis could not bind its local HTTP port');
+    db.close();
+    process.exitCode = 1;
+  });
+  server.listen(config.port, '127.0.0.1', () => {
+    console.log(`Genesis Terminal (SYNTHETIC): http://127.0.0.1:${config.port}`);
+  });
+} catch (error) {
+  db.close();
+  console.error(error.message === 'GENESIS_SYNTHETIC_DATABASE_REQUIRED' ? error.message : 'Genesis fixture initialization failed');
+  process.exitCode = 1;
+}

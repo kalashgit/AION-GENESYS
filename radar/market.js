@@ -22,19 +22,19 @@ export function parseCandles(payload, nowMs) {
   return [...candles.values()].sort((a, b) => a.start_ts - b.start_ts);
 }
 
-export function ingestCandles(db, payload, { nowMs = Date.now(), threshold = 2, resolve = 1, recordedAt = nowISO() } = {}) {
+export function ingestCandles(db, payload, { nowMs = Date.now(), threshold = 2, resolve = 1, recordedAt = nowISO(), sourceId = MARKET_SOURCE, rightsTag = rights } = {}) {
   if (!(Number.isFinite(threshold) && Number.isFinite(resolve) && threshold > resolve && resolve >= 0)) throw new Error('Invalid detector thresholds');
   const bars = parseCandles(payload, nowMs);
   return transaction(db, () => {
-    const latest = db.prepare('SELECT max(start_ts) AS ts FROM candles WHERE source_id = ? AND instrument = ?').get(MARKET_SOURCE, 'BTC-USD').ts;
-    let active = db.prepare("SELECT * FROM current_episodes WHERE source_id = ? AND status = 'active' ORDER BY observed_at DESC LIMIT 1").get(MARKET_SOURCE);
+    const latest = db.prepare('SELECT max(start_ts) AS ts FROM candles WHERE source_id = ? AND instrument = ?').get(sourceId, 'BTC-USD').ts;
+    let active = db.prepare("SELECT * FROM current_episodes WHERE source_id = ? AND status = 'active' ORDER BY observed_at DESC LIMIT 1").get(sourceId);
     let inserted = 0;
     let alerts = 0;
     for (const bar of bars) {
       // First closed observation wins. Late/corrected bars never rewrite evidence or replay decisions.
       if (latest !== null && bar.start_ts <= latest) continue;
       db.prepare('INSERT INTO candles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(MARKET_SOURCE, 'BTC-USD', bar.start_ts, recordedAt, bar.open, bar.high, bar.low, bar.close, bar.volume, JSON.stringify(rights));
+        .run(sourceId, 'BTC-USD', bar.start_ts, recordedAt, bar.open, bar.high, bar.low, bar.close, bar.volume, JSON.stringify(rightsTag));
       inserted++;
       const observedAt = iso(bar.start_ts + 60);
       if (active) {
@@ -53,17 +53,17 @@ export function ingestCandles(db, payload, { nowMs = Date.now(), threshold = 2, 
         const change = (bar.close - bar.open) / bar.open * 100;
         if (Math.abs(change) > threshold) {
           const sourceItemId = `BTC-USD:${bar.start_ts}`;
-          const id = hash(`${MARKET_SOURCE}:${sourceItemId}`);
+          const id = hash(`${sourceId}:${sourceItemId}`);
           active = { row_id: `${id}:1`, id, revision: 1, recorded_at: recordedAt,
             observed_at: observedAt, start_at: iso(bar.start_ts), end_at: null, status: 'active',
-            source_id: MARKET_SOURCE, source_item_id: sourceItemId, rights_tag: JSON.stringify(rights),
+            source_id: sourceId, source_item_id: sourceItemId, rights_tag: JSON.stringify(rightsTag),
             instrument: 'BTC-USD', price_change_pct: change, start_price: bar.open, end_price: bar.close,
             threshold_pct: threshold, resolve_pct: resolve, outbox: 1 };
           alerts += appendRecord(db, 'episodes', active);
         }
       }
     }
-    const last = db.prepare('SELECT max(start_ts) AS ts FROM candles WHERE source_id = ?').get(MARKET_SOURCE).ts;
+    const last = db.prepare('SELECT max(start_ts) AS ts FROM candles WHERE source_id = ?').get(sourceId).ts;
     return { inserted, alerts, dataAt: last === null ? null : iso(last + 60) };
   });
 }

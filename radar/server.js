@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { acknowledge, snapshot } from './api.js';
+import { localRequestAllowed } from '../terminal/local-access.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
-const isLocal = hostname => ['127.0.0.1', 'localhost', '[::1]'].includes(hostname);
 
 export function createApp(db, config) {
   return createServer(async (request, response) => {
@@ -18,11 +18,11 @@ export function createApp(db, config) {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     try {
+      if (!localRequestAllowed(request, request.socket.localPort)) return json(403, { error: 'Local access only' });
       const url = new URL(request.url, `http://${request.headers.host}`);
-      if (!isLocal(url.hostname)) return json(403, { error: 'Local access only' });
-      if (request.headers.origin) {
-        const origin = new URL(request.headers.origin);
-        if (!isLocal(origin.hostname) || !['http:', 'https:'].includes(origin.protocol)) return json(403, { error: 'Foreign origin' });
+      if (url.pathname === '/api/health' && request.method === 'GET' && config.fixtureMode) {
+        db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
+        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: 'SYNTHETIC', live: false, trading: false });
       }
       if (url.pathname === '/api/radar' && request.method === 'GET') return json(200, snapshot(db, config));
       if (url.pathname === '/api/alerts/receipt' && request.method === 'POST') {
@@ -45,8 +45,10 @@ export function createApp(db, config) {
       }
       if (url.pathname.startsWith('/api/')) return json(404, { error: 'Unknown read-only radar route' });
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: 'Method not allowed' });
-      const path = resolve(root, `.${decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname)}`);
-      if (!path.startsWith(root + sep) || !mime[extname(path)]) return json(404, { error: 'Not found' });
+      const staticRoot = config.staticRoot ?? root;
+      const homepage = config.fixtureMode ? '/radar.html' : '/index.html';
+      const path = resolve(staticRoot, `.${decodeURIComponent(url.pathname === '/' ? homepage : url.pathname)}`);
+      if (!path.startsWith(staticRoot + sep) || !mime[extname(path)]) return json(404, { error: 'Not found' });
       try {
         const content = await readFile(path);
         response.writeHead(200, { 'Content-Type': mime[extname(path)] });
@@ -55,8 +57,8 @@ export function createApp(db, config) {
         if (error.code === 'ENOENT' || error.code === 'EISDIR') return json(404, { error: 'Run npm run build to serve the UI' });
         throw error;
       }
-    } catch (error) {
-      console.error(JSON.stringify({ error: error.message }));
+    } catch {
+      console.error('Genesis API request failed');
       if (!response.headersSent) json(500, { error: 'Radar request failed' });
       else response.end();
     }

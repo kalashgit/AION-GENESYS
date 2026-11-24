@@ -1,9 +1,12 @@
 import { defineConfig } from 'vite';
-import original from './vite.config.js';
-import { localOnlyPlugin } from './local-access.js';
-import { fixtureRadarPlugin } from '../radar/fixture-plugin.js';
+import { fileURLToPath } from 'node:url';
+
 export default defineConfig({
-  ...original,
-  plugins:[localOnlyPlugin(['/api/radar','/api/alerts/receipt']),fixtureRadarPlugin()],
-  build:{...original.build,rollupOptions:{...original.build.rollupOptions,input:{...original.build.rollupOptions.input,radar:'radar.html'}}}
+  root: fileURLToPath(new URL('./', import.meta.url)),
+  envDir: false,
+  envPrefix: [],
+  build: {
+    outDir: 'dist/genesis',
+    rollupOptions: { input: fileURLToPath(new URL('./radar.html', import.meta.url)) },
+  },
 });

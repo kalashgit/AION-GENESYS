@@ -1,7 +1,7 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { decodeHTML } from 'entities';
 import { NEWS_SOURCE } from './config.js';
-import { appendRecord, hash, nowISO, transaction } from './store.js';
+import { appendRecord, hash, nowISO, rights, transaction } from './store.js';
 
 const parser = new XMLParser({ ignoreAttributes: false, processEntities: true, trimValues: true });
 const asArray = value => value == null ? [] : Array.isArray(value) ? value : [value];
@@ -35,21 +35,21 @@ export function parseNews(xml) {
   });
 }
 
-export function ingestNews(db, xml, { nowMs = Date.now(), recordedAt = nowISO() } = {}) {
+export function ingestNews(db, xml, { nowMs = Date.now(), recordedAt = nowISO(), sourceId = NEWS_SOURCE, rightsTag = rights } = {}) {
   const items = parseNews(xml).filter(item => Date.parse(item.publishedAt) <= nowMs);
   return transaction(db, () => {
     let inserted = 0;
     for (const item of items) {
-      const id = hash(`${NEWS_SOURCE}:${item.sourceItemId}`);
+      const id = hash(`${sourceId}:${item.sourceItemId}`);
       const latest = db.prepare('SELECT * FROM current_events WHERE id = ?').get(id);
       if (db.prepare('SELECT 1 FROM events WHERE id = ? AND content_hash = ?').get(id, item.contentHash)) continue;
       const revision = (latest?.revision ?? 0) + 1;
       inserted += appendRecord(db, 'events', { row_id: `${id}:${revision}`, id, revision, recorded_at: recordedAt,
-        published_at: item.publishedAt, status: 'unverified', source_id: NEWS_SOURCE,
-        source_item_id: item.sourceItemId, summary: item.summary, url: item.url,
+        published_at: item.publishedAt, status: 'unverified', source_id: sourceId,
+        source_item_id: item.sourceItemId, rights_tag: JSON.stringify(rightsTag), summary: item.summary, url: item.url,
         instrument_tags: JSON.stringify(item.tags), content_hash: item.contentHash });
     }
-    const dataAt = db.prepare('SELECT max(published_at) AS at FROM events WHERE source_id = ?').get(NEWS_SOURCE).at;
+    const dataAt = db.prepare('SELECT max(published_at) AS at FROM events WHERE source_id = ?').get(sourceId).at;
     return { inserted, dataAt };
   });
 }

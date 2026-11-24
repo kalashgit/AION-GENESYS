@@ -1,0 +1,75 @@
+# MASTER ORACLE Ω⁶ checkpoint
+
+C00–C02 are the current runnable checkpoint. The implementation commit named
+`feat(omega): restore one persistent synthetic Genesis Terminal` is the first
+runnable commit. The exact SHA is in the draft consolidation PR and Git history.
+
+From the repository root on Node 24.5 or newer:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:8787 from the same host. `GENESIS_PORT` changes the
+loopback port. `GENESIS_DB` selects a dedicated synthetic SQLite file.
+The default is `data/genesis-synthetic.sqlite`. The app rejects existing
+unmarked databases before migration. Use a private SSH forward if the app is
+running on a machine you control. Phone and TV verification used Chromium
+viewports, so physical devices remain unverified.
+
+`npm run build && npm start` separates build and launch. SIGTERM or Ctrl+C
+closes the listener and the SQLite connection. `GET /api/health` reports
+the synthetic runtime. Live providers and broker actions are disabled.
+
+## Verification
+
+- Clean `npm ci` and `npm ci --prefix terminal` succeeded.
+- `npm run check` passed 19 Radar tests and ESLint.
+- `npm --prefix terminal test` passed 160 inherited Node tests.
+- `CHROMIUM_PATH=/usr/bin/chromium GENESIS_SCREENSHOTS=docs/omega npm run test:browser`
+  passed two tests using the production build. See [phone](phone.png) and
+  [TV](TV.png).
+- `python scripts/check_skill_dependencies.py` and
+  `python scripts/verify_codex_skills.py` verified 16 local skills.
+- `python -m unittest discover -s tests` passed 11 tests.
+- `python -m unittest discover -s genesis_knowledge/tests` passed 246 tests.
+- Initial recovered build failed because the HTML entry was missing.
+  After restoring it a repository-relative Rollup entry also failed.
+  The final build uses an absolute source entry resolved from its config.
+- GitHub billing and Actions administration endpoints returned 403 for
+  the integration token. Do not dispatch additional hosted work if the
+  included allowance cannot be checked. Local and GitHub receipts are separate.
+
+## Source lineage and next work
+
+The new branch fast-forwarded Sentinel #92 to recovered checkpoint
+`f58fb0b1f8d83b2513a3165feec52dc05688c1d8`. #68 and #83 are already
+ancestors. PR #101 retained its independent history. The integration
+selectively restores `terminal/index.html` as `terminal/radar.html`
+and `terminal/app.js` as `terminal/radar-app.js` from #101
+`8bef8c092bbf9c5af9808666af166c95215e0d32`. It reuses the recovered
+Canvas and styles. The inherited unapproved live chart and legacy
+research routes remain source-only at the canonical entry point.
+
+Read [consolidation.json](consolidation.json) for refs, issues and original
+receipts. The required exact-title capability register and two new guides
+were not located. The consulted Drive references were Architecture &
+Integration Contracts, Market Data & Technical Stack, Reference
+Architecture, and MARKETFLOW Candlesticks. The controlling Notion
+documents were Genesis Terminal Math Proofing 2 and AION Genesis Control
+Group. Those references inform boundaries and do not supply missing
+provider rights.
+
+C03 next: connect the trusted owned trade receipt seam to the actual
+Sentinel core and persist its event lineage, revisions and notification
+intents. Exercise same-host backup and restore. Preserve the simple
+Radar detector as a comparison baseline. Then integrate fixture-backed
+investigations, rights and broker identity validation before any live
+activation. FEAT02 and historical negatives stay frozen.
+
+Rollback: stop the runtime and open a separate detached worktree at a
+prior runnable SHA. Use a separate database path or an intact offline
+snapshot verified against that SHA. Never downgrade a migrated file or
+overwrite the current database. The canonical branch advances only
+through normal fast-forward pushes.

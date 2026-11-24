@@ -8,7 +8,12 @@
   },
   "scripts": {
     "test": "node --test radar/tests/*.test.js",
-    "lint": "eslint radar"
+    "lint": "eslint radar",
+    "build": "vite build terminal --config terminal/vite.unified.config.js",
+    "start": "node scripts/unified-radar.js",
+    "dev": "npm run build && npm start",
+    "check": "npm test && npm run lint",
+    "test:browser": "npm run build && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
