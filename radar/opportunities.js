@@ -2,6 +2,7 @@
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { ATTENTION_MODEL, rankAttention } from './opportunity-attention.js';
 import { solveNetHurdle } from './net-hurdle.js';
+import { PRESSURE_MODEL, buildPressureMatrix } from './pressure-matrix.js';
 import { coinbaseSourceId, sentinelMarketView } from './sentinel-live.js';
 import { liveInvestigations } from './live-investigations.js';
 import { providerRights } from './provider-rights.js';
@@ -68,4 +69,42 @@ export function hurdleFromRequest(params, config) {
   const unknown = params.get('unknownCosts');
   if (unknown) input.unknownCosts = unknown.split(',').map(item => item.trim()).filter(Boolean);
   return solveNetHurdle({ ...input, quoteBasis });
+}
+
+const brokerTargets = Object.freeze([['NVDA', 'NVIDIA'], ['AAPL', 'Apple'], ['TSLA', 'Tesla'], ['SPX500', 'S&P 500']]);
+
+// Multi-timeframe pressure plus the selected-asset context column. Sources that are not connected stay explicit.
+export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_MODEL) {
+  const asOf = new Date(nowMs).toISOString();
+  const lastPoll = db.prepare(`SELECT recorded_at FROM source_polls WHERE source_id=? AND status='ok' AND recorded_at<=?
+    ORDER BY id DESC LIMIT 1`);
+  const live = SENTINEL_PRODUCTS.map(product => {
+    const poll = lastPoll.get(`${coinbaseSourceId}:${product}`, asOf);
+    const allowed = providerRights(coinbaseSourceId, 'derive', product).allowed && providerRights(coinbaseSourceId, 'private_display', product).allowed;
+    return { instrument: product, basis: 'COINBASE_TRADE_LAST',
+      ...(allowed ? {} : { unavailableReason: 'RIGHTS_NOT_ALLOWED' }),
+      sourceStale: !poll || nowMs - Date.parse(poll.recorded_at) > marketPollFreshnessMs,
+      barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, sentinelMarketView(db, product, frame)])) };
+  });
+  const brokerRows = brokerTargets.map(([instrument]) => ({ instrument, basis: 'ETORO_BID_ASK',
+    unavailableReason: config.broker ? 'BROKER_BARS_NOT_IN_SENTINEL_MATRIX' : 'ETORO_CREDENTIAL_PENDING' }));
+  const matrix = buildPressureMatrix([...live, ...brokerRows], nowMs, model);
+  const investigations = liveInvestigations(db, true, asOf, Boolean(config.brokerQuoteCustody));
+  const dayAgo = nowMs - 86_400_000;
+  const context = Object.fromEntries(matrix.rows.map(row => {
+    const linked = investigations.filter(item => item.instrument === row.instrument && item.body.supporting?.length &&
+      Date.parse(item.first_known_at) >= dayAgo);
+    const quote = brokerQuoteFor(config, row.instrument);
+    return [row.instrument, {
+      marketPressure: row.summary,
+      officialInformation: { state: linked.length ? 'LINKED' : 'NONE_LINKED', count: linked.length, attribution: 'ABSTAIN',
+        classification: 'NOT_CLASSIFIED', latest: linked.slice(0, 3).map(item => ({ at: item.first_known_at,
+          title: String(item.body.supporting[0].title ?? '').slice(0, 160), url: item.body.supporting[0].url ?? null })) },
+      analystOutlook: { state: 'SOURCE_NOT_CONNECTED', requirement: 'I01.04' },
+      socialSentiment: { state: 'SOURCE_NOT_CONNECTED', requirement: 'I01.09' },
+      brokerFeasibility: quote ? { state: quote.stale ? 'STALE_QUOTE' : 'QUOTED', bid: quote.bid, ask: quote.ask, sourceAt: quote.sourceAt }
+        : { state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING' },
+    }];
+  }));
+  return { ...matrix, context, brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
 }

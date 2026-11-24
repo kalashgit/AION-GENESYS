@@ -13,7 +13,7 @@ import { liveInvestigations } from './live-investigations.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
 import { readCoinbaseHistoryWindow } from './coinbase-history.js';
 import { marketPollFreshnessMs } from './coinbase-stream.js';
-import { hurdleFromRequest, opportunityBoard } from './opportunities.js';
+import { hurdleFromRequest, opportunityBoard, pressureBoard } from './opportunities.js';
 import { chartDrawings, setChartDrawings } from './chart-drawings.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -170,6 +170,9 @@ export function createApp(db, config) {
       }
       if (url.pathname === '/api/opportunities' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && config.coinbaseLive) {
         return json(200, opportunityBoard(db, config, Date.now()));
+      }
+      if (url.pathname === '/api/market/pressure' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && config.coinbaseLive) {
+        return json(200, pressureBoard(db, config, Date.now()));
       }
       if (url.pathname === '/api/hurdle' && request.method === 'GET') {
         try {

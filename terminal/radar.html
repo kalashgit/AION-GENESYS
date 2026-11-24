@@ -48,6 +48,16 @@
             </details>
             <div class="chart-footer"><div><span class="legend-dot cyan-bg"></span> Up candle <span class="legend-dot violet-bg"></span> Down candle <span class="legend-region"></span> Active episode</div><span id="chart-updated">Updated —</span></div>
           </section>
+          <section class="panel" id="pressure-panel" aria-labelledby="pressure-title" hidden>
+            <div class="panel-header"><div><p class="eyebrow">SENTINEL / MULTI-TIMEFRAME</p><h2 id="pressure-title">Market pressure matrix</h2></div><span class="count-tag">LIVE · CLOSED BARS</span></div>
+            <p id="pressure-status" class="radar-details" role="status"></p>
+            <div class="pressure-layout">
+              <div class="pressure-matrix"><div id="pressure-grid" class="pressure-grid" role="group" aria-label="Pressure by instrument and timeframe"></div>
+                <p class="pressure-legend"><span>↑ Bullish pressure</span><span>↓ Bearish pressure</span><span>· Mixed</span><span>— Unavailable or warming up</span></p></div>
+              <div class="pressure-side"><h3 id="pressure-selected">Selected asset</h3><div id="pressure-context"></div></div>
+            </div>
+            <div class="panel-footer"><span id="pressure-footer">Ordinal, not calibrated, not a forecast</span><span>READ-ONLY</span></div>
+          </section>
           <section class="panel" id="opportunity-panel" aria-labelledby="opportunity-title" hidden>
             <div class="panel-header"><div><p class="eyebrow">SENTINEL / ATTENTION</p><h2 id="opportunity-title">Opportunity attention</h2></div><span id="opportunity-coverage" class="count-tag">0 / 0</span></div>
             <p id="opportunity-status" class="radar-details" role="status"></p>
