@@ -1023,15 +1023,15 @@
       "pr": 94,
       "dependencies": [],
       "original_test_evidence": null,
-      "status": "INTEGRATION_REQUIRED",
-      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "status": "VERIFIED_STANDALONE",
+      "runtime_connection": "DISABLED_NO_AUTHORIZED_TRANSPORT",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
       "known_defects": [],
       "acceptance_criteria": [
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+      "next_action": "Preserve synthetic regressions. Review permission and source comparability before connecting."
     },
     {
       "branch": "feature/oracle-genesys-extraction",
@@ -1088,15 +1088,15 @@
       "pr": 93,
       "dependencies": [],
       "original_test_evidence": null,
-      "status": "INTEGRATION_REQUIRED",
-      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "status": "VERIFIED_STANDALONE",
+      "runtime_connection": "DISABLED_NO_AUTHORIZED_TRANSPORT",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
       "known_defects": [],
       "acceptance_criteria": [
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+      "next_action": "Preserve synthetic regressions. Review permission and source comparability before connecting."
     },
     {
       "branch": "feature/oracle-market-foundation",
@@ -1198,15 +1198,15 @@
       "pr": 95,
       "dependencies": [],
       "original_test_evidence": null,
-      "status": "INTEGRATION_REQUIRED",
-      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "SYNTHETIC_ADVISORY_ABSTENTION",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
       "known_defects": [],
       "acceptance_criteria": [
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+      "next_action": "Verify broker quote mapping and fee entitlement before computing a real cost hurdle."
     },
     {
       "branch": "feature/pr10-genesis-evaluation-lab",
@@ -1600,12 +1600,14 @@
       "status": "DEFERRED",
       "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
-      "known_defects": [],
+      "known_defects": [
+        "Research specification only at reviewed head"
+      ],
       "acceptance_criteria": [
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+      "next_action": "Retain FL-001 as a separate lab hypothesis without execution."
     },
     {
       "branch": "research/feato1-synthetic-backend-economic-compare-20261123",
@@ -1937,7 +1939,7 @@
     "Coinbase observation approval verified in issue #90, public provider terms reviewed. Retention, derived features and private display scope remain pending.",
     "Issue #102 describes OIB and Sentinel plus read-only venue boundaries but exposes no authenticated account, verified instrument mapping or credential entitlement."
   ],
-  "checkpoint": "C06_PARTIAL",
+  "checkpoint": "C07_PARTIAL",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -1950,6 +1952,6 @@
     "etoro_fixture_schema": true,
     "provisional_timeframe_context": true
   },
-  "last_prior_runnable_commit": "1cdb9435735b8c6bda7f7242430f88bff79aff6b",
+  "last_prior_runnable_commit": "f8e3e01eee3ba1f57ab9ba942c91395e0ceed423",
   "source_register": "docs/omega/source-register.json"
 }

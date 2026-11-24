@@ -142,6 +142,10 @@ function render() {
   $('sentinel-evidence').textContent = sentinel
     ? `Sentinel · ${sentinel.body.direction} · ${sentinel.body.state} · revision ${sentinel.body.revision} · provisional`
     : 'Sentinel · no qualifying observation';
+  const advisory = data.advisory.at(-1)?.body;
+  $('verity-review').textContent = advisory
+    ? `Verity advisory · ${advisory.recommendation} · account costs ${advisory.accountCosts} · authority ${advisory.executionAuthority}`
+    : 'Verity advisory · unavailable';
   const frames = $('timeframe-context');
   frames.replaceChildren();
   for (const frame of data.timeframeContext?.timeframes ?? []) {

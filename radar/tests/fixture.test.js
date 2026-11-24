@@ -50,7 +50,13 @@ test('Sentinel episode lineage, correction and notification survive backup and r
     let initial;
     try {
       loadOwnedFixtures(original, config);
-      initial = snapshot(original, config).sentinel;
+      const data = snapshot(original, config);
+      initial = data.sentinel;
+      const advisory = data.advisory[0];
+      assert.equal(advisory.body.recommendation, 'ABSTAIN');
+      assert.equal(advisory.body.executionAuthority, 'NONE');
+      assert.equal(advisory.body.accountCosts, 'UNKNOWN');
+      assert.ok(advisory.lineage.includes(initial[0].id));
       assert.ok(initial.length > 1);
       assert.equal(initial[0].body.mode, 'SYNTHETIC');
       assert.equal(initial[0].body.confirmed, false);

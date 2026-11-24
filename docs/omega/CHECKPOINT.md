@@ -157,3 +157,16 @@ remain deferred. TA-Lib is separate from talipp and was not installed.
 `npm run check` passed 23 tests and lint. Both production browser
 viewports passed. Next connect the recovered Verity advisory boundary
 and a bounded, source-linked OIB fixture investigation.
+
+## C07 advisory checkpoint
+
+The Terminal now runs the recovered Verity V2 contract against
+Sentinel evidence, journals the advisory verdict and displays its
+abstention. The separately validated synthetic broker bid/ask has
+no account entitlement or fee profile and does not enter Verity as
+a verified quote. Lattice and Cascade remain source-only, with
+inherited unit coverage and no authorized venue or depth transport.
+Firstlight FL-001 is a research specification and falsification plan
+in `projects/oracle-firstlight/`, not a runtime. A separate Guardian
+implementation was not established. No external telemetry is enabled.
+The 23-test suite includes assertions on Verity's persisted abstention.
