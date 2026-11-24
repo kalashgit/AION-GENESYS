@@ -37,6 +37,13 @@ const providers = {
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
     reason: 'Machine-readable Bureau release schedule with public-domain attribution.',
   },
+  'sec-press': {
+    name: 'SEC press releases', status: 'PUBLIC_METADATA_RIGHTS_VERIFIED',
+    approval: 'US_GOVERNMENT_PUBLIC_DOMAIN',
+    evidence: ['https://www.sec.gov/news/pressreleases.rss', 'https://www.sec.gov/about/developer-resources'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Official SEC publication title, time and canonical link only.',
+  },
   'sec-edgar': {
     name: 'SEC EDGAR', status: 'CONTACT_REQUIRED',
     approval: 'SEC_PUBLIC_SUBMISSIONS_METADATA',

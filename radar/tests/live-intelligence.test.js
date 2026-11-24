@@ -141,3 +141,24 @@ END:VCALENDAR`;
     assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='INVESTIGATION'").get().n, 0);
   } finally { db.close(); }
 });
+
+test('SEC regulatory releases enter the same OIB registry with agency metadata and a canonical source', async () => {
+  const { secPressSource } = await import('../official-intelligence.js');
+  const { findOfficialEvents } = await import('../intelligence-controls.js');
+  const db = openDatabase(':memory:');
+  try {
+    const rss = feed('SEC reports an Ethereum market action')
+      .replace('https://www.federalreserve.gov/newsevents/pressreleases/test.htm',
+        'https://www.sec.gov/newsroom/press-releases/2026-118-digital-assets');
+    assert.equal((await pollIntelligence(db, secPressSource, {
+      clock: () => Date.parse(initial), fetchImpl: async () => new Response(rss),
+    })).inserted, 1);
+    const [item] = findOfficialEvents(db, [secPressSource.id], new URLSearchParams({ asset: 'CRYPTO', as_of: initial }));
+    assert.deepEqual(item.instrument_tags, ['regulatory', 'crypto']);
+    const [revision] = officialTimeline(db, secPressSource.id, { eventId: item.id, cutoff: initial });
+    assert.equal(revision.body.verificationScope, 'OFFICIAL_PUBLICATION_METADATA');
+    assert.equal(revision.body.publisher, 'U.S. Securities and Exchange Commission');
+    const requests = db.prepare("SELECT instrument FROM evidence WHERE kind='INVESTIGATION'").all();
+    assert.deepEqual(requests.map(row => row.instrument), ['ETH-USD']);
+  } finally { db.close(); }
+});

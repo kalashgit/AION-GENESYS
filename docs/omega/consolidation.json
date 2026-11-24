@@ -1939,11 +1939,11 @@
     "eToro connector authorization exists. A separate application read-only credential binding and the actual Terminal receipt remain outstanding.",
     "Additional production intelligence coverage, source triangulation and a naturally occurring qualifying event for paired live verification remain outstanding."
   ],
-  "checkpoint": "C24_ECONOMIC_CALENDAR_AND_HISTORICAL_CANDLES",
+  "checkpoint": "C25_LIVE_SEC_REGULATORY_RELEASES",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 41,
+    "radar_tests": 42,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -2010,13 +2010,23 @@
         "closed_candles": 150
       },
       "chromium_viewports": 2
+    },
+    "lifecycle_official_sources": [
+      "Federal Reserve press releases",
+      "SEC press releases",
+      "BLS release calendar"
+    ],
+    "sec_press_live": {
+      "entries": 25,
+      "crypto_tagged": 2,
+      "chromium_viewports": 2
     }
   },
-  "last_prior_runnable_commit": "f4ee8c2ca99f04cf53eb256a195e7d158ceec7fa",
+  "last_prior_runnable_commit": "7ec4656526b64a643afe249e93a72495123b21f9",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",
-    "live_operation": "PARTIAL_LIVE_COINBASE_AND_OFFICIAL_FED",
+    "live_operation": "PARTIAL_LIVE_COINBASE_FED_SEC_PRESS_BLS",
     "scientific_predictive_validity": "NOT_MEASURED",
     "financial_performance": "NOT_MEASURED",
     "exact_head_integrated_hosted_suite": "NOT_RUN_ALLOWANCE_UNVERIFIABLE",

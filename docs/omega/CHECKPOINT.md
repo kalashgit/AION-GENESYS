@@ -526,3 +526,19 @@ The real BTC-USD 1h request returned 150 closed candles. Both Chromium widths
 switched between actual REST and live-trade series. Tests verify historical
 candles do not backdate Sentinel episodes. The 41 Radar tests, lint, build
 and three Chromium regressions passed.
+
+## C25 SEC regulatory and crypto release metadata
+
+The live OIB registry now ingests the public SEC press-release RSS after
+validating SEC publication links. The Terminal attributes the agency and
+includes eligible crypto publications in its filter. One live poll
+yielded 25 official SEC entries, including two tagged crypto. The links
+and filter passed in both Chromium viewport sizes. An owned regression
+proved acceptance-to-receipt cutoff and an asset-targeted observation
+request for an Ethereum announcement. Verification covers publication
+metadata. Cross-source claim corroboration and naturally occurring
+market-response cases remain open.
+
+The 42 Radar tests, lint, production build and three browser regressions
+passed. The separate EDGAR issuer-submissions worker still uses the
+deployment's `GENESIS_SEC_CONTACT`.

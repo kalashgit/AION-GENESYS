@@ -158,6 +158,29 @@
         "https://www.bls.gov/bls/linksite.htm"
       ],
       "fallback": "Keep the last known schedule with source health. Never infer a release occurred."
+    },
+    {
+      "id": "sec-press",
+      "status": "CONNECTED_OFFICIAL_METADATA_ONLY",
+      "endpoints": [
+        "https://www.sec.gov/news/pressreleases.rss"
+      ],
+      "coverage": "Official regulatory and financial press-release title, publication time and canonical URL, including crypto releases.",
+      "auth": "Public RSS, named project client",
+      "delay": "Official publication and host receipt time retained separately. No prospective latency SLA measured.",
+      "quota": "One request per three minutes",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.sec.gov/news/pressreleases.rss",
+        "https://www.sec.gov/about/developer-resources"
+      ],
+      "fallback": "Retain observed metadata and report stale or failed source health."
     }
   ],
   "unverified_candidates": [

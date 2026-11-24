@@ -5,7 +5,7 @@ import { persistGenesisFixtureReview } from '../radar/genesis-review.js';
 import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
 import { blsCalendarSource } from '../radar/economic-calendar.js';
-import { fedSource, secSources } from '../radar/official-intelligence.js';
+import { fedSource, secPressSource, secSources } from '../radar/official-intelligence.js';
 import { createTechnicalAnalysis, runTechnicalObservations } from '../radar/technical-analysis.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
@@ -20,7 +20,7 @@ const mode = process.env.GENESIS_MODE ?? 'SYNTHETIC';
 if (!['SYNTHETIC', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsupported GENESIS_MODE');
 const config = { ...fixtureConfig(), staticRoot, mode };
 if (mode === 'LIVE_INTELLIGENCE') {
-  const officialSources = [fedSource, blsCalendarSource, ...secSources(process.env.GENESIS_SEC_CONTACT)];
+  const officialSources = [fedSource, secPressSource, blsCalendarSource, ...secSources(process.env.GENESIS_SEC_CONTACT)];
   Object.assign(config, {
     officialSources,
     fixtureMode: false,

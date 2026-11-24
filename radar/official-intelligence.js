@@ -34,6 +34,28 @@ export const fedSource = {
   rightsProfile: fedProfile,
 };
 
+export const secPressSource = {
+  id: 'sec-press',
+  kind: 'news',
+  name: 'U.S. Securities and Exchange Commission · press releases',
+  url: 'https://www.sec.gov/news/pressreleases.rss',
+  interval_ms: 180_000,
+  userAgent: 'Genesis Terminal public RSS reader https://github.com/kalashgit/AION-ORACLE-LAB',
+  publisher: 'U.S. Securities and Exchange Commission',
+  license: 'https://www.sec.gov/about/developer-resources',
+  rightsProfile: 'sec-public-press-metadata/1',
+  parse: xml => parseNews(xml, 'www.sec.gov').flatMap(item => {
+    const url = new URL(item.url);
+    if (!/^\/newsroom\/press-releases\/[a-z0-9-]+$/i.test(url.pathname)) return [];
+    const tags = ['regulatory'];
+    if (/\b(crypto(?:currenc(?:y|ies))?|digital assets?|stablecoins?|bitcoin|ethereum|solana)\b/i.test(item.title)) tags.push('crypto');
+    return [{
+      key: url.origin + url.pathname, url: url.origin + url.pathname,
+      title: item.title.slice(0, 400), publishedAt: item.publishedAt, tags,
+    }];
+  }),
+};
+
 const issuers = [
   { instrument: 'NVDA', cik: '0001045810' },
   { instrument: 'AAPL', cik: '0000320193' },
