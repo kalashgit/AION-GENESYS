@@ -215,6 +215,9 @@ test('late market corrections preserve the original episode and notify the linke
     const investigations = liveInvestigations(db, true, new Date(epoch + 130_002).toISOString());
     assert.equal(investigations[0].body.state, 'MARKET_EVIDENCE_CORRECTED_CLOSED');
     assert.equal(investigations[0].body.caseId, investigations[1].body.caseId);
+    assert.equal(investigations[0].body.basis, 'COINBASE_TRADE_LAST');
+    const timestamps = db.prepare("SELECT DISTINCT event_at FROM evidence WHERE kind='INVESTIGATION'").all();
+    assert.equal(timestamps.length, 1, 'a correction preserves the original market valid time');
     const notifications = claimNotifications(db, { marketSource: coinbaseSourceId, intelligenceSources: ['federal-reserve'] }, epoch + 130_002);
     assert.equal(notifications.length, 1);
     assert.match(notifications[0].body, /Updated evidence/);

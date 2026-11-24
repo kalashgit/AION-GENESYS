@@ -612,3 +612,28 @@ Live acceptance remains pending a read-only credential file on the
 Genesis host and verification of any additional provider use rights
 for custody. The connected eToro tool’s real read responses verify the
 connector's entitlement. The host does not inherit its credential.
+
+## C32 observed live Sentinel-to-OIB cases
+
+The authorized live database recorded two naturally occurring provisional
+range-break cases, one for ETH-USD and one for BTC-USD, and hosted both in
+the Terminal. OIB found no contemporaneous official item for either case
+and abstained. A late ETH receipt also appended a structural correction to
+the same Sentinel episode and OIB case. Both Chromium viewport sizes
+displayed the real cases and correction.
+
+Measured bar-close-to-first-detection delay was 9.561 seconds for ETH and
+2.270 seconds for BTC. At inspection the database held 99,697 accepted live
+Coinbase trades, and SQLite quick check was OK. There were zero Genesis
+research invocations in that live database. These two samples leave
+matched-alert-burden recall and false-attention evaluation open.
+
+Live verification identified an OIB correction valid-time mismatch. New
+case corrections retain the original case observation time and price
+basis. Earlier smoke records remain immutable. The updated local suite
+passed 46 Radar tests, 160 inherited Terminal tests, two technical-analysis
+Python tests, lint, build and three Chromium regression tests.
+
+The live news-to-market acceptance run, the 72-hour soak, full claim
+verification, and additional eligible capabilities remain open. The
+separate eToro credential remains pending.
