@@ -6,6 +6,7 @@ import { hash, transaction } from './store.js';
 import { providerRights } from './provider-rights.js';
 import { coinbaseSourceId, sentinelMarketView, sentinelFrames } from './sentinel-live.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
+import { historicalFrames } from './coinbase-history.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const program = 'scripts.terminal_market_analysis';
@@ -15,14 +16,15 @@ export function createTechnicalAnalysis(python) {
   const cache = new Map();
   return async (db, instrument, interval, series, basis = 'COINBASE_TRADE_LAST') => {
     const broker = basis === 'ETORO_BID';
+    const historical = basis === 'EXCHANGE_REST_OHLC';
     const valid = broker ? Number.isSafeInteger(instrument) && instrument > 0 && Array.isArray(series) :
-      basis === 'COINBASE_TRADE_LAST' && SENTINEL_PRODUCTS.includes(instrument);
-    if (!valid || !sentinelFrames.includes(interval)) throw new TypeError('Invalid market selection');
+      SENTINEL_PRODUCTS.includes(instrument) && (historical ? Array.isArray(series) : basis === 'COINBASE_TRADE_LAST');
+    if (!valid || !(historical ? historicalFrames : sentinelFrames).includes(interval)) throw new TypeError('Invalid market selection');
     const bars = series ?? sentinelMarketView(db, instrument, interval);
     if (!bars.length) return null;
     const key = `${basis}/${instrument}/${interval}`;
-    const identity = JSON.stringify(bars.map(bar => broker
-      ? [bar.start_ts, bar.open, bar.high, bar.low, bar.close] : [bar.start_ts, bar.revision]));
+    const identity = JSON.stringify(bars.map(bar => historical || broker
+      ? [bar.start_ts, bar.open, bar.high, bar.low, bar.close, broker ? null : bar.volume] : [bar.start_ts, bar.revision]));
     const previous = cache.get(key);
     if (previous?.identity === identity) return previous.result;
     if (running) throw new Error('ANALYSIS_BUSY');

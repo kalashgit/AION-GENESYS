@@ -179,7 +179,7 @@ def analyze(payload):
     market_class = payload.get("marketClass", "CONTINUOUS_CRYPTO")
     if market_class not in {"CONTINUOUS_CRYPTO", "SESSION_VERIFIED", "SESSION_UNVERIFIED"}:
         raise ValueError("Unsupported market session contract")
-    if interval not in {15, 60, 300, 900, 3600, 14_400, 86_400, 604_800} or not 1 <= len(bars) <= 350:
+    if interval not in {15, 60, 300, 900, 3600, 14_400, 21_600, 86_400, 604_800} or not 1 <= len(bars) <= 350:
         raise ValueError("Invalid analysis bounds")
     tail = []
     previous = None

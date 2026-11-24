@@ -42,7 +42,13 @@ detections can mark the corresponding closed candle in the chart. The
 original signed library output is preserved as a pattern code. Direction,
 context and reliability are uncalibrated.
 
-The same worker now supplies the eToro bid chart when private deterministic
+The Coinbase historical chart uses the same worker for the retained
+REST window selected by the chart content hash. A real 250-day BTC-USD
+window produced EMA200 and volume-sensitive outputs in both Chromium
+layouts. This path preserves the separate historical provenance and
+produces no live Sentinel triggers.
+
+The same worker also supplies the eToro bid chart when private deterministic
 use is enabled. The broker path preserves its price basis, gates
 session-gap formations and omits volume indicators until the provider
 quantity semantics are verified. Owned inputs reached the actual chart

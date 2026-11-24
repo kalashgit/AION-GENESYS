@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C45 is the current runnable checkpoint. Its exact SHA and hosted checks
+C46 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -975,3 +975,19 @@ at 13:08 Athens acquired all nine numbers and showed their source-linked
 evidence in both Chromium layouts. The 59 Radar tests, ESLint, production
 build and three standard Chromium regressions passed. The separate ongoing
 market observation ran without a restart during this verification.
+
+## C46 retained historical chart analysis
+
+The canonical Coinbase historical chart now analyzes the exact retained
+closed-candle window it displays. The route validates the instrument,
+native timeframe, basis and content hash against the evidence store and
+does no extra provider fetch. The 250-candle request enables native daily
+EMA200 when coverage is contiguous. Historical OHLCV stays explicitly
+labeled and does not seed live Sentinel episodes or trades.
+
+The private smoke read 250 real contiguous Coinbase BTC-USD daily
+candles, calculated EMA200 and volume-sensitive indicators through the
+pinned worker, and displayed them in both Chromium layouts. It produced
+zero episodes. Tests also verified wrong-instrument hash rejection and
+no repeated fetch. The 59 Radar tests, ESLint, three standard Chromium
+regressions and three pinned Python tests passed.

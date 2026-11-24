@@ -11,6 +11,7 @@ import { BrokerUnavailable } from './etoro-client.js';
 import { officialTimeline } from './official-intelligence.js';
 import { liveInvestigations } from './live-investigations.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
+import { readCoinbaseHistoryWindow } from './coinbase-history.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -123,7 +124,16 @@ export function createApp(db, config) {
       }
       if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.coinbaseLive && config.technicalAnalysis) {
         try {
-          const result = await config.technicalAnalysis(db, url.searchParams.get('instrument'), Number(url.searchParams.get('seconds')));
+          const instrument = url.searchParams.get('instrument');
+          const seconds = Number(url.searchParams.get('seconds'));
+          const history = url.searchParams.get('history');
+          if (history !== null) {
+            if (!config.marketHistory) return json(404, { error: 'Historical candles unavailable' });
+            const window = readCoinbaseHistoryWindow(db, instrument, seconds, history);
+            if (!window) return json(404, { error: 'Historical candle window unavailable' });
+            return json(200, await config.technicalAnalysis(db, instrument, seconds, window.candles, window.basis));
+          }
+          const result = await config.technicalAnalysis(db, instrument, seconds);
           return json(200, result);
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });

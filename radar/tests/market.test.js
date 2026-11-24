@@ -88,7 +88,9 @@ test('exact threshold does not trigger, and resolution at the exact recovery bou
 });
 
 test('historical chart fetch preserves native timeframe and records the closed REST window without creating episodes', async () => {
-  const { createCoinbaseHistory } = await import('../coinbase-history.js');
+  const { once } = await import('node:events');
+  const { createApp } = await import('../server.js');
+  const { createCoinbaseHistory, readCoinbaseHistoryWindow } = await import('../coinbase-history.js');
   const { mkdtempSync, rmSync } = await import('node:fs');
   const { join } = await import('node:path');
   const { tmpdir } = await import('node:os');
@@ -115,6 +117,26 @@ test('historical chart fetch preserves native timeframe and records the closed R
     assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='HISTORICAL_CANDLE_WINDOW'").get().n, 1);
     assert.equal(db.prepare('SELECT count(*) AS n FROM episodes').get().n, 0);
     await assert.rejects(history('SPX500', 3600), TypeError);
+    assert.deepEqual(readCoinbaseHistoryWindow(db, 'ETH-USD', 3600, result.contentHash).candles, result.candles);
+    assert.equal(readCoinbaseHistoryWindow(db, 'BTC-USD', 3600, result.contentHash), null);
+    const app = createApp(db, { coinbaseLive: true, marketHistory: history,
+      technicalAnalysis: (evidence, instrument, seconds, candles, basis) => {
+        assert.deepEqual([evidence, instrument, seconds, candles, basis], [db, 'ETH-USD', 3600, result.candles, 'EXCHANGE_REST_OHLC']);
+        return { basis };
+      } });
+    try {
+      app.listen(0, '127.0.0.1');
+      await once(app, 'listening');
+      const route = `http://127.0.0.1:${app.address().port}/api/market/analysis?seconds=3600`;
+      assert.equal((await fetch(`${route}&instrument=ETH-USD&history=invalid`)).status, 400);
+      assert.equal((await fetch(`${route}&instrument=BTC-USD&history=${result.contentHash}`)).status, 404);
+      const response = await fetch(`${route}&instrument=ETH-USD&history=${result.contentHash}`);
+      assert.deepEqual(await response.json(), { basis: 'EXCHANGE_REST_OHLC' });
+      assert.equal(calls, 1);
+    } finally {
+      app.closeAllConnections();
+      await new Promise(resolve => app.close(resolve));
+    }
   } finally {
     db.close();
     rmSync(directory, { recursive: true, force: true });

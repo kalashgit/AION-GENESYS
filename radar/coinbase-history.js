@@ -11,6 +11,21 @@ const rightsProfile = 'coinbase-founder-private-deterministic/1';
 const producerVersion = 'CoinbaseHistoricalCandles/1';
 const kind = 'HISTORICAL_CANDLE_WINDOW';
 const iso = ms => new Date(ms).toISOString();
+const allowedHistory = (instrument, seconds) => historicalFrames.includes(seconds) &&
+  ['observe', 'retain', 'derive', 'private_display'].every(purpose => providerRights(coinbaseSourceId, purpose, instrument).allowed);
+
+export function readCoinbaseHistoryWindow(db, instrument, seconds, contentHash) {
+  if (!allowedHistory(instrument, seconds) || !/^[a-f0-9]{64}$/.test(contentHash)) throw new TypeError('Invalid historical candle selection');
+  const window = db.prepare(`SELECT body FROM evidence WHERE source_id=? AND instrument=? AND kind=?
+    AND json_extract(body,'$.interval_seconds')=? AND json_extract(body,'$.contentHash')=?
+    ORDER BY first_known_at DESC,rowid DESC LIMIT 1`).get(coinbaseSourceId, instrument, kind, seconds, contentHash);
+  if (!window) return null;
+  const result = JSON.parse(window.body);
+  if (result.basis !== 'EXCHANGE_REST_OHLC' || hash(JSON.stringify(result.candles)) !== contentHash) {
+    throw new Error('Historical candle identity unavailable');
+  }
+  return result;
+}
 
 export function createCoinbaseHistory({ db, database, maxMiB, clock = Date.now, fetchImpl = fetch }) {
   const cache = new Map();
@@ -21,8 +36,7 @@ export function createCoinbaseHistory({ db, database, maxMiB, clock = Date.now, 
     WHERE source_id=? AND instrument=? AND kind=? AND json_extract(body,'$.interval_seconds')=?
     ORDER BY first_known_at DESC,rowid DESC LIMIT 1`);
   return async (instrument, seconds) => {
-    if (!historicalFrames.includes(seconds) || !['observe', 'retain', 'derive', 'private_display']
-      .every(purpose => providerRights(coinbaseSourceId, purpose, instrument).allowed)) throw new TypeError('Invalid historical market selection');
+    if (!allowedHistory(instrument, seconds)) throw new TypeError('Invalid historical market selection');
     const now = clock();
     const key = `${instrument}/${seconds}`;
     const cached = cache.get(key);
@@ -32,7 +46,7 @@ export function createCoinbaseHistory({ db, database, maxMiB, clock = Date.now, 
     if (!marketStorageAvailable(db, database, maxMiB)) throw new Error('Market evidence storage pressure');
     const intervalMs = seconds * 1000;
     const end = Math.floor(now / intervalMs) * intervalMs;
-    const start = end - 150 * intervalMs;
+    const start = end - 250 * intervalMs;
     const url = new URL(`https://api.exchange.coinbase.com/products/${instrument}/candles`);
     url.search = new URLSearchParams({ start: iso(start), end: iso(end), granularity: String(seconds) });
     inFlight++;

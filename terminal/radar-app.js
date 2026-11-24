@@ -374,12 +374,14 @@ function render() {
   const candles = selectedHistory?.candles ?? (useExchangeHistory ? exchangeHistory?.candles ?? [] : data.candles);
   const latest = candles.at(-1);
   const showAnalysis = selectedHistory ? Boolean(data.broker?.technicalAnalysis) :
-    Boolean(data.market?.technicalAnalysis && !useExchangeHistory && chartSource === 'exchange');
+    Boolean(data.market?.technicalAnalysis && chartSource === 'exchange');
   $('technical-analysis').hidden = !showAnalysis;
   const analysisKey = showAnalysis && latest
     ? selectedHistory
       ? `etoro/${selectedHistory.instrument.id}/${$('broker-interval').value}/${selectedHistory.candleRevision}`
-      : `coinbase/${data.instrument}/${data.interval_seconds}/${latest.start_ts}/${latest.revision}`
+      : useExchangeHistory
+        ? `coinbase-history/${exchangeHistory.instrument}/${exchangeHistory.interval_seconds}/${exchangeHistory.contentHash}`
+        : `coinbase/${data.instrument}/${data.interval_seconds}/${latest.start_ts}/${latest.revision}`
     : null;
   chart.technical = analysisKey && analysisIdentity === analysisKey ? analysisResult : null;
   if ($('technical-analysis').open && analysisKey && analysisIdentity !== analysisKey) void loadTechnicalAnalysis(analysisKey);
@@ -615,10 +617,11 @@ async function loadTechnicalAnalysis(key) {
   $('technical-status').textContent = 'Calculating from closed candles…';
   $('technical-output').replaceChildren();
   $('technical-patterns').replaceChildren();
-  const [venue, instrument, interval] = key.split('/');
+  const [venue, instrument, interval, history] = key.split('/');
   try {
     const broker = venue === 'etoro';
     const params = new URLSearchParams(broker ? { id: instrument, interval } : { instrument, seconds: interval });
+    if (venue === 'coinbase-history') params.set('history', history);
     const receiver = broker ? '/api/broker/analysis' : '/api/market/analysis';
     const response = await fetch(`${receiver}?${params}`, { signal: AbortSignal.timeout(10_000) });
     if (!response.ok) throw new Error();
@@ -626,8 +629,9 @@ async function loadTechnicalAnalysis(key) {
     if (pendingAnalysis !== key) return;
     analysisResult = result;
     analysisIdentity = key;
+    const basis = { ETORO_BID: 'eToro bid · ', EXCHANGE_REST_OHLC: 'Coinbase REST candles · ' };
     $('technical-status').textContent = result
-      ? `${result.basis === 'ETORO_BID' ? 'eToro bid · ' : ''}${result.candlesUsed} contiguous candles · TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`
+      ? `${basis[result.basis] ?? ''}${result.candlesUsed} contiguous candles · TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`
       : 'Waiting for a closed candle.';
     if (!result) return;
     const formatted = value => value == null ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: 4 });
