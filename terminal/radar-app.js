@@ -30,8 +30,18 @@ const officialMetrics = {
   GOODS_SERVICES_BALANCE: 'Goods and services balance',
   PERSONAL_INCOME: 'Personal income',
   NOMINAL_CONSUMPTION: 'Current-dollar consumer spending',
+  CPI: 'Consumer Price Index',
+  UNEMPLOYMENT_RATE: 'Unemployment rate',
+  PAYROLL_EMPLOYMENT: 'Payroll employment change',
+  HOURLY_EARNINGS_CHANGE: 'Average hourly earnings change',
+  PPI_FINAL_DEMAND: 'Producer Price Index, final demand',
+  EMPLOYMENT_COST_INDEX: 'Employment Cost Index',
+  LABOR_PRODUCTIVITY: 'Labor productivity',
+  IMPORT_PRICE_INDEX: 'Import Price Index',
+  EXPORT_PRICE_INDEX: 'Export Price Index',
 };
-const officialUnits = { ANNUAL_RATE_PERCENT: '% annualized', MONTHLY_PERCENT: '% month over month', BILLION_USD: ' billion USD' };
+const officialUnits = { ANNUAL_RATE_PERCENT: '% annualized', MONTHLY_PERCENT: '% month over month', BILLION_USD: ' billion USD',
+  PERCENT: '%', JOBS: ' jobs', USD: ' USD', QUARTERLY_PERCENT: '% quarter over quarter' };
 let browserNotifications = false;
 let pollingNotifications = false;
 let inspectedEpisode;
@@ -134,10 +144,21 @@ function renderEvents() {
           }
           for (const revision of cached.timeline) {
             const item = node('li', '', `r${revision.body.revision} · known ${utc(revision.first_known_at)} · ${revision.body.publisher} · ${revision.body.summary}`);
+            if (revision.body.verificationScope === 'OFFICIAL_REPORTED_SNAPSHOT') {
+              item.append(node('small', '', ` Digest published ${utc(revision.published_at)}. The figures span individual releases.`));
+            }
             if (revision.body.facts?.length) {
               const values = node('ul');
               for (const fact of revision.body.facts) {
-                values.append(node('li', '', `${officialMetrics[fact.metric]} · ${fact.period} · ${fact.value}${officialUnits[fact.unit]}`));
+                const value = node('li', '', `${officialMetrics[fact.metric]} · ${fact.period} · ${fact.value}${officialUnits[fact.unit]}${fact.preliminary ? ' · preliminary' : ''}`);
+                if (fact.sourceUrl) {
+                  const link = node('a', '', ' · Release page');
+                  link.href = fact.sourceUrl;
+                  link.target = '_blank';
+                  link.rel = 'noopener noreferrer';
+                  value.append(link);
+                }
+                values.append(value);
               }
               item.append(values);
             }

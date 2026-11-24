@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../migrate.js';
 import { appendEvidence } from '../evidence.js';
-import { beaSource, fedSource, officialTimeline } from '../official-intelligence.js';
+import { beaSource, blsIndicatorSource, fedSource, officialTimeline } from '../official-intelligence.js';
 import { pollIntelligence } from '../live-intelligence.js';
 import { linkMarketEpisode } from '../live-investigations.js';
 import { providerRights } from '../provider-rights.js';
@@ -280,6 +280,60 @@ test('BEA preserves typed reported values, enrichment and revisions on the as-of
     assert.equal(db.prepare('SELECT outbox FROM current_events WHERE id=?').get(eventId).outbox, 1);
     assert.equal(timeline(enrichmentTime)[0].body.facts[0].value, 3.4);
     assert.equal(db.prepare("SELECT count(*) n FROM evidence WHERE kind='INVESTIGATION'").get().n, 0);
+  } finally { db.close(); }
+});
+
+test('BLS snapshots preserve typed numbers, times and revisions without retrospective market requests', async () => {
+  const fields = [
+    ['Consumer Price Index (CPI)', 'cpi', 'CUSR0000SA0', '+0.3%'],
+    ['Unemployment Rate', 'empsit', 'LNS14000000', '4.0%'],
+    ['Payroll Employment', 'empsit', 'CES0000000001', '+100,000(p)'],
+    ['Average Hourly Earnings', 'empsit', 'CES0500000003', '+$0.11(p)'],
+    ['Producer Price Index - Final Demand', 'ppi', 'WPSFD4', '+0.6%'],
+    ['Employment Cost Index (ECI)', 'eci', 'CIS1010000000000Q', '+0.9%', '3rd Qtr of 2026'],
+    ['Productivity', 'prod2', 'PRS85006092', '+1.6%', '3rd Qtr of 2026'],
+    ['U.S. Import Price Index', 'ximpim', 'EIUIR', '-0.4%'],
+    ['U.S. Export Price Index', 'ximpim', 'EIUIQ', '-0.2%'],
+  ];
+  const rss = ({ date = publishedAt, count = fields.length, pay = fields[2][3] } = {}) => `<rss><channel><item>
+    <title>Major Economic Indicators Latest Numbers</title><link>https://www.bls.gov/bls/</link><pubDate>${date}</pubDate>
+    <description><![CDATA[${fields.slice(0, count).map(([label, release, series, value, period = 'Oct 2026'], index) =>
+      `<p>${label}: <br><strong><span title="Official value" class="data">${index === 2 ? pay : value} in ${period}</span></strong>
+       <a href="https://www.bls.gov/news.release/${release}.toc.htm">News Release</a>
+       <a href="https://data.bls.gov/pdq/SurveyOutputServlet?series_id=${series}">Historical Data</a></p>`).join('')}]]></description>
+    </item></channel></rss>`;
+  const db = openDatabase(':memory:');
+  try {
+    let now = Date.parse(initial);
+    const poll = input => pollIntelligence(db, blsIndicatorSource, {
+      clock: () => now, fetchImpl: async () => new Response(rss(input)),
+    });
+    assert.equal((await poll()).inserted, 1);
+    const event = db.prepare('SELECT * FROM current_events').get();
+    assert.equal(event.pending_outbox, 0);
+    const timeline = cutoff => officialTimeline(db, blsIndicatorSource.id, { eventId: event.id, cutoff });
+    const [original] = timeline(initial);
+    assert.equal(original.published_at, publishedAt);
+    assert.equal(original.body.verificationScope, 'OFFICIAL_REPORTED_SNAPSHOT');
+    const payroll = body => body.facts.find(item => item.metric === 'PAYROLL_EMPLOYMENT');
+    assert.deepEqual(payroll(original.body), {
+      id: 'PAYROLL_EMPLOYMENT:2026-10', metric: 'PAYROLL_EMPLOYMENT', unit: 'JOBS', period: '2026-10', role: 'CURRENT',
+      value: 100000, preliminary: true, sourceUrl: 'https://www.bls.gov/news.release/empsit.toc.htm', series: 'CES0000000001',
+    });
+    now += blsIndicatorSource.interval_ms;
+    assert.equal((await poll({ date: corrected, pay: '+123,000' })).inserted, 1);
+    const [next] = timeline(new Date(now).toISOString());
+    assert.equal(next.body.change, 'OFFICIAL_SNAPSHOT_UPDATE');
+    assert.deepEqual(next.lineage, [original.id]);
+    assert.equal(payroll(next.body).value, 123000);
+    assert.equal(payroll(timeline(initial)[0].body).value, 100000);
+    now += blsIndicatorSource.interval_ms;
+    assert.equal((await poll({ date: corrected, count: 8 })).inserted, 0);
+    assert.equal(db.prepare('SELECT status FROM source_polls ORDER BY id DESC LIMIT 1').get().status, 'error');
+    now += blsIndicatorSource.interval_ms;
+    assert.equal((await poll({ pay: '+99,000' })).inserted, 0);
+    assert.equal(db.prepare("SELECT count(*) n FROM evidence WHERE kind='INVESTIGATION'").get().n, 0);
+    assert.equal(db.prepare('SELECT count(*) n FROM events WHERE outbox=1').get().n, 0);
   } finally { db.close(); }
 });
 

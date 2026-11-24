@@ -187,7 +187,7 @@
     },
     {
       "id": "bea-releases",
-      "status": "CONNECTED_OFFICIAL_METADATA_ONLY",
+      "status": "CONNECTED_OFFICIAL_RELEASE_FACTS",
       "endpoints": ["GET https://apps.bea.gov/rss/rss.xml"],
       "coverage": "National GDP, Personal Income and Outlays, and International Trade in Goods and Services. Retains title, publication and receipt times, canonical link and typed official values with units and reference periods.",
       "auth": "Public RSS with Accept text/xml. The generic application/rss+xml header returned HTTP 406.",
@@ -201,6 +201,19 @@
         "https://www.copyright.gov/title17/92chap1.html#105"
       ],
       "fallback": "Keep prior release metadata across failures. The BLS calendar retains explicitly scheduled context."
+    },
+    {
+      "id": "bls-indicators",
+      "status": "CONNECTED_OFFICIAL_INDICATOR_SNAPSHOTS",
+      "endpoints": ["GET https://www.bls.gov/feed/bls_latest.rss"],
+      "coverage": "Nine official labor, inflation and trade-price indicators with periods, units, preliminary status and source series. Digest time is separate from individual release calendars.",
+      "auth": "Public government RSS with an identified client",
+      "delay": "Actual scheduled poll on 2026-11-24 passed the local API and both Chromium layouts. Individual release latency is unverified through this digest.",
+      "quota": "One request every ten minutes with the shared durable source lease. No endpoint-specific quota asserted.",
+      "cost": "No additional spend",
+      "permitted": ["observe", "retain", "derive", "private_display"],
+      "evidence": ["https://www.bls.gov/feed/bls_latest.rss", "https://www.bls.gov/bls/linksite.htm"],
+      "fallback": "Keep the previous version on unavailable, partial or regressed snapshots. Use the BLS calendar for scheduled releases."
     }
   ],
   "unverified_candidates": [

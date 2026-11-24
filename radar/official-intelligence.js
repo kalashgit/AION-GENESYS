@@ -1,5 +1,6 @@
 import { parseSecSubmissions } from './sec-submissions.js';
 import { extractBeaFacts } from './bea-facts.js';
+import { extractBlsIndicators } from './bls-indicators.js';
 import { parseNews } from './news.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash } from './store.js';
@@ -89,6 +90,29 @@ export const beaSource = {
   },
 };
 
+export const blsIndicatorSource = {
+  id: 'bls-indicators',
+  kind: 'news',
+  contextOnly: true,
+  name: 'Bureau of Labor Statistics · major indicators',
+  url: 'https://www.bls.gov/feed/bls_latest.rss',
+  interval_ms: 10 * 60_000,
+  maxBytes: 64_000,
+  userAgent: 'Genesis Terminal public economic release reader',
+  publisher: 'U.S. Bureau of Labor Statistics',
+  license: 'https://www.bls.gov/bls/linksite.htm',
+  rightsProfile: 'bls-public-major-indicator-snapshot/1',
+  parse: xml => {
+    const items = parseNews(xml, 'www.bls.gov', null, extractBlsIndicators);
+    if (items.length !== 1 || items[0].url !== 'https://www.bls.gov/bls/' || !items[0].facts.length) {
+      throw new Error('Expected the official BLS major indicators digest');
+    }
+    const { facts, publishedAt } = items[0];
+    return [{ key: 'bls-major-indicator-snapshot', url: 'https://www.bls.gov/bls/',
+      title: 'BLS major economic indicators snapshot', facts, publishedAt, instruments: [], tags: ['macro', 'official snapshot'] }];
+  },
+};
+
 const issuers = [
   { instrument: 'NVDA', cik: '0001045810' },
   { instrument: 'AAPL', cik: '0000320193' },
@@ -149,6 +173,7 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
     const tags = [...new Set([...item.tags, ...instruments])];
     if (seenContent.get(id, contentHash)) continue;
     const latest = latestById.get(id);
+    if (source.contextOnly && latest && item.publishedAt < latest.published_at) continue;
     const revision = (latest?.revision ?? 0) + 1;
     const key = [id, revision];
     const previous = revision > 1 ? [evidenceId('INTELLIGENCE_CLAIM', source.id, [id, revision - 1])] : [];
@@ -158,8 +183,12 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
     const enriched = sameMetadata && facts.length && !previousFacts.length;
     const factsChanged = sameMetadata && previousFacts.length && JSON.stringify(facts) !== JSON.stringify(previousFacts);
     let change = 'FIRST_OBSERVATION';
-    if (revision > 1) change = enriched ? 'OFFICIAL_FACTS_ADDED' : factsChanged ? 'OFFICIAL_FACT_CORRECTION' : 'METADATA_CORRECTION';
-    const outbox = (revision > 1 && !enriched) || Date.parse(recordedAt) - Date.parse(item.publishedAt) <= notifyWindowMs;
+    if (revision > 1) {
+      change = source.contextOnly && !sameMetadata ? 'OFFICIAL_SNAPSHOT_UPDATE'
+        : enriched ? 'OFFICIAL_FACTS_ADDED' : factsChanged ? 'OFFICIAL_FACT_CORRECTION' : 'METADATA_CORRECTION';
+    }
+    const outbox = !source.contextOnly &&
+      ((revision > 1 && !enriched) || Date.parse(recordedAt) - Date.parse(item.publishedAt) <= notifyWindowMs);
     const claimId = appendEvidence(db, {
       kind: 'INTELLIGENCE_CLAIM', source: source.id, key, instrument: item.instrument,
       publishedAt: item.publishedAt, eventAt: item.publishedAt, receivedAt: recordedAt,
@@ -167,17 +196,20 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
       lineage: previous,
       body: {
         eventId: id, revision, state: 'VERIFIED',
-        verificationScope: facts.length ? 'OFFICIAL_REPORTED_VALUES' : 'OFFICIAL_PUBLICATION_METADATA',
+        verificationScope: source.contextOnly ? 'OFFICIAL_REPORTED_SNAPSHOT'
+          : facts.length ? 'OFFICIAL_REPORTED_VALUES' : 'OFFICIAL_PUBLICATION_METADATA',
         change, summary: item.title,
         url: item.url, publisher: source.publisher, license: source.license,
         instruments, ...(facts.length ? { facts } : {}),
         rightsPolicyVersion: RIGHTS_VERSION, attribution: 'ABSTAIN',
       },
     });
-    requestMarketObservation(db, { caseId: id, claimId, instruments,
-      publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
-    linkLateOfficialEvidence(db, { caseId: id, claimId, instruments, title: item.title, url: item.url,
-      publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
+    if (!source.contextOnly) {
+      requestMarketObservation(db, { caseId: id, claimId, instruments,
+        publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
+      linkLateOfficialEvidence(db, { caseId: id, claimId, instruments, title: item.title, url: item.url,
+        publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
+    }
     inserted += appendRecord(db, 'events', {
       row_id: `${id}:${revision}`, id, revision, recorded_at: recordedAt,
       published_at: item.publishedAt, status: 'verified', source_id: source.id,

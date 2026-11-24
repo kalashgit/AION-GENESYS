@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C44 is the current runnable checkpoint. Its exact SHA and hosted checks
+C45 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -960,3 +960,18 @@ repeat submissions, persistence across restart, quotes, candles and
 unfollow. The owned WebSocket test verified an additional GLD topic and
 the REST fallback. Both Chromium layouts passed the WGLD.L search to bid
 chart flow. The actual Genesis host credential is still pending.
+
+## C45 BLS major indicators in OIB
+
+The official BLS digest enters the existing intake worker and event registry.
+All nine values retain the reported period, unit, series, preliminary flag
+and official release link. OIB preserves digest publication and first
+receipt, assigns immutable revisions and rejects out-of-order or partial
+snapshots. The aggregate digest is context only. It raises zero release
+alerts and does not open market-response windows for earlier releases.
+
+The real public RSS returned HTTP 200. A private canonical-runtime smoke
+at 13:08 Athens acquired all nine numbers and showed their source-linked
+evidence in both Chromium layouts. The 59 Radar tests, ESLint, production
+build and three standard Chromium regressions passed. The separate ongoing
+market observation ran without a restart during this verification.

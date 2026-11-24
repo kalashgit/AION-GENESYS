@@ -37,6 +37,13 @@ const providers = {
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
     reason: 'Machine-readable Bureau release schedule with public-domain attribution.',
   },
+  'bls-indicators': {
+    name: 'U.S. Bureau of Labor Statistics latest indicators', status: 'PUBLIC_AGENCY_FACTS_RIGHTS_VERIFIED',
+    approval: 'US_GOVERNMENT_PUBLIC_DOMAIN',
+    evidence: ['https://www.bls.gov/feed/bls_latest.rss', 'https://www.bls.gov/bls/linksite.htm'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Agency-published aggregate indicator values, series and periods with attribution.',
+  },
   'sec-press': {
     name: 'SEC press releases', status: 'PUBLIC_METADATA_RIGHTS_VERIFIED',
     approval: 'US_GOVERNMENT_PUBLIC_DOMAIN',

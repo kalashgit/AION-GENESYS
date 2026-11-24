@@ -1940,11 +1940,11 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C44_PERSISTENT_BROKER_INSTRUMENT_WATCH",
+  "checkpoint": "C45_BLS_MAJOR_INDICATOR_SNAPSHOTS",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 58,
+    "radar_tests": 59,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1961,6 +1961,13 @@
     "other_rights_cleared_live_instruments": [],
     "live_fed_metadata_rows": 20,
     "live_fed_chromium_viewports": 2,
+    "bls_major_indicator_snapshot": {
+      "real_rss_values": 9,
+      "terminal_chromium_viewports": 2,
+      "historical_response_requests": 0,
+      "local_alerts": 0,
+      "verification_scope": "OFFICIAL_REPORTED_SNAPSHOT"
+    },
     "etoro_oauth_connector": "VERIFIED",
     "etoro_additional_watch": {
       "capacity": 12,
