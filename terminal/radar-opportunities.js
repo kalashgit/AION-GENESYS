@@ -38,48 +38,58 @@ function renderRow(item) {
   return row;
 }
 
+const changeLabels = { FIRST_DETECTION: 'first detected', RE_DETECTION: 're-detected', DETERIORATION: 'deteriorated', INELIGIBLE_AFTER_DETECTION: 'became ineligible',
+  INITIAL_STATE: 'observed', UPGRADE: 'upgraded', INELIGIBLE: 'ineligible', STATE_CHANGE: 'changed' };
+const at = seconds => `${new Date(seconds * 1000).toISOString().slice(11, 16)} UTC`;
+const level = swing => swing ? `${swing.price.toPrecision(8)} (${swing.state.toLowerCase()}, ${at(swing.at)})` : null;
+
 function renderDetail(item) {
   const detail = $('opportunity-detail');
   detail.replaceChildren();
-  if (!item) return;
-  detail.append(node('h3', null, `${item.instrument} · ${phaseLabels[item.phase] ?? item.phase}`));
-  if (item.phaseEvidence) detail.append(node('p', null, item.phaseEvidence));
-  const list = node('ul');
+  if (!item) { detail.append(node('p', 'panel-note', 'No attention record for this asset yet.')); return; }
+  const rows = [];
+  const add = (label, value) => rows.push([label, value]);
   const swings = item.swings ?? {};
-  for (const [label, swing] of [['Confirmed swing low', swings.confirmed?.low], ['Tentative low', swings.tentative?.low],
-    ['Confirmed swing high', swings.confirmed?.high], ['Tentative high', swings.tentative?.high]]) {
-    if (swing) list.append(node('li', null, `${label}: ${swing.price.toPrecision(8)} at ${new Date(swing.at * 1000).toISOString().slice(11, 16)} UTC${swing.confirmsAfterBars ? ` · confirms after ${swing.confirmsAfterBars} more closed bar(s)` : ''}`));
-  }
-  if (item.invalidation) list.append(node('li', null, `Invalidation reference: ${item.invalidation.price.toPrecision(8)} (not a guaranteed fill)`));
-  if (item.contributions) list.append(node('li', null, `Factor contributions: ${Object.entries(item.contributions).map(([key, value]) => `${key} ${value.toFixed(3)}`).join(' · ')}`));
-  if (item.features) list.append(node('li', null, `ATR14 ${item.features.atrPct === null ? '—' : percent(item.features.atrPct, 3)} of price · efficiency ${item.features.efficiency ?? '—'} · coverage ${item.coverage}`));
-  if (item.episode) list.append(node('li', null, `Sentinel episode ${item.episode.status} · revision ${item.episode.revision}`));
-  for (const catalyst of item.catalysts ?? []) {
-    const entry = node('li', null, `Linked official source (attribution ${catalyst.attribution}): `);
-    if (catalyst.url) {
-      const link = node('a', null, catalyst.title || 'source');
-      link.href = catalyst.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-      entry.append(link);
-    } else entry.append(catalyst.title || 'source');
-    list.append(entry);
-  }
-  const changeLabels = { FIRST_DETECTION: 'first detected', RE_DETECTION: 're-detected', DETERIORATION: 'deteriorated', INELIGIBLE_AFTER_DETECTION: 'became ineligible',
-    INITIAL_STATE: 'observed', UPGRADE: 'upgraded', INELIGIBLE: 'ineligible', STATE_CHANGE: 'changed' };
-  for (const entry of item.history ?? []) {
-    const extras = [entry.interrupt ? 'urgent interruption' : '', ...(entry.suppressed ?? [])].filter(Boolean).join(', ');
-    list.append(node('li', 'attention-history', `${entry.recordedAt.slice(11, 16)} UTC · r${entry.revision} ${changeLabels[entry.change] ?? entry.change} · ${entry.tier.toLowerCase()} · ${(phaseLabels[entry.phase] ?? entry.phase ?? '').toLowerCase()}${entry.firstDetectedAt ? ` · detection ${entry.firstDetectedAt.slice(11, 16)}` : ''}${extras ? ` · ${extras}` : ''}`));
-  }
-  if (item.missing?.length) list.append(node('li', null, `Missing (scored zero): ${item.missing.join('; ')}`));
+  const up = item.direction === 'UP', down = item.direction === 'DOWN';
+  add('Structure', item.eligible ? `${phaseLabels[item.phase] ?? item.phase}${item.direction && item.direction !== 'NONE' ? ` · ${item.direction.toLowerCase()}` : ''}` : `Ineligible · ${item.reasons.join(', ')}`);
+  if (item.phaseEvidence && item.eligible) add('Context', item.phaseEvidence);
+  add('Swing lows', [level(swings.confirmed?.low), level(swings.tentative?.low)].filter(Boolean).join(' · ') || 'None in window');
+  add('Swing highs', [level(swings.confirmed?.high), level(swings.tentative?.high)].filter(Boolean).join(' · ') || 'None in window');
+  const catalysts = (item.catalysts ?? []).map(catalyst => catalyst.title || 'official source');
+  add('Catalysts', catalysts.length ? `${catalysts.join('; ')} (attribution abstains)` : 'None linked');
+  add('Counterevidence', up && swings.confirmed?.low ? `Close below ${swings.confirmed.low.price.toPrecision(8)} breaks the confirmed swing low`
+    : down && swings.confirmed?.high ? `Close above ${swings.confirmed.high.price.toPrecision(8)} breaks the confirmed swing high`
+      : 'No confirmed opposing swing yet');
+  add('Next confirmation', up && swings.confirmed?.high ? `1m close above ${swings.confirmed.high.price.toPrecision(8)}`
+    : down && swings.confirmed?.low ? `1m close below ${swings.confirmed.low.price.toPrecision(8)}` : 'Not defined without a confirmed swing');
+  if (item.contributions) add('Attention factors', Object.entries(item.contributions).map(([key, value]) => `${key} ${value.toFixed(3)}`).join(' · '));
+  if (item.features) add('Volatility', `ATR14 ${item.features.atrPct === null ? '—' : percent(item.features.atrPct, 3)} of price · coverage ${item.coverage}`);
+  if (item.episode) add('Sentinel episode', `${item.episode.status} · revision ${item.episode.revision}`);
   const feasibility = item.feasibility;
-  list.append(node('li', null, feasibility?.status === 'QUOTED'
-    ? `eToro bid ${feasibility.bid} / ask ${feasibility.ask} · spread ${percent(feasibility.spreadPct, 3)} · ${feasibility.spreadInAtr ?? '—'} ATR`
-    : `Broker feasibility: ${feasibility?.status ?? 'UNAVAILABLE'}`));
+  add('eToro feasibility', feasibility?.status === 'QUOTED'
+    ? `bid ${feasibility.bid} / ask ${feasibility.ask} · spread ${percent(feasibility.spreadPct, 3)}` : (feasibility?.status ?? 'UNAVAILABLE').toLowerCase().replaceAll('_', ' '));
+  if (item.missing?.length) add('Missing (scored zero)', item.missing.join('; '));
+  const list = node('dl', 'dossier-list');
+  for (const [label, value] of rows) list.append(node('dt', null, label), node('dd', null, value));
   detail.append(list);
+  const conclusion = node('div', 'conclusion');
+  conclusion.append(node('span', null, 'Genesis conclusion'), node('b', null, 'Not evaluated — no validated forecast method'));
+  conclusion.title = 'The dossier shows recorded evidence only. Probabilities, targets and recommendations need a disclosed, validated method.';
+  detail.append(conclusion);
+  if (item.history?.length) {
+    const history = node('ul', 'history');
+    for (const entry of item.history) {
+      const extras = [entry.interrupt ? 'urgent interruption' : '', ...(entry.suppressed ?? [])].filter(Boolean).join(', ');
+      history.append(node('li', 'attention-history', `${entry.recordedAt.slice(11, 16)} UTC · r${entry.revision} ${changeLabels[entry.change] ?? entry.change} · ${entry.tier.toLowerCase()}${entry.firstDetectedAt ? ` · detection ${entry.firstDetectedAt.slice(11, 16)}` : ''}${extras ? ` · ${extras}` : ''}`));
+    }
+    detail.append(history);
+  }
   if (item.invalidation && !$('hurdle-form').elements.invalidationBid.value) $('hurdle-form').elements.invalidationBid.value = item.invalidation.price.toFixed(2);
 }
 
 function selectInstrument(instrument) {
   selected = instrument;
+  document.dispatchEvent(new CustomEvent('genesis:select', { detail: instrument }));
   const picker = $('exchange-instrument');
   if (picker && [...picker.options].some(option => option.value === instrument) && picker.value !== instrument) {
     picker.value = instrument;
@@ -101,6 +111,9 @@ function render() {
   renderDetail(all.find(item => item.instrument === selected));
 }
 
+document.addEventListener('genesis:select', event => { if (event.detail !== selected) { selected = event.detail; render(); } });
+$('exchange-instrument')?.addEventListener('change', event => { if (event.target.value !== selected) { selected = event.target.value; render(); } });
+
 export async function refreshOpportunities(enabled) {
   $('opportunity-panel').hidden = !enabled;
   if (!enabled) return;
@@ -112,6 +125,7 @@ export async function refreshOpportunities(enabled) {
     if (sequence !== request) return;
     board = next;
     render();
+    document.dispatchEvent(new CustomEvent('genesis:attention', { detail: board }));
   } catch (error) {
     if (sequence === request) $('opportunity-status').textContent = `Leaderboard unavailable (${error.message}); previous ranking retained and may be stale.`;
   }

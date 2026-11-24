@@ -34,8 +34,12 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['TV', {
     await page.goto('/');
     const panel = page.locator('#pressure-panel');
     await expect(panel).toBeVisible();
+    await expect(page.locator('#pressure-compact li')).toHaveCount(8);
+    await expect(page.locator('#pressure-compact li').nth(1)).toHaveText('1m↑↑ Strong up');
+    await expect(page.locator('#pressure-compact li').nth(5)).toHaveText('4H— Warming up');
+    await page.getByText('All assets and context').click();
     await expect(page.locator('.pressure-cell')).toHaveCount(16);
-    await expect(page.locator('.pressure-cell.strong_up')).toHaveAttribute('aria-label', /BTC-USD 1m: strong bullish pressure, z \+2.6/);
+    await expect(page.locator('.pressure-cell.strong_up')).toHaveAttribute('aria-label', /BTC-USD 1m: strong up pressure, z \+2.6/);
     await expect(page.locator('.pressure-cell.unavailable').first()).toHaveAttribute('aria-label', /NVDA 15s: unavailable \(eToro credential pending\)/);
     await expect(page.locator('#pressure-context')).toContainText('Analyst outlookSource not connected');
     await expect(page.locator('#pressure-context')).toContainText('Social sentimentSource not connected');

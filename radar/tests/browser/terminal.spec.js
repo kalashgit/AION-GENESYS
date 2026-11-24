@@ -15,7 +15,11 @@ for (const [name, viewport] of [
     });
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Market Intelligence Radar.' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Terminal pages' }).getByRole('link', { name: 'Radar' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#chart-panel')).toBeVisible();
+    await expect(page.locator('#dossier-panel')).toBeVisible();
+    await expect(page.locator('#events')).toBeVisible();
+    await expect(page.locator('#flows-panel')).toContainText('Not connected');
     await expect(page.locator('#market-health')).toHaveText('SYNTHETIC');
     await expect(page.locator('#last-price')).toHaveText('$105.00');
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /4 closed candles/);

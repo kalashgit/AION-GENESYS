@@ -1,6 +1,10 @@
 import { clampOffset, fibLevels, priceAtY, releaseMarkers, visibleBars, zoomRange } from './chart-geometry.js';
 
-const colors = { grid: '#1b2735', muted: '#72869f', up: '#65ddd4', down: '#b39af7', text: '#cfdae6', level: '#edc283', fib: '#8fb7ff', release: '#e6b450' };
+const fallback = { grid: '#e8ebed', muted: '#62686c', up: '#087c29', down: '#c5262b', text: '#121516', level: '#53616c', fib: '#3b6ea8',
+  release: '#a76a08', episode: '#087c29', crosshair: '#62686c', tag: '#121516', tagText: '#ffffff', pattern: '#3b6ea8', ema: '#a76a08' };
+const tokenNames = { grid: '--chart-grid', muted: '--chart-text', up: '--chart-up', down: '--chart-down', text: '--text', level: '--chart-level',
+  fib: '--chart-fib', release: '--chart-release', episode: '--chart-episode', crosshair: '--chart-crosshair', tag: '--chart-tag', tagText: '--chart-tag-text',
+  pattern: '--chart-fib', ema: '--chart-release' };
 const price = value => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const time = seconds => new Date(seconds * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });
 
@@ -24,6 +28,7 @@ export class PriceChart {
     this.drawings = [];       // [{ type: 'LEVEL', price } | { type: 'FIB', from, to }]
     this.releases = [];       // official release rows (published_at, recorded_at, source_id, summary)
     this.markers = [];
+    this.show = { volume: true, drawings: true, patterns: true, releases: true };
     this.tool = 'none';       // 'none' | 'level' | 'fib'
     this.pendingFib = null;
     this.onDrawingsChange = null;
@@ -115,8 +120,14 @@ export class PriceChart {
     this.draw();
   }
 
+  palette() {
+    const style = getComputedStyle(this.canvas);
+    return Object.fromEntries(Object.entries(tokenNames).map(([key, token]) => [key, style.getPropertyValue(token).trim() || fallback[key]]));
+  }
+
   draw() {
     const { canvas, interval } = this;
+    const colors = this.palette();
     const labelTime = interval >= 3600 ? seconds => new Date(seconds * 1000).toISOString().slice(5, 16).replace('T', ' ') : time;
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
@@ -125,7 +136,7 @@ export class PriceChart {
     canvas.height = Math.round(height * ratio);
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
-    ctx.font = '9px ui-monospace, monospace';
+    ctx.font = '11px ui-monospace, monospace';
     const left = 12, right = width - 77, top = 20, bottom = height - 87, axisBottom = height - 25;
     const plotWidth = right - left;
     this.offset = clampOffset(this.offset, this.bars.length);
@@ -167,11 +178,11 @@ export class PriceChart {
     if (this.overlays) for (const episode of this.episodes.filter(e => e.status === 'active')) {
       const start = Math.max(left, xAt(Date.parse(episode.observed_at) / 1000));
       if (start > right) continue;
-      ctx.fillStyle = '#b6e68b10';
-      ctx.fillRect(start, top, Math.max(3, right - start), bottom - top);
-      ctx.strokeStyle = '#a7d98266';
+      ctx.fillStyle = colors.episode; ctx.globalAlpha = 0.07;
+      ctx.fillRect(start, top, Math.max(3, right - start), bottom - top); ctx.globalAlpha = 1;
+      ctx.strokeStyle = colors.episode;
       ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(start, top); ctx.lineTo(start, bottom); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#bbdf9e';
+      ctx.fillStyle = colors.episode;
       ctx.fillText('EPISODE ACTIVE', Math.min(start + 6, right - 90), 11);
     }
     const maxVolume = Math.max(...bars.map(b => b.volume), 1);
@@ -190,24 +201,26 @@ export class PriceChart {
         ctx.beginPath(); ctx.moveTo(xAt(previous.start_ts + interval), yAt(previous.close)); ctx.lineTo(x, yAt(bar.close)); ctx.stroke();
         ctx.lineWidth = 1;
       }
+      if (this.show.volume) {
       ctx.globalAlpha = .25;
       const volumeHeight = bar.volume / maxVolume * 40;
       ctx.fillRect(x - candleWidth / 2, axisBottom - volumeHeight, candleWidth, volumeHeight);
       ctx.globalAlpha = 1;
+      }
       previous = bar;
     }
     ctx.fillStyle = colors.muted;
-    ctx.fillText(this.volumeUnit ? `VOL · ${this.volumeUnit}` : 'VOL · PROVIDER', left + 3, bottom + 19);
+    if (this.show.volume) ctx.fillText(this.volumeUnit ? `VOL · ${this.volumeUnit}` : 'VOL · PROVIDER', left + 3, bottom + 19);
     ctx.fillText('UTC', right + 9, height - 8);
-    if (this.technical && this.overlays) {
+    if (this.technical && this.overlays && this.show.patterns) {
       const signals = new Set(this.technical.patterns.map(pattern => pattern.time));
-      ctx.fillStyle = colors.violet;
+      ctx.fillStyle = colors.pattern;
       for (const bar of bars) {
         if (!signals.has(bar.start_ts)) continue;
         const x = xAt(bar.start_ts + interval), y = yAt(bar.high) - 7;
         ctx.beginPath(); ctx.arc(x, y, 2, 0, 2 * Math.PI); ctx.fill();
       }
-      for (const [indicator, color] of [['SMA5', colors.violet], ['EMA5', '#e5aa62']]) {
+      for (const [indicator, color] of [['SMA5', colors.pattern], ['EMA5', colors.ema]]) {
         ctx.strokeStyle = color;
         let started = false;
         ctx.beginPath();
@@ -224,7 +237,7 @@ export class PriceChart {
     }
     const inView = value => value >= floor && value <= ceiling;
     const tag = (y, text, color) => { ctx.fillStyle = color; ctx.fillText(text, right - ctx.measureText(text).width - 4, y - 3); };
-    for (const drawing of this.drawings) {
+    for (const drawing of this.show.drawings ? this.drawings : []) {
       if (drawing.type === 'LEVEL' && inView(drawing.price)) {
         const y = yAt(drawing.price);
         ctx.strokeStyle = colors.level; ctx.setLineDash([6, 3]);
@@ -246,7 +259,7 @@ export class PriceChart {
       ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
       tag(y, 'FIB ANCHOR · select second point', colors.fib);
     }
-    const markers = releaseMarkers(this.releases, bars[0].start_ts, bars.at(-1).start_ts + interval);
+    const markers = this.show.releases ? releaseMarkers(this.releases, bars[0].start_ts, bars.at(-1).start_ts + interval) : [];
     let lastLabelX = -Infinity, row = 0;
     for (const marker of markers) {
       const x = xAt(marker.atSec);
@@ -263,20 +276,20 @@ export class PriceChart {
     if (this.offset > 0) { ctx.fillStyle = colors.muted; ctx.fillText(`◀ PANNED ${this.offset} BARS · HOME TO RETURN`, left + 3, top - 8); }
     const latest = bars.at(-1);
     const latestY = yAt(latest.close);
-    ctx.setLineDash([3, 4]); ctx.strokeStyle = '#65ddd455';
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = colors.level;
     ctx.beginPath(); ctx.moveTo(left, latestY); ctx.lineTo(right, latestY); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#1b4947'; ctx.fillRect(right + 4, latestY - 8, 72, 17);
-    ctx.fillStyle = '#b2eee6'; ctx.fillText(price(latest.close), right + 8, latestY + 3);
+    ctx.fillStyle = latest.close >= latest.open ? colors.up : colors.down; ctx.fillRect(right + 4, latestY - 8, 72, 17);
+    ctx.fillStyle = colors.tagText; ctx.fillText(price(latest.close), right + 8, latestY + 3);
     let focused = latest;
     if (this.pointer && this.pointer.x >= left && this.pointer.x <= right && this.pointer.y >= top && this.pointer.y <= axisBottom) {
       focused = bars.reduce((best, bar) => Math.abs(xAt(bar.start_ts + interval) - this.pointer.x) < Math.abs(xAt(best.start_ts + interval) - this.pointer.x) ? bar : best);
       const x = xAt(focused.start_ts + interval);
-      ctx.strokeStyle = '#a5b5cb66'; ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = colors.crosshair; ctx.setLineDash([3, 4]);
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, axisBottom); ctx.moveTo(left, this.pointer.y); ctx.lineTo(right, this.pointer.y); ctx.stroke(); ctx.setLineDash([]);
       if (this.pointer.y <= bottom) {
         const pointerPrice = price(priceAtY(this.pointer.y, this.geometry));
-        ctx.fillStyle = '#26354a'; ctx.fillRect(right + 4, this.pointer.y - 8, 72, 17);
-        ctx.fillStyle = colors.text; ctx.fillText(pointerPrice, right + 8, this.pointer.y + 3);
+        ctx.fillStyle = colors.tag; ctx.fillRect(right + 4, this.pointer.y - 8, 72, 17);
+        ctx.fillStyle = colors.tagText; ctx.fillText(pointerPrice, right + 8, this.pointer.y + 3);
       }
     }
     const nearRelease = this.pointer && this.markers.find(marker => Math.abs(marker.x - this.pointer.x) <= 6 && this.pointer.y >= top && this.pointer.y <= bottom);

@@ -104,3 +104,21 @@ test('the live route builds rows from retained Sentinel bars and keeps unconnect
     assert.equal((await fetch(`http://127.0.0.1:${synthetic.address().port}/api/market/pressure`)).status, 404);
   } finally { for (const server of [live, synthetic]) server.close(); db.close(); }
 });
+
+test('cross-asset correlation uses only aligned contiguous closed returns and abstains on short or flat samples', async () => {
+  const { crossAssetCorrelation } = await import('../opportunities.js');
+  const series = (n, f, start = T0) => { let close = 100; return Array.from({ length: n }, (_, i) => { close *= Math.exp(f(i)); return { start_ts: start + i * 60, close }; }); };
+  const wave = i => 0.001 * Math.sin(i * 1.3);
+  const result = crossAssetCorrelation({ A: series(61, wave), B: series(61, i => 2 * wave(i)), C: series(61, i => -wave(i)), D: series(10, wave) });
+  const pair = (a, b) => result.pairs.find(item => item.a === a && item.b === b);
+  assert.equal(pair('A', 'B').rho, 1);
+  assert.equal(pair('A', 'C').rho, -1);
+  assert.equal(pair('A', 'B').samples, 60);
+  assert.equal(pair('A', 'D').rho, null);
+  assert.equal(pair('A', 'D').reason, 'NEED_30_ALIGNED_RETURNS');
+  assert.equal(result.semantics, 'MEASURED_CO_MOVEMENT_NOT_CAUSAL');
+  const shifted = crossAssetCorrelation({ A: series(61, wave), B: series(61, wave, T0 + 30) });
+  assert.equal(shifted.pairs[0].samples, 0, 'misaligned bars never pair');
+  const flat = crossAssetCorrelation({ A: series(61, () => 0), B: series(61, wave) });
+  assert.equal(flat.pairs[0].reason, 'ZERO_VARIANCE');
+});

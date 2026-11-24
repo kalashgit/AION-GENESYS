@@ -1,0 +1,237 @@
+// Shared Genesis shell: routes, theme, watchlist strip, chart header, overlay switches, cross-asset watch and status footer.
+// Presentation only: every value comes from the local runtime; missing evidence is shown as unavailable.
+const $ = id => document.getElementById(id);
+const ROUTES = ['radar', 'charts', 'intelligence', 'portfolio', 'strategies', 'sources', 'alerts', 'calendar', 'settings'];
+const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana', NVDA: 'NVIDIA', AAPL: 'Apple', TSLA: 'Tesla', SPX500: 'S&P 500' };
+const LOGOS = { 'BTC-USD': '₿', 'ETH-USD': 'Ξ', 'SOL-USD': 'S', NVDA: 'N', AAPL: 'A', TSLA: 'T', SPX500: 'S&P' };
+const FRAME_LABELS = { 15: '15s', 60: '1m', 300: '5m', 900: '15m', 3600: '1H', 14400: '4H', 86400: '1D', 604800: '1W' };
+const PHASES = { INITIAL_MOMENTUM: 'Initial momentum', CONTINUATION: 'Continuation', PULLBACK: 'Pullback', POTENTIAL_REVERSAL: 'Potential reversal',
+  QUIET: 'Quiet', UNASSESSED: 'Warming up' };
+let chart;
+let pressure;
+let attention;
+let snapshot;
+let selected = 'BTC-USD';
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+const storage = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* preference stays session-only */ } },
+};
+
+export function applyTheme(preference) {
+  const value = ['light', 'dark'].includes(preference) ? preference : 'system';
+  if (value === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  storage.set('genesis-theme', value);
+  $('theme-toggle').setAttribute('aria-label', `Theme: ${value}`);
+  $('theme-toggle').title = `Theme: ${value}`;
+  $('theme-toggle').textContent = value === 'light' ? '☀' : value === 'dark' ? '☾' : '◐';
+  $('theme-select').value = value;
+  chart?.draw();
+}
+
+function route() {
+  const name = location.hash.slice(1).split('/')[0];
+  return ROUTES.includes(name) ? name : 'radar';
+}
+
+function showRoute() {
+  const current = route();
+  for (const page of document.querySelectorAll('[data-page]')) page.hidden = page.dataset.page !== current;
+  for (const link of document.querySelectorAll('.primary-nav a, .rail-link')) {
+    const active = link.dataset.route === current;
+    link.classList.toggle('current', active);
+    if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  }
+  const panel = $('chart-panel');
+  const slot = current === 'charts' ? $('chart-slot-charts') : $('chart-slot-radar');
+  if (panel.parentElement !== slot) slot.append(panel);
+  document.title = `AION Genesis · ${current[0].toUpperCase()}${current.slice(1)}`;
+  requestAnimationFrame(() => chart?.draw());
+}
+
+function selectInstrument(instrument) {
+  selected = instrument;
+  const picker = $('exchange-instrument');
+  if ([...picker.options].some(option => option.value === instrument) && picker.value !== instrument) {
+    picker.value = instrument;
+    picker.dispatchEvent(new Event('change'));
+  }
+  document.dispatchEvent(new CustomEvent('genesis:select', { detail: instrument }));
+  render();
+}
+
+function formatPrice(value) {
+  if (value === null || value === undefined) return '—';
+  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: value < 10 ? 4 : 2 });
+}
+
+function renderTickers() {
+  const rows = pressure?.tickers ?? (snapshot?.candles?.length ? [{ instrument: snapshot.instrument ?? 'BTC-USD', state: 'FIXTURE',
+    last: snapshot.candles.at(-1).close, change: snapshot.candles.at(-1).close / snapshot.candles[0].open - 1, changeSince: null }] : []);
+  $('watch-tickers').replaceChildren(...rows.map(row => {
+    const item = node('button', `ticker${row.instrument === selected ? ' selected' : ''}${row.last === null ? ' unavailable' : ''}`);
+    item.type = 'button';
+    item.setAttribute('role', 'listitem');
+    const since = row.changeSince ? ` since ${row.changeSince.slice(11, 16)} UTC` : '';
+    const state = { ETORO_CREDENTIAL_PENDING: 'eToro credential pending', NO_QUOTE: 'no broker quote', UNAVAILABLE: 'no closed bars yet', STALE: 'stale', FIXTURE: 'owned fixture', LIVE: 'live closed bar' }[row.state] ?? row.state;
+    item.title = row.last === null ? `${row.instrument}: unavailable (${state})` : `${row.instrument}: ${state}${row.change !== null ? `, change${since}` : ''}`;
+    item.setAttribute('aria-label', item.title);
+    const change = node('span', row.change === null ? '' : row.change >= 0 ? 'up' : 'down', row.change === null ? '' : `${row.change >= 0 ? '+' : ''}${(row.change * 100).toFixed(2)}%`);
+    item.append(node('b', '', row.instrument.replace('-USD', '')), node('span', 'price', row.last === null ? '—' : formatPrice(row.last)), change);
+    item.addEventListener('click', () => selectInstrument(row.instrument));
+    return item;
+  }));
+  $('global-search-options').replaceChildren(...rows.map(row => { const option = node('option'); option.value = row.instrument; return option; }));
+}
+
+function renderFrames() {
+  const picker = $('exchange-interval');
+  const live = !$('exchange-chart-controls').hidden;
+  $('frame-buttons').replaceChildren(...[...picker.options].map(option => {
+    const button = node('button', option.value === picker.value && live ? 'active' : '', FRAME_LABELS[option.value] ?? option.textContent);
+    button.type = 'button';
+    button.disabled = !live;
+    button.title = live ? `Show ${option.textContent} closed bars` : 'Timeframes need the live Coinbase feed';
+    button.setAttribute('aria-pressed', String(option.value === picker.value && live));
+    button.addEventListener('click', () => { picker.value = option.value; picker.dispatchEvent(new Event('change')); renderFrames(); });
+    return button;
+  }));
+}
+
+function renderChips() {
+  const item = [...(attention?.ranked ?? []), ...(attention?.ineligible ?? [])].find(entry => entry.instrument === selected);
+  const pattern = chart?.technical?.patterns?.[0];
+  $('chip-pattern').textContent = `Pattern: ${pattern ? `${pattern.name} (closed bar, uncalibrated)` : 'none in window'}`;
+  $('chip-phase').textContent = `Phase: ${item?.eligible ? PHASES[item.phase] ?? item.phase : item ? 'Ineligible' : '—'}`;
+  const direction = item?.eligible && item.direction !== 'NONE' ? item.direction : null;
+  $('chip-direction').textContent = `Direction: ${direction ? (direction === 'UP' ? 'Up ↑' : 'Down ↓') : '—'}`;
+  $('chip-direction').className = `chip${direction === 'UP' ? ' positive' : direction === 'DOWN' ? ' negative' : ''}`;
+  $('chip-direction').title = 'Observed attention direction, not a trade instruction or probability';
+  $('asset-logo').textContent = LOGOS[selected] ?? selected.slice(0, 1);
+  $('dossier-asset').textContent = `— ${selected}`;
+  $('flows-asset').textContent = `— ${selected.replace('-USD', '')}`;
+}
+
+function renderCrossAsset() {
+  const target = $('cross-asset');
+  const pairs = (pressure?.crossAsset?.pairs ?? []).filter(pair => pair.a === selected || pair.b === selected);
+  const center = node('div', 'node', selected.replace('-USD', ''));
+  if (!pairs.length) {
+    target.replaceChildren(node('p', 'panel-note', snapshot?.mode === 'LIVE_INTELLIGENCE'
+      ? `No measured relationships for ${selected}: only Coinbase BTC, ETH and SOL closed bars are available; eToro instruments need the credential.`
+      : 'Unavailable in fixture mode.'));
+    return;
+  }
+  const items = pairs.map(pair => {
+    const other = pair.a === selected ? pair.b : pair.a;
+    const li = node('li');
+    li.title = pair.rho === null ? `${other}: ${pair.reason}` : `${pair.samples} aligned 1m returns, ${pair.from.slice(11, 16)}–${pair.to.slice(11, 16)} UTC. Co-movement, not causation.`;
+    li.append(node('span', '', other.replace('-USD', '')), node('b', pair.rho === null ? '' : pair.rho >= 0 ? 'up' : 'down', pair.rho === null ? 'n/a' : `ρ ${pair.rho >= 0 ? '+' : ''}${pair.rho.toFixed(2)}`));
+    return li;
+  });
+  const left = node('ul'), right = node('ul');
+  items.forEach((li, index) => (index % 2 ? right : left).append(li));
+  const unavailable = ['NVDA', 'AAPL', 'TSLA', 'SPX500'].map(symbol => { const li = node('li'); li.title = 'eToro credential pending'; li.append(node('span', '', symbol), node('b', '', '—')); return li; });
+  right.append(...unavailable.slice(0, Math.max(0, left.children.length - right.children.length + 1)));
+  target.replaceChildren(left, center, right, node('p', 'panel-note', `${pressure.crossAsset.method}; up to ${pressure.crossAsset.window} samples. Measured co-movement, not causation.`));
+}
+
+function renderFooter() {
+  if (!snapshot) return;
+  const live = snapshot.mode === 'LIVE_INTELLIGENCE';
+  $('engine-mode').textContent = live ? 'Live intelligence · read-only' : 'Synthetic fixture · read-only';
+  $('runtime-mode').classList.toggle('live', live);
+  $('status-analysis').textContent = snapshot.market?.technicalAnalysis ? 'TA-Lib + talipp analysis on' : 'Technical analysis off';
+  $('status-patterns').textContent = chart?.technical?.registry?.length ? String(chart.technical.registry.length) : '—';
+  const brokerCount = snapshot.broker?.instruments?.length ?? 0;
+  $('status-assets').textContent = `${snapshot.market?.availableInstruments?.length ?? (snapshot.candles?.length ? 1 : 0)} Coinbase · ${brokerCount} eToro`;
+  const official = (snapshot.sources ?? []).filter(source => source.kind === 'news');
+  const healthy = official.filter(source => source.status === 'ok' && !source.stale).length;
+  $('status-feeds').textContent = official.length ? `${healthy} / ${official.length} healthy` : '—';
+  $('status-data').textContent = live ? `Coinbase ${snapshot.market ? 'live' : 'off'} · eToro ${snapshot.broker ? 'connected' : 'not connected'}` : 'Owned fixture';
+  const stale = (snapshot.sources ?? []).filter(source => source.stale).length;
+  $('status-health').textContent = stale ? `${stale} source(s) stale or failing` : 'All configured sources fresh';
+  $('status-health').className = stale ? 'caution' : 'up';
+}
+
+function render() {
+  renderTickers();
+  renderFrames();
+  renderChips();
+  renderCrossAsset();
+  renderFooter();
+}
+
+function buildChartRail() {
+  const tools = [['none', '✥', 'Pan'], ['level', '―', 'Support/resistance level'], ['fib', '≣', 'Fibonacci retracement']];
+  const actions = [['zoom-in', '+', 'Zoom in'], ['zoom-out', '−', 'Zoom out'], ['reset-view', '⇥', 'Return to latest bar'], ['undo-drawing', '↶', 'Undo drawing'], ['clear-drawings', '⌫', 'Clear drawings']];
+  const rail = $('chart-rail');
+  rail.replaceChildren(...tools.map(([tool, glyph, label]) => {
+    const button = node('button', '', glyph);
+    button.type = 'button'; button.title = label; button.setAttribute('aria-label', label); button.dataset.tool = tool;
+    button.addEventListener('click', () => $('drawing-tools').querySelector(`[data-tool="${tool}"]`).click());
+    return button;
+  }), ...actions.map(([id, glyph, label]) => {
+    const button = node('button', '', glyph);
+    button.type = 'button'; button.title = label; button.setAttribute('aria-label', label);
+    button.addEventListener('click', () => $(id).click());
+    return button;
+  }));
+  const sync = () => {
+    const active = $('drawing-tools').querySelector('.active')?.dataset.tool;
+    for (const button of rail.querySelectorAll('[data-tool]')) button.classList.toggle('active', button.dataset.tool === active);
+  };
+  $('drawing-tools').addEventListener('click', () => setTimeout(sync));
+  sync();
+}
+
+export function initShell(target) {
+  chart = target;
+  applyTheme(storage.get('genesis-theme') ?? 'system');
+  $('theme-toggle').addEventListener('click', () => {
+    const order = ['system', 'light', 'dark'];
+    applyTheme(order[(order.indexOf(storage.get('genesis-theme') ?? 'system') + 1) % order.length]);
+  });
+  $('theme-select').addEventListener('change', event => applyTheme(event.target.value));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => chart?.draw());
+  window.addEventListener('hashchange', showRoute);
+  showRoute();
+  for (const input of document.querySelectorAll('[data-overlay]')) {
+    input.addEventListener('change', () => { chart.show[input.dataset.overlay] = input.checked; chart.draw(); });
+  }
+  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
+  document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
+  document.addEventListener('genesis:select', event => { if (event.detail !== selected) { selected = event.detail; render(); } });
+  document.addEventListener('genesis:attention', event => { attention = event.detail; renderChips(); });
+  $('global-search-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const query = $('global-search').value.trim().toUpperCase();
+    const match = (pressure?.tickers ?? []).find(row => row.instrument === query || row.instrument.replace('-USD', '') === query);
+    if (match) { selectInstrument(match.instrument); location.hash = 'radar'; return; }
+    if (!$('official-search').hidden) {
+      $('official-keyword').value = $('global-search').value.trim();
+      $('official-search').requestSubmit();
+      location.hash = 'radar';
+      $('events').scrollIntoView({ block: 'start' });
+    }
+  });
+  buildChartRail();
+}
+
+export function updateShell(data) {
+  snapshot = data;
+  if (data.market && !pressure) selected = $('exchange-instrument').value;
+  render();
+}
+
+export function selectedInstrument() { return selected; }
+export const shellRoutes = ROUTES;
+export const assetNames = NAMES;

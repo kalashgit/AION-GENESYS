@@ -1,8 +1,9 @@
 // Multi-timeframe market pressure matrix and selected-asset context (read-only; computed by the local runtime).
 const $ = id => document.getElementById(id);
 const frameLabels = { 15: '15s', 60: '1m', 300: '5m', 900: '15m', 3600: '1H', 14400: '4H', 86400: '1D', 604800: '1W' };
-const stateLabels = { STRONG_UP: 'strong bullish pressure', UP: 'bullish pressure', MIXED: 'mixed', DOWN: 'bearish pressure',
-  STRONG_DOWN: 'strong bearish pressure', WARMUP: 'warming up', UNAVAILABLE: 'unavailable' };
+const stateLabels = { STRONG_UP: 'strong up pressure', UP: 'up pressure', MIXED: 'mixed', DOWN: 'down pressure',
+  STRONG_DOWN: 'strong down pressure', WARMUP: 'warming up', UNAVAILABLE: 'unavailable' };
+const shortLabels = { STRONG_UP: 'Strong up', UP: 'Up', MIXED: 'Mixed', DOWN: 'Down', STRONG_DOWN: 'Strong down', WARMUP: 'Warming up', UNAVAILABLE: 'Unavailable' };
 const reasonLabels = { ETORO_CREDENTIAL_PENDING: 'eToro credential pending', BROKER_BARS_NOT_IN_SENTINEL_MATRIX: 'broker bars not in matrix',
   SOURCE_STALE: 'source stale', NO_CLOSED_BARS: 'no closed bars yet', STALE: 'stale bars', ID_GAPS: 'trade-ID gaps', ZERO_VARIANCE: 'no price variation',
   RIGHTS_NOT_ALLOWED: 'rights not allowed' };
@@ -19,6 +20,7 @@ function node(tag, className, text) {
 
 function select(instrument) {
   selected = instrument;
+  document.dispatchEvent(new CustomEvent('genesis:select', { detail: instrument }));
   const picker = $('exchange-instrument');
   if (picker && [...picker.options].some(option => option.value === instrument) && picker.value !== instrument) {
     picker.value = instrument;
@@ -93,8 +95,22 @@ function renderContext() {
   $('pressure-context').replaceChildren(...items);
 }
 
+function renderCompact() {
+  const row = board.rows.find(item => item.instrument === selected) ?? board.rows[0];
+  $('pressure-asset').textContent = row.instrument.replace('-USD', '');
+  $('pressure-compact').replaceChildren(...row.cells.map(cell => {
+    const item = node('li');
+    const pill = node('span', `pressure-pill ${cell.state.toLowerCase()}`, `${cell.symbol === '—' ? '—' : cell.symbol} ${shortLabels[cell.state] ?? cell.state}`);
+    pill.title = describe(row, cell);
+    pill.setAttribute('aria-label', pill.title);
+    item.append(node('span', 'frame', frameLabels[cell.frame]), pill);
+    return item;
+  }));
+}
+
 function render() {
   if (!board) return;
+  renderCompact();
   renderMatrix();
   renderContext();
   $('pressure-footer').textContent = `${board.model} · drift t-statistic over 20 closed bars · ordinal, not calibrated, not a forecast · ${board.asOf.slice(11, 19)} UTC · ${board.computeMs.toFixed(1)} ms`;
@@ -112,6 +128,7 @@ export async function refreshPressure(enabled) {
     board = next;
     $('pressure-status').textContent = '';
     render();
+    document.dispatchEvent(new CustomEvent('genesis:pressure', { detail: board }));
   } catch (error) {
     if (sequence === request) $('pressure-status').textContent = `Pressure matrix unavailable (${error.message}); previous matrix retained and may be stale.`;
   }
@@ -120,3 +137,4 @@ export async function refreshPressure(enabled) {
 $('exchange-instrument')?.addEventListener('change', event => {
   if (event.target.value && event.target.value !== selected) { selected = event.target.value; render(); }
 });
+document.addEventListener('genesis:select', event => { if (event.detail !== selected) { selected = event.detail; render(); } });

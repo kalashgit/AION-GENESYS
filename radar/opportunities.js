@@ -110,5 +110,45 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
         : { state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING' },
     }];
   }));
-  return { ...matrix, context, brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
+  const minuteBars = Object.fromEntries(live.map(item => [item.instrument, (item.barsByFrame[60] ?? [])
+    .filter(bar => (bar.start_ts + 60) * 1000 <= nowMs)]));
+  const tickers = [...live.map(item => {
+    const bars = minuteBars[item.instrument];
+    const last = bars.at(-1), first = bars[0];
+    return { instrument: item.instrument, basis: item.basis, state: !last ? 'UNAVAILABLE' : item.sourceStale ? 'STALE' : 'LIVE',
+      last: last?.close ?? null, lastClosedAt: last ? new Date((last.start_ts + 60) * 1000).toISOString() : null,
+      change: last && first && first !== last ? last.close / first.open - 1 : null,
+      changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null };
+  }), ...brokerTargets.map(([instrument]) => {
+    const quote = brokerQuoteFor(config, instrument);
+    return quote ? { instrument, basis: 'ETORO_BID_ASK', state: quote.stale ? 'STALE' : 'LIVE', last: quote.bid, lastClosedAt: quote.sourceAt, change: null, changeSince: null }
+      : { instrument, basis: 'ETORO_BID_ASK', state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING', last: null, change: null };
+  })];
+  return { ...matrix, context, tickers, crossAsset: crossAssetCorrelation(minuteBars), brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
+}
+
+// Pearson correlation of aligned closed 1-minute log returns over the latest common window. Measured
+// co-movement only: it states no direction of influence and no causal mechanism.
+export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum = 30 } = {}) {
+  const returns = Object.fromEntries(Object.entries(barsByInstrument).map(([instrument, bars]) => {
+    const map = new Map();
+    for (let i = 1; i < bars.length; i += 1) {
+      if (bars[i].start_ts - bars[i - 1].start_ts === 60) map.set(bars[i].start_ts, Math.log(bars[i].close / bars[i - 1].close));
+    }
+    return [instrument, map];
+  }));
+  const names = Object.keys(returns);
+  const pairs = [];
+  for (let a = 0; a < names.length; a += 1) for (let b = a + 1; b < names.length; b += 1) {
+    const left = returns[names[a]], right = returns[names[b]];
+    const common = [...left.keys()].filter(time => right.has(time)).sort((x, y) => x - y).slice(-window);
+    if (common.length < minimum) { pairs.push({ a: names[a], b: names[b], rho: null, samples: common.length, reason: `NEED_${minimum}_ALIGNED_RETURNS` }); continue; }
+    const x = common.map(time => left.get(time)), y = common.map(time => right.get(time));
+    const mx = x.reduce((sum, v) => sum + v, 0) / x.length, my = y.reduce((sum, v) => sum + v, 0) / y.length;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < x.length; i += 1) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+    pairs.push({ a: names[a], b: names[b], rho: sxx > 0 && syy > 0 ? Number((sxy / Math.sqrt(sxx * syy)).toFixed(3)) : null, samples: common.length,
+      from: new Date(common[0] * 1000).toISOString(), to: new Date((common.at(-1) + 60) * 1000).toISOString(), ...(sxx > 0 && syy > 0 ? {} : { reason: 'ZERO_VARIANCE' }) });
+  }
+  return { method: 'Pearson correlation of aligned closed 1-minute log returns', window, minimum, semantics: 'MEASURED_CO_MOVEMENT_NOT_CAUSAL', pairs };
 }

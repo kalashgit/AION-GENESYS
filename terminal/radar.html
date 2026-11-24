@@ -3,142 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080c12" />
-  <title>AION Genesis · Market Intelligence Radar</title>
+  <meta name="color-scheme" content="light dark" />
+  <title>AION Genesis Terminal</title>
 </head>
 <body>
-  <div class="terminal-shell">
+  <div class="app-shell">
     <aside class="rail" aria-label="Workspace navigation">
-      <a class="brand-mark" href="#overview" aria-label="AION overview">Λ</a>
-      <a class="rail-link selected" href="#overview" aria-label="Market radar">◉</a>
-      <a class="rail-link" href="#episodes" aria-label="Episodes">▥</a>
-      <a class="rail-link" href="#events" aria-label="Intelligence bureau">▤</a>
-      <a class="rail-link" href="#sources" aria-label="Source health">⌁</a>
-      <span class="rail-foot">G / 01</span>
+      <a class="brand-mark" href="#radar" aria-label="AION Genesis home">A</a>
+      <a class="rail-link" data-route="radar" href="#radar" aria-label="Radar" title="Radar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20h-6v-6H9v6H3z"/></svg></a>
+      <a class="rail-link" data-route="charts" href="#charts" aria-label="Charts" title="Charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m5 10V4m5 16v-7m5 7V8"/></svg></a>
+      <a class="rail-link" data-route="intelligence" href="#intelligence" aria-label="Intelligence" title="Intelligence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></a>
+      <a class="rail-link" data-route="alerts" href="#alerts" aria-label="Alerts and episodes" title="Alerts and episodes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></a>
+      <a class="rail-link" data-route="calendar" href="#calendar" aria-label="Economic calendar" title="Economic calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5m8-5v5"/></svg></a>
+      <a class="rail-link" data-route="settings" href="#settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17m10-10 2.1-2.1"/></svg></a>
     </aside>
     <div class="workspace">
       <header class="topbar">
-        <a class="wordmark" href="#overview">AION <span>GENESIS</span></a>
-        <nav aria-label="Terminal sections"><a class="current" href="#overview">Market radar</a><a href="#events">Intelligence</a><a href="#sources">Sources</a></nav>
-        <div class="top-meta"><span class="read-only" id="runtime-mode"><i></i> SYNTHETIC · OBSERVATION ONLY</span><time id="clock">— UTC</time></div>
+        <a class="wordmark" href="#radar">AION GENESIS</a>
+        <nav class="primary-nav" aria-label="Terminal pages">
+          <a data-route="radar" href="#radar">Radar</a><a data-route="charts" href="#charts">Charts</a><a data-route="intelligence" href="#intelligence">Intelligence</a><a data-route="portfolio" href="#portfolio">Portfolio</a><a data-route="strategies" href="#strategies">Strategies</a><a data-route="sources" href="#sources">Sources</a>
+        </nav>
+        <form class="global-search" role="search" id="global-search-form"><input id="global-search" type="search" maxlength="60" placeholder="Search assets, events, patterns…" aria-label="Search assets, events and patterns" list="global-search-options" /><datalist id="global-search-options"></datalist></form>
+        <span class="mode-pill" id="runtime-mode"><i></i> SYNTHETIC</span>
+        <time id="clock" class="clock">— UTC</time>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Theme: system">◐</button>
+        <button id="refresh" class="icon-button" type="button" aria-label="Refresh"><span aria-hidden="true">↻</span></button>
       </header>
+      <div class="watch-strip" aria-label="Watchlist">
+        <span class="watch-label">Watchlist</span>
+        <div id="watch-tickers" class="watch-tickers" role="list"></div>
+      </div>
+      <div id="connection-error" class="error-banner" role="status" hidden></div>
+      <p id="radar-subtitle" class="sr-only"></p>
       <main id="overview">
-        <div class="page-heading">
-          <div><p class="eyebrow">ORACLE SENTINEL / INTELLIGENCE BUREAU</p><h1>Market Intelligence Radar<span class="title-dot">.</span></h1><p class="subtitle" id="radar-subtitle">Closed-candle evidence and release fixtures</p></div>
-          <div class="heading-actions"><span class="cost-label"><b>$0 additional spend</b></span><button id="refresh" class="button" aria-label="Refresh"><span aria-hidden="true">↻</span> <span>Refresh</span></button></div>
-        </div>
-        <div id="connection-error" class="error-banner" role="status" hidden></div>
-        <section class="metrics" aria-label="Radar overview">
-          <article class="metric"><p><b id="market-symbol">BTC / USD</b> <span id="market-mode">SYNTHETIC</span></p><div><strong id="last-price">—</strong><span id="window-change" class="metric-change">—</span></div><small id="last-price-label">Latest closed 1-minute candle</small></article>
-          <article class="metric"><p>ACTIVE EPISODES <span class="cyan">SENTINEL</span></p><div><strong id="active-count">0</strong><span class="metric-note" id="threshold-label">|move| &gt; 2.00%</span></div><small>Observed price moves · no forecasts</small></article>
-          <article class="metric"><p>NEW ALERTS <span class="violet">OUTBOX</span></p><div><strong id="pending-count">0</strong><span class="metric-note">awaiting review</span></div><small>Episodes + release fixtures</small></article>
-          <article class="metric mandate"><p>FOUNDER METRIC <span>TARGET ONLY</span></p><div><strong>+5%</strong><span class="metric-note">per trade</span></div><small>Not evaluated · trading disabled</small></article>
-        </section>
-        <div class="content-grid">
-          <section class="panel chart-panel" aria-labelledby="chart-title">
-            <div class="panel-header"><div class="panel-title"><span class="bitcoin">₿</span><div><h2 id="chart-title">Bitcoin <span>BTC / USD</span></h2><p id="chart-source">Owned synthetic fixture · 1-minute OHLCV</p></div></div><span id="market-health" class="status-pill">WAITING</span></div>
-            <div class="chart-toolbar"><div class="segmented" id="range-controls" aria-label="Chart time range"><button data-range="60">1H</button><button data-range="180" class="active" aria-pressed="true">3H</button><button data-range="350">ALL</button></div><div class="chart-options"><label><input id="overlay-toggle" type="checkbox" checked /> Episode overlay</label><div class="segmented" id="style-controls" aria-label="Chart style"><button data-style="candles" class="active" aria-pressed="true">Candles</button><button data-style="line">Line</button></div></div></div>
-            <div class="chart-toolbar" id="drawing-controls"><div class="segmented" id="drawing-tools" aria-label="Chart drawing tool"><button data-tool="none" class="active" aria-pressed="true">Pan</button><button data-tool="level">S/R level</button><button data-tool="fib">Fibonacci</button></div><div class="chart-options"><button class="button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="button" id="reset-view" type="button">Latest</button><button class="button" id="undo-drawing" type="button">Undo</button><button class="button" id="clear-drawings" type="button">Clear</button><small id="drawing-status" role="status"></small></div></div>
-            <div class="chart-toolbar" id="exchange-chart-controls" hidden><select id="exchange-series" aria-label="Coinbase series" hidden><option value="live">Live trades</option><option value="history">Historical candles</option></select><select id="exchange-instrument" aria-label="Coinbase instrument"><option>BTC-USD</option><option>ETH-USD</option><option>SOL-USD</option></select><select id="exchange-interval" aria-label="Coinbase timeframe"><option value="15">15s</option><option value="60" selected>1m</option><option value="300">5m</option><option value="900">15m</option><option value="3600">1h</option><option value="14400">4h</option><option value="86400">1d</option><option value="604800">1w</option></select></div>
-            <div class="chart-toolbar" id="broker-chart-controls" hidden><select id="broker-instrument" aria-label="eToro instrument"></select><select id="broker-interval" aria-label="Candle interval"><option>1m</option><option>5m</option><option>15m</option><option>1h</option><option>4h</option><option>1d</option></select></div><div class="chart-readout" id="chart-readout">Waiting for closed candles…</div>
-            <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="BTC USD closed one-minute candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for market evidence</b><p id="chart-empty-detail">Owned candles are loaded from the local evidence store.</p></div></div>
-            <details class="radar-details" id="technical-analysis" hidden><summary>Indicators and candlestick patterns</summary>
-              <p id="technical-status" role="status"></p><ul id="technical-output"></ul>
-              <select id="technical-pattern-filter" aria-label="Filter chart patterns" hidden></select><ul id="technical-patterns"></ul>
-            </details>
-            <div class="chart-footer"><div><span class="legend-dot cyan-bg"></span> Up candle <span class="legend-dot violet-bg"></span> Down candle <span class="legend-region"></span> Active episode</div><span id="chart-updated">Updated —</span></div>
-          </section>
-          <section class="panel events-panel" id="events" aria-labelledby="events-title">
-            <div class="panel-header"><div><p class="eyebrow">INTELLIGENCE BUREAU</p><h2 id="events-title"><span id="release-title">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2></div><span class="live-label" id="release-mode"><i></i> SYNTHETIC RSS</span></div>
-            <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All releases</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div></div>
-            <form id="official-search" class="event-toolbar official-search" hidden>
-              <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
-              <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
-              <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option><option value="watchlist">Watchlist</option></select>
-              <button class="button" type="submit">Apply</button>
-              <button class="button" id="follow-asset" type="button">Follow asset</button>
-              <div id="watched-assets" class="watched-assets" aria-label="Followed assets"></div>
-            </form>
-            <div class="event-toolbar" id="notification-controls" hidden>
-              <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>
-              <small id="notification-status" role="status"></small>
+        <section class="page page-radar" data-page="radar" aria-label="Radar">
+          <div class="radar-grid">
+            <div class="slot-chart" id="chart-slot-radar">
+              <section class="panel chart-panel" id="chart-panel" aria-labelledby="chart-title">
+                <div class="chart-head">
+                  <div class="asset-id"><span class="asset-logo" id="asset-logo" aria-hidden="true">₿</span>
+                    <div><h1 class="asset-title"><span id="chart-title">BTC-USD</span> <small id="market-symbol">BTC / USD</small></h1>
+                      <p class="asset-price"><strong id="last-price">—</strong> <span id="window-change" class="metric-change">—</span> <span class="sr-only" id="last-price-label"></span></p></div></div>
+                  <div class="chart-chips" aria-label="Selected asset evidence">
+                    <span class="chip" id="chip-pattern">Pattern: —</span><span class="chip" id="chip-phase">Phase: —</span><span class="chip" id="chip-direction">Direction: —</span>
+                  </div>
+                  <div class="chart-frames">
+                    <div class="segmented frames" id="frame-buttons" aria-label="Chart timeframe"></div>
+                    <span class="status-pill" id="market-health">—</span><span class="sr-only" id="market-mode">SYNTHETIC</span>
+                    <a class="icon-button" href="#charts" aria-label="Open full chart workspace" title="Open full chart workspace">⤢</a>
+                  </div>
+                </div>
+                <p class="chart-source" id="chart-source">Owned synthetic fixture · 1-minute OHLCV</p>
+                <div class="chart-toolbar compact" id="drawing-controls">
+                  <div class="segmented" id="drawing-tools" aria-label="Chart drawing tool"><button data-tool="none" class="active" aria-pressed="true">Pan</button><button data-tool="level">S/R level</button><button data-tool="fib">Fibonacci</button></div>
+                  <div class="chart-options">
+                    <div class="segmented" id="range-controls" aria-label="Chart time range"><button data-range="60">1H</button><button data-range="180" class="active" aria-pressed="true">3H</button><button data-range="350">ALL</button></div>
+                    <div class="segmented" id="style-controls" aria-label="Chart style"><button data-style="candles" class="active" aria-pressed="true">Candles</button><button data-style="line">Line</button></div>
+                    <button class="button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="button" id="reset-view" type="button">Latest</button><button class="button" id="undo-drawing" type="button">Undo</button><button class="button" id="clear-drawings" type="button">Clear</button>
+                  </div>
+                  <small id="drawing-status" role="status"></small>
+                </div>
+                <div class="chart-toolbar compact" id="exchange-chart-controls" hidden><select id="exchange-series" aria-label="Coinbase series" hidden><option value="live">Live trades</option><option value="history">Historical candles</option></select><select id="exchange-instrument" aria-label="Coinbase instrument"><option>BTC-USD</option><option>ETH-USD</option><option>SOL-USD</option></select><select id="exchange-interval" aria-label="Coinbase timeframe"><option value="15">15s</option><option value="60" selected>1m</option><option value="300">5m</option><option value="900">15m</option><option value="3600">1h</option><option value="14400">4h</option><option value="86400">1d</option><option value="604800">1w</option></select></div>
+                <div class="chart-toolbar compact" id="broker-chart-controls" hidden><select id="broker-instrument" aria-label="eToro instrument"></select><select id="broker-interval" aria-label="Candle interval"><option>1m</option><option>5m</option><option>15m</option><option>1h</option><option>4h</option><option>1d</option></select></div>
+                <div class="chart-readout" id="chart-readout"></div>
+                <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="Closed candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for closed candles</b><p id="chart-empty-detail">Only closed provider candles are drawn.</p></div></div>
+                <div class="overlay-toggles" id="overlay-toggles" aria-label="Chart overlays">
+                  <label><input type="checkbox" data-overlay="volume" checked /> Volume</label>
+                  <label><input type="checkbox" data-overlay="drawings" checked /> S/R &amp; Fibonacci</label>
+                  <label><input type="checkbox" data-overlay="patterns" checked /> Patterns</label>
+                  <label><input type="checkbox" data-overlay="releases" checked /> Releases</label>
+                  <label><input id="overlay-toggle" type="checkbox" checked /> Episodes</label>
+                  <label class="unavailable" title="Unavailable: needs a verified session anchor and eligible volume method"><input type="checkbox" disabled /> VWAP</label>
+                  <label class="unavailable" title="Unavailable: volume-profile POC and value area are not implemented"><input type="checkbox" disabled /> POC / Value area</label>
+                  <label class="unavailable" title="Unavailable: supply/demand zone method not implemented"><input type="checkbox" disabled /> Zones</label>
+                  <label class="unavailable" title="Unavailable: no validated scenario model; projections are never drawn as observed candles"><input type="checkbox" disabled /> Projection</label>
+                </div>
+                <details class="radar-details" id="technical-analysis" hidden><summary>Indicators and candlestick patterns</summary>
+                  <p id="technical-status" role="status"></p><ul id="technical-output"></ul>
+                  <select id="technical-pattern-filter" aria-label="Filter chart patterns" hidden></select><ul id="technical-patterns"></ul>
+                </details>
+                <div class="chart-footer"><span id="chart-updated">—</span></div>
+              </section>
             </div>
-            <div id="event-list" class="event-list" aria-live="polite"></div>
-            <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
-            <details class="radar-details" id="economic-calendar" hidden><summary>Upcoming economic releases</summary>
-              <ul id="upcoming-releases"></ul><a id="calendar-source" target="_blank" rel="noopener noreferrer"></a>
-            </details>
-            <details class="radar-details" id="company-fundamentals" hidden><summary>Company fundamentals</summary>
-              <ul id="fundamental-metrics"></ul>
-            </details>
-            <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
-          </section>
-          <section class="panel" id="pressure-panel" aria-labelledby="pressure-title" hidden>
-            <div class="panel-header"><div><p class="eyebrow">SENTINEL / MULTI-TIMEFRAME</p><h2 id="pressure-title">Market pressure matrix</h2></div><span class="count-tag">LIVE · CLOSED BARS</span></div>
-            <p id="pressure-status" class="radar-details" role="status"></p>
-            <div class="pressure-layout">
-              <div class="pressure-matrix"><div id="pressure-grid" class="pressure-grid" role="group" aria-label="Pressure by instrument and timeframe"></div>
-                <p class="pressure-legend"><span>↑ Bullish pressure</span><span>↓ Bearish pressure</span><span>· Mixed</span><span>— Unavailable or warming up</span></p></div>
-              <div class="pressure-side"><h3 id="pressure-selected">Selected asset</h3><div id="pressure-context"></div></div>
-            </div>
-            <div class="panel-footer"><span id="pressure-footer">Ordinal, not calibrated, not a forecast</span><span>READ-ONLY</span></div>
-          </section>
-          <section class="panel" id="opportunity-panel" aria-labelledby="opportunity-title" hidden>
-            <div class="panel-header"><div><p class="eyebrow">SENTINEL / ATTENTION</p><h2 id="opportunity-title">Opportunity attention</h2></div><span id="opportunity-coverage" class="count-tag">0 / 0</span></div>
-            <p id="opportunity-status" class="radar-details" role="status"></p>
-            <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Rank</th><th>Attention</th><th>Phase</th><th>z long / short</th><th>Move</th><th>Tier</th></tr></thead><tbody id="opportunity-list"></tbody></table></div>
-            <div id="opportunity-detail" class="radar-details" aria-live="polite"></div>
-            <details id="hurdle-card" class="radar-details">
-              <summary>Net hurdle · <span id="hurdle-instrument">—</span></summary>
-              <form id="hurdle-form" class="event-toolbar official-search">
-                <label>Convention <select name="convention"><option value="ALL_IN_BUDGET">All-in budget A</option><option value="PRE_FEE_NOTIONAL">Pre-fee notional N</option></select></label>
-                <label>Capital <input name="capital" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
-                <label>Entry fee rate <input name="entryFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="e.g. 0.01" required /></label>
-                <label>Exit fee rate <input name="exitFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
-                <label>Other known costs <input name="otherCosts" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
-                <label>Target net <input name="targetNet" inputmode="decimal" pattern="-?[0-9]+(\.[0-9]+)?" value="0.05" /></label>
-                <label>Invalidation bid <input name="invalidationBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
-                <label>Scenario ask <input name="entryAsk" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
-                <label>Scenario bid <input name="exitBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
-                <label>Unknown costs <input name="unknownCosts" maxlength="200" placeholder="e.g. overnight financing" /></label>
-                <button class="button" type="submit">Solve hurdle</button>
-              </form>
-              <p id="hurdle-status" role="status"></p><ul id="hurdle-output"></ul>
-            </details>
-            <div class="panel-footer"><span id="opportunity-footer">Attention priority, not probability</span><span>READ-ONLY</span></div>
-          </section>
-          <section class="panel episodes-panel" id="episodes" aria-labelledby="episodes-title">
-            <div class="panel-header"><div><p class="eyebrow">ORACLE SENTINEL</p><h2 id="episodes-title">Episode ledger</h2></div><select id="episode-filter" aria-label="Episode status"><option value="all">All episodes</option><option value="active">Active only</option><option value="resolved">Resolved only</option></select></div>
-            <div id="sentinel-evidence" class="chart-readout" aria-label="Sentinel evidence"></div>
-            <details class="radar-details"><summary>Sentinel timeframe coverage</summary><ul id="timeframe-context"></ul></details>
-            <div class="table-wrap"><table><thead><tr><th>Instrument / detected</th><th>Move at revision</th><th>Status</th><th>Revision</th><th>Alert</th></tr></thead><tbody id="episode-list"></tbody></table></div>
-            <section id="episode-inspection" class="radar-details" aria-labelledby="episode-inspection-title" hidden>
-              <h3 id="episode-inspection-title" tabindex="-1">Episode evidence</h3>
-              <button id="close-episode-inspection" class="button" type="button">Close evidence</button>
-              <p id="episode-inspection-status" role="status"></p>
-              <ul id="episode-revisions"></ul>
-              <ul id="episode-investigations"></ul>
+            <section class="panel" id="opportunity-panel" aria-labelledby="opportunity-title" hidden>
+              <div class="panel-header"><h2 id="opportunity-title">Market Opportunities <span class="muted">— attention priority (now)</span></h2><span id="opportunity-coverage" class="count-tag">0 / 0</span></div>
+              <p id="opportunity-status" class="panel-note" role="status"></p>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Asset</th><th>#</th><th>Attention</th><th>Pattern / Phase</th><th>z long / short</th><th>Move</th><th>Status</th></tr></thead><tbody id="opportunity-list"></tbody></table></div>
+              <div class="panel-footer"><span id="opportunity-footer">Attention priority, not probability</span><span>READ-ONLY</span></div>
             </section>
-            <div id="verity-review" class="radar-details" aria-label="Advisory review"></div>
-            <div id="episode-empty" class="empty-state"><span>◎</span><b>No episodes in this view</b><p>Only observed moves above the threshold enter the ledger.</p></div>
-            <div class="panel-footer"><span id="detector-description">Trigger &gt; 2% · recovery ≤ 1%</span><span>APPEND-ONLY</span></div>
-          </section>
+            <section class="panel" id="dossier-panel" aria-labelledby="dossier-title">
+              <div class="panel-header"><h2 id="dossier-title">Investigation Dossier <span class="muted" id="dossier-asset"></span></h2></div>
+              <div id="opportunity-detail" class="dossier" aria-live="polite"><p class="panel-note">Select an asset on the Radar to inspect its evidence.</p></div>
+              <details id="hurdle-card" class="radar-details">
+                <summary>Net hurdle · <span id="hurdle-instrument">—</span></summary>
+                <form id="hurdle-form" class="form-grid">
+                  <label>Convention <select name="convention"><option value="ALL_IN_BUDGET">All-in budget A</option><option value="PRE_FEE_NOTIONAL">Pre-fee notional N</option></select></label>
+                  <label>Capital <input name="capital" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
+                  <label>Entry fee rate <input name="entryFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="e.g. 0.01" required /></label>
+                  <label>Exit fee rate <input name="exitFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
+                  <label>Other known costs <input name="otherCosts" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                  <label>Target net <input name="targetNet" inputmode="decimal" pattern="-?[0-9]+(\.[0-9]+)?" value="0.05" /></label>
+                  <label>Invalidation bid <input name="invalidationBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                  <label>Scenario ask <input name="entryAsk" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
+                  <label>Scenario bid <input name="exitBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
+                  <label>Unknown costs <input name="unknownCosts" maxlength="200" placeholder="e.g. overnight financing" /></label>
+                  <button class="button" type="submit">Solve hurdle</button>
+                </form>
+                <p id="hurdle-status" role="status"></p><ul id="hurdle-output"></ul>
+              </details>
+            </section>
+            <section class="panel" id="pressure-panel" aria-labelledby="pressure-title" hidden>
+              <div class="panel-header"><h2 id="pressure-title">Pressure Matrix</h2><span class="count-tag" id="pressure-asset">—</span></div>
+              <p id="pressure-status" class="panel-note" role="status"></p>
+              <ul id="pressure-compact" class="pressure-compact" aria-label="Pressure by timeframe for the selected asset"></ul>
+              <details class="radar-details" id="pressure-all"><summary>All assets and context</summary>
+                <div class="pressure-layout">
+                  <div class="pressure-matrix"><div id="pressure-grid" class="pressure-grid" role="group" aria-label="Pressure by instrument and timeframe"></div>
+                    <p class="pressure-legend"><span>↑ Up pressure</span><span>↓ Down pressure</span><span>· Mixed</span><span>— Unavailable or warming up</span></p></div>
+                  <div class="pressure-side"><h3 id="pressure-selected">Selected asset</h3><div id="pressure-context"></div></div>
+                </div>
+              </details>
+              <div class="panel-footer"><span id="pressure-footer">Ordinal, not calibrated, not a forecast</span></div>
+            </section>
+            <div class="radar-lower">
+              <section class="panel" id="cross-asset-panel" aria-labelledby="cross-asset-title">
+                <div class="panel-header"><h2 id="cross-asset-title">Cross-Asset Impact Watch</h2><span class="count-tag" title="Measured co-movement of closed 1-minute returns; not a causal claim">ρ · 1m</span></div>
+                <div id="cross-asset" class="cross-asset" aria-live="polite"><p class="panel-note">Unavailable until live closed bars overlap.</p></div>
+              </section>
+              <section class="panel" id="calendar-panel" aria-labelledby="calendar-title">
+                <div class="panel-header"><h2 id="calendar-title">Upcoming Economic Events</h2><span class="count-tag" id="calendar-source-label">BLS</span></div>
+                <div id="economic-calendar" class="calendar-card"><table class="data-table"><thead><tr><th>Time (UTC)</th><th>Event</th><th>Source</th></tr></thead><tbody id="upcoming-releases"></tbody></table>
+                  <p class="panel-note" id="calendar-status"></p><a id="calendar-source" class="source-link" target="_blank" rel="noopener noreferrer"></a></div>
+              </section>
+              <section class="panel" id="flows-panel" aria-labelledby="flows-title">
+                <div class="panel-header"><h2 id="flows-title">Flows &amp; Liquidity <span class="muted" id="flows-asset"></span></h2></div>
+                <div class="flows">
+                  <div class="flow"><span class="flow-label">Options flow</span><b>Not connected</b><small>No authorized options source (I01)</small></div>
+                  <div class="flow"><span class="flow-label">Institutional flow</span><b>Not connected</b><small>No authorized holdings or flow source</small></div>
+                  <div class="flow"><span class="flow-label">OIB sentiment</span><b>Not connected</b><small>Social sources need keys and terms review (I01.09)</small></div>
+                </div>
+              </section>
+            </div>
+            <section class="panel events-panel" id="events" aria-labelledby="events-title">
+              <div class="panel-header"><h2 id="events-title">Oracle Intelligence Bureau <span class="muted">— News Desk</span> <span id="release-title" class="sr-only">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2><span class="status-pill subtle" id="release-mode">FIXTURE</span></div>
+              <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div>
+                <form id="official-search" class="official-search inline" hidden>
+                  <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
+                  <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
+                  <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option><option value="watchlist">Watchlist</option></select>
+                  <button class="button" type="submit">Apply</button>
+                  <button class="button" id="follow-asset" type="button">Follow asset</button>
+                  <div id="watched-assets" class="watched-assets" aria-label="Followed assets"></div>
+                </form>
+                <div class="notification-controls" id="notification-controls" hidden>
+                  <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>
+                  <small id="notification-status" role="status"></small>
+                </div>
+              </div>
+              <div id="event-list" class="event-list" aria-live="polite"></div>
+              <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
+              <details class="radar-details" id="company-fundamentals" hidden><summary>Company fundamentals</summary><ul id="fundamental-metrics"></ul></details>
+              <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
+            </section>
+          </div>
+        </section>
+        <section class="page page-charts" data-page="charts" aria-label="Charts" hidden>
+          <div class="charts-workspace"><div class="chart-rail" id="chart-rail" aria-label="Chart tools"></div><div class="slot-chart" id="chart-slot-charts"></div></div>
+        </section>
+        <section class="page page-intelligence" data-page="intelligence" aria-label="Intelligence" hidden>
+          <div class="page-placeholder panel"><h2>Genesis Intelligence</h2><p class="panel-note">Investigation workspace arrives in the next slice. Use the Radar dossier meanwhile.</p></div>
+        </section>
+        <section class="page page-portfolio" data-page="portfolio" aria-label="Portfolio" hidden>
+          <section class="panel" id="broker-disconnected"><div class="panel-header"><h2>Portfolio <span class="muted">— eToro read-only</span></h2><span class="status-pill warning">DISCONNECTED</span></div>
+            <p class="panel-note">No authenticated eToro account is bound to this Terminal. Balances, positions and P&amp;L are unknown, not zero. Founder action: provision the read-only key pair through GENESIS_ETORO_CREDENTIAL_FILE (B01–B06).</p></section>
           <section class="panel" id="broker-panel" aria-labelledby="broker-title" hidden>
             <div class="panel-header"><h2 id="broker-title">eToro</h2><span class="status-pill" id="broker-status">WAITING</span></div>
             <div id="broker-overview" class="radar-details"></div>
-            <form id="broker-search" class="event-toolbar official-search">
+            <form id="broker-search" class="official-search inline">
               <input id="broker-keyword" type="search" maxlength="100" placeholder="Find an instrument" aria-label="Find an eToro instrument" required />
               <button class="button" type="submit">Search</button>
             </form>
             <ul id="broker-search-results" class="radar-details" aria-live="polite"></ul>
             <ul id="broker-watchlist" class="radar-details" aria-label="Additional eToro instruments" hidden></ul>
             <div id="broker-watch-status" class="radar-details" role="status" hidden></div>
-            <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Bid</th><th>Ask</th><th>Spread</th><th>Source time</th><th>Account eligibility</th></tr></thead><tbody id="broker-quotes"></tbody></table></div>
-            <div class="table-wrap"><table><thead><tr><th>Position</th><th>Units</th><th>Entry</th><th>Exposure</th><th>Liquidation value</th><th>P&amp;L</th><th>Reported fees</th><th>Overnight fees &amp; dividends</th></tr></thead><tbody id="broker-positions"></tbody></table></div>
-            <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Net exposure</th><th>Liquidation value</th><th>Return</th><th>Reported fees</th></tr></thead><tbody id="broker-exposures"></tbody></table></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Instrument</th><th>Bid</th><th>Ask</th><th>Spread</th><th>Source time</th><th>Account eligibility</th></tr></thead><tbody id="broker-quotes"></tbody></table></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Position</th><th>Units</th><th>Entry</th><th>Exposure</th><th>Liquidation value</th><th>P&amp;L</th><th>Reported fees</th><th>Overnight fees &amp; dividends</th></tr></thead><tbody id="broker-positions"></tbody></table></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Instrument</th><th>Net exposure</th><th>Liquidation value</th><th>Return</th><th>Reported fees</th></tr></thead><tbody id="broker-exposures"></tbody></table></div>
             <details id="broker-cost-estimate" class="radar-details" hidden>
               <summary>Fee and financing estimate</summary>
-              <form id="broker-cost-form" class="event-toolbar official-search">
+              <form id="broker-cost-form" class="form-grid">
                 <label>Instrument <select id="broker-cost-instrument" name="id" required></select></label>
                 <label>Amount <input name="amount" type="number" min="0.01" max="10000000" step="0.01" required /></label>
                 <label>Currency <input name="currency" pattern="[A-Za-z]{3}" maxlength="3" value="USD" required /></label>
@@ -150,14 +203,58 @@
             </details>
             <div id="broker-health" class="radar-details"></div>
           </section>
+        </section>
+        <section class="page page-strategies" data-page="strategies" aria-label="Strategies" hidden>
+          <div class="page-placeholder panel"><h2>Strategies</h2><p class="panel-note">Research library arrives in a later slice. FEAT02 remains frozen: no new backtests, training or strategy promotion.</p></div>
+        </section>
+        <section class="page page-sources" data-page="sources" aria-label="Sources" hidden>
           <section class="panel sources-panel" id="sources" aria-labelledby="sources-title">
-            <div class="panel-header"><div><p class="eyebrow">DATA PROVENANCE</p><h2 id="sources-title">Source health</h2></div><span id="source-coverage" class="count-tag">0 / 2</span></div>
+            <div class="panel-header"><h2 id="sources-title">Source health</h2><span id="source-coverage" class="count-tag">0 / 2</span></div>
             <div id="source-list"></div>
-            <div class="source-policy"><span>◇</span><p>Display rights tagged per record.<br /><b>AI use disabled</b> · no paid services.</p></div>
+            <div class="source-policy"><p>Display rights tagged per record. <b>AI use disabled</b> · no paid services.</p></div>
           </section>
-        </div>
+        </section>
+        <section class="page page-alerts" data-page="alerts" aria-label="Alerts and episodes" hidden>
+          <section class="panel episodes-panel" id="episodes" aria-labelledby="episodes-title">
+            <div class="panel-header"><h2 id="episodes-title">Episode ledger</h2><select id="episode-filter" aria-label="Episode status"><option value="all">All episodes</option><option value="active">Active</option><option value="resolved">Resolved</option></select></div>
+            <p class="panel-note">Active episodes <b id="active-count">0</b> · New alerts <b id="pending-count">0</b> · <span id="threshold-label">|move| &gt; 2.00%</span></p>
+            <div id="sentinel-evidence" class="chart-readout" aria-label="Sentinel evidence"></div>
+            <details class="radar-details"><summary>Sentinel timeframe coverage</summary><ul id="timeframe-context"></ul></details>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Instrument / detected</th><th>Move at revision</th><th>Status</th><th>Revision</th><th>Alert</th></tr></thead><tbody id="episode-list"></tbody></table></div>
+            <section id="episode-inspection" class="radar-details" aria-labelledby="episode-inspection-title" hidden>
+              <h3 id="episode-inspection-title" tabindex="-1">Episode evidence</h3>
+              <button id="close-episode-inspection" class="button" type="button">Close evidence</button>
+              <p id="episode-inspection-status" role="status"></p>
+              <ul id="episode-revisions"></ul>
+              <ul id="episode-investigations"></ul>
+            </section>
+            <div id="verity-review" class="radar-details" aria-label="Advisory review"></div>
+            <div id="episode-empty" class="empty-state"><b>No episodes in this view</b><p>Only observed moves above the threshold enter the ledger.</p></div>
+            <div class="panel-footer"><span id="detector-description">Trigger &gt; 2% · recovery ≤ 1%</span><span>APPEND-ONLY</span></div>
+          </section>
+        </section>
+        <section class="page page-calendar" data-page="calendar" aria-label="Economic calendar" hidden>
+          <div class="page-placeholder panel"><h2>Economic calendar</h2><p class="panel-note">The upcoming official releases are on the Radar. A full calendar timeline arrives in a later slice.</p></div>
+        </section>
+        <section class="page page-settings" data-page="settings" aria-label="Settings" hidden>
+          <section class="panel"><div class="panel-header"><h2>Settings</h2></div>
+            <div class="form-grid settings">
+              <label>Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+              <p class="panel-note">Preferences stay in this browser. Drawings persist in the Terminal's private store. No secrets are ever stored in the browser. Secure TV pairing is not implemented yet (U02.01).</p>
+            </div>
+          </section>
+        </section>
       </main>
-      <footer class="statusbar"><span><i></i> AION GENESIS TERMINAL <b>/ RADAR MVP</b></span><span id="snapshot-time">Snapshot —</span><span>BTC-USD <b>·</b> UTC <b>·</b> READ-ONLY MARKET ACCESS</span></footer>
+      <footer class="statusbar" aria-label="System status">
+        <span><b>Genesis Terminal</b> <span id="engine-mode">—</span></span>
+        <span id="status-analysis">Analysis —</span>
+        <span>Patterns <b id="status-patterns">—</b></span>
+        <span>Assets <b id="status-assets">—</b></span>
+        <span>OIB feeds <b id="status-feeds">—</b></span>
+        <span>Data <b id="status-data">—</b></span>
+        <span>Health <b id="status-health">—</b></span>
+        <span id="snapshot-time">Snapshot —</span>
+      </footer>
     </div>
   </div>
   <script type="module" src="/radar-app.js"></script>

@@ -4,10 +4,12 @@ import { PriceChart } from './radar-chart.js';
 import { refreshOpportunities } from './radar-opportunities.js';
 import { attachDrawings, syncDrawingKey } from './radar-drawings.js';
 import { refreshPressure } from './radar-pressure.js';
+import { initShell, updateShell } from './radar-shell.js';
 
 const $ = id => document.getElementById(id);
 const chart = new PriceChart($('btc-chart'), $('chart-readout'));
 attachDrawings(chart);
+initShell(chart);
 chart.onViewChange = () => updateWindowChange();
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 const utc = value => value ? new Date(value).toLocaleString('en-GB', { timeZone: 'UTC', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC' : '—';
@@ -128,7 +130,10 @@ function renderEvents() {
       });
       bottom.append(mute);
     }
-    card.append(meta, summary, tags, bottom);
+    const codes = { 'federal-reserve': 'FED', 'sec-press': 'SEC', 'ecb-releases': 'ECB', 'bea-releases': 'BEA', 'bls-indicators': 'BLS', 'bls-calendar': 'BLS' };
+    const thumb = node('span', 'source-thumb', data.mode === 'SYNTHETIC' ? 'FIX' : codes[event.source_id] ?? String(event.source_id).slice(0, 3).toUpperCase());
+    thumb.setAttribute('aria-hidden', 'true');
+    card.append(thumb, meta, summary, tags, bottom);
     if (data.mode === 'LIVE_INTELLIGENCE') {
       const history = node('details', 'radar-details');
       history.dataset.eventId = event.id;
@@ -462,15 +467,22 @@ function render() {
     const label = frame.timeframe < 60 ? `${frame.timeframe}s` : `${frame.timeframe / 60}m`;
     frames.append(node('li', '', `${label} · ${frame.state.replaceAll('_', ' ').toLowerCase()} · volatility ${frame.volatility.replaceAll('_', ' ').toLowerCase()} · provisional · ${utc(frame.barEndMs)}`));
   }
-  $('economic-calendar').hidden = !data.economicCalendar;
-  if (data.economicCalendar) {
-    const calendar = data.economicCalendar;
+  const calendarSource = (data.sources ?? []).find(source => source.id === 'bls-calendar');
+  const calendar = data.economicCalendar;
+  const upcoming = calendar ? calendar.events.filter(event => event.status === 'SCHEDULED').slice(0, 8) : [];
+  $('upcoming-releases').replaceChildren(...upcoming.map(event => {
+    const row = node('tr');
+    row.append(node('td', '', utc(event.scheduledAt).replace(' UTC', '')), node('td', '', event.title), node('td', '', calendar.publisher));
+    return row;
+  }));
+  if (calendar) {
     $('calendar-source').href = calendar.sourceUrl;
-    $('calendar-source').textContent = calendar.publisher;
-    const upcoming = calendar.events.filter(event => event.status === 'SCHEDULED');
-    $('upcoming-releases').replaceChildren(...upcoming.slice(0, 10).map(event => node('li', '', `${utc(event.scheduledAt)} · ${event.title}`)));
-    if (!upcoming.length) $('upcoming-releases').append(node('li', '', 'No upcoming entries in the available schedule.'));
-  }
+    $('calendar-source').textContent = `Source: ${calendar.publisher}`;
+  } else $('calendar-source').textContent = '';
+  $('calendar-status').textContent = !calendar ? (data.mode === 'LIVE_INTELLIGENCE'
+    ? `Unavailable: BLS schedule ${calendarSource?.error ? `returned ${calendarSource.error}` : 'not yet received'}. Impact ratings are not assigned without a defined basis.`
+    : 'No official calendar in fixture mode.')
+    : upcoming.length ? 'Scheduled official releases. Impact basis not defined; consensus and forecasts unavailable.' : 'No upcoming entries in the available schedule.';
   $('company-fundamentals').hidden = !data.fundamentals?.length;
   const fundamentals = $('fundamental-metrics');
   fundamentals.replaceChildren();
@@ -557,6 +569,7 @@ async function refresh() {
     render();
     void refreshOpportunities(data.mode === 'LIVE_INTELLIGENCE' && Boolean(data.market));
     void refreshPressure(data.mode === 'LIVE_INTELLIGENCE' && Boolean(data.market));
+    updateShell(data);
     if (inspectedEpisode) void loadEpisodeInspection();
     if (browserNotifications) void deliverBrowserNotifications();
     if (data.broker?.instruments.length && (!data.market || chartSource === 'broker') && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
