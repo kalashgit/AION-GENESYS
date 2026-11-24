@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C49 is the current runnable checkpoint. Its exact SHA and hosted checks
+C50 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -1055,3 +1055,21 @@ acceptance window started 24 November at 13:21:44 Athens and is due
 engineering evidence. Its process could reload Python analysis from
 the mutable checkout while retaining the old producer label, so that
 sample was excluded from the exact-version acceptance window.
+
+## C50 prospective OIB acceptance reporting
+
+Run the read-only report against the private live file with
+`node scripts/verify_sentinel_soak.mjs "$GENESIS_DB" 2026-11-24T11:21:44.000Z`.
+It separates fresh release latency from digest context and secondary
+revisions, reports provenance field completeness, distinguishes queueing
+from recorded browser delivery, and reconciles the reverse investigation
+windows against the inspection cutoff. A window can be awaiting
+settlement, unavailable, insufficient, or measured on a named price
+basis. Coverage, alert precision and verification accuracy still
+require independently reviewed labels.
+
+Owned receipts verified ordering, browser delivery latency and no
+look-ahead across the report cutoff. The real pinned C48 sample reached
+4,444 trades and 57 healthy polls at almost five minutes, with zero
+failed polls, qualifying new releases or Genesis review invocations.
+The 60 Radar tests, ESLint and upstream integrity check passed.

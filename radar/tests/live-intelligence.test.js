@@ -337,6 +337,52 @@ test('BLS snapshots preserve typed numbers, times and revisions without retrospe
   } finally { db.close(); }
 });
 
+test('prospective reporting separates dated releases, secondary snapshots, queueing and delivery', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const { openGenesisDatabase } = await import('../fixture.js');
+  const { ingestOfficialItems } = await import('../official-intelligence.js');
+  const { settleMarketObservations } = await import('../live-investigations.js');
+  const { claimNotifications, recordNotificationDispatch } = await import('../notification-delivery.js');
+  const { transaction } = await import('../store.js');
+  const directory = mkdtempSync(join(tmpdir(), 'oib-prospective-'));
+  const file = join(directory, 'owned.sqlite');
+  const db = openGenesisDatabase(file, false);
+  const start = Date.now() - 600_000;
+  const iso = offset => new Date(start + offset).toISOString();
+  const inspect = offset => JSON.parse(execFileSync(process.execPath, [
+    fileURLToPath(new URL('../../scripts/verify_sentinel_soak.mjs', import.meta.url)), file, iso(0), iso(offset),
+  ], { encoding: 'utf8' })).officialIntelligence;
+  try {
+    transaction(db, () => {
+      ingestOfficialItems(db, fedSource, [{ key: 'single-release', title: 'Board releases cryptocurrency statement',
+        url: 'https://www.federalreserve.gov/newsevents/pressreleases/test.htm', publishedAt: iso(1000), tags: ['crypto'] }], iso(3000));
+      ingestOfficialItems(db, blsIndicatorSource, [{ key: 'single-snapshot', title: 'BLS indicators',
+        url: 'https://www.bls.gov/bls/', publishedAt: iso(2000), instruments: [], tags: ['macro'] }], iso(4000));
+    });
+    const [delivery] = claimNotifications(db, { marketSource: 'unused', intelligenceSources: [fedSource.id] }, start + 5000);
+    assert.equal(recordNotificationDispatch(db, delivery, start + 6000), true);
+    settleMarketObservations(db, start + 310_000, false);
+    const earlier = inspect(8000);
+    assert.equal(earlier.freshClaims, 1);
+    assert.equal(earlier.meanPublicationToReceiptMs, 2000);
+    assert.equal(earlier.measuredResponses, 0);
+    assert.equal(earlier.windows.length, 3);
+    assert(earlier.windows.every(window => window.state === 'WINDOW_OPEN'));
+    assert.deepEqual(earlier.sources.map(row => [row.source, row.queuedAlerts, row.browserDispatches, row.meanReceiptToBrowserDispatchMs]),
+      [['bls-indicators', 0, 0, null], ['federal-reserve', 1, 1, 3000]]);
+    const later = inspect(330_000);
+    assert(later.windows.every(window => window.state === 'MARKET_UNAVAILABLE'));
+    assert.equal(later.measuredResponses, 0);
+  } finally {
+    db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('SEC company facts use a matched filing and period with bitemporal dossier visibility', async () => {
   const { companyFactSources, projectCompanyFundamentals } = await import('../company-fundamentals.js');
   const db = openDatabase(':memory:');
