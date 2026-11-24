@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C58_LIVE_PRESSURE_MATRIX_AND_SOURCE_CROSSWALK",
+  "checkpoint": "C65_FOUNDER_GUI_PACK",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2299,9 +2299,13 @@
   "session_branch": {
     "branch": "claude/oracle-genesis-terminal-resume-baoojd",
     "base": "5e2d20a28cca40a23a99f24fe8e3875ff1181599",
-    "latest_tested": "fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8",
+    "latest_tested": "eca43065fe050109c1d3109196f40fe98ad91f11",
     "fast_forward_of_integration": true
   },
   "crosswalk": "docs/omega/MVP-CROSSWALK.json",
-  "pattern_guide_map": "docs/omega/PATTERN-GUIDE-MAP.json"
+  "pattern_guide_map": "docs/omega/PATTERN-GUIDE-MAP.json",
+  "gui_pack": {
+    "archive_sha256": "1adaac47808ddcaae4571e69320f8b08fb036fecfc5b5882e94a87c7ceee91f8",
+    "status": "G1-G5 implemented; founder visual review pending"
+  }
 }

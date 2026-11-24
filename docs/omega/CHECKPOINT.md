@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C60 is the latest tested application checkpoint. It is on branch
+C65 is the latest tested application checkpoint. It is on branch
 `claude/oracle-genesis-terminal-resume-baoojd`, which fast-forwards from
 the PR #103 integration head `5e2d20a` (documentation-only constitution
 commits after the C53 engineering baseline `389998a`). The
@@ -1224,4 +1224,40 @@ Recorded deviations and corrections: Sentinel episode identity uses the
 bar start rather than V4's inception trade ID (S06.06); notification
 intent keys omit destination and policy (S08.06); OIB V2's percentage
 confidence conflicts with the constitution's calibration rule (I03.07).
+
+## C61–C65 founder GUI pack (24 November 2026)
+
+Source: the founder's Genesis GUI implementation pack v1.0 (archive SHA-256
+`1adaac47…`; four reference images with hashes in its manifest). The pack
+is presentation only; the constitution remains normative and illustrative
+numbers are not implemented as results.
+
+| Checkpoint | Commit | Change | Requirement IDs |
+| --- | --- | --- | --- |
+| C61 | `6bb7593`, `a26c7fe` | Token design system (light, dark, system), shared shell and the Radar master layout | U01.11, U01.12 |
+| C62 | `e1c26a2`, `02d9a9d` | Cross-asset correlation abstains on stale windows and never spans an outage | U01.09 |
+| C63 | `429e013` | Intelligence page: workflow, direction, founder plan, pulse, summary, risks, scenarios; probabilities and targets 'Not evaluated' | U01.12 |
+| C64 | `f31d3f5` | Sources page: registry, purpose-specific rights matrix, 20 technology roles from the crosswalk | U01.13, T21 |
+| C65 | `cffe407`, `eca4306` | Strategies research library limited to recorded historical evidence under FEAT02 | U01.12 |
+
+Exact-head local verification at `eca4306` (Node 22.23.5): 104 Radar
+tests, ESLint, build, 160 Terminal tests and 15 Chromium checks, including
+light/dark parity within 1 CSS px at 1536×864, 1920×1080 and 390×844,
+route and page checks. Live renders of Radar, Charts, Intelligence,
+Strategies and Sources in both themes had zero page errors and zero
+non-loopback requests. Founder visual review against the masters is
+pending; no pixel-overlay tolerance check has been run.
+
+Negative evidence recorded in this stage:
+
+- The workspace was suspended between about 13:48 and 22:22 UTC and the
+  live runtime ended. After restart the attention board reported
+  SOURCE_STALE and INSUFFICIENT_COVERAGE rather than bridging the gap.
+- Live review found the cross-asset watch showing pre-outage correlations
+  as current; fixed in `e1c26a2` and `02d9a9d` with regression tests.
+- `cffe407` was pushed with one failing unit test (an ASCII hyphen against
+  the source's Unicode minus sign); fixed in `eca4306`. Suites are now
+  verified by exit status.
+
+Crosswalk: 205 rows, P = 0/47, X = 0/47, remaining 47/47.
 

@@ -4,7 +4,7 @@
 
 ## Latest session: C54–C58 (24 November 2026)
 
-Latest tested application checkpoint: C60 `57be86e` on
+Latest tested application checkpoint: C65 `eca4306` on
 `claude/oracle-genesis-terminal-resume-baoojd`. The branch started from PR #103
 head `5e2d20a` and merged the founder's later docs-only head `0e20204`
 (`fb09793`), so it fast-forwards from the current integration head. The integration branch was not pushed by this
@@ -12,7 +12,8 @@ session; fast-forward it after founder review (`git merge --ff-only
 origin/claude/oracle-genesis-terminal-resume-baoojd`). Details are in
 [CHECKPOINT.md](CHECKPOINT.md) under C54–C58.
 
-New in C54–C60: the S07 cross-asset attention leaderboard, the U04 exact
+New in C54–C65: the founder GUI pack (shell, light/dark/system themes, Radar,
+Charts, Intelligence, Sources and Strategies pages, see CHECKPOINT C61–C65); the S07 cross-asset attention leaderboard, the U04 exact
 +5% net hurdle solver, chart zoom/pan and persisted S/R and Fibonacci
 drawings, the live multi-timeframe pressure matrix with selected-asset
 context, official release markers on the chart, persisted attention
@@ -48,13 +49,16 @@ Next dependency-critical slices, in order:
    unavailable matrix rows); set `GENESIS_SEC_CONTACT` (I01.01, I01.11,
    T04); supply the missing specifications; designate an independent
    reviewer for the crosswalk (no gate can pass without one).
-2. Engineering, unblocked now: wire capped urgent attention interruptions
+2. GUI: founder visual review of the five live pages against the masters;
+   Portfolio detail once eToro is bound; alert inbox, calendar timeline and
+   settings pages; secure QR pairing (U02.01).
+3. Engineering, unblocked now: wire capped urgent attention interruptions
    to the existing transactional outbox and browser notifications, and add
    per-opportunity counterevidence (S07.06, S07.12); add follow-through confirmation, ATR-buffer
    invalidation and time decay from guide Part VIII (S05.04); implement
    the OIB V2 claim lifecycle and two-source confirmation (I02.02, I03.05);
    free-form trendline drawings (U01.05).
-3. Scientific: freeze independent labels and the matched-burden protocol
+4. Scientific: freeze independent labels and the matched-burden protocol
    before any PR #89 comparison (S07.08, S09.05).
 
 Continue the three founder MVP objectives on `integration/genesis-terminal-omega5`
