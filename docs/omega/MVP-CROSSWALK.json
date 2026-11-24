@@ -2,10 +2,10 @@
  "schema": "GenesisMvpCrosswalk/1",
  "constitution_version": "1.1",
  "gate_baseline": "docs/omega/MVP-GATE-BASELINE.json",
- "candidate_commit": "c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb",
+ "candidate_commit": "fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8",
  "roster_state": "DRAFT_SOURCE_MAPPED_UNREVIEWED",
  "source_custody": {
-  "state": "PARTIAL_ATTACHMENTS_RESTORED",
+  "state": "MOSTLY_RESTORED",
   "restored": [
    {
     "document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
@@ -21,20 +21,37 @@
     "document": "Genesis Technology & Capability Register v1.0",
     "sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
     "hash_verified": true
+   },
+   {
+    "document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+    "sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
+    "hash_verified": true
+   },
+   {
+    "document": "Free Market & Social Data Sources",
+    "sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+    "hash_verified": true
+   },
+   {
+    "document": "Project Oracle MVP Founder Directive",
+    "sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+    "hash_verified": false
+   },
+   {
+    "document": "Project Oracle Personal Market Intelligence Benchmark",
+    "sha256": "fd67a2ff1b9cf003aaa15deec9cbdf79af5ecdea2ce7d0356d8b468e7486f4c9",
+    "hash_verified": false
    }
   ],
   "still_absent": [
-   "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
-   "Free Market & Social Data Sources",
    "Unified Trading MCP Blueprint (broker specification)",
    "Drive UX specification",
    "Drive document 15 Engineering KPI, SLO & Research Acceptance Scorecard",
    "Drive Data/eToro specification",
-   "Founder Directive and Personal Market Intelligence Benchmark",
    "Seven-source pattern reference collection"
   ],
-  "detail": "The founder supplied Sentinel V4, OIB V2 and the technology register in session; SHA-256 matched MVP-REQUIREMENTS.md. Text is held outside the repository. Rows derived from those documents carry section locators; rows for absent documents keep original_section null.",
-  "founder_action": "Supply the pattern guide, Free Market & Social Data Sources, the Unified Trading MCP Blueprint, the seven-source pattern reference collection and the Drive UX/SLO/eToro documents."
+  "detail": "The founder supplied the controlling attachments in session and in the Project Oracle source pack. Five match the SHA-256 values recorded in MVP-REQUIREMENTS.md; the founder directive and benchmark had no recorded hash, so their pack hashes are recorded here. Text stays in the gitignored .local/project-sources path, never in git. Rows for still-absent documents keep original_section null.",
+  "founder_action": "Supply the Unified Trading MCP Blueprint (SHA-256 8ae9dbfe...), the seven-source pattern reference collection and the Drive UX, SLO and Data/eToro documents."
  },
  "status_vocabulary": [
   "OPEN",
@@ -56,7 +73,14 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S01",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": "Final production architecture: authorized provider adapter"
+    "original_section": "Final production architecture: authorized provider adapter",
+    "also": [
+     {
+      "document": "Free Market & Social Data Sources",
+      "sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+      "section": "1. Multi-Asset OHLCV, Price & Volume Feeds"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -181,7 +205,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); session constraints absent: no public eToro schedule route"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); session constraints absent: no public eToro schedule route"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -212,7 +236,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); Coinbase products only; broker universe counts open"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); Coinbase products only; broker universe counts open"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -242,7 +266,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -270,7 +294,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); sub-millisecond disagreement flagged; no clock-uncertainty bound field"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); sub-millisecond disagreement flagged; no clock-uncertainty bound field"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -300,7 +324,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -329,7 +353,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -381,7 +405,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -410,7 +434,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -440,7 +464,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -469,7 +493,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live overlap sample reported at C38"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); live overlap sample reported at C38"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -499,7 +523,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -530,7 +554,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); 10/10 injected disconnect target (SLO B4) not measured"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); 10/10 injected disconnect target (SLO B4) not measured"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -558,7 +582,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -587,7 +611,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -617,7 +641,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -645,7 +669,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -687,7 +711,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S05",
     "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
     "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
-    "original_section": null
+    "original_section": "Visual Pattern Reference Index; Parts I-V"
    },
    "threshold": null,
    "required_evidence": [
@@ -695,17 +719,18 @@
     "founder_disposition"
    ],
    "code": [
+    "docs/omega/PATTERN-GUIDE-MAP.json",
     "scripts/terminal_market_analysis.py"
    ],
    "tests": [
-    "tests/terminal_analysis"
+    "tests/terminal_analysis/test_pattern_guide_map.py"
    ],
    "evidence": {
-    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
-    "pointer": "docs/omega/CHECKPOINT.md C47 85-entry registry"
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); 162 entries: 90 mapped, 15 session-gated, 3 partial, 2 engine, 52 unresolved (e18d93e)"
    },
-   "status": "BLOCKED",
-   "blocker": "Original 100+ pattern guide attachment absent from repository, Drive search and this workspace",
+   "status": "IN_PROGRESS",
+   "blocker": "Per-entry warmup/confirmation/invalidation fields and independent review pending; 52 entries unresolved",
    "review": null
   },
   {
@@ -716,7 +741,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S05",
     "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
     "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
-    "original_section": null
+    "original_section": "Parts I-V; Part VI.1 Candlestick + Indicator Combos"
    },
    "threshold": null,
    "required_evidence": [
@@ -732,7 +757,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); harmonic and chart-pattern families absent"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); harmonic and chart-pattern families absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -746,7 +771,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S05",
     "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
     "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
-    "original_section": null
+    "original_section": "Part VI.3 Custom Scan Rules"
    },
    "threshold": null,
    "required_evidence": [
@@ -761,7 +786,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); 6 pinned analysis tests"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); 6 pinned analysis tests"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -775,7 +800,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S05",
     "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
     "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
-    "original_section": null
+    "original_section": "Part VIII.1 ATR-Normalized Geometry; Part VIII.4 Execution & Invalidation Logic; Quick-Reference 3"
    },
    "threshold": null,
    "required_evidence": [
@@ -824,23 +849,24 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S05",
     "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
     "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
-    "original_section": null
+    "original_section": "Part VI.2 Session- & Asset-Specific Nuances; Part VIII.1 Asset-Class & Session Tagging"
    },
    "threshold": null,
    "required_evidence": [
     "controlled"
    ],
    "code": [
+    "docs/omega/PATTERN-GUIDE-MAP.json",
     "scripts/terminal_market_analysis.py"
    ],
    "tests": [
-    "tests/terminal_analysis"
+    "tests/terminal_analysis/test_pattern_guide_map.py"
    ],
    "evidence": {
-    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
-    "pointer": "docs/omega/CHECKPOINT.md C47 gated entries"
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); each unresolved or gated entry names its dependency"
    },
-   "status": "IN_PROGRESS",
+   "status": "TESTED_CONTROLLED",
    "blocker": null,
    "review": null
   },
@@ -868,7 +894,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -917,7 +943,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -947,7 +973,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -987,7 +1013,14 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S07",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": null,
+    "also": [
+     {
+      "document": "Project Oracle Personal Market Intelligence Benchmark",
+      "sha256": "fd67a2ff1b9cf003aaa15deec9cbdf79af5ecdea2ce7d0356d8b468e7486f4c9",
+      "section": "Opportunity Radar (cross-asset attention queue)"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -1005,7 +1038,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live board observation recorded at C54; eligibility needs 61 contiguous closed 1m bars"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); live board observation recorded at C54; eligibility needs 61 contiguous closed 1m bars"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1034,7 +1067,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1062,7 +1095,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1090,7 +1123,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1118,7 +1151,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); sentinel-attention/1 frozen 2026-11-24"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); sentinel-attention/1 frozen 2026-11-24"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1146,7 +1179,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); per-board budget; not yet wired to the notification outbox"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); per-board budget; not yet wired to the notification outbox"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1217,7 +1250,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); volatility normalization done; session and liquidity factors absent; Coinbase-only universe"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); volatility normalization done; session and liquidity factors absent; Coinbase-only universe"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -1247,7 +1280,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live broker feasibility blocked"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); live broker feasibility blocked"
    },
    "status": "IN_PROGRESS",
    "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
@@ -1261,7 +1294,14 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S07",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": null,
+    "also": [
+     {
+      "document": "Project Oracle MVP Founder Directive",
+      "sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+      "section": "01 The daily trading workflow (no invented probabilities)"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -1275,7 +1315,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1304,7 +1344,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); invalidation shown; ranking history not persisted"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); invalidation shown; ranking history not persisted"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -1335,7 +1375,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1365,7 +1405,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1395,7 +1435,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1510,7 +1550,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1566,7 +1606,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); clock, revocation and overload cases absent"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); clock, revocation and overload cases absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -1657,7 +1697,14 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": "§2 SEC/Regulatory Filings"
+    "original_section": "§2 SEC/Regulatory Filings",
+    "also": [
+     {
+      "document": "Free Market & Social Data Sources",
+      "sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+      "section": "2. Regulatory Filings & Corporate Catalysts"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -1749,7 +1796,14 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": "§2 Economic Releases"
+    "original_section": "§2 Economic Releases",
+    "also": [
+     {
+      "document": "Free Market & Social Data Sources",
+      "sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+      "section": "3. Macro & Economic Event Calendars"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -1808,7 +1862,14 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": "§2 Cryptocurrency and Blockchain"
+    "original_section": "§2 Cryptocurrency and Blockchain",
+    "also": [
+     {
+      "document": "Free Market & Social Data Sources",
+      "sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+      "section": "8. Supplementary Calendar, Options Flow, On-Chain & Provenance Sources"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -1849,9 +1910,16 @@
    "requirement": "Eligible social and sentiment signals",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
-    "original_document": "Free Market & Social Data Sources",
-    "original_sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
-    "original_section": "§2 Social Media & Alternative Data"
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§2 Social Media & Alternative Data",
+    "also": [
+     {
+      "document": "Free Market & Social Data Sources",
+      "sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+      "section": "5. Social & Crowd Sentiment Layer"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -1861,7 +1929,7 @@
    "tests": [],
    "evidence": null,
    "status": "OPEN",
-   "blocker": "No eligible source reviewed",
+   "blocker": "Listed free-tier social APIs (Finnhub, StockGeist, CoinGecko Demo) need keys and terms review; none provisioned",
    "review": null
   },
   {
@@ -1870,9 +1938,16 @@
    "requirement": "Explicit coverage register with access/cost/rate/retention/processing policies; unavailable categories recorded",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
-    "original_document": "Free Market & Social Data Sources",
-    "original_sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
-    "original_section": "§2 Data Catalog (Access & Costs)"
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§2 Data Catalog (Access & Costs)",
+    "also": [
+     {
+      "document": "Free Market & Social Data Sources",
+      "sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+      "section": "4. Practical Architecture Tips; 7. Data-Quality & Operational Telemetry Checks"
+     }
+    ]
    },
    "threshold": null,
    "required_evidence": [
@@ -1912,7 +1987,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1962,7 +2037,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); vintages tested; embargo constraints absent"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); vintages tested; embargo constraints absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -1991,7 +2066,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2083,7 +2158,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); abstention only"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); abstention only"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -2113,7 +2188,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); bounded metadata parsing; no adversarial content suite"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); bounded metadata parsing; no adversarial content suite"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -2142,7 +2217,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live natural cases reported at C32"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); live natural cases reported at C32"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2171,7 +2246,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2242,7 +2317,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2270,7 +2345,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2325,7 +2400,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2353,7 +2428,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); relevance is recency priority"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); relevance is recency priority"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2403,7 +2478,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); device-level receipt open"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); device-level receipt open"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2700,7 +2775,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); Chromium widths only"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); Chromium widths only"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2730,7 +2805,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); leaderboard added C54"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); leaderboard added C54"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2779,15 +2854,19 @@
     "controlled"
    ],
    "code": [
-    "terminal/radar-chart.js"
+    "terminal/radar-chart.js",
+    "terminal/chart-geometry.js"
    ],
-   "tests": [],
+   "tests": [
+    "radar/tests/chart-drawings.test.js",
+    "radar/tests/browser/drawings.spec.js"
+   ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); crosshair readout exists; zoom and pan absent before C55"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); wheel/+/- zoom, drag/arrow pan, Home return, price crosshair tag; c34ea6f"
    },
-   "status": "IN_PROGRESS",
-   "blocker": "Zoom and pan not implemented",
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
    "review": null
   },
   {
@@ -2804,11 +2883,21 @@
    "required_evidence": [
     "controlled"
    ],
-   "code": [],
-   "tests": [],
-   "evidence": null,
-   "status": "OPEN",
-   "blocker": "Not implemented in the canonical Terminal",
+   "code": [
+    "terminal/radar-chart.js",
+    "terminal/radar-drawings.js",
+    "radar/chart-drawings.js"
+   ],
+   "tests": [
+    "radar/tests/chart-drawings.test.js",
+    "radar/tests/browser/drawings.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); S/R levels and Fibonacci retracements persist per instrument and basis (c34ea6f)"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "Free-form trendline drawings absent",
    "review": null
   },
   {
@@ -2836,7 +2925,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); account strip needs live broker"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); account strip needs live broker"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -2864,7 +2953,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); delayed/replay labels not verified"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); delayed/replay labels not verified"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -2893,7 +2982,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2943,7 +3032,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); selection drives chart and hurdle card"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); selection drives chart and hurdle card"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3013,7 +3102,7 @@
    ],
    "evidence": {
     "basis": "OBSERVED_LIVE_THIS_SESSION",
-    "pointer": "docs/omega/CHECKPOINT.md C54 live smoke; LIVE_INTELLIGENCE startup in an isolated container with private DB"
+    "pointer": "docs/omega/CHECKPOINT.md C54 live smoke; LIVE_INTELLIGENCE startup in an isolated container with a private DB; two SIGTERM restarts onto pinned worktrees f7e08c9 and fc12c29 with quick_check ok and 45,476 trades retained"
    },
    "status": "VERIFIED_LIVE",
    "blocker": null,
@@ -3043,7 +3132,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3071,7 +3160,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3100,7 +3189,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); client shows API unavailable; stale label not asserted"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); client shows API unavailable; stale label not asserted"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3112,9 +3201,9 @@
    "requirement": "Observed displacement shown",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 U04",
-    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
-    "original_sha256": null,
-    "original_section": null
+    "original_document": "Project Oracle MVP Founder Directive",
+    "original_sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+    "original_section": "01 The daily trading workflow"
    },
    "threshold": null,
    "required_evidence": [
@@ -3130,7 +3219,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3142,9 +3231,9 @@
    "requirement": "Gross move needed for +5% net on allocated capital under declared all-in (A) or pre-fee notional (N) convention",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 U04",
-    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
-    "original_sha256": null,
-    "original_section": null
+    "original_document": "Project Oracle MVP Founder Directive",
+    "original_sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+    "original_section": "02 Financial success target"
    },
    "threshold": "R_net >= 0.05",
    "required_evidence": [
@@ -3159,7 +3248,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); exact rational reconciliation"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); exact rational reconciliation"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3171,9 +3260,9 @@
    "requirement": "Solve from actual broker bid/ask and fee model without double counting spread",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 U04",
-    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
-    "original_sha256": null,
-    "original_section": null
+    "original_document": "Project Oracle MVP Founder Directive",
+    "original_sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+    "original_section": "02 Financial success target"
    },
    "threshold": null,
    "required_evidence": [
@@ -3190,7 +3279,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live eToro quote blocked"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); live eToro quote blocked"
    },
    "status": "IN_PROGRESS",
    "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
@@ -3202,9 +3291,9 @@
    "requirement": "Label slippage/FX/financing assumptions and abstain when inputs unknown",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 U04",
-    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
-    "original_sha256": null,
-    "original_section": null
+    "original_document": "Project Oracle MVP Founder Directive",
+    "original_sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+    "original_section": "02 Financial success target"
    },
    "threshold": null,
    "required_evidence": [
@@ -3218,7 +3307,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3230,9 +3319,9 @@
    "requirement": "Estimated downside/invalidation and account constraints where supported",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 U04",
-    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
-    "original_sha256": null,
-    "original_section": null
+    "original_document": "Project Oracle MVP Founder Directive",
+    "original_sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+    "original_section": "01 The daily trading workflow (invalidation, downside)"
    },
    "threshold": null,
    "required_evidence": [
@@ -3249,7 +3338,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); account constraints need live broker"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); account constraints need live broker"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3261,9 +3350,9 @@
    "requirement": "No trading endpoint, forced frequency, sizing or re-entry advice",
    "source": {
     "constitution": "MVP-CONSTITUTION.md v1.1 U04",
-    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
-    "original_sha256": null,
-    "original_section": null
+    "original_document": "Project Oracle MVP Founder Directive",
+    "original_sha256": "e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28",
+    "original_section": "03 Product boundaries"
    },
    "threshold": null,
    "required_evidence": [
@@ -3278,7 +3367,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3359,7 +3448,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3413,7 +3502,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); owned upstream; live open"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); owned upstream; live open"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3497,7 +3586,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3682,7 +3771,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live worker wrote TECHNICAL_OBSERVATION evidence in the C54 smoke"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); live worker wrote TECHNICAL_OBSERVATION evidence in the C54 smoke"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4642,6 +4731,68 @@
    "review": null
   },
   {
+   "id": "U01.09",
+   "gate": "U01",
+   "requirement": "Multi-timeframe market pressure matrix and selected-asset context from real closed bars, with unconnected sources explicit",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Project Oracle Personal Market Intelligence Benchmark",
+    "original_sha256": "fd67a2ff1b9cf003aaa15deec9cbdf79af5ecdea2ce7d0356d8b468e7486f4c9",
+    "original_section": "04 Terminal layout and daily workflow; 05 Proposed implementation contract"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/pressure-matrix.js",
+    "radar/opportunities.js",
+    "terminal/radar-pressure.js"
+   ],
+   "tests": [
+    "radar/tests/pressure-matrix.test.js",
+    "radar/tests/browser/pressure.spec.js"
+   ],
+   "evidence": {
+    "basis": "OBSERVED_LIVE_THIS_SESSION",
+    "pointer": "docs/omega/CHECKPOINT.md C54 live smoke; mtf-pressure/1 served real BTC/ETH/SOL 15s and 1m classes at fc12c29; eToro rows unavailable pending credential"
+   },
+   "status": "VERIFIED_LIVE",
+   "blocker": null,
+   "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+   "id": "U01.10",
+   "gate": "U01",
+   "requirement": "Opportunity radar rows show market structure and investigation state; investigation panel shows technical structure, catalyst, contradictory evidence, invalidation and broker feasibility",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Project Oracle Personal Market Intelligence Benchmark",
+    "original_sha256": "fd67a2ff1b9cf003aaa15deec9cbdf79af5ecdea2ce7d0356d8b468e7486f4c9",
+    "original_section": "Opportunity Radar; 04 Terminal layout and daily workflow"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "terminal/radar-opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); phase, catalysts, invalidation and feasibility shown; contradictory evidence and investigation state absent"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
    "id": "S02.07",
    "gate": "S02",
    "requirement": "Genesis gate separately requires ai_inference=ALLOW; Coinbase-derived data blocked from Genesis by default",
@@ -4665,7 +4816,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4694,7 +4845,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); no complete boolean in radar/ or the Terminal; bounded wording not asserted by a test"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); no complete boolean in radar/ or the Terminal; bounded wording not asserted by a test"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4722,7 +4873,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); future event time rejected; lag bound 30 s WebSocket, 600 s REST"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); future event time rejected; lag bound 30 s WebSocket, 600 s REST"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4750,7 +4901,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); identity uses provider, product, direction, version and bar start (plus detector); inception trade ID not used"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); identity uses provider, product, direction, version and bar start (plus detector); inception trade ID not used"
    },
    "status": "IN_PROGRESS",
    "blocker": "Deviation: bar-start anchor instead of inception trade ID",
@@ -4780,7 +4931,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); NOTIFICATION_INTENT key is kind+source+[episodeId, revision]; destination and policy not in the key"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); NOTIFICATION_INTENT key is kind+source+[episodeId, revision]; destination and policy not in the key"
    },
    "status": "IN_PROGRESS",
    "blocker": "Single local destination; multi-destination/policy keys absent",
@@ -4810,7 +4961,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4839,7 +4990,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); fixture path only; live Genesis invocation correctly denied"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); fixture path only; live Genesis invocation correctly denied"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -4962,7 +5113,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); as-of reconstruction and causal linking"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); as-of reconstruction and causal linking"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5055,7 +5206,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); windows start at publication; explicit pre-publication move comparison absent"
+    "pointer": "Reproduced locally this session at fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8 (Node 22.23.5, not the pinned Node 24 engine); windows start at publication; explicit pre-publication move comparison absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,

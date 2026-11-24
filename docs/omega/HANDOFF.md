@@ -2,6 +2,59 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
+## Latest session: C54–C58 (24 November 2026)
+
+Latest tested application checkpoint: C58 `fc12c29` on
+`claude/oracle-genesis-terminal-resume-baoojd`, a fast-forward of the PR #103
+integration head `5e2d20a`. The integration branch was not pushed by this
+session; fast-forward it after founder review (`git merge --ff-only
+origin/claude/oracle-genesis-terminal-resume-baoojd`). Details are in
+[CHECKPOINT.md](CHECKPOINT.md) under C54–C58.
+
+New in C54–C58: the S07 cross-asset attention leaderboard, the U04 exact
++5% net hurdle solver, chart zoom/pan and persisted S/R and Fibonacci
+drawings, the live multi-timeframe pressure matrix with selected-asset
+context, the audited [requirement crosswalk](MVP-CROSSWALK.json)
+(`node scripts/mvp-crosswalk.mjs`) and the full
+[pattern-guide map](PATTERN-GUIDE-MAP.json).
+
+Founder source pack: place it in the gitignored `.local/project-sources/`
+of the checkout (never commit source text). Still missing: the Unified
+Trading MCP Blueprint (`8ae9dbfe…`), the seven-source pattern reference
+collection and the Drive UX, SLO and Data/eToro documents.
+
+Cloud-session launch (the personal environment `AION Oracle Genesis
+Terminal` allows the Coinbase, Fed, SEC, BLS, BEA, ECB and eToro hosts):
+
+```sh
+git worktree add /tmp/genesis-run <exact-commit>   # pin the runtime code
+cd /tmp/genesis-run && npm ci && npm ci --prefix terminal && npm run build
+umask 077
+GENESIS_MODE=LIVE_INTELLIGENCE GENESIS_PORT=8814 GENESIS_COINBASE_LIVE=1 \
+GENESIS_DB=/private/path/genesis.sqlite \
+GENESIS_ANALYSIS_PYTHON=/path/to/.local/terminal-analysis/bin/python \
+node --use-env-proxy scripts/unified-radar.js
+```
+
+The cloud container is ephemeral and cannot host the 72-hour soak. Use the
+founder's private host for that, with the same pinned-worktree procedure.
+
+Next dependency-critical slices, in order:
+
+1. Founder actions that unblock the most gates: provision the eToro
+   read-only `apiKey`/`userKey` file (B01–B06, S01.02, U04.03, the four
+   unavailable matrix rows); set `GENESIS_SEC_CONTACT` (I01.01, I01.11,
+   T04); supply the missing specifications; designate an independent
+   reviewer for the crosswalk (no gate can pass without one).
+2. Engineering, unblocked now: persist attention-board history and repeat
+   interruption caps (S07.07, S07.12) and wire urgent candidates to the
+   existing outbox; add follow-through confirmation, ATR-buffer
+   invalidation and time decay from guide Part VIII (S05.04); implement
+   the OIB V2 claim lifecycle and two-source confirmation (I02.02, I03.05);
+   add OIB release markers to the chart (I06.11).
+3. Scientific: freeze independent labels and the matched-burden protocol
+   before any PR #89 comparison (S07.08, S09.05).
+
 Continue the three founder MVP objectives on `integration/genesis-terminal-omega5`
 in `kalashgit/AION-GENESYS`. Start at the current exact head of
 draft PR #103. Pull fast-forward only. The retained foundation is PR #103

@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C53_PROSPECTIVE_MARKET_HEALTH_GAPS",
+  "checkpoint": "C58_LIVE_PRESSURE_MATRIX_AND_SOURCE_CROSSWALK",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2013,7 +2013,11 @@
     },
     "etoro_additional_watch": {
       "capacity": 12,
-      "real_connector_search_metadata_and_rates": ["GOLD", "GLD", "WGLD.L"],
+      "real_connector_search_metadata_and_rates": [
+        "GOLD",
+        "GLD",
+        "WGLD.L"
+      ],
       "terminal": "OWNED_REST_WEBSOCKET_RESTART_AND_2_CHROMIUM_VIEWPORTS",
       "identity": "ETORO_INSTRUMENT_ID",
       "host_credentials": "PENDING"
@@ -2136,7 +2140,12 @@
     "bea_typed_release_evidence": {
       "real_feed_parsed_releases": 10,
       "real_feed_parsed_values": 27,
-      "official_release_checks": ["REAL_GDP", "PERSONAL_INCOME", "NOMINAL_CONSUMPTION", "GOODS_SERVICES_BALANCE"],
+      "official_release_checks": [
+        "REAL_GDP",
+        "PERSONAL_INCOME",
+        "NOMINAL_CONSUMPTION",
+        "GOODS_SERVICES_BALANCE"
+      ],
       "timeline_and_correction": "VERIFIED_OWNED_RECEIPTS",
       "live_typed_projection": "VERIFIED_ACTUAL_SCHEDULED_POLL_API_AND_2_CHROMIUM_VIEWPORTS"
     },
@@ -2160,10 +2169,26 @@
     "frozen_sentinel_comparison": {
       "source_blob": "fa7b2834695d0614e316842e5ccbd4af9004d6cb",
       "duration_minutes": 162,
-      "eligible_baseline_cutoffs": [150, 160, 160],
-      "baseline_counts": [0, 0, 0],
-      "sentinel_counts": [4, 3, 2],
-      "sentinel_median_close_delay_ms": [1395.5, 1534, 1885.5],
+      "eligible_baseline_cutoffs": [
+        150,
+        160,
+        160
+      ],
+      "baseline_counts": [
+        0,
+        0,
+        0
+      ],
+      "sentinel_counts": [
+        4,
+        3,
+        2
+      ],
+      "sentinel_median_close_delay_ms": [
+        1395.5,
+        1534,
+        1885.5
+      ],
       "acceptance": "INDEPENDENT_LABELS_AND_MATCHED_ALERT_BURDEN_PENDING"
     },
     "late_official_claim_amendments": "VERIFIED_OWNED_BITEMPORAL_CASE",
@@ -2172,7 +2197,11 @@
     "receipt_batch_chain": {
       "live_receipts_verified": 3413,
       "live_batches_verified": 159,
-      "instruments": ["BTC-USD", "ETH-USD", "SOL-USD"],
+      "instruments": [
+        "BTC-USD",
+        "ETH-USD",
+        "SOL-USD"
+      ],
       "controlled_tamper_detection": true
     },
     "episode_inspection": {
@@ -2230,7 +2259,10 @@
       "independent_queue_row_lease": "PASSED",
       "immediate_restart_and_atomic_outbox": "PASSED",
       "concurrent_idempotent_retries": 8,
-      "observed_restart_ms": [210, 213]
+      "observed_restart_ms": [
+        210,
+        213
+      ]
     },
     "prior_exact_head_ci": {
       "sha": "4f15750cc812024edf4fd6b65e4fd17cb755deee",
@@ -2238,7 +2270,7 @@
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "2bd92acc511f996535a6c66ddf01a0ee68186ffa",
+  "last_prior_runnable_commit": "389998a5cf3c384476d403fcfed81d34945443a5",
   "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
@@ -2261,7 +2293,15 @@
     "sqlite_single_host": "WAL_RECOVERY_STORAGE_PRESSURE_CRASH_AND_WRITER_FENCING_VERIFIED",
     "postgresql_production_storage": "NATIVE_LOCAL_INVARIANT_COMPARISON_PASSED_PRODUCTION_ENVELOPE_OPEN"
   },
-  "next_action": "Run the eToro client in the private Terminal once its read-only secret is bound, verify the live broker path, and complete the pending live and technology acceptance gates.",
+  "next_action": "Founder: bind the eToro read-only key pair, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer and review fast-forwarding PR #103. Engineering: persist attention history and interruption caps (S07.07/S07.12), guide Part VIII follow-through and invalidation (S05.04), OIB claim lifecycle and two-source confirmation (I02.02/I03.05), chart release markers (I06.11).",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
-  "technology_register": "docs/omega/TECHNOLOGY-REGISTER.md"
+  "technology_register": "docs/omega/TECHNOLOGY-REGISTER.md",
+  "session_branch": {
+    "branch": "claude/oracle-genesis-terminal-resume-baoojd",
+    "base": "5e2d20a28cca40a23a99f24fe8e3875ff1181599",
+    "latest_tested": "fc12c29e3fbc75185e22cb2a5c8eeb2547908ed8",
+    "fast_forward_of_integration": true
+  },
+  "crosswalk": "docs/omega/MVP-CROSSWALK.json",
+  "pattern_guide_map": "docs/omega/PATTERN-GUIDE-MAP.json"
 }

@@ -1,8 +1,11 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C53 is the current runnable checkpoint. Its exact SHA and hosted checks
-are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
-The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
+C58 is the latest tested application checkpoint. It is on branch
+`claude/oracle-genesis-terminal-resume-baoojd`, which fast-forwards from
+the PR #103 integration head `5e2d20a` (documentation-only constitution
+commits after the C53 engineering baseline `389998a`). The
+[Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
+C53 and earlier entries below are preserved unchanged.
 The implementation commit named
 `feat(omega): restore one persistent synthetic Genesis Terminal` is the first
 runnable commit. The exact SHA is in the draft consolidation PR and Git history.
@@ -1135,3 +1138,85 @@ included 5,905 real trades and a longest healthy interval of 15.667
 seconds at the comparison. The controlled regression verified the
 freshness boundary, as-of cutoff and resumed polling. All 63 Radar
 tests, ESLint, build and three Chromium regressions passed.
+
+## C54–C58 Claude Code session (24 November 2026)
+
+Constitution v1.1, gate baseline `MVP-GATE-BASELINE.json`. Session start:
+remote PR #103 head `5e2d20a` was documentation-only; the last tested
+application head was C53 `389998a`. No uncommitted earlier patch was
+accessible; the previous Codex 12-file diff remains unrecovered.
+
+Baseline reproduced on `5e2d20a` before changes, on Node 22.23.5 (the
+package declares Node 24.5; installing Node 24 was not permitted in this
+workspace, so these are local Node 22 results): 63 Radar tests, ESLint,
+160 Terminal tests, 3 Chromium checks, 6 pinned analysis tests and 11
+Oracle Python tests passed.
+
+| Checkpoint | Commit | Change | Requirement IDs |
+| --- | --- | --- | --- |
+| C54 | `c1dc811` | S07 `sentinel-attention/1` cross-asset leaderboard and U04 `u04-net-hurdle/1` exact rational +5% net hurdle, read-only routes and Terminal panel | S07.01–S07.06, S07.11, U04.02, U04.04 |
+| C55 | `1e5b21f`, `055c3c8` | Audited requirement-to-evidence crosswalk; restored Sentinel V4, OIB V2 and register locators | 47-gate roster |
+| C56 | `c34ea6f` | Chart zoom, pan, keyboard control and persisted S/R and Fibonacci drawings | U01.04, U01.05 |
+| C57 | `e18d93e` | All 162 pattern-guide entries mapped to registry keys or named dependencies | S05.01, S05.06 |
+| C58 | `f7e08c9`, `fc12c29` | Live multi-timeframe market pressure matrix and selected-asset context; TV layout fix | U01.02, U01.09, U01.10 |
+
+Exact-head local verification at `fc12c29` (Node 22.23.5, Python 3.12.3,
+Chromium 1243): 96 Radar tests, ESLint, build, 160 Terminal tests, 7
+Chromium checks (phone and TV for the synthetic radar, drawing persistence
+and the pressure matrix, plus process restart), 8 pinned analysis tests,
+11 Oracle tests, 246 Genesis knowledge tests and 16/16 skill integrity
+checks. Hosted CI was not dispatched (zero additional spend).
+
+### Live session evidence (not acceptance)
+
+The workspace network policy initially refused every live source host
+(proxy HTTP 403). The founder-approved personal environment
+`AION Oracle Genesis Terminal` allows exactly the Coinbase, Federal
+Reserve, SEC, BLS, BEA, ECB and eToro hosts the runtime uses. The private
+runtime then ran `LIVE_INTELLIGENCE` with Coinbase BTC, ETH and SOL and the
+official feeds from a private database outside the repository.
+
+- First ~5 minutes: 14,463 Coinbase trade receipts, 54 healthy polls,
+  20 Federal Reserve, 25 SEC, 3 ECB, 10 BEA and 1 BLS-indicator records,
+  9 TA-Lib/talipp technical observations. The BLS calendar returned
+  HTTP 403 and is retained as negative evidence.
+- The attention board served live and correctly abstained with
+  `INSUFFICIENT_COVERAGE` during its 61-bar warmup.
+- Two graceful SIGTERM restarts moved the runtime onto isolated pinned
+  worktrees of `f7e08c9` and `fc12c29`. SQLite `quick_check` returned ok
+  with 45,476 retained trades; a later read-only check found 51,041 trade
+  receipts with 51,041 distinct product/trade-ID pairs (zero duplicates).
+- The live pressure matrix returned real BTC, ETH and SOL 15s and 1m
+  classes (for example ETH 1m bullish) with higher frames correctly
+  warming or without closed bars, and NVIDIA, Apple, Tesla and S&P 500
+  rows unavailable pending the eToro credential. Live phone and TV
+  Chromium renders had zero page errors and zero non-loopback requests.
+  Screenshots contain private provider prices and are not committed.
+
+This is an ephemeral cloud workspace. It does not satisfy the
+uninterrupted 72-hour soak, physical-device or production gates.
+
+### Sources restored
+
+The founder supplied Sentinel V4, OIB V2, the technology register and a
+source pack. SHA-256 matched the recorded custody values for Sentinel V4,
+OIB V2, the register, the pattern guide and Free Market & Social Data
+Sources. The Unified Trading MCP Blueprint (`8ae9dbfe…`), the seven-source
+pattern reference collection and the Drive UX, SLO and Data/eToro
+documents are still absent. Source text stays in the gitignored
+`.local/project-sources/`; only titles, hashes and locators are committed.
+
+### Gate status
+
+`node scripts/mvp-crosswalk.mjs`: 202 subrequirements, 139 with original
+section locators. Status counts: 58 TESTED_CONTROLLED, 5 VERIFIED_LIVE
+(pending independent review), 56 IN_PROGRESS, 8 IMPLEMENTED_UNVERIFIED,
+60 OPEN, 15 BLOCKED, 0 FAILED. P = 0/47, X = 0/47, remaining 47/47; per
+objective 0/20, 0/6, 0/21. No row has an independent non-agent review, so
+no gate can pass yet. These counts are a draft roster, not a score.
+
+Recorded deviations and corrections: Sentinel episode identity uses the
+bar start rather than V4's inception trade ID (S06.06); notification
+intent keys omit destination and policy (S08.06); OIB V2's percentage
+confidence conflicts with the constitution's calibration rule (I03.07).
+

@@ -14,7 +14,8 @@ DOCS = {
   'DRIVE_UX': ('Drive UX specification', None),
   'DRIVE_SLO': ('Drive document 15 Engineering KPI, SLO & Research Acceptance Scorecard', None),
   'DRIVE_ETORO': ('Drive Data/eToro specification', None),
-  'FOUNDER': ('Founder Directive and Personal Market Intelligence Benchmark', None),
+  'FOUNDER': ('Project Oracle MVP Founder Directive', 'e110f5bdd871a3acb2f04a570f07b5c1c2198e235dc43d456b8491846cce1d28'),
+  'BENCHMARK': ('Project Oracle Personal Market Intelligence Benchmark', 'fd67a2ff1b9cf003aaa15deec9cbdf79af5ecdea2ce7d0356d8b468e7486f4c9'),
 }
 GATE_DOC = {'S': 'SENTINEL_V4', 'I': 'OIB_V2', 'U': 'DRIVE_UX', 'B': 'MCP_BLUEPRINT', 'T': 'TECH_REGISTER'}
 
@@ -74,12 +75,12 @@ r('S04.04', 'Historical charts cannot create retrospective live alerts', ['contr
 r('S04.05', 'Recompute only affected bounded state', ['controlled'], 'IMPLEMENTED_UNVERIFIED', ['radar/sentinel-live.js'], [SL], reported('C37'))
 
 # ---- S05 Mathematical breadth
-r('S05.01', 'Map every original 100+ guide entry to definition, inputs, timeframe, warmup, confirmation, invalidation, implementation and tests, or a named unresolved dependency', ['controlled', 'founder_disposition'], 'BLOCKED', ['scripts/terminal_market_analysis.py'], [TA], reported('C47 85-entry registry'), GUIDE, doc='PATTERN_GUIDE')
+r('S05.01', 'Map every original 100+ guide entry to definition, inputs, timeframe, warmup, confirmation, invalidation, implementation and tests, or a named unresolved dependency', ['controlled', 'founder_disposition'], 'IN_PROGRESS', ['docs/omega/PATTERN-GUIDE-MAP.json', 'scripts/terminal_market_analysis.py'], ['tests/terminal_analysis/test_pattern_guide_map.py'], rep('162 entries: 90 mapped, 15 session-gated, 3 partial, 2 engine, 52 unresolved (e18d93e)'), 'Per-entry warmup/confirmation/invalidation fields and independent review pending; 52 entries unresolved', doc='PATTERN_GUIDE')
 r('S05.02', 'Candlestick, chart/harmonic, trend, momentum, volatility, S/R, compression, breakout, reversal, pullback and continuation rule families', ['controlled'], 'IN_PROGRESS', ['scripts/terminal_market_analysis.py', 'radar/opportunity-attention.js'], [TA, ATT], rep('harmonic and chart-pattern families absent'), doc='PATTERN_GUIDE')
 r('S05.03', 'TA-Lib, talipp and native detectors share inputs, deduplicate aliases, separate match from directional implication', ['controlled'], 'TESTED_CONTROLLED', ['scripts/terminal_market_analysis.py', 'radar/technical-analysis.js'], [TA], rep('6 pinned analysis tests'), doc='PATTERN_GUIDE')
 r('S05.04', 'ATR14-normalized geometry; separate closed-candle match, context-qualified and follow-through-confirmed interpretations', ['controlled'], 'IN_PROGRESS', ['scripts/terminal_market_analysis.py'], [TA], reported('C27/C47'), doc='PATTERN_GUIDE')
 r('S05.05', 'Independently reviewed positive/negative/boundary cases per distinct rule and causal prefix invariance', ['controlled'], 'OPEN', [], [], None, 'No independent reviewer; per-rule case set incomplete', doc='PATTERN_GUIDE')
-r('S05.06', 'Unsupported variants (volume, order flow, session, transformed) reported individually', ['controlled'], 'IN_PROGRESS', ['scripts/terminal_market_analysis.py'], [TA], reported('C47 gated entries'), doc='PATTERN_GUIDE')
+r('S05.06', 'Unsupported variants (volume, order flow, session, transformed) reported individually', ['controlled'], 'TESTED_CONTROLLED', ['docs/omega/PATTERN-GUIDE-MAP.json', 'scripts/terminal_market_analysis.py'], ['tests/terminal_analysis/test_pattern_guide_map.py'], rep('each unresolved or gated entry names its dependency'), doc='PATTERN_GUIDE')
 
 # ---- S06 Episodes
 r('S06.01', 'Immutable first detection, deterministic IDs, versioned state/evidence revisions', ['controlled'], 'TESTED_CONTROLLED', ['radar/sentinel-live.js', 'radar/market.js'], [SL, 'radar/tests/market.test.js'], rep())
@@ -127,8 +128,8 @@ r('I01.05', 'Official macro, economic calendar and releases (Fed, BLS, BEA, ECB)
 r('I01.06', 'Regulatory decisions (SEC press releases)', ['live'], 'VERIFIED_LIVE', ['radar/official-intelligence.js'], [LI], live('25 SEC press records ingested'))
 r('I01.07', 'Crypto, exchange and on-chain context', ['live'], 'OPEN', [], [], None, 'No on-chain or exchange-announcement source')
 r('I01.08', 'Cross-asset and sector implications', ['controlled', 'live'], 'OPEN', [], [], None, 'Not implemented')
-r('I01.09', 'Eligible social and sentiment signals', ['live'], 'OPEN', [], [], None, 'No eligible source reviewed', doc='FREE_SOURCES')
-r('I01.10', 'Explicit coverage register with access/cost/rate/retention/processing policies; unavailable categories recorded', ['controlled'], 'IN_PROGRESS', ['docs/omega/source-register.json', 'radar/provider-rights.js'], [], None, None, doc='FREE_SOURCES')
+r('I01.09', 'Eligible social and sentiment signals', ['live'], 'OPEN', [], [], None, 'Listed free-tier social APIs (Finnhub, StockGeist, CoinGecko Demo) need keys and terms review; none provisioned')
+r('I01.10', 'Explicit coverage register with access/cost/rate/retention/processing policies; unavailable categories recorded', ['controlled'], 'IN_PROGRESS', ['docs/omega/source-register.json', 'radar/provider-rights.js'], [], None, None)
 
 # ---- I02 Intake and registry
 r('I02.01', 'Bitemporal event-sourced claims with valid/publication and record/first-seen times, revisions and source URLs', ['controlled'], 'TESTED_CONTROLLED', ['radar/official-intelligence.js', 'radar/evidence.js'], [LI, 'radar/tests/news.test.js'], rep())
@@ -178,8 +179,8 @@ r('I07.09', 'Comparative paper decision-impact study', ['comparative_prospective
 r('U01.01', 'Dark legible TV-first chart with phone-responsive controls', ['controlled', 'physical_device'], 'TESTED_CONTROLLED', ['terminal/radar.html', 'terminal/radar-style.css', 'terminal/radar-chart.js'], [BR], rep('Chromium widths only'))
 r('U01.02', 'Automatic market, leaderboard and news updates', ['controlled', 'live'], 'TESTED_CONTROLLED', ['terminal/radar-app.js', 'terminal/radar-opportunities.js'], [BR], rep('leaderboard added C54'))
 r('U01.03', 'Selectable instruments/timeframes, indicators and pattern filter', ['controlled'], 'TESTED_CONTROLLED', ['terminal/radar-app.js'], [BR], reported('C47'))
-r('U01.04', 'Zoom, pan and crosshair', ['controlled'], 'IN_PROGRESS', ['terminal/radar-chart.js'], [], rep('crosshair readout exists; zoom and pan absent before C55'), 'Zoom and pan not implemented')
-r('U01.05', 'Drawings, support/resistance and Fibonacci with persistence', ['controlled'], 'OPEN', [], [], None, 'Not implemented in the canonical Terminal')
+r('U01.04', 'Zoom, pan and crosshair', ['controlled'], 'TESTED_CONTROLLED', ['terminal/radar-chart.js', 'terminal/chart-geometry.js'], ['radar/tests/chart-drawings.test.js', 'radar/tests/browser/drawings.spec.js'], rep('wheel/+/- zoom, drag/arrow pan, Home return, price crosshair tag; c34ea6f'))
+r('U01.05', 'Drawings, support/resistance and Fibonacci with persistence', ['controlled'], 'IN_PROGRESS', ['terminal/radar-chart.js', 'terminal/radar-drawings.js', 'radar/chart-drawings.js'], ['radar/tests/chart-drawings.test.js', 'radar/tests/browser/drawings.spec.js'], rep('S/R levels and Fibonacci retracements persist per instrument and basis (c34ea6f)'), 'Free-form trendline drawings absent')
 r('U01.06', 'Watchlists, data/market health, cost and account strip, linked dossiers and alerts', ['controlled', 'live'], 'IN_PROGRESS', ['terminal/radar-app.js', 'terminal/radar-broker.js', 'terminal/radar-opportunities.js'], [BR], rep('account strip needs live broker'))
 r('U01.07', 'Explicit live, delayed, stale, offline, unsupported, historical, replay and fixture labels; no dummy live content', ['controlled'], 'IN_PROGRESS', ['terminal/radar-app.js'], [BR], rep('delayed/replay labels not verified'))
 r('U01.08', 'Broker quote never shown as exchange trade or vice versa', ['controlled'], 'TESTED_CONTROLLED', ['radar/broker-evidence.js', 'terminal/radar-broker.js'], [ET], rep())
@@ -191,7 +192,7 @@ r('U02.03', 'Remote/focus navigation, accessible labels, touch targets, reconnec
 r('U02.04', 'Actual TV and iPhone acceptance beyond Chromium emulation', ['physical_device'], 'BLOCKED', [], [], None, 'Physical founder devices required', doc='DRIVE_UX', threshold='SLO B2 p95 <=150 ms on >=2,000 candles; B3 p95 <=500 ms')
 
 # ---- U03 Session lifecycle
-r('U03.01', 'Reproducible private startup', ['live'], 'VERIFIED_LIVE', ['scripts/unified-radar.js'], [BR], live('LIVE_INTELLIGENCE startup in an isolated container with private DB'), doc='DRIVE_UX')
+r('U03.01', 'Reproducible private startup', ['live'], 'VERIFIED_LIVE', ['scripts/unified-radar.js'], [BR], live('LIVE_INTELLIGENCE startup in an isolated container with a private DB; two SIGTERM restarts onto pinned worktrees f7e08c9 and fc12c29 with quick_check ok and 45,476 trades retained'), doc='DRIVE_UX')
 r('U03.02', 'Recover and validate authoritative state; restart without duplication', ['controlled'], 'TESTED_CONTROLLED', ['radar/recovery.js', 'radar/fixture.js'], [BR, 'radar/tests/fixture.test.js'], rep(), doc='DRIVE_UX')
 r('U03.03', 'Eligible backfill without fake continuity', ['controlled'], 'TESTED_CONTROLLED', ['radar/coinbase-stream.js'], [SL], rep(), doc='DRIVE_UX')
 r('U03.04', 'Stale/offline when the runtime stops; safe shutdown and restore', ['controlled'], 'IN_PROGRESS', ['scripts/unified-radar.js', 'terminal/radar-app.js'], [BR], rep('client shows API unavailable; stale label not asserted'), doc='DRIVE_UX')
@@ -252,6 +253,8 @@ r('T21.02', 'Preserve 16 imported Lab skills and integrity checks', ['controlled
 
 
 V4 = 'SENTINEL_V4'; O2 = 'OIB_V2'; TR = 'TECH_REGISTER'
+r('U01.09', 'Multi-timeframe market pressure matrix and selected-asset context from real closed bars, with unconnected sources explicit', ['controlled', 'live'], 'VERIFIED_LIVE', ['radar/pressure-matrix.js', 'radar/opportunities.js', 'terminal/radar-pressure.js'], ['radar/tests/pressure-matrix.test.js', 'radar/tests/browser/pressure.spec.js'], live('mtf-pressure/1 served real BTC/ETH/SOL 15s and 1m classes at fc12c29; eToro rows unavailable pending credential'), doc='BENCHMARK')
+r('U01.10', 'Opportunity radar rows show market structure and investigation state; investigation panel shows technical structure, catalyst, contradictory evidence, invalidation and broker feasibility', ['controlled', 'live'], 'IN_PROGRESS', ['terminal/radar-opportunities.js'], [ATT, OPP], rep('phase, catalysts, invalidation and feasibility shown; contradictory evidence and investigation state absent'), doc='BENCHMARK')
 # Additional subrequirements surfaced by reading the restored attachments (2026-11-24, hashes verified).
 r('S02.07', 'Genesis gate separately requires ai_inference=ALLOW; Coinbase-derived data blocked from Genesis by default', ['controlled'], 'TESTED_CONTROLLED', ['radar/provider-rights.js', 'radar/genesis-review.js'], ['radar/tests/fixture.test.js', 'radar/tests/poller.test.js'], rep(), doc=V4)
 r('S03.06', 'Never expose complete=true; strongest coverage language is bounded (reconciled through provider trade ID X under adapter contract version Y)', ['controlled'], 'TESTED_CONTROLLED', ['radar/trade-continuity.js', 'radar/api.js'], [SL], rep('no complete boolean in radar/ or the Terminal; bounded wording not asserted by a test'), doc=V4)
@@ -314,6 +317,23 @@ LOC = {
 }
 TECH_LOC = {**{f'T0{i}': '01 Priority product technologies' for i in range(1, 9)}, **{f'T{i:02d}': '02 Research and workflow candidates' for i in range(9, 17)},
             **{f'T{i}': '03 Held candidates & existing assets' for i in range(17, 21)}}
+LOC.update({
+  'S05.01': 'Visual Pattern Reference Index; Parts I-V', 'S05.02': 'Parts I-V; Part VI.1 Candlestick + Indicator Combos', 'S05.03': 'Part VI.3 Custom Scan Rules',
+  'S05.04': 'Part VIII.1 ATR-Normalized Geometry; Part VIII.4 Execution & Invalidation Logic; Quick-Reference 3', 'S05.06': 'Part VI.2 Session- & Asset-Specific Nuances; Part VIII.1 Asset-Class & Session Tagging',
+  'U04.01': '01 The daily trading workflow', 'U04.02': '02 Financial success target', 'U04.03': '02 Financial success target', 'U04.04': '02 Financial success target',
+  'U04.05': '01 The daily trading workflow (invalidation, downside)', 'U04.06': '03 Product boundaries',
+  'U01.09': '04 Terminal layout and daily workflow; 05 Proposed implementation contract', 'U01.10': 'Opportunity Radar; 04 Terminal layout and daily workflow',
+})
+ALSO = {
+  'I01.01': ('FREE_SOURCES', '2. Regulatory Filings & Corporate Catalysts'), 'I01.05': ('FREE_SOURCES', '3. Macro & Economic Event Calendars'),
+  'I01.07': ('FREE_SOURCES', '8. Supplementary Calendar, Options Flow, On-Chain & Provenance Sources'), 'I01.09': ('FREE_SOURCES', '5. Social & Crowd Sentiment Layer'),
+  'I01.10': ('FREE_SOURCES', '4. Practical Architecture Tips; 7. Data-Quality & Operational Telemetry Checks'), 'S01.01': ('FREE_SOURCES', '1. Multi-Asset OHLCV, Price & Volume Feeds'),
+  'S07.01': ('BENCHMARK', 'Opportunity Radar (cross-asset attention queue)'), 'S07.11': ('FOUNDER', '01 The daily trading workflow (no invented probabilities)'),
+}
+for row in rows:
+  if row['id'] in ALSO:
+    key, section = ALSO[row['id']]
+    row['source']['also'] = [{'document': DOCS[key][0], 'sha256': DOCS[key][1], 'section': section}]
 for row in rows:
   loc = LOC.get(row['id']) or (TECH_LOC.get(row['gate']) if row['id'].endswith('.01') else ('04 Required record for each technology' if row['gate'] in TECH_LOC else None))
   if loc and True:
@@ -328,11 +348,11 @@ doc = {
   'candidate_commit': CAND,
   'roster_state': 'DRAFT_SOURCE_MAPPED_UNREVIEWED',
   'source_custody': {
-    'state': 'PARTIAL_ATTACHMENTS_RESTORED',
-    'restored': [{'document': DOCS[k][0], 'sha256': DOCS[k][1], 'hash_verified': True} for k in ('SENTINEL_V4', 'OIB_V2', 'TECH_REGISTER')],
-    'still_absent': [DOCS[k][0] for k in ('PATTERN_GUIDE', 'FREE_SOURCES', 'MCP_BLUEPRINT', 'DRIVE_UX', 'DRIVE_SLO', 'DRIVE_ETORO', 'FOUNDER')] + ['Seven-source pattern reference collection'],
-    'detail': 'The founder supplied Sentinel V4, OIB V2 and the technology register in session; SHA-256 matched MVP-REQUIREMENTS.md. Text is held outside the repository. Rows derived from those documents carry section locators; rows for absent documents keep original_section null.',
-    'founder_action': 'Supply the pattern guide, Free Market & Social Data Sources, the Unified Trading MCP Blueprint, the seven-source pattern reference collection and the Drive UX/SLO/eToro documents.',
+    'state': 'MOSTLY_RESTORED',
+    'restored': [{'document': DOCS[k][0], 'sha256': DOCS[k][1], 'hash_verified': k not in ('FOUNDER', 'BENCHMARK')} for k in ('SENTINEL_V4', 'OIB_V2', 'TECH_REGISTER', 'PATTERN_GUIDE', 'FREE_SOURCES', 'FOUNDER', 'BENCHMARK')],
+    'still_absent': [DOCS[k][0] for k in ('MCP_BLUEPRINT', 'DRIVE_UX', 'DRIVE_SLO', 'DRIVE_ETORO')] + ['Seven-source pattern reference collection'],
+    'detail': 'The founder supplied the controlling attachments in session and in the Project Oracle source pack. Five match the SHA-256 values recorded in MVP-REQUIREMENTS.md; the founder directive and benchmark had no recorded hash, so their pack hashes are recorded here. Text stays in the gitignored .local/project-sources path, never in git. Rows for still-absent documents keep original_section null.',
+    'founder_action': 'Supply the Unified Trading MCP Blueprint (SHA-256 8ae9dbfe...), the seven-source pattern reference collection and the Drive UX, SLO and Data/eToro documents.',
   },
   'status_vocabulary': ['OPEN', 'IN_PROGRESS', 'IMPLEMENTED_UNVERIFIED', 'TESTED_CONTROLLED', 'VERIFIED_LIVE', 'VERIFIED_REQUIRED', 'BLOCKED', 'FAILED'],
   'scoring_rule': 'A gate passes only when every mandatory subrequirement is verified at each required evidence tier and independently reviewed. An agent cannot approve its own closure. No row here is reviewed; therefore P=0 and X=0 by construction.',
