@@ -4,10 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { persistGenesisFixtureReview } from '../radar/genesis-review.js';
 import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
+import { blsCalendarSource } from '../radar/economic-calendar.js';
 import { fedSource, secSources } from '../radar/official-intelligence.js';
 import { createTechnicalAnalysis, runTechnicalObservations } from '../radar/technical-analysis.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
+import { createCoinbaseHistory } from '../radar/coinbase-history.js';
 import { runCoinbaseMarket } from '../radar/coinbase-stream.js';
 import { coinbaseSourceId } from '../radar/sentinel-live.js';
 import { runIntelligence } from '../radar/live-intelligence.js';
@@ -18,7 +20,7 @@ const mode = process.env.GENESIS_MODE ?? 'SYNTHETIC';
 if (!['SYNTHETIC', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsupported GENESIS_MODE');
 const config = { ...fixtureConfig(), staticRoot, mode };
 if (mode === 'LIVE_INTELLIGENCE') {
-  const officialSources = [fedSource, ...secSources(process.env.GENESIS_SEC_CONTACT)];
+  const officialSources = [fedSource, blsCalendarSource, ...secSources(process.env.GENESIS_SEC_CONTACT)];
   Object.assign(config, {
     officialSources,
     fixtureMode: false,
@@ -50,6 +52,7 @@ try {
     loadOwnedFixtures(db, config);
     config.genesisReviewStatus = await persistGenesisFixtureReview(db, config);
   }
+  if (config.coinbaseLive) config.marketHistory = createCoinbaseHistory({ db, database: config.database, maxMiB: config.maxEvidenceMiB });
   const server = createApp(db, config);
   const controller = new AbortController();
   const workers = [];

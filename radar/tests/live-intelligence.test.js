@@ -111,3 +111,33 @@ test('local browser notification dispatch is fenced, deduplicated and separate f
     assert.equal(db.prepare('SELECT pending_outbox FROM current_events').get().pending_outbox, 1);
   } finally { db.close(); }
 });
+
+test('public BLS schedule preserves scheduled versus known time and resolves Eastern daylight time', async () => {
+  const { blsCalendarSource, projectBlsCalendar } = await import('../economic-calendar.js');
+  const db = openDatabase(':memory:');
+  try {
+    const receipt = Date.parse('2026-08-25T12:00:00Z');
+    const content = `BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:01234567-1234-1234-1234-012345678901
+DTSTART;TZID=US-Eastern:20260901T083000
+SUMMARY:Employment report
+END:VEVENT
+BEGIN:VEVENT
+UID:abcdefab-1234-1234-1234-012345678901
+DTSTART;TZID=US-Eastern:20261112T083000
+SUMMARY:Price index
+END:VEVENT
+END:VCALENDAR`;
+    const result = await pollIntelligence(db, blsCalendarSource, {
+      clock: () => receipt, fetchImpl: async () => new Response(content),
+    });
+    assert.equal(result.inserted, 2);
+    assert.equal(projectBlsCalendar(db, new Date(receipt - 1).toISOString()), null);
+    const calendar = projectBlsCalendar(db, new Date(receipt).toISOString());
+    assert.deepEqual(calendar.events.map(row => row.scheduledAt),
+      ['2026-09-01T12:30:00.000Z', '2026-11-12T13:30:00.000Z']);
+    assert.equal(db.prepare("SELECT published_at FROM evidence WHERE kind='ECONOMIC_CALENDAR'").get().published_at, null);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='INVESTIGATION'").get().n, 0);
+  } finally { db.close(); }
+});

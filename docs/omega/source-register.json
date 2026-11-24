@@ -135,6 +135,29 @@
         "derive",
         "private_display"
       ]
+    },
+    {
+      "id": "bls-calendar",
+      "status": "CONNECTED_OFFICIAL_SCHEDULE",
+      "endpoints": [
+        "https://www.bls.gov/schedule/news_release/bls.ics"
+      ],
+      "coverage": "BLS scheduled economic releases, observed separately from actual publication times.",
+      "auth": "Public, no key",
+      "delay": "Calendar receipt is recorded at ingestion.",
+      "quota": "One request per 15 minutes",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.bls.gov/schedule/news_release/bls.ics",
+        "https://www.bls.gov/bls/linksite.htm"
+      ],
+      "fallback": "Keep the last known schedule with source health. Never infer a release occurred."
     }
   ],
   "unverified_candidates": [

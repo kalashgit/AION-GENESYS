@@ -50,7 +50,11 @@ export class PriceChart {
       ctx.strokeStyle = colors.grid;
       ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
     }
-    if (!bars.length) { this.readout.textContent = 'Waiting for closed candles…'; return; }
+    if (!bars.length) {
+      this.readout.textContent = 'Waiting for closed candles…';
+      canvas.setAttribute('aria-label', `${this.symbol}: no closed candles available`);
+      return;
+    }
     const min = Math.min(...bars.map(b => b.low));
     const max = Math.max(...bars.map(b => b.high));
     const padding = Math.max((max - min) * .13, max * .0001);

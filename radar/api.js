@@ -1,4 +1,6 @@
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
+import { historicalFrames } from './coinbase-history.js';
+import { projectBlsCalendar } from './economic-calendar.js';
 import { findOfficialEvents } from './intelligence-controls.js';
 import { liveInvestigations } from './live-investigations.js';
 import { evidenceByKind } from './evidence.js';
@@ -17,7 +19,7 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
   const instrument = coinbase && SENTINEL_PRODUCTS.includes(selection.instrument) ? selection.instrument : 'BTC-USD';
   const interval = coinbase && sentinelFrames.includes(selection.seconds) ? selection.seconds : 60;
   const newsSource = config.newsSource ?? NEWS_SOURCE;
-  const newsSources = config.officialSources?.map(source => source.id) ?? [newsSource];
+  const newsSources = config.officialSources?.filter(source => source.kind === 'news').map(source => source.id) ?? [newsSource];
   const newsPlaceholders = newsSources.map(() => '?').join(',');
   return transaction(db, () => {
     const candles = coinbase ? sentinelMarketView(db, instrument, interval) : db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
@@ -65,8 +67,8 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const investigationReviews = cutoff ? evidenceByKind(db, 'INVESTIGATION_REVIEW', cutoff) : [];
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
-    return { market: coinbase ? { technicalByFrame, provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
-      basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
+    return { economicCalendar: liveIntelligence ? projectBlsCalendar(db, new Date(nowMs).toISOString()) : null, market: coinbase ? { technicalByFrame, provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
+      basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', historicalFrames: config.marketHistory ? historicalFrames : [], technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,

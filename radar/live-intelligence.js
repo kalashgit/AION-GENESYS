@@ -39,7 +39,8 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
     return transaction(db, () => {
       if (!db.prepare('SELECT 1 FROM worker_leases WHERE worker = ? AND owner = ? AND expires_at > ?')
         .get(source.id, owner, clock())) return;
-      const result = failure ? { dataAt: null, inserted: 0 } : ingestOfficialItems(db, source, items, recordedAt);
+      const result = failure ? { dataAt: null, inserted: 0 }
+        : source.ingest ? source.ingest(db, items, recordedAt) : ingestOfficialItems(db, source, items, recordedAt);
       db.prepare('INSERT INTO source_polls(source_id, recorded_at, status, data_at, inserted_count, error) VALUES (?, ?, ?, ?, ?, ?)')
         .run(source.id, recordedAt, failure ? 'error' : 'ok', result.dataAt, result.inserted, failure);
       return result;

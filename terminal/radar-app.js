@@ -14,6 +14,10 @@ let brokerHistory;
 let lastHistoryRequest = 0;
 let historySequence = 0;
 let chartSource = 'exchange';
+let exchangeHistory;
+let historyStatus;
+let exchangeRequest = 0;
+const frameLabels = { 15: '15s', 60: '1m', 300: '5m', 900: '15m', 3600: '1h', 14400: '4h', 21600: '6h', 86400: '1d', 604800: '1w' };
 let analysisResult;
 let analysisIdentity;
 let pendingAnalysis;
@@ -214,6 +218,8 @@ function render() {
   }
   renderBroker(data.broker);
   $('exchange-chart-controls').hidden = !data.market;
+  $('exchange-series').hidden = !(data.market?.historicalFrames?.length);
+  const useExchangeHistory = Boolean(data.market && chartSource === 'exchange' && $('exchange-series').value === 'history');
   const selectedHistory = (!data.market || chartSource === 'broker') &&
     brokerHistory?.instrument.id === Number($('broker-instrument').value) ? brokerHistory : null;
   if (data.market && !selectedHistory) {
@@ -224,9 +230,17 @@ function render() {
     $('market-mode').textContent = 'COINBASE';
     $('last-price-label').textContent = 'Latest provisional close';
   }
-  const candles = selectedHistory?.candles ?? data.candles;
+  if (useExchangeHistory) {
+    $('chart-title').textContent = $('exchange-instrument').value;
+    $('chart-source').textContent = 'Coinbase Exchange · historical REST candles';
+    $('chart-empty-detail').textContent = historyStatus || 'Loading closed historical candles.';
+    $('market-symbol').textContent = $('exchange-instrument').value;
+    $('market-mode').textContent = 'COINBASE REST';
+    $('last-price-label').textContent = 'Historical candle close';
+  }
+  const candles = selectedHistory?.candles ?? (useExchangeHistory ? exchangeHistory?.candles ?? [] : data.candles);
   const latest = candles.at(-1);
-  const showAnalysis = Boolean(data.market?.technicalAnalysis && !selectedHistory && chartSource === 'exchange');
+  const showAnalysis = Boolean(data.market?.technicalAnalysis && !useExchangeHistory && !selectedHistory && chartSource === 'exchange');
   $('technical-analysis').hidden = !showAnalysis;
   const analysisKey = showAnalysis && latest ? `${data.instrument}/${data.interval_seconds}/${latest.start_ts}/${latest.revision}` : null;
   chart.technical = analysisKey && analysisIdentity === analysisKey ? analysisResult : null;
@@ -245,9 +259,11 @@ function render() {
   $('detector-description').textContent = `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
   $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
   $('chart-empty').hidden = candles.length > 0;
-  chart.setData(candles, selectedHistory ? [] : data.episodes.filter(episode => episode.rights_tag.display),
+  chart.setData(candles, selectedHistory || useExchangeHistory ? [] : data.episodes.filter(episode => episode.rights_tag.display),
     selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' }
-      : data.market ? { interval: data.interval_seconds, symbol: data.instrument, volumeUnit: data.instrument.split('-')[0] } : undefined);
+      : data.market ? { interval: useExchangeHistory ? Number($('exchange-interval').value) : data.interval_seconds,
+        symbol: useExchangeHistory ? $('exchange-instrument').value : data.instrument,
+        volumeUnit: $('exchange-instrument').value.split('-')[0] } : undefined);
   for (const [range, label] of [['60', '1H'], ['180', '3H']]) {
     const button = $('range-controls').querySelector(`[data-range="${range}"]`);
     button.textContent = chart.interval === 60 ? label : `${range} BARS`;
@@ -274,6 +290,15 @@ function render() {
   for (const frame of data.market?.technicalByFrame ?? []) {
     const label = frame.timeframe < 60 ? `${frame.timeframe}s` : `${frame.timeframe / 60}m`;
     frames.append(node('li', '', `${label} · ${frame.state.replaceAll('_', ' ').toLowerCase()} · volatility ${frame.volatility.replaceAll('_', ' ').toLowerCase()} · provisional · ${utc(frame.barEndMs)}`));
+  }
+  $('economic-calendar').hidden = !data.economicCalendar;
+  if (data.economicCalendar) {
+    const calendar = data.economicCalendar;
+    $('calendar-source').href = calendar.sourceUrl;
+    $('calendar-source').textContent = calendar.publisher;
+    const upcoming = calendar.events.filter(event => event.status === 'SCHEDULED');
+    $('upcoming-releases').replaceChildren(...upcoming.slice(0, 10).map(event => node('li', '', `${utc(event.scheduledAt)} · ${event.title}`)));
+    if (!upcoming.length) $('upcoming-releases').append(node('li', '', 'No upcoming entries in the available schedule.'));
   }
   const investigations = $('investigations');
   investigations.replaceChildren();
@@ -303,6 +328,11 @@ function render() {
     ? `Genesis evidence review · ${genesis.action} · ${genesis.candlesReviewed} synthetic candles`
     : 'Genesis evidence review · unavailable'));
   renderEvents(); renderEpisodes(); renderSources();
+  if (useExchangeHistory) {
+    $('market-health').textContent = exchangeHistory ? 'HISTORICAL · REST' : historyStatus ? 'HISTORY UNAVAILABLE' : 'LOADING HISTORY';
+    $('market-health').className = `status-pill ${exchangeHistory ? 'ok' : 'warning'}`;
+    $('chart-updated').textContent = exchangeHistory ? `Observed ${utc(exchangeHistory.receivedAt)}` : 'Waiting for history';
+  }
   if (selectedHistory) {
     const quote = data.broker?.instruments.find(item => item.id === selectedHistory.instrument.id)?.quote;
     $('market-health').textContent = quote && !quote.stale ? 'BROKER QUOTE FRESH' : 'BROKER QUOTE UNAVAILABLE OR STALE';
@@ -463,9 +493,44 @@ for (const id of ['broker-instrument', 'broker-interval']) $(id).addEventListene
   void refreshBrokerChart();
 });
 
+async function refreshExchangeHistory() {
+  const sequence = ++exchangeRequest;
+  exchangeHistory = null;
+  historyStatus = '';
+  render();
+  try {
+    const query = new URLSearchParams({ instrument: $('exchange-instrument').value, seconds: $('exchange-interval').value });
+    const response = await fetch(`/api/market/history?${query}`, { signal: AbortSignal.timeout(12_000) });
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (sequence !== exchangeRequest) return;
+    exchangeHistory = result;
+    if (!result.candles.length) historyStatus = 'Coinbase returned no closed candles in this window.';
+  } catch {
+    if (sequence !== exchangeRequest) return;
+    historyStatus = 'Coinbase historical candles are unavailable. Change the timeframe or click Refresh to retry.';
+  }
+  render();
+}
+
+$('exchange-series').addEventListener('change', () => {
+  chartSource = 'exchange';
+  const select = $('exchange-interval');
+  const previous = Number(select.value);
+  const history = $('exchange-series').value === 'history';
+  const choices = history ? data.market.historicalFrames : data.market.frames;
+  select.replaceChildren(...choices.map(seconds => new Option(frameLabels[seconds], seconds)));
+  select.value = String(choices.includes(previous) ? previous : 60);
+  if (history) void refreshExchangeHistory();
+  else {
+    exchangeRequest++;
+    void refresh();
+  }
+});
 for (const id of ['exchange-instrument', 'exchange-interval']) $(id).addEventListener('change', () => {
   chartSource = 'exchange';
-  void refresh();
+  if ($('exchange-series').value === 'history') void refreshExchangeHistory();
+  else void refresh();
 });
 
 function segmented(id, attribute, onChange) {
@@ -485,7 +550,10 @@ segmented('style-controls', 'style', value => { chart.style = value; chart.draw(
 segmented('event-controls', 'filter', value => { eventFilter = value; if (data) renderEvents(); });
 $('overlay-toggle').addEventListener('change', event => { chart.overlays = event.target.checked; chart.draw(); });
 $('episode-filter').addEventListener('change', () => { if (data) renderEpisodes(); });
-$('refresh').addEventListener('click', refresh);
+$('refresh').addEventListener('click', () => {
+  if (data?.market && chartSource === 'exchange' && $('exchange-series').value === 'history') void refreshExchangeHistory();
+  void refresh();
+});
 function updateClock() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false }) + ' UTC'; }
 updateClock(); setInterval(updateClock, 1000);
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 15_000);

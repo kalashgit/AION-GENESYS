@@ -30,6 +30,13 @@ const providers = {
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
     reason: 'Board-authored press-release metadata with attribution.',
   },
+  'bls-calendar': {
+    name: 'U.S. Bureau of Labor Statistics release calendar', status: 'PUBLIC_METADATA_RIGHTS_VERIFIED',
+    approval: 'US_GOVERNMENT_PUBLIC_DOMAIN',
+    evidence: ['https://www.bls.gov/schedule/news_release/bls.ics', 'https://www.bls.gov/bls/linksite.htm'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Machine-readable Bureau release schedule with public-domain attribution.',
+  },
   'sec-edgar': {
     name: 'SEC EDGAR', status: 'CONTACT_REQUIRED',
     approval: 'SEC_PUBLIC_SUBMISSIONS_METADATA',

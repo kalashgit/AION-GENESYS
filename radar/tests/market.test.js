@@ -86,3 +86,37 @@ test('exact threshold does not trigger, and resolution at the exact recovery bou
     assert.equal(db.prepare('SELECT status FROM current_episodes').get().status, 'resolved');
   } finally { db.close(); }
 });
+
+test('historical chart fetch preserves native timeframe and records the closed REST window without creating episodes', async () => {
+  const { createCoinbaseHistory } = await import('../coinbase-history.js');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const directory = mkdtempSync(join(tmpdir(), 'market-history-'));
+  const database = join(directory, 'evidence.sqlite');
+  const db = openDatabase(database);
+  try {
+    const now = Date.parse('2026-11-24T12:03:00.000Z');
+    const end = Date.parse('2026-11-24T12:00:00.000Z') / 1000;
+    let calls = 0;
+    const history = createCoinbaseHistory({ db, database, maxMiB: 32, clock: () => now, fetchImpl: async url => {
+      calls++;
+      const requested = new URL(url);
+      assert.equal(requested.pathname, '/products/ETH-USD/candles');
+      assert.equal(requested.searchParams.get('granularity'), '3600');
+      return Response.json([[end - 3600, 90, 108, 100, 101, 4], [end, 100, 110, 105, 108, 2]]);
+    } });
+    const result = await history('ETH-USD', 3600);
+    assert.equal(result.basis, 'EXCHANGE_REST_OHLC');
+    assert.equal(result.interval_seconds, 3600);
+    assert.equal(result.candles.length, 1);
+    assert.deepEqual(await history('ETH-USD', 3600), result);
+    assert.equal(calls, 1);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='HISTORICAL_CANDLE_WINDOW'").get().n, 1);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM episodes').get().n, 0);
+    await assert.rejects(history('SPX500', 3600), TypeError);
+  } finally {
+    db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

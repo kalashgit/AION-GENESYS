@@ -13,7 +13,7 @@ const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 
 export function createApp(db, config) {
-  const intelligenceSources = config.officialSources?.map(item => item.id) ?? [config.newsSource];
+  const intelligenceSources = config.officialSources?.filter(item => item.kind === 'news').map(item => item.id) ?? [config.newsSource];
   return createServer(async (request, response) => {
     const json = (status, body) => {
       response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -91,6 +91,14 @@ export function createApp(db, config) {
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           throw error;
+        }
+      }
+      if (url.pathname === '/api/market/history' && request.method === 'GET' && config.marketHistory) {
+        try {
+          return json(200, await config.marketHistory(url.searchParams.get('instrument'), Number(url.searchParams.get('seconds'))));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'Coinbase historical candles unavailable' });
         }
       }
       if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.technicalAnalysis) {

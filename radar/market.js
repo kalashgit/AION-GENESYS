@@ -3,16 +3,16 @@ import { appendRecord, hash, nowISO, rights, transaction } from './store.js';
 
 const iso = seconds => new Date(seconds * 1000).toISOString();
 
-export function parseCandles(payload, nowMs) {
-  if (!Array.isArray(payload) || !Number.isFinite(nowMs)) throw new Error('Invalid candle response or clock');
+export function parseCandles(payload, nowMs, seconds = 60) {
+  if (!Array.isArray(payload) || !Number.isFinite(nowMs) || !Number.isSafeInteger(seconds) || seconds < 1) throw new Error('Invalid candle response or clock');
   const candles = new Map();
   for (const bar of payload) {
     if (!Array.isArray(bar) || bar.length !== 6 || !bar.every(Number.isFinite)) throw new Error('Invalid OHLCV bar');
     const [start_ts, low, high, open, close, volume] = bar;
-    if (!Number.isInteger(start_ts) || start_ts < 0 || start_ts % 60 !== 0 || low <= 0 || high < low ||
+    if (!Number.isInteger(start_ts) || start_ts < 0 || start_ts % seconds !== 0 || low <= 0 || high < low ||
         open < low || open > high || close < low || close > high || volume < 0) throw new Error('Invalid OHLCV values');
     // Coinbase timestamps are candle OPEN times. Never inspect an unfinished candle.
-    if ((start_ts + 60) * 1000 > nowMs) continue;
+    if ((start_ts + seconds) * 1000 > nowMs) continue;
     const candle = { start_ts, low, high, open, close, volume };
     if (candles.has(start_ts) && JSON.stringify(candles.get(start_ts)) !== JSON.stringify(candle)) {
       throw new Error('Conflicting duplicate candle');

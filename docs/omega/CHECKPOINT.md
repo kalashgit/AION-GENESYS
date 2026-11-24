@@ -508,3 +508,21 @@ live causal evaluation. The source-defined 72-hour soak, a qualifying
 real case in each investigation direction, independent labels and
 matched-alert-burden comparison remain open. Local free storage and
 evidence retention must support the full soak on its chosen host.
+
+## C24 economic calendar and Coinbase historical candles
+
+The Terminal retrieves and records the official U.S. Bureau of Labor
+Statistics release calendar. Scheduled timestamps and calendar receipt
+time are distinct. The live run showed 14 upcoming entries and linked to
+the source at both Chromium viewport sizes. Tests cover Eastern daylight
+time conversion and cutoff behavior. An upcoming date does not enter the
+release or market-event investigation queue.
+
+The canonical chart now switches between the live trade-derived series and
+official historical REST candles. The historical window uses supported
+Coinbase granularities, excludes still-open candles and records known time,
+source basis and immutable revision lineage in the same authoritative store.
+The real BTC-USD 1h request returned 150 closed candles. Both Chromium widths
+switched between actual REST and live-trade series. Tests verify historical
+candles do not backdate Sentinel episodes. The 41 Radar tests, lint, build
+and three Chromium regressions passed.
