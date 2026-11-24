@@ -239,6 +239,9 @@ function renderSources() {
       fields.push(['REST reconciliation', reconciliation.status === 'ok'
         ? `${reconciliation.inserted_count} inserted · ${utc(reconciliation.recorded_at)}`
         : `${reconciliation.error} · ${utc(reconciliation.recorded_at)}`]);
+      const overlap = reconciliation.overlap;
+      if (overlap) fields.push(['WebSocket / REST overlap',
+        `${overlap.exact}/${overlap.compared} exact · ${overlap.timestampDisagreements} time differences · ${overlap.conflicts} conflicts`]);
     }
     for (const [label, value] of fields) {
       const pair = node('div'); pair.append(node('span', '', label), node('b', '', value)); details.append(pair);

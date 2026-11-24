@@ -149,10 +149,11 @@ test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and li
   }
   let clock = epoch + 20_000;
   const stream = openCoinbaseStream({ Socket, clock: () => clock });
+  assert.equal(stream.status(), 'CONNECTING');
   socket.dispatchEvent(new Event('open'));
   for (const payload of [
     { type: 'match', ...raw(1, 15_000, '100') },
-    { type: 'heartbeat', sequence: 115, last_trade_id: 2, product_id: product },
+    { type: 'heartbeat', sequence: 115, last_trade_id: 2, product_id: product, time: new Date(clock).toISOString() },
     { type: 'match', ...raw(2, 17_000, '101') },
   ]) socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(payload) }));
   assert.equal(stream.heartbeat(product).highTrade, 2);
@@ -161,7 +162,54 @@ test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and li
   assert.equal(stream.status(), 'OPEN');
   clock += 15001;
   assert.equal(stream.status(), 'STALE');
+  const sendBeat = (instrument, time, sequence = 115) => socket.dispatchEvent(new MessageEvent('message', {
+    data: JSON.stringify({ type: 'heartbeat', sequence, last_trade_id: 2,
+      product_id: instrument, time: new Date(time).toISOString() }),
+  }));
+  sendBeat(product, clock + 1, 116);
+  assert.equal(stream.status(), 'STALE');
+  sendBeat(product, clock);
+  assert.equal(stream.status(), 'PARTIAL_STALE');
+  sendBeat('ETH-USD', clock);
+  sendBeat('SOL-USD', clock);
+  assert.equal(stream.status(), 'OPEN');
   stream.close();
+});
+
+test('Coinbase records checked REST overlap without promoting uncertain trades or rewriting WebSocket receipts', async () => {
+  const { snapshot } = await import('../api.js');
+  const db = openDatabase(':memory:');
+  try {
+    const normalized = (id, micros, channel, price = '100', size = '0.02') => {
+      const provider = raw(id, 2_000, price, size);
+      provider.time = provider.time.replace('.000Z', `.${micros}Z`);
+      return normalizeCoinbaseTrade(provider, product, epoch + 2_030, channel);
+    };
+    const owned = [1, 2, 3].map(id => normalized(id, '000300', 'WS_MATCHES'));
+    persistSentinelTrades(db, product, owned, epoch + 2_030);
+    const before = db.prepare("SELECT body FROM evidence WHERE kind='MARKET_OBSERVATION' ORDER BY id").all();
+    const rest = [
+      normalized(1, '0003', 'REST_TRADES', '0100.000', '0.0200'),
+      normalized(2, '000301', 'REST_TRADES'),
+      normalized(3, '000300', 'REST_TRADES', '100.000000000001'),
+    ];
+    assert.equal(persistSentinelTrades(db, product, rest, epoch + 2_031), 0);
+    const { id, body } = db.prepare("SELECT id,body FROM evidence WHERE kind='TRADE_TRANSPORT_CHECK'").get();
+    const check = JSON.parse(body);
+    assert.equal(check.compared, 3);
+    assert.deepEqual(check.exact, [1]);
+    assert.deepEqual(check.timestampDisagreements, [2]);
+    assert.deepEqual(check.conflicts, [3]);
+    assert.deepEqual(db.prepare("SELECT body FROM evidence WHERE kind='MARKET_OBSERVATION' ORDER BY id").all(), before);
+    const statusTime = new Date(epoch + 2_031).toISOString();
+    const source = { id: `${coinbaseSourceId}:${product}`, kind: 'market', interval_ms: 15_000 };
+    db.prepare("INSERT INTO source_polls(source_id,recorded_at,status,inserted_count) VALUES (?,?,'ok',0)")
+      .run(`${coinbaseSourceId}:rest:${product}`, statusTime);
+    const config = { coinbaseLive: true, marketSource: coinbaseSourceId, mode: 'LIVE_INTELLIGENCE', sources: [source] };
+    assert.equal(snapshot(db, config, epoch + 2_030).sources[0].reconciliation.overlap, undefined);
+    assert.deepEqual(snapshot(db, config, epoch + 2_031).sources[0].reconciliation.overlap,
+      { compared: 3, exact: 1, timestampDisagreements: 1, conflicts: 1, recordedAt: statusTime, evidenceId: id });
+  } finally { db.close(); }
 });
 
 test('the same persistent case connects contemporaneous official metadata to an episode and a subsequent market response', async () => {

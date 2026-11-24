@@ -15,6 +15,7 @@ export const compactBarPolicy = 'CLOSED_EVIDENCE_WITH_DEVELOPING_PROJECTION';
 const iso = ms => new Date(ms).toISOString();
 const weekShiftMs = 3 * 86_400_000;
 const fraction = time => (/\.(\d{1,9})Z$/.exec(time)?.[1] ?? '').padEnd(9, '0');
+const decimal = value => value.replace(/^0+(?=\d)/, '').replace(/(?:\.0+|(\.\d*?[1-9])0+)$/, '$1');
 
 function bucketStart(eventMs, seconds) {
   const shift = seconds === 604_800 ? weekShiftMs : 0;
@@ -140,6 +141,32 @@ export function verifySentinelBarWindow(db, record) {
   }
   if (digest !== window.digest || count !== window.count) throw new Error('BAR_RECEIPT_WINDOW_MISMATCH');
   return count;
+}
+
+function agreement(stored, observed) {
+  const sameAmounts = decimal(stored.price) === decimal(observed.price) && decimal(stored.size) === decimal(observed.size);
+  if (!sameAmounts || stored.eventMs !== observed.eventMs) return 'TRADE_ID_CONFLICT';
+  if (fraction(stored.sourceTime) === fraction(observed.sourceTime)) return 'EXACT';
+  return stored.channel === observed.channel ? 'TRADE_ID_CONFLICT' : 'TRANSPORT_TIMESTAMP_DISAGREEMENT';
+}
+
+function appendRestOverlap(db, product, processedAt, comparisons) {
+  if (!comparisons.size) return;
+  const items = [...comparisons.values()].sort((a, b) => a.trade.id - b.trade.id);
+  const exact = [], timestampDisagreements = [], conflicts = [];
+  for (const { trade, outcome } of items) {
+    if (outcome === 'EXACT') exact.push(trade.id);
+    else if (outcome === 'TRANSPORT_TIMESTAMP_DISAGREEMENT') timestampDisagreements.push(trade.id);
+    else conflicts.push(trade.id);
+  }
+  const endpoints = [...new Set([items[0].id, items.at(-1).id])];
+  const sampleHash = hash(JSON.stringify(items.map(item => [item.id, item.trade, item.outcome])));
+  appendEvidence(db, {
+    kind: 'TRADE_TRANSPORT_CHECK', source: coinbaseSourceId, key: [product, processedAt, sampleHash],
+    instrument: product, receivedAt: iso(Math.min(...items.map(item => item.trade.receivedMs))),
+    firstKnownAt: processedAt, processedAt, producerVersion: 'CoinbaseTransportOverlap/1', rightsProfile,
+    lineage: endpoints, body: { exact, timestampDisagreements, conflicts, compared: items.length, sampleHash },
+  });
 }
 
 const displacementDetector = 'ADJACENT_CLOSED_MINUTE_DISPLACEMENT';
@@ -312,18 +339,26 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
     const affected = new Map(sentinelFrames.map(frame => [frame, new Map()]));
     let triggerId;
     const acceptedTrades = [];
+    const comparisons = new Map();
     for (const trade of forward) {
       const id = evidenceId('MARKET_OBSERVATION', coinbaseSourceId, [product, trade.id]);
       const existing = db.prepare('SELECT body FROM evidence WHERE id = ?').get(id);
       if (existing) {
         const old = JSON.parse(existing.body);
-        if (Number(old.price) !== Number(trade.price) || Number(old.size) !== Number(trade.size) ||
-            old.eventMs !== trade.eventMs || fraction(old.sourceTime) !== fraction(trade.sourceTime)) {
-          const conflict = [id, trade.price, trade.size, trade.sourceTime];
+        const outcome = agreement(old, trade);
+        if (trade.channel === 'REST_TRADES' && old.channel === 'WS_MATCHES' && !legacyReplay) {
+          const earlier = comparisons.get(trade.id);
+          if (!earlier || earlier.outcome === 'EXACT' || outcome === 'TRADE_ID_CONFLICT') {
+            comparisons.set(trade.id, { id, trade, outcome });
+          }
+        }
+        if (outcome !== 'EXACT') {
+          const conflict = [id, decimal(trade.price), decimal(trade.size), trade.sourceTime];
           if (!db.prepare('SELECT 1 FROM evidence WHERE id = ?').get(evidenceId('SOURCE_INTEGRITY', coinbaseSourceId, conflict))) {
             appendEvidence(db, { kind: 'SOURCE_INTEGRITY', source: coinbaseSourceId, key: conflict, instrument: product,
               eventAt: iso(trade.eventMs), receivedAt: iso(trade.receivedMs), firstKnownAt: processedAt, processedAt, rightsProfile, producerVersion: version,
-              lineage: [id], body: { state: 'TRADE_ID_CONFLICT', channel: trade.channel, tradeId: trade.id } });
+              lineage: [id], body: { state: outcome, channel: trade.channel, tradeId: trade.id,
+                observedSourceTime: trade.sourceTime, observedPrice: trade.price, observedSize: trade.size } });
           }
         }
         continue;
@@ -343,6 +378,7 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
       }
       acceptedTrades.push({ id: rawId, trade });
     }
+    appendRestOverlap(db, product, processedAt, comparisons);
     if (!acceptedTrades.length) return 0;
     const batchId = beforeReceiptChain ? null :
       appendMarketReceiptBatch(db, coinbaseSourceId, product, rightsProfile, processedAt, acceptedTrades);

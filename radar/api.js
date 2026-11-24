@@ -43,6 +43,14 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
       const transport = heartbeat ? JSON.parse(heartbeat.body).transportFiltered : null;
       const reconciliation = asset ? db.prepare(`SELECT status,recorded_at,inserted_count,error FROM source_polls
         WHERE source_id=? ORDER BY id DESC LIMIT 1`).get(`${coinbaseSourceId}:rest:${asset}`) : null;
+      const overlap = asset ? db.prepare(`SELECT id,body,processed_at FROM evidence WHERE source_id=? AND instrument=?
+        AND kind='TRADE_TRANSPORT_CHECK' AND first_known_at<=? ORDER BY first_known_at DESC,rowid DESC LIMIT 1`)
+        .get(coinbaseSourceId, asset, new Date(nowMs).toISOString()) : null;
+      if (reconciliation && overlap) {
+        const { compared, exact, timestampDisagreements, conflicts } = JSON.parse(overlap.body);
+        reconciliation.overlap = { compared, exact: exact.length, timestampDisagreements: timestampDisagreements.length,
+          conflicts: conflicts.length, recordedAt: overlap.processed_at, evidenceId: overlap.id };
+      }
       const last = db.prepare('SELECT * FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(source.id);
       const success = db.prepare("SELECT * FROM source_polls WHERE source_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 1").get(source.id);
       const stale = !success || nowMs - Date.parse(success.recorded_at) > source.interval_ms * 2 + 60_000 ||

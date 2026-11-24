@@ -1940,11 +1940,11 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C37_COMPACT_DEVELOPING_BAR_PROJECTION",
+  "checkpoint": "C38_LIVE_COINBASE_TRANSPORT_COMPARISON",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 53,
+    "radar_tests": 54,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -2093,13 +2093,21 @@
       "verified_live_compact_windows": 6,
       "private_backup_quick_check": "OK"
     },
+    "coinbase_transport_overlap": {
+      "live_compared": 300,
+      "exact": 148,
+      "timestamp_disagreements": 152,
+      "hard_conflicts": 0,
+      "chromium_viewports": 2,
+      "owned_heartbeat_clock_and_partial_staleness": "VERIFIED"
+    },
     "prior_exact_head_ci": {
-      "sha": "571ee8bd8f251217b12d64ef8d2ccc67e542d7d4",
+      "sha": "4f15750cc812024edf4fd6b65e4fd17cb755deee",
       "passed": 13,
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "571ee8bd8f251217b12d64ef8d2ccc67e542d7d4",
+  "last_prior_runnable_commit": "4f15750cc812024edf4fd6b65e4fd17cb755deee",
   "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {

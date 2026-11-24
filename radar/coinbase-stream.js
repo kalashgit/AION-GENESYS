@@ -22,6 +22,7 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
   const heartbeats = new Map();
   const transport = new Map();
   let lastProgress = clock();
+  let openedAt = null;
   let closed = false;
   let overflow = false;
   const close = () => {
@@ -29,7 +30,12 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
     try { socket.close(); } catch { /* no open socket */ }
   };
   socket.addEventListener('open', () => {
-    socket.send(JSON.stringify({ type: 'subscribe', product_ids: SENTINEL_PRODUCTS, channels: ['matches', 'heartbeat'] }));
+    openedAt = clock();
+    try {
+      socket.send(JSON.stringify({ type: 'subscribe', product_ids: SENTINEL_PRODUCTS, channels: ['matches', 'heartbeat'] }));
+    } catch {
+      close();
+    }
   });
   socket.addEventListener('close', () => { closed = true; });
   socket.addEventListener('error', close);
@@ -46,8 +52,14 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
     if (body.type === 'heartbeat' && Number.isSafeInteger(body.sequence) && body.sequence > 0 &&
         Number.isSafeInteger(body.last_trade_id) && body.last_trade_id >= 0) {
       const old = heartbeats.get(product);
-      if (!old || body.sequence >= old.sequence) heartbeats.set(product, { time: now, sequence: body.sequence, highTrade: body.last_trade_id });
-      lastProgress = now;
+      const eventAt = typeof body.time === 'string' && /Z$/.test(body.time) ? Date.parse(body.time) : NaN;
+      if (!Number.isFinite(eventAt) || eventAt > now || now - eventAt > 15_000) return;
+      const advances = !old || body.sequence >= old.sequence && body.last_trade_id >= old.highTrade &&
+        eventAt > old.eventAt;
+      if (advances) {
+        heartbeats.set(product, { time: now, eventAt, sequence: body.sequence, highTrade: body.last_trade_id });
+        lastProgress = now;
+      }
     }
     if (body.type !== 'match' && body.type !== 'heartbeat') return;
     if (Number.isSafeInteger(body.sequence) && body.sequence > 0) {
@@ -70,7 +82,16 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
     drain(product) { return queue.get(product).splice(0); },
     heartbeat(product) { return heartbeats.get(product); },
     transport(product) { return transport.get(product); },
-    status() { return overflow ? 'OVERFLOW_RECONNECT' : closed ? 'DISCONNECTED' : clock() - lastProgress > 15_000 ? 'STALE' : 'OPEN'; },
+    status() {
+      if (overflow) return 'OVERFLOW_RECONNECT';
+      if (closed) return 'DISCONNECTED';
+      const now = clock();
+      if (now - lastProgress > 15_000) return 'STALE';
+      if (openedAt === null) return 'CONNECTING';
+      if (now - openedAt > 15_000 && SENTINEL_PRODUCTS.some(product =>
+        now - (heartbeats.get(product)?.time ?? -Infinity) > 15_000)) return 'PARTIAL_STALE';
+      return 'OPEN';
+    },
   };
 }
 
@@ -87,7 +108,7 @@ export async function coinbaseBackfill(product, { signal, fetchImpl = fetch, clo
 function persistHeartbeat(db, product, heartbeat, transport, processedMs) {
   if (!heartbeat) return;
   const source = coinbaseSourceId;
-  const key = [product, heartbeat.sequence];
+  const key = [product, heartbeat.sequence, heartbeat.eventAt];
   if (db.prepare('SELECT 1 FROM evidence WHERE id = ?').get(evidenceId('SOURCE_HEARTBEAT', source, key))) return;
   const span = db.prepare(`SELECT count(*) AS count, min(json_extract(body, '$.id')) AS low,
     max(json_extract(body, '$.id')) AS high FROM evidence WHERE source_id=? AND instrument=? AND kind='MARKET_OBSERVATION'
@@ -149,7 +170,7 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
           const current = Date.now();
           if (current - (lastPoll.get(product) ?? 0) >= 15_000) {
             lastPoll.set(product, current);
-            const healthy = status === 'OPEN' && beat != null && current - beat.time <= 15_000;
+            const healthy = (status === 'OPEN' || status === 'PARTIAL_STALE') && beat != null && current - beat.time <= 15_000;
             transaction(db, () => {
               if (!ownsLease()) return;
               persistHeartbeat(db, product, beat, stream.transport(product), current);
@@ -191,7 +212,7 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
                   error.status ? `HTTP_${error.status}` : 'REST_UNAVAILABLE');
             }
           }
-        } else if (status !== 'OPEN') {
+        } else if (status !== 'OPEN' && status !== 'CONNECTING') {
           stream.close();
           stream = undefined;
           failures++;

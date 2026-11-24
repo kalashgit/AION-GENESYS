@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C37 is the current runnable checkpoint. Its exact SHA and hosted checks
+C38 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -792,3 +792,30 @@ verified compact windows. The replay had initially started the receipt
 chain before its historical activation. It now honors both cutover
 boundaries. The 53 Radar tests, lint, build and three Chromium regressions
 passed. Exact-head C36 ran 13 hosted checks with three frozen skips.
+
+## C38 Coinbase transport reconciliation
+
+Duplicate trade IDs now compare exact decimal amounts and full source
+timestamp precision. When REST and WebSocket differ only below the
+millisecond, Sentinel preserves that result separately from an amount or
+larger timestamp conflict. Canonical accepted observations stay immutable.
+The checked REST overlap records the compared IDs, exact matches, timestamp
+differences and conflicts. Those checks describe the sampled overlap.
+They do not promote a bar or episode to confirmed.
+
+The WebSocket now distinguishes the opening handshake and partial
+instrument loss. Fresh heartbeats must advance source time and keep
+sequence and trade-ID high-water marks monotonic. A stale product can
+trigger a reconnect while the other products' last heartbeat status
+remains visible. Owned checks rejected a future heartbeat and verified
+same-sequence heartbeat renewal in a quiet market.
+
+Before the change, one live REST sample overlapped 93 canonical BTC
+WebSocket receipts with no amount or millisecond differences. Twenty-four
+differed below the millisecond. After the change, separate sample pages
+covered 100 receipts for each live Coinbase instrument. BTC, ETH and SOL
+had 53, 46 and 49 exact matches respectively. The remaining pairs had
+sub-millisecond timestamp differences, with zero harder conflicts in
+those pages. Both Chromium widths showed the three source rows.
+The 54 Radar tests, lint, build and three Chromium regressions passed.
+Exact-head C37 ran 13 hosted checks with three frozen skips.
