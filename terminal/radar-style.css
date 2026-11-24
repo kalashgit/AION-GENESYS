@@ -11,3 +11,7 @@
 .radar-details ul { margin: 8px 0; padding-inline-start: 1.5em; }
 
 #broker-overview, #broker-health { overflow-wrap: anywhere; }
+
+.official-search { display: flex; flex-wrap: wrap; gap: 6px; }
+.official-search input { min-width: 0; width: 120px; padding: 6px; color: #d4e0ed; background: #131f2d; border: 1px solid #314054; border-radius: 4px; font-size: 11px; }
+.official-search #official-asset { width: 65px; }

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { acknowledge, snapshot } from './api.js';
+import { findOfficialEvents, setEventMute } from './intelligence-controls.js';
 import { BrokerUnavailable } from './etoro-client.js';
 import { officialTimeline } from './official-intelligence.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
@@ -11,6 +12,7 @@ const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 
 export function createApp(db, config) {
+  const intelligenceSources = config.officialSources?.map(item => item.id) ?? [config.newsSource];
   return createServer(async (request, response) => {
     const json = (status, body) => {
       response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -28,12 +30,38 @@ export function createApp(db, config) {
         const intelligenceLive = poll?.status === 'ok' && Date.now() - Date.parse(poll.recorded_at) < 300_000;
         const marketPoll = config.coinbaseLive && db.prepare(`SELECT status, recorded_at FROM source_polls
           WHERE source_id = ? ORDER BY id DESC LIMIT 1`).get(`${config.marketSource}:BTC-USD`);
-        const marketLive = Boolean(marketPoll && marketPoll.status === 'ok' && Date.now() - Date.parse(marketPoll.recorded_at) < 60_000);
+        const marketLive = Boolean(!config.marketRuntime?.storagePressure && marketPoll && marketPoll.status === 'ok' && Date.now() - Date.parse(marketPoll.recorded_at) < 60_000);
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence' && request.method === 'GET') {
+        try {
+          return json(200, findOfficialEvents(db, intelligenceSources, url.searchParams));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence/review' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'intelligence-review' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON intelligence review header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 4096) return json(413, { error: 'Review too large' });
+        }
+        try {
+          return setEventMute(db, intelligenceSources, JSON.parse(body)) ? json(200, { accepted: true }) : json(404, { error: 'Event not found' });
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid event review' });
+          throw error;
+        }
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence/timeline' && request.method === 'GET') {
         try {
-          const rows = officialTimeline(db, config.newsSource, {
+          const source = url.searchParams.get('source') ?? config.newsSource;
+          if (!intelligenceSources.includes(source)) return json(400, { error: 'Unknown intelligence source' });
+          const rows = officialTimeline(db, source, {
             eventId: url.searchParams.get('id'),
             cutoff: url.searchParams.get('as_of') ?? new Date().toISOString(),
           });

@@ -389,3 +389,34 @@ outside Terminal runtime authority.
 
 The 20-entry [technology register](TECHNOLOGY-REGISTER.md) records
 the current roles and outstanding verification.
+
+## C17 intelligence controls and storage recovery
+
+The live Terminal now supports official release keyword and asset filters,
+a five-item digest, immutable review actions and per-event mute/unmute.
+Search and the event timeline can reconstruct visibility as of a receipt
+cutoff. Digest, mute and unmute passed in Chromium against the live Board
+feed.
+
+The SEC EDGAR adapter projects submission metadata and amendment indicators
+for AAPL, NVDA and TSLA through the same registry and UI. Set a fair-access
+project contact in `GENESIS_SEC_CONTACT` to activate it. The official NVDA
+submissions endpoint returned HTTP 200 to a HEAD probe. The active filing
+pipeline was verified with owned receipts. Live SEC ingestion remains open
+until the contact is set.
+
+The Coinbase worker pauses at the local evidence capacity limit or when the
+filesystem has less than 128 MiB available. `GENESIS_EVIDENCE_MAX_MIB`
+sets the local observation limit (default 2048 MiB). The application reports
+storage pressure and continues exposing previously committed evidence.
+An injected SQLite full error rolled back the whole receipt batch while an
+independent WAL reader retained the prior view. A retry committed after
+raising the test limit. The evidence supports the single-host store
+decision. It leaves independent disaster recovery, multi-host writer
+requirements and a PostgreSQL production acceptance comparison open.
+
+The C16 hosted I01 run failed because its exact 11-case Oracle suite counted
+the new optional analysis test as a twelfth case. The test now lives under
+`tests/terminal_analysis`, preserving both suites. The original Oracle
+check passed locally with all 11 tests and zero skips. The 35 Radar tests,
+lint, build and three Chromium regression tests also passed.

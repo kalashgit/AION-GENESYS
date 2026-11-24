@@ -82,7 +82,8 @@ function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
       AND b.start_ms <= ? AND json_extract(e.body, '$.closed') = 1 ORDER BY b.start_ms DESC LIMIT 2`).all(product, startMs);
   if (bars.length !== 2 || bars[0].start_ms !== startMs || bars[0].start_ms - bars[1].start_ms !== 60_000) return;
   const [current, previous] = bars.map(bar => JSON.parse(bar.body));
-  if ([current, previous].some(bar => bar.quality !== 'PROVISIONAL_CONTIGUOUS_IDS')) return;
+  if ([current, previous].some(bar => bar.quality !== 'PROVISIONAL_CONTIGUOUS_IDS') ||
+      current.firstId !== previous.lastId + 1) return;
   const change = 100 * (current.close / previous.close - 1);
   const active = db.prepare(`SELECT * FROM current_episodes WHERE instrument = ? AND source_id = ? AND status = 'active'
     ORDER BY observed_at DESC LIMIT 1`).get(product, coinbaseSourceId);

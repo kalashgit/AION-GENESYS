@@ -1,4 +1,5 @@
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
+import { findOfficialEvents } from './intelligence-controls.js';
 import { liveInvestigations } from './live-investigations.js';
 import { evidenceByKind } from './evidence.js';
 import { providerStatuses } from './provider-rights.js';
@@ -15,22 +16,28 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
   const instrument = coinbase && SENTINEL_PRODUCTS.includes(selection.instrument) ? selection.instrument : 'BTC-USD';
   const interval = coinbase && sentinelFrames.includes(selection.seconds) ? selection.seconds : 60;
   const newsSource = config.newsSource ?? NEWS_SOURCE;
+  const newsSources = config.officialSources?.map(source => source.id) ?? [newsSource];
+  const newsPlaceholders = newsSources.map(() => '?').join(',');
   return transaction(db, () => {
     const candles = coinbase ? sentinelMarketView(db, instrument, interval) : db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
     const episodes = db.prepare("SELECT * FROM current_episodes WHERE source_id = ? ORDER BY (status = 'active') DESC, observed_at DESC LIMIT 100").all(marketSource).map(decodeRecord);
-    const events = db.prepare('SELECT * FROM current_events WHERE source_id = ? ORDER BY published_at DESC LIMIT 50').all(newsSource).map(decodeRecord);
+    const liveIntelligence = config.mode === 'LIVE_INTELLIGENCE';
+    const events = liveIntelligence ? findOfficialEvents(db, newsSources, new URLSearchParams({ as_of: new Date(nowMs).toISOString() }))
+      : db.prepare(`SELECT * FROM current_events WHERE source_id IN (${newsPlaceholders}) ORDER BY published_at DESC LIMIT 50`).all(...newsSources).map(decodeRecord);
     const sources = (config.sources ?? SOURCES).map(source => {
+      const pressure = source.kind === 'market' && config.marketRuntime?.storagePressure;
       const last = db.prepare('SELECT * FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(source.id);
       const success = db.prepare("SELECT * FROM source_polls WHERE source_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 1").get(source.id);
       const stale = !success || nowMs - Date.parse(success.recorded_at) > source.interval_ms * 2 + 60_000 ||
         (source.id === marketSource && (!success.data_at || nowMs - Date.parse(success.data_at) > 180_000));
       return { id: source.id, name: source.name, kind: source.kind, url: source.url, interval_ms: source.interval_ms,
-        status: last?.status ?? 'waiting', stale, updated_at: success?.recorded_at ?? null,
-        data_at: success?.data_at ?? null, attempted_at: last?.recorded_at ?? null, error: last?.error ?? null };
+        status: pressure ? 'error' : last?.status ?? 'waiting', stale: Boolean(pressure || stale), updated_at: success?.recorded_at ?? null,
+        data_at: success?.data_at ?? null, attempted_at: last?.recorded_at ?? null, error: pressure ? 'STORAGE_PRESSURE' : last?.error ?? null };
     });
     const activeCount = db.prepare("SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND status = 'active'").get(marketSource).n;
     const pendingEpisodes = db.prepare('SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND pending_outbox = 1').get(marketSource).n;
-    const pendingEvents = db.prepare('SELECT count(*) AS n FROM current_events WHERE source_id = ? AND pending_outbox = 1').get(newsSource).n;
+    const pendingEvents = db.prepare(`SELECT count(*) AS n FROM current_events WHERE source_id IN (${newsPlaceholders}) AND pending_outbox = 1
+      AND COALESCE((SELECT action FROM intelligence_controls WHERE event_id = current_events.id ORDER BY recorded_at DESC,id DESC LIMIT 1), '') != 'MUTE'`).get(...newsSources).n;
     const unified = fixture ? buildFixtureIntelligence({ candles, episodes, events, asOfMs: config.fixtureCutoffMs }) : null;
     const sentinel = fixture ? sentinelEvidence(db, config.fixtureCutoffMs) : coinbase ?
       db.prepare(`SELECT id, body, first_known_at FROM evidence WHERE kind = 'EPISODE_REVISION' AND source_id = ?
@@ -45,7 +52,7 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
     return { market: coinbase ? { provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
-      basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => source.id === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
+      basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,

@@ -31,9 +31,11 @@ const providers = {
     reason: 'Board-authored press-release metadata with attribution.',
   },
   'sec-edgar': {
-    name: 'SEC EDGAR', status: 'RIGHTS_BLOCKED',
+    name: 'SEC EDGAR', status: 'CONTACT_REQUIRED',
+    approval: 'SEC_PUBLIC_SUBMISSIONS_METADATA',
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
     evidence: ['https://www.sec.gov/search-filings/edgar-application-programming-interfaces'],
-    reason: 'Fair-access identity and retained content policy require review.',
+    reason: 'Set the SEC fair-access contact to poll public filing identifiers and timestamps.',
   },
   etoro: {
     name: 'eToro read-only quotes', status: 'SERVER_BINDING_REQUIRED', evidence: ['https://api-portal.etoro.com/'],

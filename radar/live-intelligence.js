@@ -11,7 +11,7 @@ const clockISO = clock => new Date(clock()).toISOString();
 
 export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl = fetch, signal } = {}) {
   const started = clock();
-  if (signal?.aborted || !providerRights(source.id, 'observe').allowed) return;
+  if (signal?.aborted || !providerRights(source.policyId ?? source.id, 'observe').allowed) return;
   const owner = randomUUID();
   const acquired = transaction(db, () => {
     const recent = db.prepare('SELECT recorded_at FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(source.id);
@@ -28,7 +28,7 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
     try {
       const content = await readFeed(source.url, fetchImpl, signal, { 'User-Agent': source.userAgent });
       recordedAt = clockISO(clock);
-      items = source.parse(content);
+      items = source.parse(content, Date.parse(recordedAt));
       if (items.length > 1000) throw new Error('Source record bound exceeded');
     } catch (error) {
       const status = /^Feed HTTP (\d{3})$/.exec(error.message);
@@ -49,10 +49,17 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
   }
 }
 
-export async function runIntelligence(db, signal, marketEnabled = false) {
+export async function runIntelligence(db, signal, marketEnabled = false, sources = [fedSource]) {
   while (!signal.aborted) {
     try {
-      await pollIntelligence(db, fedSource, { signal });
+      for (const source of sources) {
+        try {
+          await pollIntelligence(db, source, { signal });
+        } catch {
+          console.error('Official intelligence could not persist a source poll');
+        }
+        if (signal.aborted) break;
+      }
       if (!signal.aborted) settleMarketObservations(db, Date.now(), marketEnabled);
     } catch {
       console.error('Official intelligence could not persist its latest poll');

@@ -108,3 +108,34 @@ test('the same persistent case connects contemporaneous official metadata to an 
     assert.equal(liveInvestigations(db, false, stamp(324_000)).length, 1);
   } finally { db.close(); }
 });
+
+test('storage pressure aborts the whole receipt batch while a WAL reader preserves committed evidence', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { DatabaseSync } = await import('node:sqlite');
+  const { marketStorageAvailable } = await import('../coinbase-stream.js');
+  const dir = mkdtempSync(join(tmpdir(), 'sentinel-capacity-'));
+  const file = join(dir, 'evidence.sqlite');
+  const db = openDatabase(file);
+  const reader = new DatabaseSync(file, { readOnly: true });
+  try {
+    persistSentinelTrades(db, product, [trade(1, 25_000, '100', 25_001)], epoch + 25_001);
+    const count = connection => connection.prepare('SELECT count(*) AS n FROM evidence').get().n;
+    const before = count(reader);
+    assert.equal(marketStorageAvailable(db, file, 0), false);
+    const pages = db.prepare('PRAGMA page_count').get().page_count;
+    db.exec(`PRAGMA max_page_count = ${pages};`);
+    const batch = Array.from({ length: 300 }, (_, index) => trade(index + 2, 65_000 + index, '101', 65_301));
+    assert.throws(() => persistSentinelTrades(db, product, batch, epoch + 65_301), /database or disk is full/i);
+    assert.equal(count(reader), before);
+    assert.equal(count(db), before);
+    db.exec(`PRAGMA max_page_count = ${pages + 1000};`);
+    assert.equal(persistSentinelTrades(db, product, batch, epoch + 65_301), 300);
+    assert(count(reader) > before);
+  } finally {
+    reader.close();
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

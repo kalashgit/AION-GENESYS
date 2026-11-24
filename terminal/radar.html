@@ -49,6 +49,12 @@
           <section class="panel events-panel" id="events" aria-labelledby="events-title">
             <div class="panel-header"><div><p class="eyebrow">INTELLIGENCE BUREAU</p><h2 id="events-title"><span id="release-title">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2></div><span class="live-label" id="release-mode"><i></i> SYNTHETIC RSS</span></div>
             <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All releases</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div></div>
+            <form id="official-search" class="event-toolbar official-search" hidden>
+              <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
+              <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
+              <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option></select>
+              <button class="button" type="submit">Apply</button>
+            </form>
             <div id="event-list" class="event-list" aria-live="polite"></div>
             <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
             <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>

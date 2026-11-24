@@ -112,21 +112,27 @@
     },
     {
       "id": "sec-edgar",
-      "status": "DEFERRED",
+      "status": "OPTIONAL_RUNTIME_CONTACT_REQUIRED",
       "endpoints": [
         "GET https://data.sec.gov/submissions/CIK##########.json",
         "GET https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json"
       ],
-      "coverage": "Filed submissions and structured XBRL",
-      "auth": "Public API, fair-access User-Agent",
-      "delay": "Updated throughout day as filings disseminate. No observation test run.",
-      "quota": "SEC documents up to 10 requests per second aggregate",
+      "coverage": "Public EDGAR acceptance metadata for AAPL, NVDA and TSLA including 8-K, 10-Q, 10-K and amendments.",
+      "auth": "SEC fair-access contact required via GENESIS_SEC_CONTACT",
+      "delay": "SEC NVDA submissions HEAD returned HTTP 200. Owned receipt test validates acceptance rather than report-date chronology.",
+      "quota": "One poll per issuer every two minutes with lease coordination, bounded recent filing metadata only.",
       "cost": "No new spend",
       "evidence": [
         "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
         "https://www.sec.gov/about/developer-resources"
       ],
-      "fallback": "No live download before data policy and adapter verification"
+      "fallback": "Keep source disabled until fair-access contact is present. Display outage/staleness if a configured request fails.",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ]
     }
   ],
   "unverified_candidates": [

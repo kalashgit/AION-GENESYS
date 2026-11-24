@@ -17,6 +17,9 @@ let chartSource = 'exchange';
 let analysisResult;
 let analysisIdentity;
 let pendingAnalysis;
+let officialQuery;
+let officialResults;
+let officialRequest = 0;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -54,13 +57,13 @@ function alertControls(kind, record) {
 function renderEvents() {
   const list = $('event-list');
   list.replaceChildren();
-  const events = data.events.filter(event => event.rights_tag.display &&
+  const events = (officialResults ?? data.events).filter(event => event.rights_tag.display &&
     (eventFilter === 'all' || (eventFilter === 'new' ? event.outbox : event.instrument_tags.includes('crypto'))));
   $('events-count').textContent = events.length;
   for (const event of events) {
     const card = node('article', `event-card${event.outbox ? ' pending' : ''}`);
     const meta = node('div', 'event-meta');
-    meta.append(node('span', 'event-source', data.mode === 'SYNTHETIC' ? 'SYNTHETIC RELEASE' : 'FEDERAL RESERVE'), node('time', '', utc(event.published_at)));
+    meta.append(node('span', 'event-source', data.mode === 'SYNTHETIC' ? 'SYNTHETIC RELEASE' : event.source_id.startsWith('sec-edgar:') ? 'SEC EDGAR' : 'FEDERAL RESERVE'), node('time', '', utc(event.published_at)));
     const summary = node('h3', 'event-summary', event.summary);
     summary.title = event.summary;
     const tags = node('div', 'event-tags');
@@ -73,6 +76,25 @@ function renderEvents() {
     else link.href = event.url;
     link.target = '_blank'; link.rel = 'noopener noreferrer';
     bottom.append(link, alertControls('event', event));
+    if (data.mode === 'LIVE_INTELLIGENCE') {
+      const mute = node('button', 'button', event.muted ? 'Unmute' : 'Mute');
+      mute.addEventListener('click', async () => {
+        mute.disabled = true;
+        try {
+          const response = await fetch('/api/intelligence/review', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'intelligence-review' },
+            body: JSON.stringify({ id: event.id, action: event.muted ? 'UNMUTE' : 'MUTE' }), signal: AbortSignal.timeout(5000),
+          });
+          if (!response.ok) throw new Error('Review unavailable');
+          await refresh();
+        } catch {
+          showError('Event review could not be saved.');
+        } finally {
+          mute.disabled = false;
+        }
+      });
+      bottom.append(mute);
+    }
     card.append(meta, summary, tags, bottom);
     if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') {
       const history = node('details', 'radar-details');
@@ -81,7 +103,7 @@ function renderEvents() {
       history.addEventListener('toggle', async () => {
         if (!history.open || entries.children.length) return;
         try {
-          const response = await fetch(`/api/intelligence/timeline?id=${encodeURIComponent(event.id)}`, { signal: AbortSignal.timeout(5000) });
+          const response = await fetch(`/api/intelligence/timeline?id=${encodeURIComponent(event.id)}&source=${encodeURIComponent(event.source_id)}`, { signal: AbortSignal.timeout(5000) });
           if (!response.ok) throw new Error('Failed to load evidence history');
           for (const revision of await response.json()) {
             entries.append(node('li', '', `r${revision.body.revision} · known ${utc(revision.first_known_at)} · ${revision.body.summary}`));
@@ -156,6 +178,7 @@ function renderSources() {
 }
 
 function render() {
+  $('official-search').hidden = data.mode !== 'LIVE_INTELLIGENCE';
   if (data.mode === 'LIVE_INTELLIGENCE') {
     $('runtime-mode').textContent = 'READ-ONLY · LIVE INTELLIGENCE';
     $('market-mode').textContent = 'UNAVAILABLE';
@@ -164,8 +187,9 @@ function render() {
     $('chart-title').textContent = 'Market chart';
     $('chart-source').textContent = 'No authorized continuous market feed is configured';
     $('release-title').textContent = 'Official releases';
-    $('release-mode').textContent = 'BOARD RSS';
-    $('release-source').textContent = 'Source: Board of Governors of the Federal Reserve System';
+    $('release-mode').textContent = 'OFFICIAL METADATA';
+    $('release-source').textContent = data.sources.some(source => source.id.startsWith('sec-edgar:'))
+      ? 'Sources: Federal Reserve Board and SEC EDGAR' : 'Source: Board of Governors of the Federal Reserve System';
   }
   if (data.mode === 'LIVE_INTELLIGENCE') {
     $('chart-empty-detail').textContent = 'Waiting for authorized broker market data.';
@@ -283,12 +307,34 @@ async function refresh() {
     const response = await fetch(`/api/radar?${params}`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
     if (!response.ok) throw new Error(`API HTTP ${response.status}`);
     data = await response.json();
+    if (officialQuery) await loadOfficialEvents();
     $('connection-error').hidden = true;
     render();
     if (data.broker?.instruments.length && (!data.market || chartSource === 'broker') && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
   } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }
   finally { refreshing = false; $('refresh').disabled = false; }
 }
+
+async function loadOfficialEvents() {
+  const seq = ++officialRequest;
+  const response = await fetch(`/api/intelligence?${officialQuery}`, { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error('Intelligence search is unavailable');
+  const entries = await response.json();
+  if (seq === officialRequest) officialResults = entries;
+}
+
+$('official-search').addEventListener('submit', async event => {
+  event.preventDefault();
+  officialQuery = new URLSearchParams({
+    query: $('official-keyword').value, asset: $('official-asset').value, view: $('official-view').value,
+  });
+  try {
+    await loadOfficialEvents();
+    renderEvents();
+  } catch {
+    showError('Intelligence search is unavailable.');
+  }
+});
 
 async function loadTechnicalAnalysis(key) {
   if (pendingAnalysis === key) return;

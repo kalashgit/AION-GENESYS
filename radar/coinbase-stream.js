@@ -1,3 +1,5 @@
+import { statfsSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
@@ -97,7 +99,14 @@ function persistHeartbeat(db, product, heartbeat, transport, processedMs) {
   });
 }
 
-export async function runCoinbaseMarket(db, signal) {
+export function marketStorageAvailable(db, database, maxMiB) {
+  const databaseBytes = db.prepare('PRAGMA page_count').get().page_count * db.prepare('PRAGMA page_size').get().page_size;
+  const filesystem = statfsSync(dirname(database));
+  const freeBytes = filesystem.bsize * filesystem.bavail;
+  return databaseBytes < maxMiB * 1024 ** 2 && freeBytes >= 128 * 1024 ** 2;
+}
+
+export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB = 2048 }) {
   const owner = randomUUID();
   const acquire = db.prepare(`INSERT INTO worker_leases VALUES (?, ?, ?)
     ON CONFLICT(worker) DO UPDATE SET owner=excluded.owner, expires_at=excluded.expires_at
@@ -112,6 +121,14 @@ export async function runCoinbaseMarket(db, signal) {
     while (!signal.aborted) {
       try {
         const now = Date.now();
+        if (!marketStorageAvailable(db, database, maxMiB)) {
+          runtime.storagePressure = true;
+          stream?.close();
+          stream = undefined;
+          await delay(15_000, undefined, { signal });
+          continue;
+        }
+        runtime.storagePressure = false;
         if (!acquire.run(coinbaseSourceId, owner, now + 30_000, now).changes) {
           stream?.close();
           stream = undefined;
@@ -157,7 +174,8 @@ export async function runCoinbaseMarket(db, signal) {
           failures++;
           lastPoll.clear();
         }
-      } catch {
+      } catch (error) {
+        if (error.errcode === 13) runtime.storagePressure = true;
         stream?.close();
         stream = undefined;
         if (signal.aborted) break;

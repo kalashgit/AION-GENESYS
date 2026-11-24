@@ -1939,11 +1939,11 @@
     "eToro connector authorization exists. A separate application read-only credential binding and the actual Terminal receipt remain outstanding.",
     "Additional production intelligence coverage, source triangulation and a naturally occurring qualifying event for paired live verification remain outstanding."
   ],
-  "checkpoint": "C16_CANONICAL_TECHNICAL_ANALYSIS",
+  "checkpoint": "C17_INTELLIGENCE_CONTROLS_AND_STORAGE_RECOVERY",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 33,
+    "radar_tests": 35,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1976,9 +1976,12 @@
     "talipp": "2.7.0",
     "technical_chart_live_chromium_viewports": 2,
     "technical_pattern_registry_count": 67,
-    "backtrader_stdio": "DOCTOR_PASSED_CATALOG_1155"
+    "backtrader_stdio": "DOCTOR_PASSED_CATALOG_1155",
+    "sec_edgar": "ENDPOINT_HEAD_200_AND_OWNED_RECEIPT_VERIFIED",
+    "live_oib_search_and_mute": "VERIFIED_CHROMIUM",
+    "sqlite_full_and_reader_recovery": "VERIFIED_CONTROLLED"
   },
-  "last_prior_runnable_commit": "0470855c476fd5e84155621954d765d1c036a802",
+  "last_prior_runnable_commit": "c3ada8a8d82f214d1a1b1638524af8e27d2406a9",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",
@@ -1996,7 +1999,9 @@
     "etoro": "STAGED_SERVER_CREDENTIAL_BINDING_REQUIRED",
     "sentinel_prospective": "SHORT_LIVE_SMOKE_PASSED_FULL_SOAK_UNVERIFIED",
     "oib_bidirectional_live": "QUALIFYING_EVENT_NOT_OBSERVED",
-    "technology_fusion": "PARTIAL_TA_LIB_TALIPP_CONNECTED_BACKTRADER_ISOLATED_VERIFIED"
+    "technology_fusion": "PARTIAL_TA_LIB_TALIPP_CONNECTED_BACKTRADER_ISOLATED_VERIFIED",
+    "sqlite_single_host": "WAL_RECOVERY_AND_STORAGE_PRESSURE_VERIFIED",
+    "postgresql_production_storage": "OPEN_CONCURRENCY_AND_RECOVERY_ENVELOPE"
   },
   "next_action": "Complete Sentinel and OIB production verification and remaining eligible source, broker and pattern implementations.",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",

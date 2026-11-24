@@ -1,3 +1,4 @@
+import { parseSecSubmissions } from './sec-submissions.js';
 import { parseNews } from './news.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash } from './store.js';
@@ -33,10 +34,46 @@ export const fedSource = {
   rightsProfile: fedProfile,
 };
 
+const issuers = [
+  { instrument: 'NVDA', cik: '0001045810' },
+  { instrument: 'AAPL', cik: '0000320193' },
+  { instrument: 'TSLA', cik: '0001318605' },
+];
+
+export function secSources(contact) {
+  if (contact === undefined || contact === '') return [];
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(contact) || contact.length > 160) {
+    throw new Error('GENESIS_SEC_CONTACT_INVALID');
+  }
+  return issuers.map(identity => ({
+    id: `sec-edgar:${identity.instrument}`,
+    policyId: 'sec-edgar',
+    kind: 'news',
+    name: `SEC EDGAR · ${identity.instrument}`,
+    url: `https://data.sec.gov/submissions/CIK${identity.cik}.json`,
+    interval_ms: 120_000,
+    userAgent: `Genesis Terminal filing metadata reader ${contact}`,
+    publisher: 'SEC EDGAR',
+    license: 'https://www.sec.gov/about/developer-resources',
+    rightsProfile: 'sec-public-submissions-metadata/1',
+    parse: (content, receivedMs) => parseSecSubmissions(JSON.parse(content), identity, receivedMs)
+      .sort((a, b) => b.publishedAtMs - a.publishedAtMs)
+      .slice(0, 40)
+      .map(filing => ({
+        key: filing.accession,
+        url: `https://www.sec.gov/Archives/edgar/data/${Number(identity.cik)}/${filing.accession.replaceAll('-', '')}/${filing.documentName}`,
+        title: `${identity.instrument} filed Form ${filing.form}`,
+        publishedAt: new Date(filing.publishedAtMs).toISOString(),
+        instrument: identity.instrument,
+        tags: ['filing', identity.instrument, ...(filing.form.endsWith('/A') ? ['amendment'] : [])],
+      })),
+  }));
+}
+
 // The caller owns the transaction so registry, evidence and poll success commit together.
 export function ingestOfficialItems(db, source, items, recordedAt) {
   for (const purpose of ['observe', 'retain', 'derive', 'private_display']) {
-    if (!providerRights(source.id, purpose).allowed) throw new Error('RIGHTS_BLOCKED');
+    if (!providerRights(source.policyId ?? source.id, purpose).allowed) throw new Error('RIGHTS_BLOCKED');
   }
   const latestById = db.prepare('SELECT revision FROM current_events WHERE id = ?');
   const seenContent = db.prepare('SELECT 1 FROM events WHERE id = ? AND content_hash = ?');
@@ -65,7 +102,7 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
       },
     });
     requestMarketObservation(db, { caseId: id, claimId, title: item.title,
-      publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
+      publishedAt: item.publishedAt, receiptAt: recordedAt, revision, instrument: item.instrument });
     inserted += appendRecord(db, 'events', {
       row_id: `${id}:${revision}`, id, revision, recorded_at: recordedAt,
       published_at: item.publishedAt, status: 'verified', source_id: source.id,
@@ -81,7 +118,8 @@ export function officialTimeline(db, source, { eventId, cutoff }) {
   if (!/^[a-f0-9]{64}$/.test(eventId) || !Number.isFinite(Date.parse(cutoff)) || new Date(cutoff).toISOString() !== cutoff) {
     throw new TypeError('Invalid event identity or as-of time');
   }
-  if (!providerRights(source, 'private_display').allowed) return [];
+  const policyId = /^sec-edgar:(NVDA|AAPL|TSLA)$/.test(source) ? 'sec-edgar' : source;
+  if (!providerRights(policyId, 'private_display').allowed) return [];
   return db.prepare(`SELECT id, published_at, first_known_at, lineage, body FROM evidence
     WHERE kind = 'INTELLIGENCE_CLAIM' AND source_id = ? AND first_known_at <= ?
       AND processed_at <= ? AND json_extract(body, '$.eventId') = ?

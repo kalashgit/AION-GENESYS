@@ -13,9 +13,10 @@ const tracked = Object.freeze(['BTC-USD', 'ETH-USD', 'SOL-USD']);
 const asISO = ms => new Date(ms).toISOString();
 
 function eligibleAssets(title) {
-  if (/\b(bitcoin|btc)\b/i.test(title)) return ['BTC-USD'];
-  if (/\b(ethereum|eth)\b/i.test(title)) return ['ETH-USD'];
-  if (/\b(solana|sol)\b/i.test(title)) return ['SOL-USD'];
+  const specific = [
+    ['BTC-USD', /\b(bitcoin|btc)\b/i], ['ETH-USD', /\b(ethereum|eth)\b/i], ['SOL-USD', /\b(solana|sol)\b/i],
+  ].filter(([, term]) => term.test(title)).map(([instrument]) => instrument);
+  if (specific.length) return specific;
   return /\b(fomc|monetary policy|federal funds rate|digital assets?|crypto(?:currenc(?:y|ies))?|stablecoins?)\b/i.test(title) ? tracked : [];
 }
 
@@ -44,9 +45,9 @@ export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marke
   });
 }
 
-export function requestMarketObservation(db, { caseId, claimId, title, publishedAt, receiptAt, revision }) {
+export function requestMarketObservation(db, { caseId, claimId, title, publishedAt, receiptAt, revision, instrument: issuer }) {
   if (revision !== 1 || Date.parse(receiptAt) - Date.parse(publishedAt) > relevanceMs) return;
-  for (const instrument of eligibleAssets(title)) {
+  for (const instrument of issuer ? [issuer] : eligibleAssets(title)) {
     const deadline = asISO(Date.parse(receiptAt) + responseMs);
     const key = ['NEWS_TO_MARKET', caseId, instrument, 1];
     appendEvidence(db, {

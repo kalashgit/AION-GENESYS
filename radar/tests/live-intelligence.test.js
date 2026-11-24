@@ -54,3 +54,37 @@ test('expired workers cannot commit and a replacement poll records provider fail
     assert.equal(db.prepare('SELECT error FROM source_polls').get().error, 'HTTP 503');
   } finally { db.close(); }
 });
+
+test('SEC filing metadata uses acceptance time and supports as-of search and stable muting', async () => {
+  const { secSources } = await import('../official-intelligence.js');
+  const { findOfficialEvents, setEventMute } = await import('../intelligence-controls.js');
+  const db = openDatabase(':memory:');
+  try {
+    const source = secSources('project@example.org').find(src => src.id === 'sec-edgar:NVDA');
+    const filing = {
+      cik: '0001045810',
+      filings: { recent: { accessionNumber: ['0001045810-26-000001'], form: ['8-K/A'],
+        acceptanceDateTime: [publishedAt], reportDate: ['2026-11-20'], primaryDocument: ['report.htm'] } },
+    };
+    await pollIntelligence(db, source, { clock: () => Date.parse(initial), fetchImpl: async (url, options) => {
+      assert.equal(new URL(url).hostname, 'data.sec.gov');
+      assert.match(options.headers['User-Agent'], /project@example.org/);
+      return Response.json(filing);
+    } });
+    const ids = [source.id];
+    const search = (cutoff, view = 'all', asset = 'NVDA') =>
+      findOfficialEvents(db, ids, new URLSearchParams({ as_of: cutoff, view, asset, query: '8-k/a' }));
+    assert.equal(search(publishedAt).length, 0);
+    const [event] = search(initial);
+    assert.equal(event.published_at, publishedAt);
+    assert.equal(event.source_id, source.id);
+    assert.equal(search(initial, 'all', 'AAPL').length, 0);
+    assert.match(event.url, /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/1045810\//);
+    assert.equal(setEventMute(db, ids, { id: event.id, action: 'MUTE' }, corrected), true);
+    assert.equal(setEventMute(db, ids, { id: event.id, action: 'MUTE' }, corrected), true);
+    assert.equal(search(initial).length, 1);
+    assert.equal(search(corrected).length, 0);
+    assert.equal(search(corrected, 'muted')[0].muted, 1);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM intelligence_controls').get().n, 1);
+  } finally { db.close(); }
+});

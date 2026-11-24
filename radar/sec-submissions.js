@@ -1,4 +1,4 @@
-const forms = new Set(['8-K', '10-Q', '10-K']);
+const forms = new Set(['8-K', '10-Q', '10-K', '8-K/A', '10-Q/A', '10-K/A']);
 
 // SEC publishes filing observations as parallel arrays in filings.recent.
 // The caller supplies a separately obtained CIK-to-instrument mapping.
