@@ -11,8 +11,10 @@ const routes = {
   profile: '/api/v1/me',
   balances: '/api/v1/balances',
   portfolio: '/api/v1/trading/info/portfolio',
+  positions: '/api/v2/trading/info/instrument-breakdown',
   aggregates: '/api/v1/trading/info/aggregate-portfolio',
   instruments: '/api/v1/market-data/instruments',
+  search: '/api/v2/market-data/instruments/search',
   rates: '/api/v1/market-data/instruments/rates',
   candles: id => `/api/v1/data/instruments/${id}/candles`,
 };
@@ -102,7 +104,7 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
       session = identity;
     }
     const permitted = operation === 'balances' ? ['etoro-public:money.balance:read']
-      : ['portfolio', 'aggregates'].includes(operation) ? ['etoro-public:trade.real:read', 'etoro-public:real:read']
+      : ['portfolio', 'positions', 'aggregates'].includes(operation) ? ['etoro-public:trade.real:read', 'etoro-public:real:read']
       : ['etoro-public:market-data:read'];
     if (!permitted.some(scope => identity.scopes.has(scope))) throw new BrokerUnavailable('READ_ENTITLEMENT_MISSING');
     const data = await read(operation, auth, options);

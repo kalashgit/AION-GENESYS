@@ -63,6 +63,12 @@ test('runtime validates broker identity, projects only selected fields, preserve
           balances: [{ accountType: 'Trading', accountId: 'private-id', balance: 12, currency: 'USD', equityDetails: { available: 8 } }],
         });
         case '/api/v1/trading/info/portfolio': return Response.json({ clientPortfolio: { positions: [] } });
+        case '/api/v2/trading/info/instrument-breakdown':
+          assert.equal(url.searchParams.get('orderLevel'), 'None');
+          return Response.json({ accountCurrency: 'USD', instruments: [] });
+        case '/api/v2/market-data/instruments/search':
+          assert.equal(url.searchParams.get('query'), 'S&P 500');
+          return Response.json({ results: [{ instrumentId: 3000, symbol: 'SPY', displayName: 'S&P 500 ETF', type: 'ETF' }] });
         case '/api/v1/trading/info/aggregate-portfolio': return new Response(null, { status: 415 });
         case '/api/v1/data/instruments/100000/candles':
           assert.equal(url.searchParams.get('side'), 'bid');
@@ -77,7 +83,11 @@ test('runtime validates broker identity, projects only selected fields, preserve
     assert.equal(snapshot.instruments[0].quote.spread, 0.5);
     assert.equal(snapshot.balances[0].available, 8);
     assert.deepEqual(snapshot.positions, []);
+    assert.equal(snapshot.positionCurrency, 'USD');
     assert.equal(snapshot.aggregates, null);
+    const matches = await runtime.search('S&P 500');
+    assert.deepEqual(matches, [{ id: 3000, symbol: 'SPY', name: 'S&P 500 ETF', type: 'ETF' }]);
+    await assert.rejects(runtime.search('S&P 500'), /SEARCH_REQUEST_LIMIT/);
     assert.equal(snapshot.sources.aggregates.status, 'HTTP_415');
     assert(!JSON.stringify(snapshot).includes('private-id'));
     assert(!JSON.stringify(snapshot).includes(secret));

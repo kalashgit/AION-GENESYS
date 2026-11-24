@@ -54,6 +54,27 @@ function positions(data) {
     }));
 }
 
+function positionBreakdown(data) {
+  const currency = currencyOrNull(data.accountCurrency);
+  return {
+    currency,
+    positions: arrayOrFail(data.instruments).flatMap(instrument => arrayOrFail(instrument.positions).map(position => {
+      if (position.instrumentId !== instrument.instrumentId || position.symbol !== instrument.symbol ||
+        !Number.isSafeInteger(position.instrumentId) || position.instrumentId < 1) {
+        throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+      }
+      return {
+        instrumentId: instrument.instrumentId, symbol: instrument.symbol, currency,
+        side: ['Long', 'Short', 'Buy', 'Sell'].includes(position.direction) ? position.direction.toUpperCase() : null,
+        units: finiteOrNull(position.units), entry: finiteOrNull(position.openRate),
+        fees: finiteOrNull(position.totalFeesAcctCcy), overnightNet: finiteOrNull(position.overnightFeesAndDividends),
+        pnlNative: finiteOrNull(position.pnl), pnlCurrency: currencyOrNull(position.assetCurrency),
+        exposure: finiteOrNull(position.currentExposureAcctCcy), liquidationValue: finiteOrNull(position.liquidationValueAcctCcy),
+      };
+    })),
+  };
+}
+
 function aggregates(data) {
   return {
     currency: currencyOrNull(data.accountCurrency),
@@ -79,6 +100,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
     ['rates', 15_000, idList, data => brokerRates(data, results.get('instruments')?.value ?? new Map(), clock())],
     ['balances', 60_000, { accountTypes: 'Trading', expand: 'equityDetails', includeZeroBalances: 'true' }, balances],
     ['portfolio', 60_000, {}, positions],
+    ['positions', 60_000, { positionLevel: 'Normal', orderLevel: 'None', mirrorLevel: 'None' }, positionBreakdown],
     ['aggregates', 60_000, {}, aggregates],
   ];
   const refresh = async signal => {
@@ -101,6 +123,8 @@ export function createBrokerRuntime(credentialFile, options = {}) {
   let historyInFlight = 0;
   let historyWindowStart = 0;
   let historyRequests = 0;
+  let searchInFlight = false;
+  let lastSearchAt = -Infinity;
   return {
     refresh,
     async run(signal) {
@@ -120,7 +144,8 @@ export function createBrokerRuntime(credentialFile, options = {}) {
           return { ...instrument, quote: quote ? { ...quote, stale: clock() - Date.parse(quote.sourceAt) > 60_000 } : null };
         }),
         balances: results.get('balances')?.value ?? null,
-        positions: results.get('portfolio')?.value ?? null,
+        positions: results.get('positions')?.value?.positions ?? results.get('portfolio')?.value ?? null,
+        positionCurrency: results.get('positions')?.value?.currency ?? null,
         aggregates: results.get('aggregates')?.value ?? null,
         sources: Object.fromEntries(readTasks.map(([name, interval]) => {
           const entry = results.get(name);
@@ -128,6 +153,24 @@ export function createBrokerRuntime(credentialFile, options = {}) {
           return [name, { status: current ?? 'WAITING', receivedAt: entry?.receivedAt ?? null }];
         })),
       };
+    },
+    async search(query, signal) {
+      if (typeof query !== 'string' || !query.trim() || query.length > 100) throw new TypeError('Invalid instrument search');
+      const now = clock();
+      if (searchInFlight || now - lastSearchAt < 1000) throw new BrokerUnavailable('SEARCH_REQUEST_LIMIT');
+      searchInFlight = true;
+      lastSearchAt = now;
+      try {
+        const data = await read('search', { params: { query: query.trim(), limit: '20' }, signal });
+        return arrayOrFail(data.results).flatMap(item => {
+          if (!Number.isSafeInteger(item.instrumentId) || item.instrumentId < 1 ||
+            typeof item.symbol !== 'string' || !/^[\p{L}\p{N} ._^+/:=-]{1,24}$/u.test(item.symbol)) return [];
+          return [{ id: item.instrumentId, symbol: item.symbol, name: String(item.displayName ?? item.symbol).slice(0, 160),
+            type: typeof item.type === 'string' ? item.type.slice(0, 64) : null }];
+        });
+      } finally {
+        searchInFlight = false;
+      }
     },
     async candles(instrumentId, interval, signal) {
       const selected = results.get('instruments')?.value?.get(instrumentId);

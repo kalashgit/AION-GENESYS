@@ -80,6 +80,15 @@ export function createApp(db, config) {
           return json(503, { error: 'Technical analysis unavailable' });
         }
       }
+      if (url.pathname === '/api/broker/search' && request.method === 'GET' && config.broker) {
+        try {
+          return json(200, await config.broker.search(url.searchParams.get('query')));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
       if (url.pathname === '/api/broker/candles' && request.method === 'GET' && config.broker) {
         try {
           const result = await config.broker.candles(Number(url.searchParams.get('id')), url.searchParams.get('interval'));

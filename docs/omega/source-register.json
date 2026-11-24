@@ -74,9 +74,11 @@
         "GET /api/v1/trading/info/aggregate-portfolio",
         "GET /api/v1/market-data/instruments",
         "GET /api/v1/market-data/instruments/rates",
-        "GET /api/v1/data/instruments/{instrumentId}/candles"
+        "GET /api/v1/data/instruments/{instrumentId}/candles",
+        "GET /api/v2/market-data/instruments/search",
+        "GET /api/v2/trading/info/instrument-breakdown"
       ],
-      "coverage": "Eight target instruments, quote bid/ask and spread, broker bid candles, real trading balances, portfolio and direct positions. Aggregate portfolio returned HTTP 415 on a raw connector call and worked through its dedicated connector tool. Server attachment pending.",
+      "coverage": "Eight target instruments, quote bid/ask and spread, broker bid candles, real trading balances, portfolio and direct positions. Aggregate portfolio returned HTTP 415 on a raw connector call and worked through its dedicated connector tool. Server attachment pending. The connector verified discovery and position breakdown, including the real direct account with zero current instruments in its detailed breakdown. Session schedules and streaming remain unverified.",
       "auth": "Connector OAuth read scopes observed. Terminal accepts its own read-only bearer or key pair and checks scope before requests.",
       "delay": "Provider source timestamps for all eight market quotes observed; no server-side latency evaluation.",
       "quota": "15-second batched quote polling, available-funds and portfolio refresh every 60 seconds, bounded cached history, Retry-After enforced.",

@@ -420,3 +420,15 @@ the new optional analysis test as a twelfth case. The test now lives under
 `tests/terminal_analysis`, preserving both suites. The original Oracle
 check passed locally with all 11 tests and zero skips. The 35 Radar tests,
 lint, build and three Chromium regression tests also passed.
+
+## C18 eToro instrument discovery and account detail
+
+Search uses the current eToro v2 read endpoint. The position table can
+display provider-reported exposure, liquidation value, P&L, fees and net
+overnight fees/dividends. Missing fields remain unavailable. The two v2
+routes returned HTTP 200 through the authorized connector. The detailed
+direct account response had zero open positions. The Terminal API and
+phone-width UI passed with owned responses including a nonempty position
+example and instrument search. The 35 Radar tests, lint, build and three
+browser regressions passed. The separate application credential binding,
+session/calendar coverage and streaming verification remain open.

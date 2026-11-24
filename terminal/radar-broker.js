@@ -47,8 +47,34 @@ export function renderBroker(broker) {
     ...[item.exposure, item.liquidationValue, item.pnl, item.fees].map(value =>
       value == null ? '—' : `${number(value)} ${broker.aggregates.currency ?? ''}`),
   ]));
+  const amount = (value, currency) => value == null ? '—' : `${number(value)} ${currency ?? ''}`.trim();
   rows('broker-positions', (broker.positions ?? []).map(position => [
-    `${instruments.get(position.instrumentId) ?? position.instrumentId} ${position.side ?? ''}`,
-    number(position.units), number(position.entry), number(position.fees),
+    `${position.symbol ?? instruments.get(position.instrumentId) ?? position.instrumentId} ${position.side ?? ''}`,
+    number(position.units), number(position.entry), amount(position.exposure, position.currency),
+    amount(position.liquidationValue, position.currency), amount(position.pnlNative, position.pnlCurrency),
+    amount(position.fees, position.currency), number(position.overnightNet),
   ]));
 }
+
+$('broker-search').addEventListener('submit', async event => {
+  event.preventDefault();
+  const list = $('broker-search-results');
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  try {
+    const params = new URLSearchParams({ query: $('broker-keyword').value });
+    const response = await fetch(`/api/broker/search?${params}`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error();
+    const matches = await response.json();
+    list.replaceChildren(...matches.map(item => {
+      const row = document.createElement('li');
+      row.textContent = `${item.symbol} · ${item.name}${item.type ? ` · ${item.type}` : ''}`;
+      return row;
+    }));
+    if (!matches.length) list.textContent = 'No matching broker instruments.';
+  } catch {
+    list.textContent = 'Broker search is unavailable.';
+  } finally {
+    button.disabled = false;
+  }
+});

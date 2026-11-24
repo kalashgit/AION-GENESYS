@@ -1939,7 +1939,7 @@
     "eToro connector authorization exists. A separate application read-only credential binding and the actual Terminal receipt remain outstanding.",
     "Additional production intelligence coverage, source triangulation and a naturally occurring qualifying event for paired live verification remain outstanding."
   ],
-  "checkpoint": "C17_INTELLIGENCE_CONTROLS_AND_STORAGE_RECOVERY",
+  "checkpoint": "C18_ETORO_DISCOVERY_AND_POSITION_DETAILS",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -1979,9 +1979,12 @@
     "backtrader_stdio": "DOCTOR_PASSED_CATALOG_1155",
     "sec_edgar": "ENDPOINT_HEAD_200_AND_OWNED_RECEIPT_VERIFIED",
     "live_oib_search_and_mute": "VERIFIED_CHROMIUM",
-    "sqlite_full_and_reader_recovery": "VERIFIED_CONTROLLED"
+    "sqlite_full_and_reader_recovery": "VERIFIED_CONTROLLED",
+    "etoro_search_connector": "HTTP_200",
+    "etoro_position_breakdown_connector": "HTTP_200",
+    "etoro_search_and_position_ui": "OWNED_UPSTREAM_CHROMIUM"
   },
-  "last_prior_runnable_commit": "c3ada8a8d82f214d1a1b1638524af8e27d2406a9",
+  "last_prior_runnable_commit": "0b7914ec8f58facfeb2a083affa3eda305a9b4a5",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",

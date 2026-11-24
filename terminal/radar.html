@@ -71,8 +71,13 @@
           <section class="panel" id="broker-panel" aria-labelledby="broker-title" hidden>
             <div class="panel-header"><h2 id="broker-title">eToro</h2><span class="status-pill" id="broker-status">WAITING</span></div>
             <div id="broker-overview" class="radar-details"></div>
+            <form id="broker-search" class="event-toolbar official-search">
+              <input id="broker-keyword" type="search" maxlength="100" placeholder="Find an instrument" aria-label="Find an eToro instrument" required />
+              <button class="button" type="submit">Search</button>
+            </form>
+            <ul id="broker-search-results" class="radar-details" aria-live="polite"></ul>
             <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Bid</th><th>Ask</th><th>Spread</th><th>Source time</th></tr></thead><tbody id="broker-quotes"></tbody></table></div>
-            <div class="table-wrap"><table><thead><tr><th>Position</th><th>Units</th><th>Entry</th><th>Reported fees</th></tr></thead><tbody id="broker-positions"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Position</th><th>Units</th><th>Entry</th><th>Exposure</th><th>Liquidation value</th><th>P&amp;L</th><th>Reported fees</th><th>Overnight fees &amp; dividends</th></tr></thead><tbody id="broker-positions"></tbody></table></div>
             <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Net exposure</th><th>Liquidation value</th><th>Return</th><th>Reported fees</th></tr></thead><tbody id="broker-exposures"></tbody></table></div>
             <div id="broker-health" class="radar-details"></div>
           </section>
