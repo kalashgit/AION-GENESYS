@@ -17,6 +17,7 @@ import { hurdleFromRequest, opportunityBoard, pressureBoard } from './opportunit
 import { chartDrawings, setChartDrawings } from './chart-drawings.js';
 import { technologyStatus } from './technology-status.js';
 import { researchLibrary } from './research-library.js';
+import { investigationTrace } from './investigation-trace.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -144,6 +145,14 @@ export function createApp(db, config) {
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           return json(503, { error: 'Technical analysis unavailable' });
+        }
+      }
+      if (url.pathname === '/api/trace' && request.method === 'GET') {
+        try {
+          return json(200, investigationTrace(db, url.searchParams.get('evidence'), new Date().toISOString()));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
         }
       }
       if (url.pathname === '/api/research/library' && request.method === 'GET') {
