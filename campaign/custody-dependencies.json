@@ -1,0 +1,32 @@
+[
+  {
+    "name": "cryptography",
+    "version": "50.0.0",
+    "wheel": "cryptography-50.0.0-cp311-abi3-manylinux_2_34_x86_64.whl",
+    "sha256": "82148ec5bddac30b51a5b3c1945075f896fa022cb93f8e4a01e9f6ee95292c5f",
+    "license": "Apache-2.0 OR BSD-3-Clause",
+    "requires": [
+      "cffi>=2.0.0 ; platform_python_implementation != 'PyPy'",
+      "typing-extensions>=4.13.2 ; python_full_version < '3.11'",
+      "bcrypt>=3.1.5 ; extra == 'ssh'"
+    ]
+  },
+  {
+    "name": "pycparser",
+    "version": "3.0",
+    "wheel": "pycparser-3.0-py3-none-any.whl",
+    "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+    "license": "BSD-3-Clause",
+    "requires": []
+  },
+  {
+    "name": "cffi",
+    "version": "2.1.1",
+    "wheel": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+    "license": "MIT-0",
+    "requires": [
+      "pycparser; implementation_name != \"PyPy\""
+    ]
+  }
+]

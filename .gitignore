@@ -12,3 +12,9 @@
 verification/
 # Personal Coinbase observations and derived replay outputs: never publish.
 .market-replay/
+# Recovered local data and MCP runtime; never commit private state.
+.local/
+/data/
+*.sqlite
+*.sqlite-*
+*.sqlite3-*
