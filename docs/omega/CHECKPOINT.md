@@ -210,3 +210,72 @@ Genesis evidence review and the OIB results.
 Corrective memory, the fast/deep model routing and evaluator promotion
 work remain inherited or research-only. The enabled path performs a
 deterministic evidence review and creates no training or research runs.
+
+## C10–C12 integrated acceptance checkpoint
+
+Consolidated software readiness is verified for the owned synthetic
+core. Separately, the Coinbase observation command has a bounded live
+receipt. Continuous live readiness is blocked by operation-specific
+rights and broker entitlement. Scientific predictive validity and
+financial performance have not been measured in this campaign.
+
+The UI's one verified watchlist instrument is synthetic BTC-USD.
+The SEC-shaped NVDA fixture demonstrates an unmatched event with zero
+eligible quotes. It does not establish an equity feed. Same-origin
+phone and TV-width browser tests show price, episode, evidence,
+investigation and advisory review. Physical devices and remote pairing
+are pending. There is no public listening address.
+
+The current economic research target from #98 is +5% realized net
+return on allocated capital of an individual qualifying closed trade,
+after applicable costs. The historical +5% portfolio return over a
+72-hour experiment remains separate. This campaign contributes observed
+synthetic displacement and advisory abstention only. It generates no
+prospective trade instruction, simulated return or realized return.
+FEAT02 code, frozen trial configurations and prior negative results
+have been retained.
+
+The local production restart test launches the actual server, verifies
+its Genesis health, acknowledges an event in Chromium, shuts down via
+SIGTERM, launches a new process and confirms the receipt and exact
+Sentinel, OIB and Genesis results. It verifies that the order route
+returns 404. The new browser suite passed all three checks.
+
+The inherited I04 suite ran 29 tests with one separate-UID test skipped
+because sudo was unavailable. The 16-skill checks passed. Inherited
+GitHub checks execute through the PR's existing workflows. Look up the
+head-specific receipts on PR #103. No additional hosted verification
+was dispatched because remaining included minutes could not be read.
+The canonical production browser suite's receipt is local.
+
+## Dependencies and continuation
+
+Runtime uses Node 24.5+, Python 3.12, the bundled Genesis worker,
+`node:sqlite`, `fast-xml-parser` and `entities`. Vite builds a single
+canonical page. Playwright and ESLint remain development dependencies.
+The root npm lockfile resolves the product build. The inherited
+`terminal/package-lock.json` supports separate regressions and historical
+tools. Research dependency lockfiles and vendored hashes stay pinned.
+
+The single draft PR is [#103](https://github.com/kalashgit/AION-GENESYS/pull/103).
+Continue on `integration/genesis-terminal-omega5`; do not recreate it.
+The last independently committed runnable implementation before this
+acceptance change was `daf0f3d516342248b5a3be1b707596d1259ecd55`.
+
+1. Confirm Coinbase retention duration, private display and derived
+   features under the applicable founder agreement. Then add continuous
+   rights-safe collection, revocation, expiry and retention enforcement.
+2. Verify eToro read-only account entitlements and instrument mapping
+   privately. Collect a separate admissible fee and quote receipt.
+3. Recover the exact C05 and C06 source documents and actual OIB v2
+   artifacts. Extend source-policy review, gap coverage, retraction and
+   independent publisher handling before adding live providers.
+4. Add multi-asset chart and source verification only for entitled
+   instruments. Verify physical iPhone and TV privately.
+5. Keep advanced evidence-backed evaluation and corrective research
+   within the existing laboratory protocols and the FEAT02 freeze.
+
+After founder-approved integration, branch future changes from main
+and apply required checks and founder review. Administrative branch
+protection has not been changed. Use a manual founder gate until the
+repository can verify the protection capabilities at zero additional cost.

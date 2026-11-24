@@ -33,3 +33,52 @@ for (const [name, viewport] of [
     if (process.env.GENESIS_SCREENSHOTS) await page.screenshot({ path: `${process.env.GENESIS_SCREENSHOTS}/${name}.png`, fullPage: true });
   });
 }
+
+test('production process can restart without losing an acknowledged event or duplicating evidence', async ({ page }) => {
+  const { spawn } = await import('node:child_process');
+  const { once } = await import('node:events');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const directory = mkdtempSync(join(tmpdir(), 'genesis-runtime-restart-'));
+  const host = 'http://127.0.0.1:8790';
+  let child;
+  async function start() {
+    child = spawn(process.execPath, ['scripts/unified-radar.js'], {
+      env: { ...process.env, GENESIS_PORT: '8790', GENESIS_DB: join(directory, 'owned.sqlite') },
+    });
+    await expect.poll(async () => {
+      try {
+        const response = await fetch(host + '/api/health', { signal: AbortSignal.timeout(500) });
+        return (await response.json()).genesis_review;
+      } catch { return 'WAITING'; }
+    }).toBe('READY');
+  }
+  async function stop() {
+    if (!child || child.exitCode !== null || child.signalCode !== null) return;
+    const exited = once(child, 'exit');
+    child.kill('SIGTERM');
+    const [code, signal] = await exited;
+    expect([code, signal]).toEqual([0, null]);
+  }
+  try {
+    await start();
+    const before = await (await fetch(host + '/api/radar')).json();
+    await page.goto(host);
+    await expect(page.locator('#last-price')).toHaveText('$105.00');
+    await page.locator('.event-card').first().getByRole('button', { name: /^Acknowledge/ }).click();
+    await expect(page.locator('#pending-count')).toHaveText(String(before.counts.pending - 1));
+    await stop();
+    await start();
+    await page.reload();
+    await expect(page.locator('.event-card').first().locator('.reviewed')).toHaveText('✓ Reviewed');
+    const after = await (await fetch(host + '/api/radar')).json();
+    expect(after.genesisReviews).toEqual(before.genesisReviews);
+    expect(after.investigations).toEqual(before.investigations);
+    expect(after.sentinel).toEqual(before.sentinel);
+    expect((await fetch(host + '/api/orders', { method: 'POST' })).status).toBe(404);
+  } finally {
+    await stop();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

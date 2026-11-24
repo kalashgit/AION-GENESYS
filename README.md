@@ -1,5 +1,32 @@
 # AION Genesys — Project Oracle
 
+## Start the consolidated Genesis Terminal
+
+From the repository root with Node.js 24.5+ and Python 3.12 on PATH:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:8787. The same loopback runtime serves the
+phone and TV layouts, the evidence API and one dedicated SQLite store.
+`GENESIS_DB` overrides the owned synthetic database path.
+`GENESIS_PORT` overrides the loopback port. The Python evidence review
+uses the checked-in Genesis source and requires no additional packages.
+
+The application displays owned synthetic observations, Sentinel
+episodes, OIB investigation evidence and a deterministic Genesis review.
+The terminal does not poll live by default. Founder-authorized
+`npm run observe:coinbase` is an isolated observation command with no
+durable market data or browser output. eToro quote tests use the
+documented response contract with owned fixtures.
+
+See [the campaign checkpoint](docs/omega/CHECKPOINT.md) for exact
+lineage, verification, screens, source rights and database recovery.
+The sections below describe inherited research setups and historical evidence.
+
+
 Oracle terminal source and the extracted Genesys research core, imported at the owner's request. Development work is isolated on `feature/oracle-genesys-extraction`; nothing is merged or deployed.
 
 * `terminal/`: supplied AION Terminal M0/M1 source. The existing Canvas chart remains active; KLineChart 10.1.1 remains an experimental separate page.

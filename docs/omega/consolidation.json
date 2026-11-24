@@ -1939,12 +1939,12 @@
     "Coinbase observation approval verified in issue #90, public provider terms reviewed. Retention, derived features and private display scope remain pending.",
     "Issue #102 describes OIB and Sentinel plus read-only venue boundaries but exposes no authenticated account, verified instrument mapping or credential entitlement."
   ],
-  "checkpoint": "C09_PARTIAL",
+  "checkpoint": "C12_SYNTHETIC_CORE_VERIFIED",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
     "radar_tests": 25,
-    "browser_tests": 2,
+    "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
     "sentinel_episode_lineage": true,
@@ -1954,8 +1954,27 @@
     "bidirectional_fixture_investigation": true,
     "verity_advisory_abstention": true,
     "actual_python_genesis_review": true,
-    "local_release_ready": "SYNTHETIC_CORE_ONLY"
+    "local_release_ready": "SYNTHETIC_CORE_ONLY",
+    "production_process_restart": true,
+    "history_and_acknowledgement_recovery": true,
+    "other_rights_cleared_live_instruments": []
   },
-  "last_prior_runnable_commit": "7d84d37617d44632f1002112538cd6bb06f1363b",
-  "source_register": "docs/omega/source-register.json"
+  "last_prior_runnable_commit": "daf0f3d516342248b5a3be1b707596d1259ecd55",
+  "source_register": "docs/omega/source-register.json",
+  "acceptance": {
+    "software_synthetic_core": "VERIFIED",
+    "live_operation": "BLOCKED_PENDING_OPERATION_RIGHTS_AND_ENTITLEMENTS",
+    "scientific_predictive_validity": "NOT_MEASURED",
+    "financial_performance": "NOT_MEASURED",
+    "exact_head_integrated_hosted_suite": "NOT_RUN_ALLOWANCE_UNVERIFIABLE",
+    "physical_iphone_tv": "NOT_RUN",
+    "c05_exhaustive_primary_source_policy": "DEFERRED",
+    "c06_full_pattern_catalog": "BLOCKED_EXACT_REFERENCE_UNAVAILABLE",
+    "c08_oib_v2_full_recovery": "BLOCKED_SOURCE_NOT_LOCATED",
+    "mature_market_retention_policy": "DEFERRED",
+    "independent_guardian": "NOT_LOCATED",
+    "corrective_learning": "RESEARCH_ONLY"
+  },
+  "next_action": "Verify operation-specific Coinbase rights before continuous collection. Keep eToro and every other feed disabled without entitlement.",
+  "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push."
 }
