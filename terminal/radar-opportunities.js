@@ -13,6 +13,10 @@ function node(tag, className, text) {
   return element;
 }
 
+const reasonLabels = { INSUFFICIENT_COVERAGE: 'warming up', SOURCE_STALE: 'source stale', STALE_BARS: 'stale bars', NO_CLOSED_BARS: 'no closed bars',
+  ZERO_OR_UNKNOWN_VOLATILITY: 'no volatility yet', RIGHTS_NOT_ALLOWED: 'rights not allowed' };
+const reasonText = item => (item.reasons ?? []).map(reason => reasonLabels[reason] ?? reason.toLowerCase().replaceAll('_', ' ')).join(', ');
+const warmup = item => item.barsUsed !== undefined && item.reasons?.includes('INSUFFICIENT_COVERAGE') ? ` (${item.barsUsed} of 61 closed 1m bars)` : '';
 const signed = (value, digits = 2) => value === null || value === undefined ? '—' : `${value >= 0 ? '+' : ''}${value.toFixed(digits)}`;
 const percent = (value, digits = 2) => value === null || value === undefined ? '—' : `${signed(value * 100, digits)}%`;
 
@@ -26,7 +30,7 @@ function renderRow(item) {
   pick.setAttribute('aria-label', `Inspect ${item.instrument} chart, evidence and hurdle`);
   pick.addEventListener('click', () => selectInstrument(item.instrument));
   name.append(pick, node('small', null, ` ${item.basis ?? ''}`));
-  const tier = item.tier === 'INELIGIBLE' ? `Ineligible · ${item.reasons.join(', ')}`
+  const tier = item.tier === 'INELIGIBLE' ? `Ineligible · ${reasonText(item)}`
     : `${item.urgentCandidate ? 'Urgent candidate' : item.tier === 'ATTENTION' ? 'Attention' : 'Observe'}${item.suppressed?.length ? ` · ${item.suppressed.join(', ')}` : ''}`;
   row.append(name,
     node('td', null, item.rank ? String(item.rank) : '—'),
@@ -34,7 +38,8 @@ function renderRow(item) {
     node('td', null, `${phaseLabels[item.phase] ?? item.phase ?? '—'}${item.direction && item.direction !== 'NONE' ? ` · ${item.direction}` : ''}`),
     node('td', null, item.features ? `${signed(item.features.zLong)} / ${signed(item.features.zShort)}` : '—'),
     node('td', null, item.features ? percent(item.features.movePct) : '—'),
-    node('td', null, tier));
+    node('td', 'tier', tier));
+  row.lastChild.title = item.tier === 'INELIGIBLE' ? `${item.reasons.join(', ')}${warmup(item)}` : tier;
   return row;
 }
 
@@ -51,7 +56,7 @@ function renderDetail(item) {
   const add = (label, value) => rows.push([label, value]);
   const swings = item.swings ?? {};
   const up = item.direction === 'UP', down = item.direction === 'DOWN';
-  add('Structure', item.eligible ? `${phaseLabels[item.phase] ?? item.phase}${item.direction && item.direction !== 'NONE' ? ` · ${item.direction.toLowerCase()}` : ''}` : `Ineligible · ${item.reasons.join(', ')}`);
+  add('Structure', item.eligible ? `${phaseLabels[item.phase] ?? item.phase}${item.direction && item.direction !== 'NONE' ? ` · ${item.direction.toLowerCase()}` : ''}` : `Ineligible · ${reasonText(item)}${warmup(item)}`);
   if (item.phaseEvidence && item.eligible) add('Context', item.phaseEvidence);
   add('Swing lows', [level(swings.confirmed?.low), level(swings.tentative?.low)].filter(Boolean).join(' · ') || 'None in window');
   add('Swing highs', [level(swings.confirmed?.high), level(swings.tentative?.high)].filter(Boolean).join(' · ') || 'None in window');
@@ -62,13 +67,13 @@ function renderDetail(item) {
       : 'No confirmed opposing swing yet');
   add('Next confirmation', up && swings.confirmed?.high ? `1m close above ${swings.confirmed.high.price.toPrecision(8)}`
     : down && swings.confirmed?.low ? `1m close below ${swings.confirmed.low.price.toPrecision(8)}` : 'Not defined without a confirmed swing');
-  if (item.contributions) add('Attention factors', Object.entries(item.contributions).map(([key, value]) => `${key} ${value.toFixed(3)}`).join(' · '));
+  if (item.contributions && item.eligible) add('Attention factors', Object.entries(item.contributions).map(([key, value]) => `${key} ${value.toFixed(3)}`).join(' · '));
   if (item.features) add('Volatility', `ATR14 ${item.features.atrPct === null ? '—' : percent(item.features.atrPct, 3)} of price · coverage ${item.coverage}`);
   if (item.episode) add('Sentinel episode', `${item.episode.status} · revision ${item.episode.revision}`);
   const feasibility = item.feasibility;
   add('eToro feasibility', feasibility?.status === 'QUOTED'
     ? `bid ${feasibility.bid} / ask ${feasibility.ask} · spread ${percent(feasibility.spreadPct, 3)}` : (feasibility?.status ?? 'UNAVAILABLE').toLowerCase().replaceAll('_', ' '));
-  if (item.missing?.length) add('Missing (scored zero)', item.missing.join('; '));
+  if (item.missing?.length && item.eligible) add('Missing (scored zero)', item.missing.join('; '));
   const list = node('dl', 'dossier-list');
   for (const [label, value] of rows) list.append(node('dt', null, label), node('dd', null, value));
   detail.append(list);

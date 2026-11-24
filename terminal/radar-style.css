@@ -140,7 +140,7 @@ td small { display: block; color: var(--text-2); font-size: 0.75rem; margin-top:
 .chart-options { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 #drawing-status { color: var(--text-2); font-size: 0.75rem; }
 .chart-readout { min-height: 1.6rem; padding: 0.2rem 1rem; color: var(--text-2); font: 0.78rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.canvas-wrap { position: relative; flex: 1; min-height: 20rem; margin: 0 0.4rem; }
+.canvas-wrap { position: relative; flex: 1; min-height: 14rem; margin: 0 0.4rem; }
 canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .chart-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: color-mix(in srgb, var(--panel) 85%, transparent); color: var(--text-2); }
 .chart-empty b { color: var(--text); }
@@ -153,7 +153,11 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 /* Radar master grid: chart ~63%, right column split dossier/pressure ~63:37, three lower modules, full-width news. */
 .radar-grid { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 63fr) minmax(0, 23.3fr) minmax(0, 13.7fr);
   grid-template-areas: "chart opp opp" "chart dossier pressure" "lower lower lower" "news news news"; }
-.radar-grid > .slot-chart { grid-area: chart; min-height: 34rem; }
+.radar-grid { grid-template-rows: minmax(13rem, 15rem) minmax(19rem, 21rem) auto auto; }
+.radar-grid > .slot-chart { grid-area: chart; min-height: 0; }
+#opportunity-panel, #dossier-panel, #pressure-panel { overflow: auto; }
+#exchange-interval { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#technical-analysis { margin-top: 0; }
 #opportunity-panel { grid-area: opp; }
 #dossier-panel { grid-area: dossier; }
 #pressure-panel { grid-area: pressure; }
@@ -258,7 +262,9 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 /* Phone and narrow screens: single prioritized column. */
 @media (max-width: 1100px) {
   .radar-grid, .radar-grid:has(#opportunity-panel[hidden]), .radar-grid:has(#opportunity-panel[hidden]):has(#pressure-panel:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr); grid-template-areas: "chart" "opp" "dossier" "pressure" "lower" "news"; }
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "chart" "opp" "dossier" "pressure" "lower" "news"; }
+  .radar-grid > .slot-chart { min-height: 32rem; }
+  #opportunity-panel, #dossier-panel, #pressure-panel { overflow: visible; }
   .radar-lower { grid-template-columns: minmax(0, 1fr); }
   .primary-nav { margin-left: 0.6rem; overflow-x: auto; }
   .global-search { display: none; }
