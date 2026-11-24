@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const number = value => value == null ? '—' : new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(value);
 const timestamp = value => value ? new Date(value).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : '—';
+const eligibilityStatus = (label, flag) => flag === true ? `${label} allowed` : flag === false ? `${label} unavailable` : `${label} unknown`;
 let brokerWatchlist = [];
 let coreInstruments = new Set();
 let watchKey;
@@ -91,10 +92,11 @@ export function renderBroker(broker) {
   overview.push(broker.positions ? `${broker.positions.length} direct open positions` : 'Position data unavailable');
   $('broker-overview').textContent = overview.join(' · ');
   const instruments = new Map(broker.instruments.map(item => [item.id, item.symbol]));
-  rows('broker-quotes', broker.instruments.map(({ symbol, type, quote, priceSource, hasExpirationDate }) => [
+  rows('broker-quotes', broker.instruments.map(({ symbol, type, quote, priceSource, hasExpirationDate, eligibility }) => [
     [symbol, type.replaceAll('_', ' ').toLowerCase(), priceSource, hasExpirationDate ? 'expires' : null].filter(Boolean).join(' · '),
     number(quote?.bid), number(quote?.ask), number(quote?.spread),
     `${timestamp(quote?.sourceAt)}${quote?.transport ? ` · ${quote.transport}` : ''}${quote?.stale ? ' · Stale' : ''}`,
+    eligibility ? `${eligibilityStatus('Open', eligibility.canOpen)} · ${eligibilityStatus('Close', eligibility.canClose)}` : '—',
   ]));
   rows('broker-exposures', (broker.aggregates?.instruments ?? []).map(item => [
     instruments.get(item.instrumentId) ?? item.instrumentId,

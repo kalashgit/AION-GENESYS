@@ -14,6 +14,7 @@ const routes = {
   portfolio: '/api/v1/trading/info/portfolio',
   positions: '/api/v2/trading/info/instrument-breakdown',
   aggregates: '/api/v1/trading/info/aggregate-portfolio',
+  eligibility: '/api/v2/trading/info/eligibility',
   instruments: '/api/v1/market-data/instruments',
   search: '/api/v2/market-data/instruments/search',
   rates: '/api/v1/market-data/instruments/rates',
@@ -55,14 +56,17 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
   let backoffUntil = 0;
   let session;
 
-  async function read(operation, auth, { signal, params, id } = {}) {
+  async function read(operation, auth, { signal, params, id, instrumentIds } = {}) {
     if (clock() < backoffUntil) throw new BrokerUnavailable('RATE_LIMITED');
     const route = routes[operation];
     const url = new URL(typeof route === 'function' ? route(id) : route, origin);
     if (params) url.search = new URLSearchParams(params);
+    // The broker documents eligibility as a read-only lookup with a JSON request body.
+    const eligibility = operation === 'eligibility';
     try {
       const response = await fetchImpl(url, {
-        method: 'GET', redirect: 'error',
+        method: eligibility ? 'POST' : 'GET', redirect: 'error',
+        ...(eligibility ? { body: JSON.stringify({ instrumentIds }) } : {}),
         headers: { ...auth, Accept: 'application/json', 'Content-Type': 'application/json', 'x-request-id': randomUUID() },
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000),
       });
@@ -108,9 +112,15 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
   const client = async (operation, options = {}) => {
     if (!Object.hasOwn(routes, operation) || operation === 'profile' ||
         (operation === 'candles' && !validId(options.id))) throw new BrokerUnavailable('OPERATION_NOT_ALLOWED');
+    if (operation === 'eligibility') {
+      const list = options.instrumentIds;
+      if (!Array.isArray(list) || !list.length || list.length > 20 || !list.every(validId) ||
+        new Set(list).size !== list.length || options.params !== undefined) throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+      options = { instrumentIds: [...list], signal: options.signal };
+    }
     const { auth, identity } = await validateAuthorization(options);
     const permitted = operation === 'balances' ? ['etoro-public:money.balance:read']
-      : ['portfolio', 'positions', 'aggregates'].includes(operation) ? ['etoro-public:trade.real:read', 'etoro-public:real:read']
+      : ['portfolio', 'positions', 'aggregates', 'eligibility'].includes(operation) ? ['etoro-public:trade.real:read', 'etoro-public:real:read']
       : ['etoro-public:market-data:read'];
     if (!permitted.some(scope => identity.scopes.has(scope))) throw new BrokerUnavailable('READ_ENTITLEMENT_MISSING');
     const data = await read(operation, auth, options);

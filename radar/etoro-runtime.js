@@ -18,6 +18,8 @@ const arrayOrFail = value => {
   return value;
 };
 const currencyOrNull = value => typeof value === 'string' && /^[A-Z]{3}$/.test(value) ? value : null;
+const boolOrNull = value => typeof value === 'boolean' ? value : null;
+const eligibilityInterval = 5 * 60_000;
 
 function brokerInstruments(payload, expected) {
   const identities = new Map();
@@ -50,6 +52,18 @@ function brokerRates(payload, instruments, now) {
     if (instruments.has(instrumentID) && quote) quotes.set(instrumentID, { ...quote, transport: 'REST' });
   }
   return quotes;
+}
+
+function brokerEligibility(payload, instruments) {
+  const eligibility = new Map();
+  for (const row of arrayOrFail(payload.eligibilities)) {
+    const { instrumentId, symbol } = row;
+    if (instruments.get(instrumentId)?.symbol !== symbol || !instruments.has(instrumentId) || eligibility.has(instrumentId)) {
+      throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+    }
+    eligibility.set(instrumentId, { canOpen: boolOrNull(row.allowOpenPosition), canClose: boolOrNull(row.allowClosePosition) });
+  }
+  return eligibility;
 }
 
 function balances(data) {
@@ -153,6 +167,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
   const readTasks = [
     ['instruments', 15 * 60_000],
     ['rates', 15_000],
+    ['eligibility', eligibilityInterval],
     ['balances', 60_000, { accountTypes: 'Trading', expand: 'equityDetails', includeZeroBalances: 'true' }, balances],
     ['portfolio', 60_000, {}, positions],
     ['positions', 60_000, { positionLevel: 'Normal', orderLevel: 'None', mirrorLevel: 'None' }, positionBreakdown],
@@ -166,18 +181,27 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       if (now - (lastAttempt.get(operation) ?? -Infinity) < retryInterval) continue;
       lastAttempt.set(operation, now);
       const market = operation === 'instruments' || operation === 'rates';
+      const eligibility = operation === 'eligibility';
       const revision = identityRevision;
       const expected = new Map([...defaults, ...watched]);
       try {
-        const data = await read(operation, { signal, params: market ? { instrumentIds: [...expected.keys()].join(',') } : params });
-        if (market && revision !== identityRevision) continue;
         const instruments = results.get('instruments')?.value ?? new Map();
+        if (eligibility && !instruments.size) {
+          results.set(operation, { value: null, status: 'AWAITING_VERIFIED_INSTRUMENTS', receivedAt: null });
+          continue;
+        }
+        const data = await read(operation, eligibility ? { signal, instrumentIds: [...instruments.keys()] }
+          : { signal, params: market ? { instrumentIds: [...expected.keys()].join(',') } : params });
+        if ((market || eligibility) && revision !== identityRevision) continue;
         const value = operation === 'instruments' ? brokerInstruments(data, expected)
-          : operation === 'rates' ? brokerRates(data, instruments, clock()) : normalize(data);
+          : operation === 'rates' ? brokerRates(data, instruments, clock())
+            : eligibility ? brokerEligibility(data, instruments) : normalize(data);
         const receivedAt = new Date(clock()).toISOString();
         results.set(operation, { value, status: 'OK', receivedAt });
         if (operation === 'instruments' && (instruments.size !== value.size || [...instruments.keys()].some(id => !value.has(id)))) {
           activeStream?.abort();
+          lastAttempt.delete('eligibility');
+          results.delete('eligibility');
         }
         if (operation === 'rates') {
           const receivedMs = Date.parse(receivedAt);
@@ -187,7 +211,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
           })), receivedMs);
         }
       } catch (error) {
-        if (market && revision !== identityRevision) continue;
+        if ((market || eligibility) && revision !== identityRevision) continue;
         const status = error instanceof BrokerUnavailable ? error.code : 'PROVIDER_SHAPE_INVALID';
         const transient = /^(?:RATE_LIMITED|PROVIDER_UNAVAILABLE|HTTP_429|HTTP_5\d\d)$/.test(status);
         if (market) {
@@ -246,13 +270,16 @@ export function createBrokerRuntime(credentialFile, options = {}) {
     snapshot() {
       const instruments = results.get('instruments')?.value ?? new Map();
       const quotes = results.get('rates')?.value ?? new Map();
+      const eligibility = results.get('eligibility');
+      const currentEligibility = eligibility?.status === 'OK' && clock() - Date.parse(eligibility.receivedAt) <= 2 * eligibilityInterval;
       return {
         provider: 'ETORO', priceBasis: 'BROKER_BID_ASK', evidenceHealth,
         watchlist: [...watched].map(([id, symbol]) => ({ id, symbol, available: instruments.has(id) })),
         instruments: [...instruments.values()].map(instrument => {
           const latest = streamed.get(instrument.id), rest = quotes.get(instrument.id);
           const quote = latest && (!rest || latest.sourceAt >= rest.sourceAt) ? latest : rest;
-          return { ...instrument, quote: quote ? { ...quote, stale: clock() - Date.parse(quote.sourceAt) > 60_000 } : null };
+          return { ...instrument, eligibility: currentEligibility ? eligibility.value.get(instrument.id) ?? null : null,
+            quote: quote ? { ...quote, stale: clock() - Date.parse(quote.sourceAt) > 60_000 } : null };
         }),
         balances: results.get('balances')?.value ?? null,
         positions: results.get('positions')?.value?.positions ?? results.get('portfolio')?.value ?? null,
@@ -320,6 +347,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       identityRevision++;
       lastAttempt.delete('instruments');
       lastAttempt.delete('rates');
+      lastAttempt.delete('eligibility');
     },
     async candles(instrumentId, interval, signal) {
       const selected = results.get('instruments')?.value?.get(instrumentId);

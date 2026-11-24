@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C47 is the current runnable checkpoint. Its exact SHA and hosted checks
+C48 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -1017,3 +1017,19 @@ other Python tests, 246 Genesis knowledge tests and 16 skill integrity
 checks. GitHub reported a billing or spending-limit startup block for
 the earlier C44 through C46 hosted jobs. The last fully green hosted
 head was C43. Account spending settings were untouched.
+
+## C48 read-only eToro account eligibility
+
+The account view shows broker-reported eligibility flags and their
+source health. The client calls the documented read-only eligibility
+endpoint with up to 20 verified instrument IDs. The POST body is built
+within the client for that single operation. Missing scope, wrong
+returned identity and stale observations withhold the flags. Eligibility
+is separate from exchange session status.
+
+The authorized connector returned HTTP 200 with five matching product
+identities. The owned adapter regression verified the request and
+behavior on obsolete flags. The actual account view displayed the flags
+at phone and TV Chromium sizes using an owned provider. The 59 Radar
+tests, lint, production build and three standard browser tests passed.
+Authenticated verification on the Genesis host is pending.

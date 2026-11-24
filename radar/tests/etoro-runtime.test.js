@@ -49,7 +49,8 @@ test('broker requests are fixed GET routes, validate read-only grants, and obey 
 test('runtime validates broker identity, projects only selected fields, preserves unavailability and serves closed bid candles', async () => {
   const fixture = fixtures();
   try {
-    const runtime = createBrokerRuntime(fixture.path, { clock: () => start, fetchImpl: async url => {
+    let now = start;
+    const runtime = createBrokerRuntime(fixture.path, { clock: () => now, fetchImpl: async (url, options) => {
       switch (url.pathname) {
         case '/api/v1/me': return Response.json(profile);
         case '/api/v1/market-data/instruments': return Response.json({ instrumentDisplayDatas: [
@@ -60,6 +61,11 @@ test('runtime validates broker identity, projects only selected fields, preserve
           { instrumentID: 100000, bid: 99.5, ask: 100, date: '2026-11-24T12:04:59Z' },
           { instrumentID: 100001, bid: 99.5, ask: 101, date: '2026-11-24T12:04:59Z' },
         ] });
+        case '/api/v2/trading/info/eligibility':
+          assert.equal(options.method, 'POST');
+          assert.deepEqual(JSON.parse(options.body), { instrumentIds: [100000] });
+          return Response.json({ eligibilities: [{ instrumentId: 100000, symbol: 'BTC',
+            allowOpenPosition: false, allowClosePosition: true, maxUnitsPerOrder: 100 }] });
         case '/api/v1/balances': return Response.json({
           balances: [{ accountType: 'Trading', accountId: 'private-id', balance: 12, currency: 'USD', equityDetails: { available: 8 } }],
         });
@@ -82,6 +88,7 @@ test('runtime validates broker identity, projects only selected fields, preserve
     const snapshot = runtime.snapshot();
     assert.equal(snapshot.instruments.length, 1);
     assert.equal(snapshot.instruments[0].quote.spread, 0.5);
+    assert.deepEqual(snapshot.instruments[0].eligibility, { canOpen: false, canClose: true });
     assert.equal(snapshot.balances[0].available, 8);
     assert.deepEqual(snapshot.positions, []);
     assert.equal(snapshot.positionCurrency, 'USD');
@@ -96,6 +103,8 @@ test('runtime validates broker identity, projects only selected fields, preserve
     assert.equal(candle.basis, 'BROKER_BID');
     assert.equal(candle.candles[0].volume, null);
     await assert.rejects(runtime.candles(100001, '1m'), TypeError);
+    now += 10 * 60_000 + 1;
+    assert.equal(runtime.snapshot().instruments[0].eligibility, null);
   } finally { fixture.remove(); }
 });
 
@@ -262,7 +271,7 @@ test('Terminal follows a verified broker product in the same ledger and rejects 
     watchlist: { read: () => brokerWatchlist(db), set: (...args) => setBrokerWatch(db, ...args) },
     persistQuotes: (quotes, receivedAt) => persistBrokerQuotes(db, quotes, { enabled: true, receivedAt }),
     fetchImpl: async (url, options) => {
-      assert.equal(options.method, 'GET');
+      assert.equal(options.method, url.pathname.endsWith('/eligibility') ? 'POST' : 'GET');
       if (url.pathname.endsWith('/me')) return Response.json(profile);
       const ids = (url.searchParams.get('instrumentIds') ?? '').split(',').map(Number);
       if (url.pathname.endsWith('/instruments')) {
