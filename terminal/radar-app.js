@@ -142,6 +142,16 @@ function render() {
   $('sentinel-evidence').textContent = sentinel
     ? `Sentinel · ${sentinel.body.direction} · ${sentinel.body.state} · revision ${sentinel.body.revision} · provisional`
     : 'Sentinel · no qualifying observation';
+  const frames = $('timeframe-context');
+  frames.replaceChildren();
+  for (const frame of data.timeframeContext?.timeframes ?? []) {
+    const seconds = frame.timeframeSeconds;
+    const label = seconds < 60 ? `${seconds}s` : seconds < 3600 ? `${seconds / 60}m` : `${seconds / 3600}h`;
+    const result = frame.status === 'PROVISIONAL'
+      ? `${frame.status} · ${frame.direction} ${pct(frame.movePct)}`
+      : `${frame.status} · ${frame.reason.replaceAll('_', ' ').toLowerCase()}`;
+    frames.append(node('li', '', `${label} · ${result}`));
+  }
   renderEvents(); renderEpisodes(); renderSources();
 }
 

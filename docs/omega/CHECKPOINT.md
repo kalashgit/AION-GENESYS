@@ -138,3 +138,22 @@ browser widths passed again. GitHub returned thirteen successful and
 three skipped inherited checks for C03 SHA
 `163fcbac492df0c485850c542166ea60f82ad3df`. This is inherited CI
 coverage, not a hosted run of the new integrated browser suite.
+
+## C06 market context checkpoint
+
+The Terminal exposes source-labeled 15s, 1m, 5m, 15m, 1h, 4h, 1d and
+1w coverage from the Sentinel synthetic trade stream. A numeric move
+requires two adjacent buckets closed by later observed trades. It
+remains provisional until reconciliation. Missing volume stays unknown
+and no sentiment score is inferred from prices.
+
+The pinned native and talipp implementations remain inherited.
+The 100-pattern MARKETFLOW reference corpus at
+`genesis_knowledge/seeds/marketflow-patterns.json` stays descriptive.
+The supplied exact-title 100+ guide was not located. A production
+taxonomy, definitions, warmup validation and a pinned TA-Lib comparison
+remain deferred. TA-Lib is separate from talipp and was not installed.
+
+`npm run check` passed 23 tests and lint. Both production browser
+viewports passed. Next connect the recovered Verity advisory boundary
+and a bounded, source-linked OIB fixture investigation.

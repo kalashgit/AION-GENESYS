@@ -1,4 +1,5 @@
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
+import { evidenceByKind } from './evidence.js';
 import { providerStatuses } from './provider-rights.js';
 import { sentinelEvidence } from './sentinel-fixture.js';
 import { buildFixtureIntelligence } from './unified-analysis.js';
@@ -25,7 +26,8 @@ export function snapshot(db, config, nowMs = Date.now()) {
     const pendingEvents = db.prepare('SELECT count(*) AS n FROM current_events WHERE source_id = ? AND pending_outbox = 1').get(newsSource).n;
     const unified = fixture ? buildFixtureIntelligence({ candles, episodes, events, asOfMs: config.fixtureCutoffMs }) : null;
     const sentinel = fixture ? sentinelEvidence(db, config.fixtureCutoffMs) : [];
-    return { sentinel, providers: fixture ? providerStatuses() : [], schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
+    const timeframeContext = fixture ? evidenceByKind(db, 'MARKET_CONTEXT', new Date(config.fixtureCutoffMs).toISOString()).at(-1)?.body : null;
+    return { sentinel, timeframeContext, providers: fixture ? providerStatuses() : [], schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,

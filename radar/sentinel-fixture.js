@@ -2,6 +2,7 @@ import {
   createSentinelState, ingestSentinelReceipt, sentinelSnapshot, SENTINEL_VERSION,
 } from '../terminal/sentinel-core.js';
 import { appendEvidence, evidenceByKind, evidenceId, ownedRightsProfile } from './evidence.js';
+import { marketContext } from './market-context.js';
 import { nowISO, transaction } from './store.js';
 
 const source = 'owned-synthetic-btc-trades';
@@ -70,6 +71,11 @@ export function persistSentinelFixture(db, fixtureCutoffMs, processedAt = nowISO
       }
     }
     const feed = sentinelSnapshot(state, fixtureCutoffMs).feeds.find(feed => feed.product === instrument);
+    const last = fixture.findLast(trade => tradeEvidence.has(trade.tradeId));
+    if (last) appendEvidence(db, { kind: 'MARKET_CONTEXT', source, key: ['timeframe-summary', last.tradeId],
+      instrument, eventAt: asISO(last.eventAtMs), receivedAt: asISO(last.receivedAtMs), processedAt,
+      producerVersion: 'SentinelContext/1', lineage: [...tradeEvidence.values()],
+      body: { timeframes: marketContext(feed.bars), sentiment: 'UNAVAILABLE', predictiveValidity: 'NOT_MEASURED' } });
     for (const revision of feed.episodeHistory) {
       const { id, revision: version, firstDetectedAtMs, lastChangedAtMs, evidenceTradeIds, reason, state } = revision;
       const key = [id, version];

@@ -51,6 +51,7 @@
           <section class="panel episodes-panel" id="episodes" aria-labelledby="episodes-title">
             <div class="panel-header"><div><p class="eyebrow">ORACLE SENTINEL</p><h2 id="episodes-title">Episode ledger</h2></div><select id="episode-filter" aria-label="Episode status"><option value="all">All episodes</option><option value="active">Active only</option><option value="resolved">Resolved only</option></select></div>
             <div id="sentinel-evidence" class="chart-readout" aria-label="Sentinel evidence"></div>
+            <details class="radar-details"><summary>Sentinel timeframe coverage</summary><ul id="timeframe-context"></ul></details>
             <div class="table-wrap"><table><thead><tr><th>Instrument / detected</th><th>Move at revision</th><th>Status</th><th>Revision</th><th>Alert</th></tr></thead><tbody id="episode-list"></tbody></table></div>
             <div id="episode-empty" class="empty-state"><span>◎</span><b>No episodes in this view</b><p>Only observed moves above the threshold enter the ledger.</p></div>
             <div class="panel-footer"><span id="detector-description">Trigger &gt; 2% · recovery ≤ 1%</span><span>APPEND-ONLY</span></div>
