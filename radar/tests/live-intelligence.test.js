@@ -454,6 +454,45 @@ test('prospective reporting separates dated releases, secondary snapshots, queue
   }
 });
 
+test('prospective reporting preserves a market health gap after a subsequent healthy poll', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const { openGenesisDatabase } = await import('../fixture.js');
+  const { coinbaseSourceId } = await import('../sentinel-live.js');
+  const { marketPollFreshnessMs } = await import('../coinbase-stream.js');
+  const directory = mkdtempSync(join(tmpdir(), 'sentinel-prospective-gap-'));
+  const file = join(directory, 'owned.sqlite');
+  const db = openGenesisDatabase(file, false);
+  const start = Date.now() - 200_000;
+  const iso = offset => new Date(start + offset).toISOString();
+  const inspect = offset => JSON.parse(execFileSync(process.execPath, [
+    fileURLToPath(new URL('../../scripts/verify_sentinel_soak.mjs', import.meta.url)), file, iso(0), iso(offset),
+  ], { encoding: 'utf8' }));
+  try {
+    const insert = db.prepare('INSERT INTO source_polls(source_id,recorded_at,status,inserted_count) VALUES (?,?,?,0)');
+    for (const asset of ['BTC-USD', 'ETH-USD', 'SOL-USD']) {
+      const times = asset === 'BTC-USD' ? [10_000, 20_000, 120_000] : [10_000, 40_000, 70_000, 100_000, 120_000];
+      for (const time of times) insert.run(`${coinbaseSourceId}:${asset}`, iso(time), 'ok');
+    }
+    insert.run(`${coinbaseSourceId}:BTC-USD`, iso(60_000), 'error');
+    assert.equal(inspect(70_000).state, 'WINDOW_IN_PROGRESS');
+    assert.equal(inspect(20_000 + marketPollFreshnessMs).state, 'WINDOW_HAS_MARKET_HEALTH_GAP');
+    const recovered = inspect(124_000);
+    assert.equal(recovered.state, 'WINDOW_HAS_MARKET_HEALTH_GAP');
+    assert.equal(recovered.durationElapsed, false);
+    const [btc, eth, sol] = recovered.markets;
+    assert.equal(btc.lastOkAt, iso(120_000));
+    assert.deepEqual(btc.longestHealthyPollGap, { intervalFrom: iso(20_000), intervalTo: iso(120_000), durationMs: 100_000 });
+    assert([eth, sol].every(market => market.pollContinuity === 'WITHIN_RUNTIME_HEALTH_LIMIT'));
+  } finally {
+    db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('SEC company facts use a matched filing and period with bitemporal dossier visibility', async () => {
   const { companyFactSources, projectCompanyFundamentals } = await import('../company-fundamentals.js');
   const db = openDatabase(':memory:');

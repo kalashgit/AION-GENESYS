@@ -1,6 +1,7 @@
 import { statfsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { marketPollFreshnessMs } from '../radar/coinbase-stream.js';
 import { coinbaseSourceId } from '../radar/sentinel-live.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 
@@ -21,8 +22,15 @@ function marketResult(instrument) {
   const pollSource = `${coinbaseSourceId}:${instrument}`;
   const polls = db.prepare(`SELECT recorded_at,status FROM source_polls WHERE source_id=? AND recorded_at BETWEEN ? AND ?
     ORDER BY recorded_at,id`).iterate(pollSource, startedAt, cutoff);
-  let last = Date.parse(startedAt), maxPollGapMs = 0, maxHealthyGapMs = 0;
+  let last = Date.parse(startedAt), maxPollGapMs = 0;
   let lastHealthy = last, ok = 0, errors = 0, firstOkAt = null, lastOkAt = null;
+  let longestHealthyGap = { intervalFrom: startedAt, intervalTo: startedAt, durationMs: 0 };
+  const checkGap = end => {
+    const durationMs = end - lastHealthy;
+    if (durationMs > longestHealthyGap.durationMs) {
+      longestHealthyGap = { intervalFrom: new Date(lastHealthy).toISOString(), intervalTo: new Date(end).toISOString(), durationMs };
+    }
+  };
   for (const poll of polls) {
     const at = Date.parse(poll.recorded_at);
     maxPollGapMs = Math.max(maxPollGapMs, at - last);
@@ -31,10 +39,11 @@ function marketResult(instrument) {
       ok++;
       firstOkAt ??= poll.recorded_at;
       lastOkAt = poll.recorded_at;
-      maxHealthyGapMs = Math.max(maxHealthyGapMs, at - lastHealthy);
+      checkGap(at);
       lastHealthy = at;
     } else errors++;
   }
+  checkGap(stopMs);
   const activity = db.prepare(`SELECT COUNT(*) AS receipts, MIN(event_at) AS firstEventAt, MAX(event_at) AS lastEventAt
     FROM evidence WHERE source_id=? AND instrument=? AND kind='MARKET_OBSERVATION'
     AND first_known_at>=? AND processed_at<=?`).get(coinbaseSourceId, instrument, startedAt, cutoff);
@@ -45,7 +54,9 @@ function marketResult(instrument) {
   return {
     instrument, ...activity, okPolls: ok, errorPolls: errors, firstOkAt, lastOkAt,
     maxPollGapMs: Math.max(maxPollGapMs, stopMs - last),
-    maxHealthyPollGapMs: Math.max(maxHealthyGapMs, stopMs - lastHealthy),
+    maxHealthyPollGapMs: longestHealthyGap.durationMs, longestHealthyPollGap: longestHealthyGap,
+    pollContinuity: longestHealthyGap.durationMs >= marketPollFreshnessMs ? 'HEALTH_GAP_OBSERVED'
+      : ok ? 'WITHIN_RUNTIME_HEALTH_LIMIT' : 'AWAITING_HEALTH_SAMPLE',
     confirmedEpisodeRevisions: confirmed,
   };
 }
@@ -106,10 +117,15 @@ try {
     AND first_known_at BETWEEN ? AND ? AND processed_at<=?`).get(startedAt, cutoff, cutoff).n;
   const storage = statfsSync(dirname(path));
   const databaseBytes = db.prepare('PRAGMA page_count').get().page_count * db.prepare('PRAGMA page_size').get().page_size;
+  const markets = SENTINEL_PRODUCTS.map(marketResult);
+  const coverageGaps = markets.some(market => market.pollContinuity === 'HEALTH_GAP_OBSERVED');
+  const durationElapsed = stopMs === dueMs;
   console.log(JSON.stringify({
-    state: stopMs === dueMs ? 'WINDOW_ELAPSED_REVIEW_COVERAGE' : 'WINDOW_IN_PROGRESS',
+    state: coverageGaps ? 'WINDOW_HAS_MARKET_HEALTH_GAP'
+      : durationElapsed ? 'WINDOW_ELAPSED_REVIEW_COVERAGE' : 'WINDOW_IN_PROGRESS',
+    durationElapsed, marketPollFreshnessLimitMs: marketPollFreshnessMs,
     startedAt, cutoff, dueAt: new Date(dueMs).toISOString(), elapsedMs: stopMs - Date.parse(startedAt),
-    markets: SENTINEL_PRODUCTS.map(marketResult),
+    markets,
     officialIntelligence: intelligenceResult(),
     researchInvocations, databaseBytesAtInspection: databaseBytes, filesystemFreeBytesAtInspection: storage.bavail * storage.bsize,
   }, null, 2));

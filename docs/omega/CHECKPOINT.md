@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C52 is the current runnable checkpoint. Its exact SHA and hosted checks
+C53 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -1119,3 +1119,19 @@ the sample. A new isolated C51 window opened 24 November at 14:06:26
 Athens, with a provisional cutoff of 27 November at 14:06:26 Athens.
 The previous run does not count toward the new window. The host's
 observed suspension remains a continuous-acceptance blocker.
+
+## C53 explicit market continuity in the prospective report
+
+The read-only report now displays each product's longest interval
+between healthy source-poll receipts, including the leading and trailing
+edges of the inspection window. It uses the existing 60-second Terminal
+health limit. A later recovery cannot erase an earlier health gap from
+the report. Elapsed wall time remains separate from the gap status
+and from acceptance review.
+
+The interrupted C48 sample reported a 31-minute interval on all three
+products even after C51 restored the feed. The separate C51 sample
+included 5,905 real trades and a longest healthy interval of 15.667
+seconds at the comparison. The controlled regression verified the
+freshness boundary, as-of cutoff and resumed polling. All 63 Radar
+tests, ESLint, build and three Chromium regressions passed.

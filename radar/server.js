@@ -12,6 +12,7 @@ import { officialTimeline } from './official-intelligence.js';
 import { liveInvestigations } from './live-investigations.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
 import { readCoinbaseHistoryWindow } from './coinbase-history.js';
+import { marketPollFreshnessMs } from './coinbase-stream.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -35,7 +36,8 @@ export function createApp(db, config) {
         const intelligenceLive = poll?.status === 'ok' && Date.now() - Date.parse(poll.recorded_at) < 300_000;
         const marketPoll = config.coinbaseLive && db.prepare(`SELECT status, recorded_at FROM source_polls
           WHERE source_id = ? ORDER BY id DESC LIMIT 1`).get(`${config.marketSource}:BTC-USD`);
-        const marketLive = Boolean(!config.marketRuntime?.storagePressure && marketPoll && marketPoll.status === 'ok' && Date.now() - Date.parse(marketPoll.recorded_at) < 60_000);
+        const marketLive = Boolean(!config.marketRuntime?.storagePressure && marketPoll && marketPoll.status === 'ok' &&
+          Date.now() - Date.parse(marketPoll.recorded_at) < marketPollFreshnessMs);
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&

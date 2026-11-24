@@ -16,6 +16,8 @@ const pauseMs = 3000;
 const maxQueue = 750;
 const iso = ms => new Date(ms).toISOString();
 
+export const marketPollFreshnessMs = 60_000;
+
 export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}) {
   const socket = new Socket(wsUrl);
   const queue = new Map(SENTINEL_PRODUCTS.map(product => [product, []]));
