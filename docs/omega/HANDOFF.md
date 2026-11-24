@@ -1,5 +1,7 @@
 # Project Oracle handoff for Claude Code
 
+**Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
+
 Continue the three founder MVP objectives on `integration/genesis-terminal-omega5`
 in `kalashgit/AION-GENESYS`. Start at the current exact head of
 draft PR #103. Pull fast-forward only. The retained foundation is PR #103
