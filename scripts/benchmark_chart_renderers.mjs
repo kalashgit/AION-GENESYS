@@ -2,7 +2,7 @@
 // on the same 2,000 owned synthetic candles at TV size. Usage (after `npm run build`):
 //   node scripts/benchmark_chart_renderers.mjs <lightweight-charts.standalone.production.js> [out.json]
 // Headless Chromium in the current host: this is not physical TV or iPhone evidence.
-/* global process, console, document, performance, requestAnimationFrame, KeyboardEvent, PointerEvent, MouseEvent, LightweightCharts */
+/* global process, console, document, window, fetch, setTimeout, performance, requestAnimationFrame, KeyboardEvent, PointerEvent, MouseEvent, LightweightCharts */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
