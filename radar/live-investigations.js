@@ -4,7 +4,7 @@ import { transaction } from './store.js';
 
 const marketSource = 'coinbase-exchange-private';
 const source = 'oracle-intelligence-bureau';
-const version = 'OracleOIB/2.0';
+const version = 'OracleOIB/2.1';
 const publicMetadataProfile = 'oib-official-metadata/1';
 const privateMarketProfile = 'coinbase-founder-private-deterministic/1';
 const brokerMarketProfile = 'etoro-private-deterministic-quotes/1';
@@ -87,7 +87,7 @@ export function requestMarketObservation(db, { caseId, claimId, instruments, pub
       kind: 'INVESTIGATION', source, key, instrument, publishedAt,
       receivedAt: receiptAt, processedAt: receiptAt, producerVersion: version, rightsProfile: publicMetadataProfile, lineage: [claimId],
       body: { caseId, direction: 'NEWS_TO_MARKET', state: 'OBSERVATION_WINDOW_OPEN',
-        revision: 1, deadline, hypothesis: 'Check for a price move after the release entered the evidence store',
+        revision: 1, windowStart: receiptAt, deadline, hypothesis: 'Check for a price move after the release entered the evidence store',
         attribution: 'ABSTAIN' },
     });
   }
@@ -96,23 +96,33 @@ export function requestMarketObservation(db, { caseId, claimId, instruments, pub
 function measureMarketResponse(db, row, basis, deadline) {
   const coinbase = basis === 'COINBASE_TRADE_LAST';
   const args = [coinbase ? marketSource : brokerSource, row.instrument, coinbase ? 'MARKET_OBSERVATION' : 'BROKER_QUOTE',
-    row.first_known_at, deadline, deadline];
+    row.first_known_at, deadline, deadline, deadline];
   const where = `FROM evidence WHERE source_id=? AND instrument=? AND kind=?
-    AND event_at>=? AND event_at<=? AND first_known_at<=?${coinbase ? " AND json_extract(body,'$.channel')='WS_MATCHES'" : ''}`;
-  const edge = order => db.prepare(`SELECT id,event_at,body ${where}
-    ORDER BY event_at ${order},first_known_at DESC,rowid DESC LIMIT 1`).get(...args);
+    AND event_at>=? AND event_at<=? AND first_known_at<=? AND processed_at<=?
+    ${coinbase ? " AND json_extract(body,'$.channel')='WS_MATCHES'" : ''}`;
+  const fraction = "substr(replace(substr(json_extract(body,'$.sourceTime'),21),'Z','') || '000000000',1,9)";
+  const edge = order => {
+    const precision = coinbase ? `${fraction} ${order}, json_extract(body,'$.id') ${order},` : '';
+    return db.prepare(`SELECT id,event_at,body ${where}
+      ORDER BY event_at ${order},${precision}first_known_at DESC,rowid DESC LIMIT 1`).get(...args);
+  };
   const first = edge('ASC'), last = edge('DESC');
   const sample = db.prepare(`SELECT COUNT(DISTINCT ${coinbase ? 'id' : 'event_at'}) AS count,
     MIN(json_extract(body,'$.id')) AS lo, MAX(json_extract(body,'$.id')) AS hi ${where}`).get(...args);
   const spanValid = first && last && first.event_at !== last.event_at &&
     Date.parse(first.event_at) - Date.parse(row.first_known_at) <= 30_000 && Date.parse(deadline) - Date.parse(last.event_at) <= 30_000;
-  const enough = coinbase ? sample.count === sample.hi - sample.lo + 1 : sample.count >= 4;
-  if (!spanValid || !enough) return { state: 'INSUFFICIENT_COVERAGE', observed: null, count: sample.count, lineage: [] };
+  const largestSampleGap = !coinbase && sample.count >= 4 ? db.prepare(`SELECT MAX(gap) AS max_gap FROM (
+    SELECT unixepoch(event_at,'subsec') - unixepoch(LAG(event_at) OVER (ORDER BY event_at),'subsec') AS gap
+    FROM (SELECT DISTINCT event_at ${where})
+  )`).get(...args).max_gap : null;
+  const enough = coinbase ? sample.count === sample.hi - sample.lo + 1 : largestSampleGap !== null && largestSampleGap <= 90;
+  const coverage = { count: sample.count, firstSampleAt: first?.event_at ?? null, lastSampleAt: last?.event_at ?? null };
+  if (!spanValid || !enough) return { state: 'INSUFFICIENT_COVERAGE', observed: null, ...coverage, lineage: [] };
   const field = coinbase ? 'price' : 'bid';
   const measured = 100 * (Number(JSON.parse(last.body)[field]) / Number(JSON.parse(first.body)[field]) - 1);
   return {
     state: coinbase ? 'OBSERVED_PROVISIONAL_RESPONSE' : 'OBSERVED_SAMPLED_BID_RESPONSE',
-    observed: measured, count: sample.count, lineage: [first.id, last.id],
+    observed: measured, ...coverage, lineage: [first.id, last.id],
   };
 }
 
@@ -139,8 +149,10 @@ export function settleMarketObservations(db, cutoffMs, marketEnabled, brokerEnab
           kind: 'MARKET_RESPONSE', source, key: [row.id, basis], instrument: row.instrument, publishedAt: row.published_at,
           receivedAt: cutoff, processedAt: cutoff, rightsProfile, producerVersion: version,
           lineage: [row.id, ...match.lineage],
-          body: { caseId, requestId: row.id, direction: 'NEWS_TO_MARKET', revision: 2, windowEnd: deadline,
-            state: match.state, observed: match.observed, count: match.count, attribution: 'ABSTAIN', basis },
+          body: { caseId, requestId: row.id, direction: 'NEWS_TO_MARKET', revision: 2,
+            windowStart: row.first_known_at, windowEnd: deadline, state: match.state, observed: match.observed,
+            count: match.count, firstSampleAt: match.firstSampleAt ?? null, lastSampleAt: match.lastSampleAt ?? null,
+            attribution: 'ABSTAIN', basis },
         });
       }
     }
@@ -148,12 +160,13 @@ export function settleMarketObservations(db, cutoffMs, marketEnabled, brokerEnab
   });
 }
 
-export function liveInvestigations(db, marketEnabled, cutoff, brokerEnabled = false) {
+export function liveInvestigations(db, marketEnabled, cutoff, brokerEnabled = false, caseId = null) {
   return db.prepare(`SELECT id, body, instrument, first_known_at FROM evidence WHERE source_id = ?
     AND kind IN ('INVESTIGATION', 'MARKET_RESPONSE') AND first_known_at <= ? AND processed_at <= ?
     AND (rights_profile = ? OR (rights_profile = ? AND ? = 1) OR (rights_profile = ? AND ? = 1))
+    AND (? IS NULL OR json_extract(body,'$.caseId')=?)
     ORDER BY first_known_at DESC, rowid DESC LIMIT 100`).all(source, cutoff, cutoff, publicMetadataProfile, privateMarketProfile, Number(marketEnabled),
-      brokerMarketProfile, Number(brokerEnabled))
+      brokerMarketProfile, Number(brokerEnabled), caseId, caseId)
     .map(row => ({ ...row, body: JSON.parse(row.body) }));
 }
 

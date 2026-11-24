@@ -249,6 +249,55 @@ test('the same persistent case connects contemporaneous official metadata to an 
   } finally { db.close(); }
 });
 
+test('the OIB case endpoint reports response windows using precise event time and only processed receipts', async () => {
+  const { createApp } = await import('../server.js');
+  const { once } = await import('node:events');
+  const { ingestOfficialItems, fedSource } = await import('../official-intelligence.js');
+  const { settleMarketObservations } = await import('../live-investigations.js');
+  const { transaction } = await import('../store.js');
+  const db = openDatabase(':memory:');
+  const stamp = offset => new Date(epoch + offset).toISOString();
+  const app = createApp(db, { mode: 'LIVE_INTELLIGENCE', coinbaseLive: true, officialSources: [fedSource] });
+  try {
+    transaction(db, () => ingestOfficialItems(db, fedSource, [{
+      key: 'precise-window', url: 'https://www.federalreserve.gov/newsevents/pressreleases/test.htm',
+      title: 'Board publishes Bitcoin market study', publishedAt: stamp(1000), tags: ['crypto'],
+    }], stamp(2000)));
+    const sameMs = (id, microseconds, price, received) => {
+      const source = raw(id, 3000, price);
+      source.time = source.time.replace('.000Z', `.${microseconds}Z`);
+      return normalizeCoinbaseTrade(source, product, epoch + received, 'WS_MATCHES');
+    };
+    persistSentinelTrades(db, product, [
+      sameMs(2, '000900', '103', 3003), sameMs(1, '000100', '100', 3004),
+    ], epoch + 3005);
+    persistSentinelTrades(db, product, [trade(3, 295_000, '105', 295_001)], epoch + 295_002);
+    // Received during the window, but still unprocessed at its close.
+    persistSentinelTrades(db, product, [trade(4, 301_700, '110', 301_800)], epoch + 302_100);
+    assert.equal(settleMarketObservations(db, epoch + 302_500, true), 1);
+    const { id } = db.prepare('SELECT id FROM events').get();
+    app.listen(0, '127.0.0.1');
+    await once(app, 'listening');
+    const endpoint = `http://127.0.0.1:${app.address().port}/api/intelligence/case?id=${id}&source=${fedSource.id}`;
+    assert.equal((await fetch(endpoint + '&as_of=' + stamp(1001))).status, 404);
+    const { timeline, investigations } = await (await fetch(endpoint + '&as_of=' + stamp(303_000))).json();
+    assert.equal(timeline.length, 1);
+    const result = investigations.find(item => item.body.state === 'OBSERVED_PROVISIONAL_RESPONSE').body;
+    assert.ok(Math.abs(result.observed - 5) < 1e-9);
+    assert.equal(result.count, 3);
+    assert.equal(result.windowStart, stamp(2000));
+    assert.equal(result.windowEnd, stamp(302_000));
+    assert.equal(result.lastSampleAt, stamp(295_000));
+    assert.equal(result.attribution, 'ABSTAIN');
+  } finally {
+    if (app.listening) {
+      app.closeAllConnections();
+      await new Promise(resolve => app.close(resolve));
+    }
+    db.close();
+  }
+});
+
 test('storage pressure aborts the whole receipt batch while a WAL reader preserves committed evidence', async () => {
   const { mkdtempSync, rmSync } = await import('node:fs');
   const { join } = await import('node:path');

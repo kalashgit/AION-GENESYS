@@ -124,15 +124,15 @@ function renderEvents() {
         if (!history.open || entries.children.length) return;
         try {
           const identity = `${event.id}/${event.revision}`;
-          let timeline = eventEvidence.get(identity);
-          if (!timeline) {
-            const response = await fetch(`/api/intelligence/timeline?id=${encodeURIComponent(event.id)}&source=${encodeURIComponent(event.source_id)}`, { signal: AbortSignal.timeout(5000) });
+          let cached = eventEvidence.get(identity);
+          if (!cached || Date.now() - cached.fetchedAt >= 15_000) {
+            const response = await fetch(`/api/intelligence/case?id=${encodeURIComponent(event.id)}&source=${encodeURIComponent(event.source_id)}`, { signal: AbortSignal.timeout(5000) });
             if (!response.ok) throw new Error('Failed to load evidence history');
-            timeline = await response.json();
+            cached = { ...await response.json(), fetchedAt: Date.now() };
             if (eventEvidence.size >= 100) eventEvidence.delete(eventEvidence.keys().next().value);
-            eventEvidence.set(identity, timeline);
+            eventEvidence.set(identity, cached);
           }
-          for (const revision of timeline) {
+          for (const revision of cached.timeline) {
             const item = node('li', '', `r${revision.body.revision} · known ${utc(revision.first_known_at)} · ${revision.body.publisher} · ${revision.body.summary}`);
             if (revision.body.facts?.length) {
               const values = node('ul');
@@ -142,6 +142,17 @@ function renderEvents() {
               item.append(values);
             }
             entries.append(item);
+          }
+          const responses = cached.investigations.filter(item => item.body.direction === 'NEWS_TO_MARKET');
+          const settled = new Set(responses.map(item => item.body.requestId).filter(Boolean));
+          for (const { id, instrument, body } of responses) {
+            if (settled.has(id)) continue;
+            const status = body.state.replaceAll('_', ' ').toLowerCase();
+            const windowEnd = body.windowEnd ?? body.deadline;
+            const basis = body.basis === 'ETORO_BID' ? ' · eToro bid' : body.basis === 'COINBASE_TRADE_LAST' ? ' · Coinbase trades' : '';
+            const observed = typeof body.observed === 'number' ? ` · ${pct(body.observed)}` : '';
+            const samples = typeof body.count === 'number' ? ` · ${body.count} observations` : '';
+            entries.append(node('li', '', `${instrument}${basis} · ${status}${observed}${samples} · ${utc(body.windowStart)} to ${utc(windowEnd)} · causation unestablished`));
           }
         } catch {
           showError('Evidence history is unavailable. Reopen the timeline to retry.');

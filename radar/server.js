@@ -9,6 +9,7 @@ import { setWatchlist } from './watchlist.js';
 import { findOfficialEvents, setEventMute } from './intelligence-controls.js';
 import { BrokerUnavailable } from './etoro-client.js';
 import { officialTimeline } from './official-intelligence.js';
+import { liveInvestigations } from './live-investigations.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -95,15 +96,18 @@ export function createApp(db, config) {
           throw error;
         }
       }
-      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence/timeline' && request.method === 'GET') {
+      if (config.mode === 'LIVE_INTELLIGENCE' &&
+          ['/api/intelligence/timeline', '/api/intelligence/case'].includes(url.pathname) && request.method === 'GET') {
         try {
           const source = url.searchParams.get('source') ?? config.newsSource;
           if (!intelligenceSources.includes(source)) return json(400, { error: 'Unknown intelligence source' });
-          const rows = officialTimeline(db, source, {
-            eventId: url.searchParams.get('id'),
-            cutoff: url.searchParams.get('as_of') ?? new Date().toISOString(),
-          });
-          return json(200, rows);
+          const eventId = url.searchParams.get('id');
+          const cutoff = url.searchParams.get('as_of') ?? new Date().toISOString();
+          const timeline = officialTimeline(db, source, { eventId, cutoff });
+          if (url.pathname.endsWith('/timeline')) return json(200, timeline);
+          if (!timeline.length) return json(404, { error: 'Intelligence evidence unavailable' });
+          const investigations = liveInvestigations(db, config.coinbaseLive, cutoff, config.brokerQuoteCustody, eventId);
+          return json(200, { timeline, investigations });
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           throw error;

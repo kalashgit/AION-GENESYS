@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C40 is the current runnable checkpoint. Its exact SHA and hosted checks
+C41 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -860,3 +860,25 @@ preserved values during an incomplete update and an explicit correction
 alert. The 55 Radar tests, lint, build and three Chromium regressions
 passed. The restarted private Terminal keeps the 17-minute BEA poll
 interval. The first scheduled ingestion on this version is still pending.
+
+## C41 causal market-response dossiers
+
+The release Evidence history now shows its own linked OIB investigations
+and recorded market responses, with source, time window, sample count
+and explicit causal abstention. The case route reads the same existing
+timeline and basis permissions. It exposes only evidence known by its
+as-of cutoff. The original timeline endpoint remains compatible.
+
+Response settlement uses trades available to processing by the end of
+the response window. Coinbase endpoints are ordered by full source
+timestamp precision when several trades share a millisecond. Broker
+responses require edge coverage and a maximum gap between retained
+samples. The chosen broker gap limit is 90 seconds for the five-minute
+post-receipt window. The first and last sample times are preserved.
+
+Owned receipts verified the actual HTTP case route and rejected a
+backdated, late-processed trade. A production-build Chromium run in
+both viewport sizes displayed the owned, provisional response in its
+source release. The 56 Radar tests, lint, build and three browser
+regressions passed. A qualifying new release with a measured real market
+response still awaits live observation.
