@@ -63,3 +63,24 @@ test('routes show one page at a time, move the shared chart and keep explicit pr
   await expect(page.locator('.overlay-toggles .unavailable').first()).toHaveAttribute('title', /Unavailable/);
   expect(errors).toEqual([]);
 });
+
+test('Sources shows the registry, purpose-specific rights and the twenty technology roles', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await page.goto('/#sources');
+  await expect(page.locator('#sources-summary')).toContainText('Configured sources');
+  await expect(page.locator('#source-registry tr').first()).toBeVisible();
+  await page.locator('#source-registry .link-button').first().click();
+  await expect(page.locator('#source-inspector')).toContainText('Identifier');
+  await page.getByRole('button', { name: 'Rights' }).click();
+  await expect(page.locator('#rights-table tr').first()).toBeVisible();
+  const brokerWrites = await page.locator('#rights-table tr td:last-child').allTextContents();
+  expect(brokerWrites.length).toBeGreaterThan(0);
+  expect(brokerWrites.every(value => value === 'DENY')).toBe(true);
+  await page.getByRole('button', { name: 'Technology' }).click();
+  await expect(page.locator('#tech-table tr')).toHaveCount(20);
+  await expect(page.locator('#tech-note')).toContainText('not an active package');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});

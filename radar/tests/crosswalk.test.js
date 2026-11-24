@@ -50,3 +50,15 @@ test('a gate passes only when every row is verified at its strongest tier and in
   clone.rows.find(item => item.gate === 'S04').required_evidence = ['controlled', 'live'];
   assert.equal(auditCrosswalk(clone, baseline).P, 0, 'controlled evidence cannot close a live-tier row');
 });
+
+test('the Sources technology projection lists all twenty roles from the crosswalk without upgrading any status', async () => {
+  const { technologyStatus } = await import('../technology-status.js');
+  const status = technologyStatus();
+  assert.equal(status.technologies.length, 20);
+  for (const item of status.technologies) {
+    const row = crosswalk.rows.find(entry => entry.id === `${item.gate}.01`);
+    assert.equal(item.status, row.status, item.gate);
+  }
+  assert.equal(Object.values(status.counts).reduce((a, b) => a + b, 0), 20);
+  assert.match(status.note, /not an active package/);
+});

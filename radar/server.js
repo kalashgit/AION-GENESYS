@@ -15,6 +15,7 @@ import { readCoinbaseHistoryWindow } from './coinbase-history.js';
 import { marketPollFreshnessMs } from './coinbase-stream.js';
 import { hurdleFromRequest, opportunityBoard, pressureBoard } from './opportunities.js';
 import { chartDrawings, setChartDrawings } from './chart-drawings.js';
+import { technologyStatus } from './technology-status.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -143,6 +144,9 @@ export function createApp(db, config) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           return json(503, { error: 'Technical analysis unavailable' });
         }
+      }
+      if (url.pathname === '/api/sources/technology' && request.method === 'GET') {
+        return json(200, technologyStatus());
       }
       if (url.pathname === '/api/chart/drawings' && request.method === 'GET') {
         try {

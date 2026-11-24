@@ -236,8 +236,19 @@
           <div class="page-placeholder panel"><h2>Strategies</h2><p class="panel-note">Research library arrives in a later slice. FEAT02 remains frozen: no new backtests, training or strategy promotion.</p></div>
         </section>
         <section class="page page-sources" data-page="sources" aria-label="Sources" hidden>
+          <div class="sources-summary" id="sources-summary" aria-label="Source summary"></div>
+          <div class="sources-grid">
+            <section class="panel" id="registry-panel" aria-labelledby="registry-title">
+              <div class="panel-header"><h2 id="registry-title">Source registry</h2>
+                <div class="segmented" id="registry-tabs" aria-label="Registry view"><button data-tab="sources" class="active" aria-pressed="true">Sources</button><button data-tab="rights">Rights</button><button data-tab="technology">Technology</button></div></div>
+              <div class="table-wrap" data-tab-panel="sources"><table class="data-table"><thead><tr><th>Source</th><th>Kind</th><th>Mode</th><th>Last receipt</th><th>Lag</th><th>Interval</th><th>Health</th></tr></thead><tbody id="source-registry"></tbody></table></div>
+              <div class="table-wrap" data-tab-panel="rights" hidden><table class="data-table"><thead><tr><th>Provider</th><th>Decision</th><th>Observe</th><th>Retain</th><th>Derive</th><th>Display</th><th>AI inference</th><th>Model transfer</th><th>Training</th><th>Redistribute</th><th>Broker write</th></tr></thead><tbody id="rights-table"></tbody></table></div>
+              <div data-tab-panel="technology" hidden><p class="panel-note" id="tech-note"></p><div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Technology</th><th>Required role</th><th>Status</th><th>Blocker / limitation</th></tr></thead><tbody id="tech-table"></tbody></table></div></div>
+            </section>
+            <section class="panel" id="source-inspector-panel" aria-labelledby="inspector-title"><div class="panel-header"><h2 id="inspector-title">Inspector</h2></div><dl class="kv" id="source-inspector"></dl></section>
+          </div>
           <section class="panel sources-panel" id="sources" aria-labelledby="sources-title">
-            <div class="panel-header"><h2 id="sources-title">Source health</h2><span id="source-coverage" class="count-tag">0 / 2</span></div>
+            <div class="panel-header"><h2 id="sources-title">Health detail</h2><span id="source-coverage" class="count-tag">0 / 2</span></div>
             <div id="source-list"></div>
             <div class="source-policy"><p>Display rights tagged per record. <b>AI use disabled</b> · no paid services.</p></div>
           </section>

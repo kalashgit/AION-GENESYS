@@ -229,6 +229,7 @@ export function initShell(target) {
 
 export function updateShell(data) {
   snapshot = data;
+  document.dispatchEvent(new CustomEvent('genesis:snapshot', { detail: data }));
   if (data.market && !pressure) selected = $('exchange-instrument').value;
   render();
 }
