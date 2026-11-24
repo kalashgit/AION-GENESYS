@@ -200,6 +200,14 @@ function renderSources() {
 
 function render() {
   $('official-search').hidden = data.mode !== 'LIVE_INTELLIGENCE';
+  const watched = $('watched-assets');
+  watched.replaceChildren(...(data.watchlist ?? []).map(asset => {
+    const button = node('button', 'button', `${asset} ×`);
+    button.type = 'button';
+    button.setAttribute('aria-label', `Unfollow ${asset}`);
+    button.addEventListener('click', () => void updateWatchlist(asset, 'UNFOLLOW'));
+    return button;
+  }));
   $('notification-controls').hidden = data.mode !== 'LIVE_INTELLIGENCE' || typeof Notification !== 'function';
   if (data.mode === 'LIVE_INTELLIGENCE') {
     $('runtime-mode').textContent = 'READ-ONLY · LIVE INTELLIGENCE';
@@ -426,6 +434,23 @@ $('toggle-notifications').addEventListener('click', async () => {
   $('notification-status').textContent = browserNotifications ? 'Browser alerts active in this session.' : 'In-app alerts available.';
   if (browserNotifications) void deliverBrowserNotifications();
 });
+
+async function updateWatchlist(asset, action) {
+  try {
+    const response = await fetch('/api/intelligence/watchlist', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'intelligence-review' },
+      body: JSON.stringify({ asset, action }), signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw new Error();
+    data.watchlist = (await response.json()).watchlist;
+    if (officialQuery) await loadOfficialEvents();
+    render();
+  } catch {
+    showError('Watchlist update failed. Enter an asset symbol, MACRO or CRYPTO.');
+  }
+}
+
+$('follow-asset').addEventListener('click', () => void updateWatchlist($('official-asset').value, 'FOLLOW'));
 
 async function loadOfficialEvents() {
   const seq = ++officialRequest;

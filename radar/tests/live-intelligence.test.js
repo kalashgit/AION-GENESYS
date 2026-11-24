@@ -154,7 +154,7 @@ test('SEC regulatory releases enter the same OIB registry with agency metadata a
       clock: () => Date.parse(initial), fetchImpl: async () => new Response(rss),
     })).inserted, 1);
     const [item] = findOfficialEvents(db, [secPressSource.id], new URLSearchParams({ asset: 'CRYPTO', as_of: initial }));
-    assert.deepEqual(item.instrument_tags, ['regulatory', 'crypto']);
+    assert.deepEqual(item.instrument_tags, ['regulatory', 'crypto', 'ETH-USD']);
     const [revision] = officialTimeline(db, secPressSource.id, { eventId: item.id, cutoff: initial });
     assert.equal(revision.body.verificationScope, 'OFFICIAL_PUBLICATION_METADATA');
     assert.equal(revision.body.publisher, 'U.S. Securities and Exchange Commission');
@@ -189,5 +189,26 @@ test('SEC company facts use a matched filing and period with bitemporal dossier 
     assert.equal(metrics.annualNetMargin.ratio, 0.1);
     assert.equal(metrics.currentRatio.numerator.accession, metrics.currentRatio.denominator.accession);
     assert.match(metrics.annualNetMargin.url, /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/1045810\//);
+  } finally { db.close(); }
+});
+
+test('watchlist preference survives repeat submissions and filters the same release and notification registry', async () => {
+  const { setWatchlist, watchlistAt } = await import('../watchlist.js');
+  const { findOfficialEvents } = await import('../intelligence-controls.js');
+  const { claimNotifications } = await import('../notification-delivery.js');
+  const db = openDatabase(':memory:');
+  try {
+    await pollIntelligence(db, fedSource, { clock: () => Date.parse(initial),
+      fetchImpl: async () => new Response(feed('Board publishes a Bitcoin policy item')) });
+    assert.deepEqual(setWatchlist(db, { asset: 'ETH', action: 'FOLLOW' }, initial), ['ETH-USD']);
+    assert.deepEqual(setWatchlist(db, { asset: 'ETH', action: 'FOLLOW' }, initial), ['ETH-USD']);
+    assert.deepEqual(watchlistAt(db, publishedAt), []);
+    const config = { marketSource: 'off', intelligenceSources: [fedSource.id] };
+    assert.deepEqual(claimNotifications(db, config, Date.parse(initial)), []);
+    assert.deepEqual(setWatchlist(db, { asset: 'BTC', action: 'FOLLOW' }, corrected), ['BTC-USD', 'ETH-USD']);
+    assert.equal(findOfficialEvents(db, [fedSource.id], new URLSearchParams({ as_of: corrected, view: 'watchlist' })).length, 1);
+    assert.equal(claimNotifications(db, config, Date.parse(corrected)).length, 1);
+    assert.throws(() => setWatchlist(db, { asset: 'REAL ACCOUNT', action: 'FOLLOW' }, corrected), TypeError);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='WATCHLIST_PREFERENCE'").get().n, 2);
   } finally { db.close(); }
 });

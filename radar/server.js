@@ -4,6 +4,7 @@ import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { claimNotifications, recordNotificationDispatch } from './notification-delivery.js';
 import { acknowledge, snapshot } from './api.js';
+import { setWatchlist } from './watchlist.js';
 import { findOfficialEvents, setEventMute } from './intelligence-controls.js';
 import { BrokerUnavailable } from './etoro-client.js';
 import { officialTimeline } from './official-intelligence.js';
@@ -63,7 +64,8 @@ export function createApp(db, config) {
           throw error;
         }
       }
-      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence/review' && request.method === 'POST') {
+      if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
+          ['/api/intelligence/review', '/api/intelligence/watchlist'].includes(url.pathname)) {
         if (request.headers['x-radar-action'] !== 'intelligence-review' || request.headers['content-type'] !== 'application/json') {
           return json(403, { error: 'JSON intelligence review header required' });
         }
@@ -73,7 +75,9 @@ export function createApp(db, config) {
           if (Buffer.byteLength(body) > 4096) return json(413, { error: 'Review too large' });
         }
         try {
-          return setEventMute(db, intelligenceSources, JSON.parse(body)) ? json(200, { accepted: true }) : json(404, { error: 'Event not found' });
+          const input = JSON.parse(body);
+          if (url.pathname.endsWith('/watchlist')) return json(200, { watchlist: setWatchlist(db, input) });
+          return setEventMute(db, intelligenceSources, input) ? json(200, { accepted: true }) : json(404, { error: 'Event not found' });
         } catch (error) {
           if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid event review' });
           throw error;

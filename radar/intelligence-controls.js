@@ -1,3 +1,4 @@
+import { watchlistAt, watchlistTags } from './watchlist.js';
 import { decodeRecord, nowISO, transaction } from './store.js';
 
 const criteria = input => {
@@ -6,13 +7,14 @@ const criteria = input => {
   const mode = input.get('view') ?? 'all';
   const cutoff = input.get('as_of') ?? nowISO();
   if (query.length > 100 || (asset && !/^[A-Z0-9_-]{1,16}$/.test(asset)) ||
-      !['all', 'digest', 'muted'].includes(mode) ||
+      !['all', 'digest', 'muted', 'watchlist'].includes(mode) ||
       !Number.isFinite(Date.parse(cutoff)) || new Date(cutoff).toISOString() !== cutoff) throw new TypeError('Invalid intelligence filter');
   return { query, asset, mode, cutoff };
 };
 
 export function findOfficialEvents(db, sourceIds, input) {
   const { query, asset, mode, cutoff } = criteria(input);
+  const tracked = mode === 'watchlist' ? JSON.stringify(watchlistTags(watchlistAt(db, cutoff))) : '';
   const sql = `WITH known AS (
       SELECT *, row_number() OVER (PARTITION BY id ORDER BY revision DESC) AS version_rank
       FROM events WHERE source_id IN (${sourceIds.map(() => '?').join(',')}) AND recorded_at <= ? AND published_at <= ?
@@ -23,10 +25,11 @@ export function findOfficialEvents(db, sourceIds, input) {
       FROM known k LEFT JOIN alert_receipts r ON r.kind='event' AND r.row_id=k.row_id AND r.recorded_at <= ?
       WHERE version_rank=1 AND (?='' OR instr(lower(k.summary),lower(?))>0)
         AND (?='' OR EXISTS (SELECT 1 FROM json_each(k.instrument_tags) tag WHERE upper(tag.value)=?))
+        AND (?='' OR EXISTS (SELECT 1 FROM json_each(k.instrument_tags) tag JOIN json_each(?) wanted ON upper(tag.value)=wanted.value))
     )
     SELECT row_id,id,revision,recorded_at,published_at,status,source_id,summary,url,instrument_tags,rights_tag,pending_outbox,muted
     FROM projected WHERE muted=? ORDER BY ${mode === 'digest' ? 'pending_outbox DESC,' : ''} published_at DESC, id LIMIT ?`;
-  return db.prepare(sql).all(...sourceIds, cutoff, cutoff, cutoff, cutoff, query, query, asset, asset,
+  return db.prepare(sql).all(...sourceIds, cutoff, cutoff, cutoff, cutoff, query, query, asset, asset, tracked, tracked || '[]',
     Number(mode === 'muted'), mode === 'digest' ? 5 : 50).map(decodeRecord);
 }
 

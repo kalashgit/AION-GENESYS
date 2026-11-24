@@ -12,7 +12,7 @@ const relevanceMs = 30 * 60_000;
 const tracked = Object.freeze(['BTC-USD', 'ETH-USD', 'SOL-USD']);
 const asISO = ms => new Date(ms).toISOString();
 
-function eligibleAssets(title) {
+export function eligibleAssets(title) {
   const specific = [
     ['BTC-USD', /\b(bitcoin|btc)\b/i], ['ETH-USD', /\b(ethereum|eth)\b/i], ['SOL-USD', /\b(solana|sol)\b/i],
   ].filter(([, term]) => term.test(title)).map(([instrument]) => instrument);

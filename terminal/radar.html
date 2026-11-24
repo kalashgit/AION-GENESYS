@@ -52,8 +52,10 @@
             <form id="official-search" class="event-toolbar official-search" hidden>
               <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
               <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
-              <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option></select>
+              <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option><option value="watchlist">Watchlist</option></select>
               <button class="button" type="submit">Apply</button>
+              <button class="button" id="follow-asset" type="button">Follow asset</button>
+              <div id="watched-assets" class="watched-assets" aria-label="Followed assets"></div>
             </form>
             <div class="event-toolbar" id="notification-controls" hidden>
               <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>

@@ -3,7 +3,7 @@ import { parseNews } from './news.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash } from './store.js';
 import { NEWS_SOURCE, SOURCES } from './config.js';
-import { requestMarketObservation } from './live-investigations.js';
+import { eligibleAssets, requestMarketObservation } from './live-investigations.js';
 import { providerRights, RIGHTS_VERSION } from './provider-rights.js';
 
 const version = 'OfficialIntelligence/1';
@@ -106,7 +106,9 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
     if (item.publishedAt > recordedAt) continue;
     if (!dataAt || item.publishedAt > dataAt) dataAt = item.publishedAt;
     const id = hash(JSON.stringify([source.id, item.key]));
+    // Keep content identity independent of the derived asset classification.
     const contentHash = hash(JSON.stringify([item.title, item.publishedAt, item.tags]));
+    const tags = [...new Set([...item.tags, ...(item.instrument ? [item.instrument] : eligibleAssets(item.title))])];
     if (seenContent.get(id, contentHash)) continue;
     const revision = (latestById.get(id)?.revision ?? 0) + 1;
     const key = [id, revision];
@@ -130,7 +132,7 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
       row_id: `${id}:${revision}`, id, revision, recorded_at: recordedAt,
       published_at: item.publishedAt, status: 'verified', source_id: source.id,
       source_item_id: item.key, rights_tag: JSON.stringify({ display: true, ai: false, profile: source.rightsProfile }),
-      summary: item.title, url: item.url, instrument_tags: JSON.stringify(item.tags), content_hash: contentHash,
+      summary: item.title, url: item.url, instrument_tags: JSON.stringify(tags), content_hash: contentHash,
       outbox: Number(outbox),
     });
   }

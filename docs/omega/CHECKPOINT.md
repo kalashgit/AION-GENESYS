@@ -580,3 +580,13 @@ verification still require a working SEC fair-access deployment identity.
 The selected formula meanings match the reviewed FinanceToolkit reference.
 
 The 44 Radar tests, lint, build and three Chromium regressions passed.
+
+## C30 watchlist and release alerts
+
+The Terminal now records follow and unfollow as immutable local
+preferences. The same watchlist filters official evidence in the OIB
+watchlist view and eligible in-app browser notification dispatch.
+The live Board feed passed follow, reload, watchlist filtering and
+unfollow in Chromium. Owned receipts verify named asset matching, early
+as-of exclusion and notification filtering. The 45 Radar tests, lint,
+build and three browser regressions passed.

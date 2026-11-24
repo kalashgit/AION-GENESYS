@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { watchlistAt, watchlistTags } from './watchlist.js';
 import { hash, transaction } from './store.js';
 
 const retentionMs = 30 * 60_000;
@@ -8,18 +9,24 @@ const iso = time => new Date(time).toISOString();
 export function claimNotifications(db, { marketSource, intelligenceSources }, now = Date.now()) {
   return transaction(db, () => {
     const since = iso(now - retentionMs);
+    const watchlist = watchlistAt(db, iso(now));
+    const watched = JSON.stringify(watchlistTags(watchlist));
+    const restrict = Number(watchlist.length > 0);
     const market = db.prepare(`SELECT row_id,instrument,price_change_pct,revision FROM current_episodes
       WHERE source_id = ? AND pending_outbox=1 AND recorded_at >= ? AND recorded_at <= ?
+        AND (?=0 OR EXISTS (SELECT 1 FROM json_each(?) watched WHERE watched.value=current_episodes.instrument))
         AND NOT EXISTS (SELECT 1 FROM notification_deliveries d WHERE d.kind='episode' AND d.row_id=current_episodes.row_id
           AND (d.dispatched_at IS NOT NULL OR d.lease_until > ?))
-      ORDER BY recorded_at DESC LIMIT 5`).all(marketSource, since, iso(now), now);
+      ORDER BY recorded_at DESC LIMIT 5`).all(marketSource, since, iso(now), restrict, watched, now);
     const releases = db.prepare(`SELECT row_id,summary,revision FROM current_events
       WHERE source_id IN (${intelligenceSources.map(() => '?').join(',')}) AND pending_outbox=1 AND recorded_at >= ? AND recorded_at <= ?
         AND (published_at >= ? OR revision > 1)
+        AND (?=0 OR EXISTS (SELECT 1 FROM json_each(current_events.instrument_tags) tag
+          JOIN json_each(?) wanted ON upper(tag.value)=wanted.value))
         AND COALESCE((SELECT action FROM intelligence_controls c WHERE c.event_id=current_events.id ORDER BY recorded_at DESC,id DESC LIMIT 1), '') != 'MUTE'
         AND NOT EXISTS (SELECT 1 FROM notification_deliveries d WHERE d.kind='event' AND d.row_id=current_events.row_id
           AND (d.dispatched_at IS NOT NULL OR d.lease_until > ?))
-      ORDER BY recorded_at DESC LIMIT 5`).all(...intelligenceSources, since, iso(now), since, now);
+      ORDER BY recorded_at DESC LIMIT 5`).all(...intelligenceSources, since, iso(now), since, restrict, watched, now);
     const candidates = [
       ...market.map(row => ({ rowId: row.row_id, kind: 'episode', title: `${row.instrument} · Sentinel`,
         body: row.revision > 1 ? 'Updated evidence for a provisional market episode'
