@@ -11,7 +11,7 @@ export function appendEvidence(db, record) {
   const {
     kind, source, key, instrument = null, eventAt = null, publishedAt = null,
     receivedAt, firstKnownAt = receivedAt, processedAt, producerVersion,
-    lineage = [], body,
+    lineage = [], rightsProfile = ownedRightsProfile, body,
   } = record;
   const times = [eventAt, publishedAt, receivedAt, firstKnownAt, processedAt];
   if (times.some(time => time !== null && (!time || new Date(time).toISOString() !== time)) ||
@@ -20,7 +20,7 @@ export function appendEvidence(db, record) {
     throw new Error('EVIDENCE_TIME_ORDER');
   }
   for (const id of lineage) {
-    if (!db.prepare('SELECT 1 FROM evidence WHERE id = ? AND first_known_at <= ?').get(id, firstKnownAt)) {
+    if (!db.prepare('SELECT 1 FROM evidence WHERE id = ? AND first_known_at <= ? AND processed_at <= ?').get(id, firstKnownAt, processedAt)) {
       throw new Error('EVIDENCE_LINEAGE_UNAVAILABLE');
     }
   }
@@ -31,14 +31,14 @@ export function appendEvidence(db, record) {
     if (existing.body !== payload || existing.lineage !== JSON.stringify(lineage) ||
         existing.received_at !== receivedAt || existing.first_known_at !== firstKnownAt ||
         existing.event_at !== eventAt || existing.published_at !== publishedAt ||
-        existing.instrument !== instrument || existing.producer_version !== producerVersion) {
+        existing.instrument !== instrument || existing.producer_version !== producerVersion || existing.rights_profile !== rightsProfile) {
       throw new Error('EVIDENCE_IDENTITY_CONFLICT');
     }
     return id;
   }
   db.prepare('INSERT INTO evidence VALUES (?,1,?,?,?,?,?,?,?,?,?,?,?,?)')
     .run(id, kind, source, instrument, eventAt, publishedAt, receivedAt, firstKnownAt, processedAt,
-      ownedRightsProfile, producerVersion, JSON.stringify(lineage), payload);
+      rightsProfile, producerVersion, JSON.stringify(lineage), payload);
   return id;
 }
 

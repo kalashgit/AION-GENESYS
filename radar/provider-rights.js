@@ -1,4 +1,4 @@
-export const RIGHTS_VERSION = 'GenesisProviderRights/1';
+export const RIGHTS_VERSION = 'GenesisProviderRights/2';
 
 const purposes = [
   'observe', 'retain', 'derive', 'private_display', 'ai_inference', 'external_model_transfer',
@@ -17,9 +17,11 @@ const providers = {
     reason: 'Private display, durable retention and derived-feature scope require review.',
   },
   'federal-reserve': {
-    name: 'Federal Reserve RSS', status: 'RIGHTS_BLOCKED',
-    evidence: ['https://www.federalreserve.gov/feeds/feeds.htm'],
-    reason: 'Attribution and permissible retained content require review.',
+    name: 'Federal Reserve RSS', status: 'METADATA_RIGHTS_VERIFIED',
+    evidence: ['https://www.federalreserve.gov/feeds/feeds.htm', 'https://www.federalreserve.gov/disclaimer.htm'],
+    approval: 'PUBLIC_DOMAIN_BOARD_METADATA',
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Board-authored press-release metadata with attribution.',
   },
   'sec-edgar': {
     name: 'SEC EDGAR', status: 'RIGHTS_BLOCKED',

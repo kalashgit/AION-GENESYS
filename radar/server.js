@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { acknowledge, snapshot } from './api.js';
+import { officialTimeline } from './official-intelligence.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -20,9 +21,23 @@ export function createApp(db, config) {
     try {
       if (!localRequestAllowed(request, request.socket.localPort)) return json(403, { error: 'Local access only' });
       const url = new URL(request.url, `http://${request.headers.host}`);
-      if (url.pathname === '/api/health' && request.method === 'GET' && config.fixtureMode) {
+      if (url.pathname === '/api/health' && request.method === 'GET' && (config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE')) {
         db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
-        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: 'SYNTHETIC', live: false, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
+        const poll = config.fixtureMode ? null : db.prepare('SELECT status, recorded_at FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(config.newsSource);
+        const intelligenceLive = poll?.status === 'ok' && Date.now() - Date.parse(poll.recorded_at) < 300_000;
+        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: false, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence/timeline' && request.method === 'GET') {
+        try {
+          const rows = officialTimeline(db, config.newsSource, {
+            eventId: url.searchParams.get('id'),
+            cutoff: url.searchParams.get('as_of') ?? new Date().toISOString(),
+          });
+          return json(200, rows);
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
       }
       if (url.pathname === '/api/radar' && request.method === 'GET') return json(200, snapshot(db, config));
       if (url.pathname === '/api/alerts/receipt' && request.method === 'POST') {
@@ -46,7 +61,7 @@ export function createApp(db, config) {
       if (url.pathname.startsWith('/api/')) return json(404, { error: 'Unknown read-only radar route' });
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: 'Method not allowed' });
       const staticRoot = config.staticRoot ?? root;
-      const homepage = config.fixtureMode ? '/radar.html' : '/index.html';
+      const homepage = config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE' ? '/radar.html' : '/index.html';
       const path = resolve(staticRoot, `.${decodeURIComponent(url.pathname === '/' ? homepage : url.pathname)}`);
       if (!path.startsWith(staticRoot + sep) || !mime[extname(path)]) return json(404, { error: 'Not found' });
       try {

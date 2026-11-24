@@ -30,7 +30,7 @@ export function parseNews(xml) {
     if (/\b(bitcoin|btc)\b/i.test(summary)) tags.push('BTC', 'crypto');
     else if (/\b(crypto\w*|digital assets?|stablecoins?)\b/i.test(summary)) tags.push('crypto');
     const publishedAt = new Date(date).toISOString();
-    return { sourceItemId, summary, url: url.href, tags, publishedAt,
+    return { sourceItemId, title, summary, url: url.href, tags, publishedAt,
       contentHash: hash(JSON.stringify({ summary, url: url.href, tags, publishedAt })) };
   });
 }

@@ -52,23 +52,43 @@ function renderEvents() {
   for (const event of events) {
     const card = node('article', `event-card${event.outbox ? ' pending' : ''}`);
     const meta = node('div', 'event-meta');
-    meta.append(node('span', 'event-source', 'SYNTHETIC RELEASE'), node('time', '', utc(event.published_at)));
+    meta.append(node('span', 'event-source', data.mode === 'SYNTHETIC' ? 'SYNTHETIC RELEASE' : 'FEDERAL RESERVE'), node('time', '', utc(event.published_at)));
     const summary = node('h3', 'event-summary', event.summary);
     summary.title = event.summary;
     const tags = node('div', 'event-tags');
     for (const tag of event.instrument_tags) tags.append(node('span', 'tag', tag));
-    tags.append(node('span', 'tag unverified', event.status));
+    tags.append(node('span', 'tag unverified', event.status === 'verified' ? 'Official publication' : event.status));
+    if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') tags.append(node('span', 'tag', `Updated metadata · r${event.revision}`));
     const bottom = node('div', 'event-bottom');
     const link = node('a', '', 'Read release ↗');
-    link.textContent = 'Owned fixture';
+    if (data.mode === 'SYNTHETIC') link.textContent = 'Owned fixture';
+    else link.href = event.url;
     link.target = '_blank'; link.rel = 'noopener noreferrer';
     bottom.append(link, alertControls('event', event));
     card.append(meta, summary, tags, bottom);
+    if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') {
+      const history = node('details', 'radar-details');
+      const entries = node('ul');
+      history.append(node('summary', '', 'Evidence history'), entries);
+      history.addEventListener('toggle', async () => {
+        if (!history.open || entries.children.length) return;
+        try {
+          const response = await fetch(`/api/intelligence/timeline?id=${encodeURIComponent(event.id)}`, { signal: AbortSignal.timeout(5000) });
+          if (!response.ok) throw new Error('Failed to load evidence history');
+          for (const revision of await response.json()) {
+            entries.append(node('li', '', `r${revision.body.revision} · known ${utc(revision.first_known_at)} · ${revision.body.summary}`));
+          }
+        } catch {
+          showError('Evidence history is unavailable. Reopen the timeline to retry.');
+        }
+      });
+      card.append(history);
+    }
     list.append(card);
   }
   if (!events.length) {
     const empty = node('div', 'empty-state');
-    empty.append(node('span', '', '▤'), node('b', '', 'No releases in this view'), node('p', '', eventFilter === 'new' ? 'All displayed alerts have been reviewed.' : 'No matching releases in the fixture evidence.'));
+    empty.append(node('span', '', '▤'), node('b', '', 'No releases in this view'), node('p', '', eventFilter === 'new' ? 'All displayed alerts have been reviewed.' : 'No matching releases in the available evidence.'));
     list.append(empty);
   }
 }
@@ -105,7 +125,7 @@ function renderSources() {
     top.append(node('strong', '', source.name),
       node('span', `status-pill${isFresh ? ' ok' : ' warning'}`, source.status === 'synthetic' ? 'SYNTHETIC' : source.status === 'error' ? 'ERROR' : isFresh ? 'FRESH' : source.status === 'waiting' ? 'WAITING' : 'STALE'));
     const details = node('div', 'source-details');
-    for (const [label, value] of [['Updated at', utc(source.updated_at)], ['Latest data', utc(source.data_at)], ['Origin', 'Offline fixture']]) {
+    for (const [label, value] of [['Updated at', utc(source.updated_at)], ['Latest data', utc(source.data_at)], ['Origin', source.status === 'synthetic' ? 'Offline fixture' : source.url ? new URL(source.url).hostname : 'Unavailable']]) {
       const pair = node('div'); pair.append(node('span', '', label), node('b', '', value)); details.append(pair);
     }
     row.append(top, details);
@@ -128,6 +148,14 @@ function renderSources() {
 }
 
 function render() {
+  if (data.mode === 'LIVE_INTELLIGENCE') {
+    $('runtime-mode').textContent = 'READ-ONLY · LIVE INTELLIGENCE';
+    $('market-mode').textContent = 'UNAVAILABLE';
+    $('chart-source').textContent = 'No authorized continuous market feed is configured';
+    $('release-title').textContent = 'Official releases';
+    $('release-mode').textContent = 'BOARD RSS';
+    $('release-source').textContent = 'Source: Board of Governors of the Federal Reserve System';
+  }
   const latest = data.candles.at(-1);
   $('last-price').textContent = latest ? money(latest.close) : '—';
   $('active-count').textContent = data.counts.active;

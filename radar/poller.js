@@ -36,9 +36,9 @@ export async function fetchPublicFeed(url, { fetchImpl = null, signal } = {}) {
   return readFeed(url, fetchImpl, signal);
 }
 
-async function readFeed(url, fetchImpl, signal) {
+export async function readFeed(url, fetchImpl, signal, headers = {}) {
   const response = await fetchImpl(url, { redirect: 'error',
-    headers: { 'User-Agent': 'AION-Market-Intelligence-Radar/0.1', Accept: 'application/json, application/rss+xml, application/xml' },
+    headers: { 'User-Agent': 'AION-Market-Intelligence-Radar/0.1', Accept: 'application/json, application/rss+xml, application/xml', ...headers },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`Feed HTTP ${response.status}`);
   const reader = response.body.getReader();

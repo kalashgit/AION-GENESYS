@@ -18,7 +18,8 @@ export function snapshot(db, config, nowMs = Date.now()) {
       const success = db.prepare("SELECT * FROM source_polls WHERE source_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 1").get(source.id);
       const stale = !success || nowMs - Date.parse(success.recorded_at) > source.interval_ms * 2 + 60_000 ||
         (source.id === marketSource && (!success.data_at || nowMs - Date.parse(success.data_at) > 180_000));
-      return { ...source, status: last?.status ?? 'waiting', stale, updated_at: success?.recorded_at ?? null,
+      return { id: source.id, name: source.name, kind: source.kind, url: source.url, interval_ms: source.interval_ms,
+        status: last?.status ?? 'waiting', stale, updated_at: success?.recorded_at ?? null,
         data_at: success?.data_at ?? null, attempted_at: last?.recorded_at ?? null, error: last?.error ?? null };
     });
     const activeCount = db.prepare("SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND status = 'active'").get(marketSource).n;
@@ -33,7 +34,7 @@ export function snapshot(db, config, nowMs = Date.now()) {
     const investigationReviews = cutoff ? evidenceByKind(db, 'INVESTIGATION_REVIEW', cutoff) : [];
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
-    return { sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: fixture ? providerStatuses() : [], schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
+    return { sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => source.id === provider.id)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,

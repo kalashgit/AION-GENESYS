@@ -20,7 +20,7 @@
       <header class="topbar">
         <a class="wordmark" href="#overview">AION <span>GENESIS</span></a>
         <nav aria-label="Terminal sections"><a class="current" href="#overview">Market radar</a><a href="#events">Intelligence</a><a href="#sources">Sources</a></nav>
-        <div class="top-meta"><span class="read-only"><i></i> SYNTHETIC · OBSERVATION ONLY</span><time id="clock">— UTC</time></div>
+        <div class="top-meta"><span class="read-only" id="runtime-mode"><i></i> SYNTHETIC · OBSERVATION ONLY</span><time id="clock">— UTC</time></div>
       </header>
       <main id="overview">
         <div class="page-heading">
@@ -29,25 +29,25 @@
         </div>
         <div id="connection-error" class="error-banner" role="status" hidden></div>
         <section class="metrics" aria-label="Radar overview">
-          <article class="metric"><p>BTC / USD <span>SYNTHETIC</span></p><div><strong id="last-price">—</strong><span id="window-change" class="metric-change">—</span></div><small>Latest closed 1-minute candle</small></article>
+          <article class="metric"><p>BTC / USD <span id="market-mode">SYNTHETIC</span></p><div><strong id="last-price">—</strong><span id="window-change" class="metric-change">—</span></div><small>Latest closed 1-minute candle</small></article>
           <article class="metric"><p>ACTIVE EPISODES <span class="cyan">SENTINEL</span></p><div><strong id="active-count">0</strong><span class="metric-note" id="threshold-label">|move| &gt; 2.00%</span></div><small>Observed price moves · no forecasts</small></article>
           <article class="metric"><p>NEW ALERTS <span class="violet">OUTBOX</span></p><div><strong id="pending-count">0</strong><span class="metric-note">awaiting review</span></div><small>Episodes + release fixtures</small></article>
           <article class="metric mandate"><p>FOUNDER METRIC <span>TARGET ONLY</span></p><div><strong>+5%</strong><span class="metric-note">per trade</span></div><small>Not evaluated · trading disabled</small></article>
         </section>
         <div class="content-grid">
           <section class="panel chart-panel" aria-labelledby="chart-title">
-            <div class="panel-header"><div class="panel-title"><span class="bitcoin">₿</span><div><h2 id="chart-title">Bitcoin <span>BTC / USD</span></h2><p>Owned synthetic fixture <span>·</span> 1-minute OHLCV</p></div></div><span id="market-health" class="status-pill">WAITING</span></div>
+            <div class="panel-header"><div class="panel-title"><span class="bitcoin">₿</span><div><h2 id="chart-title">Bitcoin <span>BTC / USD</span></h2><p id="chart-source">Owned synthetic fixture · 1-minute OHLCV</p></div></div><span id="market-health" class="status-pill">WAITING</span></div>
             <div class="chart-toolbar"><div class="segmented" id="range-controls" aria-label="Chart time range"><button data-range="60">1H</button><button data-range="180" class="active" aria-pressed="true">3H</button><button data-range="350">ALL</button></div><div class="chart-options"><label><input id="overlay-toggle" type="checkbox" checked /> Episode overlay</label><div class="segmented" id="style-controls" aria-label="Chart style"><button data-style="candles" class="active" aria-pressed="true">Candles</button><button data-style="line">Line</button></div></div></div>
             <div class="chart-readout" id="chart-readout">Waiting for closed candles…</div>
             <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="BTC USD closed one-minute candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for market evidence</b><p>Owned candles are loaded from the local evidence store.</p></div></div>
             <div class="chart-footer"><div><span class="legend-dot cyan-bg"></span> Up candle <span class="legend-dot violet-bg"></span> Down candle <span class="legend-region"></span> Active episode</div><span id="chart-updated">Updated —</span></div>
           </section>
           <section class="panel events-panel" id="events" aria-labelledby="events-title">
-            <div class="panel-header"><div><p class="eyebrow">INTELLIGENCE BUREAU</p><h2 id="events-title">Release fixtures <span id="events-count" class="count-tag">0</span></h2></div><span class="live-label"><i></i> SYNTHETIC RSS</span></div>
+            <div class="panel-header"><div><p class="eyebrow">INTELLIGENCE BUREAU</p><h2 id="events-title"><span id="release-title">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2></div><span class="live-label" id="release-mode"><i></i> SYNTHETIC RSS</span></div>
             <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All releases</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div></div>
             <div id="event-list" class="event-list" aria-live="polite"></div>
             <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
-            <div class="panel-footer">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
+            <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
           </section>
           <section class="panel episodes-panel" id="episodes" aria-labelledby="episodes-title">
             <div class="panel-header"><div><p class="eyebrow">ORACLE SENTINEL</p><h2 id="episodes-title">Episode ledger</h2></div><select id="episode-filter" aria-label="Episode status"><option value="all">All episodes</option><option value="active">Active only</option><option value="resolved">Resolved only</option></select></div>

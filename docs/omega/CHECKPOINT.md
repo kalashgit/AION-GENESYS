@@ -279,3 +279,27 @@ After founder-approved integration, branch future changes from main
 and apply required checks and founder review. Administrative branch
 protection has not been changed. Use a manual founder gate until the
 repository can verify the protection capabilities at zero additional cost.
+
+## C13 live official release metadata
+
+The production entry point supports `GENESIS_MODE=LIVE_INTELLIGENCE`. It uses
+the same application and schema with `data/genesis-live.sqlite` per default.
+The live database marker rejects owned fixture databases. Each run uses one
+authoritative SQLite database. Run `npm run build` and then
+`GENESIS_MODE=LIVE_INTELLIGENCE npm start`. In an environment that requires
+its HTTPS proxy, start with `node --use-env-proxy scripts/unified-radar.js`.
+
+Board press-release titles, URLs and publication/receipt times reach the
+Terminal with attribution. The initial live run returned 20 entries. The
+two Chromium viewports displayed the real source links and an unavailable
+market chart. A source lease fences expired workers, and publication metadata
+corrections append to the same stable event ID. The timeline uses the receipt
+and processing cutoff. Metadata verification attests to official publication.
+No market response or causal attribution was established.
+
+`npm run check` passed 27 tests and lint. The inherited suite passed 160
+tests. The production build and all three Chromium regression tests passed.
+The C13 implementation is the commit named
+`feat(omega): ingest and display live Federal Reserve release evidence`.
+The earlier fixture release remains runnable at `1167c1f` with its own store.
+See [requirements](MVP-REQUIREMENTS.md) for the recovered sources and gates.

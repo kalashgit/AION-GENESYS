@@ -1935,15 +1935,15 @@
     }
   ],
   "blockers": [
-    "Exact Genesis Technology & Capability Register and the two named C05/C06 documents were not located in Drive or Notion search. Related references are not equivalent.",
-    "Coinbase observation approval verified in issue #90, public provider terms reviewed. Retention, derived features and private display scope remain pending.",
-    "Issue #102 describes OIB and Sentinel plus read-only venue boundaries but exposes no authenticated account, verified instrument mapping or credential entitlement."
+    "Exact sources recovered from founder attachments. Coinbase assertion in issue #90 covers the workstream; confirm the continuous-retention, private-display and deterministic-derivation use scope against the applicable agreement before persistent operation.",
+    "eToro OAuth read scopes and connector responses verified. Genesis server runtime credential provisioning and applicable storage/display/derivation permissions remain open.",
+    "Sentinel authorized real-market observation and both operational investigation directions remain incomplete."
   ],
-  "checkpoint": "C12_SYNTHETIC_CORE_VERIFIED",
+  "checkpoint": "C13_LIVE_FED_METADATA",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 25,
+    "radar_tests": 27,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1957,24 +1957,26 @@
     "local_release_ready": "SYNTHETIC_CORE_ONLY",
     "production_process_restart": true,
     "history_and_acknowledgement_recovery": true,
-    "other_rights_cleared_live_instruments": []
+    "other_rights_cleared_live_instruments": [],
+    "live_fed_metadata_rows": 20,
+    "live_fed_chromium_viewports": 2
   },
-  "last_prior_runnable_commit": "daf0f3d516342248b5a3be1b707596d1259ecd55",
+  "last_prior_runnable_commit": "1167c1fc45efe9b72831e8506ca4fcb2f22ca367",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",
-    "live_operation": "BLOCKED_PENDING_OPERATION_RIGHTS_AND_ENTITLEMENTS",
+    "live_operation": "PARTIAL_OFFICIAL_FED_METADATA",
     "scientific_predictive_validity": "NOT_MEASURED",
     "financial_performance": "NOT_MEASURED",
     "exact_head_integrated_hosted_suite": "NOT_RUN_ALLOWANCE_UNVERIFIABLE",
     "physical_iphone_tv": "NOT_RUN",
-    "c05_exhaustive_primary_source_policy": "DEFERRED",
-    "c06_full_pattern_catalog": "BLOCKED_EXACT_REFERENCE_UNAVAILABLE",
-    "c08_oib_v2_full_recovery": "BLOCKED_SOURCE_NOT_LOCATED",
+    "c05_exhaustive_primary_source_policy": "IN_PROGRESS",
+    "c06_full_pattern_catalog": "IN_PROGRESS",
+    "c08_oib_v2_full_recovery": "IN_PROGRESS",
     "mature_market_retention_policy": "DEFERRED",
     "independent_guardian": "NOT_LOCATED",
     "corrective_learning": "RESEARCH_ONLY"
   },
-  "next_action": "Verify operation-specific Coinbase rights before continuous collection. Keep eToro and every other feed disabled without entitlement.",
+  "next_action": "Connect authorized market observations and broker output to the existing runtime; complete investigation orchestration and eligible technologies.",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push."
 }

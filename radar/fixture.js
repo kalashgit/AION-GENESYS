@@ -10,6 +10,7 @@ import { persistFixtureAdvisory } from './advisory.js';
 import { persistSentinelFixture } from './sentinel-fixture.js';
 
 export const fixtureApplicationId = 0x47454e53;
+const liveApplicationId = 0x47454e4c;
 const fixtureCutoff = '2026-01-03T00:00:00.000Z';
 export const fixtureRights = Object.freeze({
   profile: 'owned-synthetic/1', observe: true, retain: true, derive: true,
@@ -34,15 +35,22 @@ export function fixtureConfig(env = process.env) {
 
 // Reject a pre-existing Radar, research, or mixed-provenance database before migration.
 export function openFixtureDatabase(path) {
+  return openGenesisDatabase(path, true);
+}
+
+export function openGenesisDatabase(path, fixtureMode) {
+  const applicationId = fixtureMode ? fixtureApplicationId : liveApplicationId;
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(path);
   try {
     db.exec('PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE;');
     const id = db.prepare('PRAGMA application_id').get().application_id;
     const occupied = db.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' LIMIT 1").get();
-    if (id !== fixtureApplicationId && (id !== 0 || occupied)) throw new Error('GENESIS_SYNTHETIC_DATABASE_REQUIRED');
-    db.exec(`PRAGMA application_id = ${fixtureApplicationId}; COMMIT;`);
-    db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    if (id !== applicationId && (id !== 0 || occupied)) {
+      throw new Error(fixtureMode ? 'GENESIS_SYNTHETIC_DATABASE_REQUIRED' : 'GENESIS_LIVE_DATABASE_REQUIRED');
+    }
+    db.exec(`PRAGMA application_id = ${applicationId}; COMMIT;`);
+    db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON;');
     migrate(db);
     return db;
   } catch (error) {

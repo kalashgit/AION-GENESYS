@@ -1,19 +1,43 @@
 import { accessSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { persistGenesisFixtureReview } from '../radar/genesis-review.js';
 import { createApp } from '../radar/server.js';
-import { fixtureConfig, loadOwnedFixtures, openFixtureDatabase } from '../radar/fixture.js';
+import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
+import { fedSource } from '../radar/official-intelligence.js';
+import { runIntelligence } from '../radar/live-intelligence.js';
 
 const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
 accessSync(fileURLToPath(new URL('../terminal/dist/genesis/radar.html', import.meta.url)));
-const config = { ...fixtureConfig(), staticRoot };
-const db = openFixtureDatabase(config.database);
+const mode = process.env.GENESIS_MODE ?? 'SYNTHETIC';
+if (!['SYNTHETIC', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsupported GENESIS_MODE');
+const config = { ...fixtureConfig(), staticRoot, mode };
+if (mode === 'LIVE_INTELLIGENCE') {
+  Object.assign(config, {
+    fixtureMode: false,
+    database: resolve(process.env.GENESIS_DB ?? 'data/genesis-live.sqlite'),
+    sources: [{ ...config.sources[0], name: 'Market data · no authorized continuous feed' }, fedSource],
+    newsSource: fedSource.id,
+  });
+}
+const db = openGenesisDatabase(config.database, config.fixtureMode);
 try {
-  loadOwnedFixtures(db, config);
-  const genesisReviewStatus = await persistGenesisFixtureReview(db, config);
-  const server = createApp(db, { ...config, genesisReviewStatus });
+  if (config.fixtureMode) {
+    loadOwnedFixtures(db, config);
+    config.genesisReviewStatus = await persistGenesisFixtureReview(db, config);
+  }
+  const server = createApp(db, config);
+  const controller = new AbortController();
+  let intelligence;
   for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.once(signal, () => server.close(() => db.close()));
+    process.once(signal, () => {
+      if (controller.signal.aborted) return;
+      controller.abort();
+      server.close(async () => {
+        await intelligence;
+        db.close();
+      });
+    });
   }
   server.once('error', () => {
     console.error('Genesis could not bind its local HTTP port');
@@ -21,10 +45,11 @@ try {
     process.exitCode = 1;
   });
   server.listen(config.port, '127.0.0.1', () => {
-    console.log(`Genesis Terminal (SYNTHETIC): http://127.0.0.1:${config.port}`);
+    console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
+    if (!config.fixtureMode) intelligence = runIntelligence(db, controller.signal);
   });
 } catch (error) {
   db.close();
-  console.error(error.message === 'GENESIS_SYNTHETIC_DATABASE_REQUIRED' ? error.message : 'Genesis fixture initialization failed');
+  console.error(error.message === 'GENESIS_SYNTHETIC_DATABASE_REQUIRED' ? error.message : 'Genesis initialization failed');
   process.exitCode = 1;
 }
