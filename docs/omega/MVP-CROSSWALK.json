@@ -1,0 +1,4615 @@
+{
+ "schema": "GenesisMvpCrosswalk/1",
+ "constitution_version": "1.1",
+ "gate_baseline": "docs/omega/MVP-GATE-BASELINE.json",
+ "candidate_commit": "c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb",
+ "roster_state": "DRAFT_CONSTITUTION_DERIVED_UNREVIEWED",
+ "source_custody": {
+  "state": "ORIGINAL_ATTACHMENTS_ABSENT",
+  "detail": "The controlling attachments (hashes in MVP-REQUIREMENTS.md) are absent from the repository, the session workspace and a Drive title search. Subrequirements are decomposed from the constitution text; original_section stays null until the founder restores the attachments to private custody and a reviewer adds section locators.",
+  "founder_action": "Restore the five hashed attachments (Sentinel V4, OIB V2, pattern guide, technology register, broker/MCP blueprint) plus the Drive UX and SLO documents to a private location readable by the engineering session."
+ },
+ "status_vocabulary": [
+  "OPEN",
+  "IN_PROGRESS",
+  "IMPLEMENTED_UNVERIFIED",
+  "TESTED_CONTROLLED",
+  "VERIFIED_LIVE",
+  "VERIFIED_REQUIRED",
+  "BLOCKED",
+  "FAILED"
+ ],
+ "scoring_rule": "A gate passes only when every mandatory subrequirement is verified at each required evidence tier and independently reviewed. An agent cannot approve its own closure. No row here is reviewed; therefore P=0 and X=0 by construction.",
+ "rows": [
+  {
+   "id": "S01.01",
+   "gate": "S01",
+   "requirement": "Real authorized Coinbase BTC, ETH and SOL live feed",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S01",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/coinbase-stream.js",
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "OBSERVED_LIVE_THIS_SESSION",
+    "pointer": "docs/omega/CHECKPOINT.md C54 live smoke; 14,463 BTC/ETH/SOL trade receipts in the first ~5 minutes; 54 healthy polls"
+   },
+   "status": "VERIFIED_LIVE",
+   "blocker": null,
+   "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+   "id": "S01.02",
+   "gate": "S01",
+   "requirement": "Authorized eToro universe including eligible NVIDIA, Apple, Tesla and S&P 500 instruments monitored live",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S01",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C44"
+   },
+   "status": "BLOCKED",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "S01.03",
+   "gate": "S01",
+   "requirement": "Add eligible forex, commodities, ETFs and other liquid instruments",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S01",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js",
+    "radar/watchlist.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C44/C52 connector reads only"
+   },
+   "status": "BLOCKED",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "S01.04",
+   "gate": "S01",
+   "requirement": "Discover and continuously scan the largest sustainable authorized universe beyond the watchlist cap by measured capacity",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S01",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live",
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Capacity envelope and broker discovery not measured",
+   "review": null
+  },
+  {
+   "id": "S01.05",
+   "gate": "S01",
+   "requirement": "Per-instrument venue, currency, price basis, session constraints and provider IDs",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S01",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js",
+    "radar/broker-evidence.js",
+    "radar/api.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); session constraints absent: no public eToro schedule route"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S01.06",
+   "gate": "S01",
+   "requirement": "Coverage reported as actual eligible/monitored/stale/unavailable counts",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S01",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/opportunity-attention.js",
+    "radar/opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); Coinbase products only; broker universe counts open"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S02.01",
+   "gate": "S02",
+   "requirement": "Immutable source event ID, provider time at full precision, first-observed, receipt and processing time, provenance hash",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S02",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js",
+    "radar/evidence.js",
+    "radar/market-receipt-chain.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S02.02",
+   "gate": "S02",
+   "requirement": "Explicit clock uncertainty per observation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S02",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); sub-millisecond disagreement flagged; no clock-uncertainty bound field"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S02.03",
+   "gate": "S02",
+   "requirement": "ALLOW required per distinct use; UNKNOWN/DENY fail closed; observation/retention/derivation/display/export/AI separately enforced",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S02",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/provider-rights.js"
+   ],
+   "tests": [
+    "radar/tests/poller.test.js",
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S02.04",
+   "gate": "S02",
+   "requirement": "Model/AI access denied by default; no derived bundle or external AI handoff bypasses rights",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S02",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/provider-rights.js",
+    "radar/genesis-review.js"
+   ],
+   "tests": [
+    "radar/tests/fixture.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S02.05",
+   "gate": "S02",
+   "requirement": "Revocation blocks further processing and applies the retention/deletion policy with permitted audit outcome",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S02",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No revocation workflow implemented",
+   "review": null
+  },
+  {
+   "id": "S02.06",
+   "gate": "S02",
+   "requirement": "Connection liveness never equated with complete market coverage",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S02",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/coinbase-stream.js",
+    "scripts/verify_sentinel_soak.mjs"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S03.01",
+   "gate": "S03",
+   "requirement": "Distinct sequence and trade-ID gaps with monotonic high-water marks",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S03",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/trade-continuity.js",
+    "radar/coinbase-stream.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S03.02",
+   "gate": "S03",
+   "requirement": "Heartbeat versus trading activity; quiet market distinct from outage",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S03",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/coinbase-stream.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S03.03",
+   "gate": "S03",
+   "requirement": "Out-of-order and duplicate handling, sampled reconciliation with exact precision",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S03",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live overlap sample reported at C38"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S03.04",
+   "gate": "S03",
+   "requirement": "Future/late timestamp quarantine",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S03",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/market.js",
+    "radar/news.js"
+   ],
+   "tests": [
+    "radar/tests/market.test.js",
+    "radar/tests/news.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S03.05",
+   "gate": "S03",
+   "requirement": "Rate limiting, REST recovery, reconnect and backpressure; no silent gap filling or cross-venue substitution",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S03",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": "SLO B4: 10/10 injected disconnects recover or become STALE/OFFLINE",
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/coinbase-stream.js",
+    "radar/etoro-client.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); 10/10 injected disconnect target (SLO B4) not measured"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S04.01",
+   "gate": "S04",
+   "requirement": "Shared event-time engine for 15s, 1m, 5m, 15m, 1h, 4h, daily, weekly",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S04",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S04.02",
+   "gate": "S04",
+   "requirement": "Provisional/confirmed labels, missing coverage and correction revisions",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S04",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/market-context.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S04.03",
+   "gate": "S04",
+   "requirement": "Never invent ticks, volume or sessions; warmup and contiguous data required",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S04",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js",
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S04.04",
+   "gate": "S04",
+   "requirement": "Historical charts cannot create retrospective live alerts",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S04",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/coinbase-history.js"
+   ],
+   "tests": [
+    "radar/tests/market.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S04.05",
+   "gate": "S04",
+   "requirement": "Recompute only affected bounded state",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S04",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C37"
+   },
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S05.01",
+   "gate": "S05",
+   "requirement": "Map every original 100+ guide entry to definition, inputs, timeframe, warmup, confirmation, invalidation, implementation and tests, or a named unresolved dependency",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S05",
+    "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+    "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "founder_disposition"
+   ],
+   "code": [
+    "scripts/terminal_market_analysis.py"
+   ],
+   "tests": [
+    "tests/terminal_analysis"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C47 85-entry registry"
+   },
+   "status": "BLOCKED",
+   "blocker": "Original 100+ pattern guide attachment absent from repository, Drive search and this workspace",
+   "review": null
+  },
+  {
+   "id": "S05.02",
+   "gate": "S05",
+   "requirement": "Candlestick, chart/harmonic, trend, momentum, volatility, S/R, compression, breakout, reversal, pullback and continuation rule families",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S05",
+    "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+    "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "scripts/terminal_market_analysis.py",
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "tests/terminal_analysis",
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); harmonic and chart-pattern families absent"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S05.03",
+   "gate": "S05",
+   "requirement": "TA-Lib, talipp and native detectors share inputs, deduplicate aliases, separate match from directional implication",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S05",
+    "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+    "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "scripts/terminal_market_analysis.py",
+    "radar/technical-analysis.js"
+   ],
+   "tests": [
+    "tests/terminal_analysis"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); 6 pinned analysis tests"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S05.04",
+   "gate": "S05",
+   "requirement": "ATR14-normalized geometry; separate closed-candle match, context-qualified and follow-through-confirmed interpretations",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S05",
+    "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+    "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "scripts/terminal_market_analysis.py"
+   ],
+   "tests": [
+    "tests/terminal_analysis"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C27/C47"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S05.05",
+   "gate": "S05",
+   "requirement": "Independently reviewed positive/negative/boundary cases per distinct rule and causal prefix invariance",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S05",
+    "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+    "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No independent reviewer; per-rule case set incomplete",
+   "review": null
+  },
+  {
+   "id": "S05.06",
+   "gate": "S05",
+   "requirement": "Unsupported variants (volume, order flow, session, transformed) reported individually",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S05",
+    "original_document": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+    "original_sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "scripts/terminal_market_analysis.py"
+   ],
+   "tests": [
+    "tests/terminal_analysis"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C47 gated entries"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S06.01",
+   "gate": "S06",
+   "requirement": "Immutable first detection, deterministic IDs, versioned state/evidence revisions",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S06",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js",
+    "radar/market.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/market.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S06.02",
+   "gate": "S06",
+   "requirement": "Explicit reversal, split, merge and invalidation transitions",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S06",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Only active/resolved states exist",
+   "review": null
+  },
+  {
+   "id": "S06.03",
+   "gate": "S06",
+   "requirement": "One evolving episode instead of repeated notifications",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S06",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S06.04",
+   "gate": "S06",
+   "requirement": "Early developing indication never retrospectively promoted to an earlier confirmed signal",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S06",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/market.js",
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/market.test.js",
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S06.05",
+   "gate": "S06",
+   "requirement": "Venue-qualified confirmation distinguished from universal market truth",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S06",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js",
+    "radar/broker-evidence.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": null,
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": "No cross-venue confirmation rule",
+   "review": null
+  },
+  {
+   "id": "S07.01",
+   "gate": "S07",
+   "requirement": "Cross-asset live movers and evolving attention leaderboard ranked by disclosed versioned factors",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/opportunity-attention.js",
+    "radar/opportunities.js",
+    "terminal/radar-opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live board observation recorded at C54; eligibility needs 61 contiguous closed 1m bars"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.02",
+   "gate": "S07",
+   "requirement": "Reject stale/invalid/unavailable inputs; missing data never rewarded",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.03",
+   "gate": "S07",
+   "requirement": "Surface initial momentum, pullbacks and potential reversals; distinguish confirmed from tentative swing lows",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.04",
+   "gate": "S07",
+   "requirement": "No signal quota; explicit no-qualified-opportunities state",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.05",
+   "gate": "S07",
+   "requirement": "Frozen feature definitions, normalizers, eligibility, missingness, weights, tie-breaks and version",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); sentinel-attention/1 frozen 2026-11-24"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.06",
+   "gate": "S07",
+   "requirement": "Separate urgent-alert budget and observation list; correlated deduplication with preserved suppressed reasons",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); per-board budget; not yet wired to the notification outbox"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.07",
+   "gate": "S07",
+   "requirement": "Cap repeat interruptions per instrument/episode over time",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Stateless board; interruption history not persisted",
+   "review": null
+  },
+  {
+   "id": "S07.08",
+   "gate": "S07",
+   "requirement": "Evaluate false attention and detection lead at matched alert burden",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "S07.09",
+   "gate": "S07",
+   "requirement": "Cross-asset comparison accounts for sessions, liquidity, price basis and volatility",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); volatility normalization done; session and liquidity factors absent; Coinbase-only universe"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.10",
+   "gate": "S07",
+   "requirement": "Catalyst relevance and broker feasibility compared",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live broker feasibility blocked"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "S07.11",
+   "gate": "S07",
+   "requirement": "Ranking is attention priority, never win probability without calibration",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S07.12",
+   "gate": "S07",
+   "requirement": "Preserve first detection and later deterioration; show competing opportunities, counterevidence and invalidation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S07",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/opportunity-attention.js",
+    "terminal/radar-opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); invalidation shown; ranking history not persisted"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S08.01",
+   "gate": "S08",
+   "requirement": "One canonical append-only evidence fabric, typed streams, immutable hashes/revisions",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S08",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/store.js",
+    "radar/evidence.js",
+    "radar/migrations"
+   ],
+   "tests": [
+    "radar/tests/foundation.test.js",
+    "radar/tests/migration.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S08.02",
+   "gate": "S08",
+   "requirement": "Transactional outbox, destination dedupe, restart-safe dispatch receipts and worker leases",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S08",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/notification-delivery.js",
+    "radar/store.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js",
+    "radar/tests/store-crash.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S08.03",
+   "gate": "S08",
+   "requirement": "SQLite WAL crash/restore",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S08",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/recovery.js"
+   ],
+   "tests": [
+    "radar/tests/store-crash.test.js",
+    "radar/tests/fixture.test.js",
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S08.04",
+   "gate": "S08",
+   "requirement": "Capacity checks under a measured storage envelope",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S08",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/coinbase-stream.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C33 projection 11.6 GiB/72h; C37 -56.2%"
+   },
+   "status": "OPEN",
+   "blocker": "Production envelope not measured",
+   "review": null
+  },
+  {
+   "id": "S08.05",
+   "gate": "S08",
+   "requirement": "Original PostgreSQL production-storage requirement validated or founder-approved equivalence",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S08",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "founder_disposition"
+   ],
+   "code": [
+    "scripts/verify_terminal_postgres.py"
+   ],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C39 owned comparison"
+   },
+   "status": "OPEN",
+   "blocker": "Founder decision on SQLite equivalence or production PostgreSQL deployment",
+   "review": null
+  },
+  {
+   "id": "S09.01",
+   "gate": "S09",
+   "requirement": "Genuine episodes reach chart, radar and OIB",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/sentinel-live.js",
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C32 natural provisional episodes"
+   },
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S09.02",
+   "gate": "S09",
+   "requirement": "Correction and invalidation flow end-to-end",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/sentinel-live.js",
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S09.03",
+   "gate": "S09",
+   "requirement": "Full deterministic replay covers receipts, bars, episodes, technical context, OIB links and notifications",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "scripts/verify_sentinel_live_replay.mjs",
+    "scripts/sentinel_replay.mjs"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C33 replay excludes technical lineage"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S09.04",
+   "gate": "S09",
+   "requirement": "Adversarial restart, loss, gap, duplicate/reorder, quiet-market, clock, rights revocation, overload and storage failure tests",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/store-crash.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); clock, revocation and overload cases absent"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S09.05",
+   "gate": "S09",
+   "requirement": "Frozen PR #89 comparison on identical causal inputs with independent labels at matched alert burden",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [
+    "scripts/compare_sentinel_observations.mjs"
+   ],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C42 diagnostic: unequal burden, no labels"
+   },
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "S09.06",
+   "gate": "S09",
+   "requirement": "Hard gates: zero unexplained replay mismatches, unsupported confirmed events, unauthorized Genesis invocations, silent corrections; honest health through faults",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Requires the full replay and fault suite",
+   "review": null
+  },
+  {
+   "id": "S09.07",
+   "gate": "S09",
+   "requirement": "Uninterrupted prospective version-pinned 72-hour soak, capacity and review",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": null
+   },
+   "threshold": "72 h uninterrupted, no splicing",
+   "required_evidence": [
+    "comparative_prospective",
+    "live"
+   ],
+   "code": [
+    "scripts/verify_sentinel_soak.mjs"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C48 interrupted; C51 not continuous"
+   },
+   "status": "OPEN",
+   "blocker": "Requires uninterrupted version-pinned 72-hour private host; cloud workspace is ephemeral",
+   "review": null
+  },
+  {
+   "id": "I01.01",
+   "gate": "I01",
+   "requirement": "Corporate filings and earnings via verified EDGAR access",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/sec-submissions.js",
+    "radar/company-fundamentals.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C29 Company Facts HTTP 403"
+   },
+   "status": "BLOCKED",
+   "blocker": "GENESIS_SEC_CONTACT fair-access identity not provisioned",
+   "review": null
+  },
+  {
+   "id": "I01.02",
+   "gate": "I01",
+   "requirement": "Issuer investor-relations sources",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented",
+   "review": null
+  },
+  {
+   "id": "I01.03",
+   "gate": "I01",
+   "requirement": "Authorized financial news",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No authorized zero-cost news source reviewed",
+   "review": null
+  },
+  {
+   "id": "I01.04",
+   "gate": "I01",
+   "requirement": "Attributed analyst opinions and targets",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No authorized source",
+   "review": null
+  },
+  {
+   "id": "I01.05",
+   "gate": "I01",
+   "requirement": "Official macro, economic calendar and releases (Fed, BLS, BEA, ECB)",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/official-intelligence.js",
+    "radar/economic-calendar.js",
+    "radar/bea-facts.js",
+    "radar/bls-indicators.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "OBSERVED_LIVE_THIS_SESSION",
+    "pointer": "docs/omega/CHECKPOINT.md C54 live smoke; Fed 20, ECB 3, BEA 10 and BLS indicator records ingested; BLS calendar HTTP 403 retained as negative evidence"
+   },
+   "status": "VERIFIED_LIVE",
+   "blocker": null,
+   "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+   "id": "I01.06",
+   "gate": "I01",
+   "requirement": "Regulatory decisions (SEC press releases)",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/official-intelligence.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "OBSERVED_LIVE_THIS_SESSION",
+    "pointer": "docs/omega/CHECKPOINT.md C54 live smoke; 25 SEC press records ingested"
+   },
+   "status": "VERIFIED_LIVE",
+   "blocker": null,
+   "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+   "id": "I01.07",
+   "gate": "I01",
+   "requirement": "Crypto, exchange and on-chain context",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No on-chain or exchange-announcement source",
+   "review": null
+  },
+  {
+   "id": "I01.08",
+   "gate": "I01",
+   "requirement": "Cross-asset and sector implications",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented",
+   "review": null
+  },
+  {
+   "id": "I01.09",
+   "gate": "I01",
+   "requirement": "Eligible social and sentiment signals",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Free Market & Social Data Sources",
+    "original_sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No eligible source reviewed",
+   "review": null
+  },
+  {
+   "id": "I01.10",
+   "gate": "I01",
+   "requirement": "Explicit coverage register with access/cost/rate/retention/processing policies; unavailable categories recorded",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Free Market & Social Data Sources",
+    "original_sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "docs/omega/source-register.json",
+    "radar/provider-rights.js"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I02.01",
+   "gate": "I02",
+   "requirement": "Bitemporal event-sourced claims with valid/publication and record/first-seen times, revisions and source URLs",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I02",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/official-intelligence.js",
+    "radar/evidence.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js",
+    "radar/tests/news.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I02.02",
+   "gate": "I02",
+   "requirement": "Explicit lifecycle detected/unverified, corroborated or disputed, confirmed, closed, corrected/reopened, withdrawn with evidence-backed transitions",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I02",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Lifecycle states not implemented beyond revisions",
+   "review": null
+  },
+  {
+   "id": "I02.03",
+   "gate": "I02",
+   "requirement": "Embargo/release constraints and preliminary/revised macro vintages",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I02",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/bea-facts.js",
+    "radar/bls-indicators.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); vintages tested; embargo constraints absent"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I02.04",
+   "gate": "I02",
+   "requirement": "Structured entities, claims, quantities, units and periods by validated parsing",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I02",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/bea-facts.js",
+    "radar/bls-indicators.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I02.05",
+   "gate": "I02",
+   "requirement": "Bounded optional reasoning returns source IDs and passes deterministic checks",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I02",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No reasoning component connected",
+   "review": null
+  },
+  {
+   "id": "I03.01",
+   "gate": "I03",
+   "requirement": "Source authority, independent corroboration and syndication-family deduplication",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I03",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Single-source official metadata only",
+   "review": null
+  },
+  {
+   "id": "I03.02",
+   "gate": "I03",
+   "requirement": "Conflicting claims; fact vs attributed opinion vs rumor; verification status",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I03",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented",
+   "review": null
+  },
+  {
+   "id": "I03.03",
+   "gate": "I03",
+   "requirement": "Alternative explanations, evidence gaps and explicit abstention",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I03",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); abstention only"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I03.04",
+   "gate": "I03",
+   "requirement": "Untrusted content grants no permissions or prompt authority; injection, misinformation, incomplete release and temporal-leak guards",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I03",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/news.js",
+    "radar/official-intelligence.js"
+   ],
+   "tests": [
+    "radar/tests/news.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); bounded metadata parsing; no adversarial content suite"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I04.01",
+   "gate": "I04",
+   "requirement": "Meaningful Sentinel episodes trigger bounded contextual investigation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I04",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live natural cases reported at C32"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I04.02",
+   "gate": "I04",
+   "requirement": "Link relevant claims without implying causation from correlation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I04",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I04.03",
+   "gate": "I04",
+   "requirement": "Relevant cross-asset effects and competing hypotheses displayed",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I04",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented",
+   "review": null
+  },
+  {
+   "id": "I04.04",
+   "gate": "I04",
+   "requirement": "Versioned directed mechanism/hypothesis graph with expected direction, assumptions, competing events, temporal order, contradictions and unmeasured base rates",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I04",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented",
+   "review": null
+  },
+  {
+   "id": "I05.01",
+   "gate": "I05",
+   "requirement": "Fresh eligible release opens prospective observation with venue/basis, first/last receipt, window, coverage and uncertainty",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I05",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I05.02",
+   "gate": "I05",
+   "requirement": "Late or historical intake cannot backdate a live event",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I05",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I05.03",
+   "gate": "I05",
+   "requirement": "Genuinely fresh official release demonstrated through the real end-to-end reverse pathway",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I05",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/live-investigations.js"
+   ],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C40-C53 no qualifying release"
+   },
+   "status": "OPEN",
+   "blocker": "Requires a naturally occurring qualifying release during a live session",
+   "review": null
+  },
+  {
+   "id": "I06.01",
+   "gate": "I06",
+   "requirement": "Source-linked timeline, searchable cases and watchlists",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/intelligence-controls.js",
+    "radar/watchlist.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I06.02",
+   "gate": "I06",
+   "requirement": "Relevance-based triage, real-time and digest modes, review/mute",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/intelligence-controls.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); relevance is recency priority"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I06.03",
+   "gate": "I06",
+   "requirement": "Human flag/withdrawal and recorded override",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Only review and mute exist",
+   "review": null
+  },
+  {
+   "id": "I06.04",
+   "gate": "I06",
+   "requirement": "Correction updates and delivery receipts; at least one permitted notification path",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "physical_device"
+   ],
+   "code": [
+    "radar/notification-delivery.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); device-level receipt open"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I06.05",
+   "gate": "I06",
+   "requirement": "Remaining source-required notification channels",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "physical_device"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Original channel list not restored",
+   "review": null
+  },
+  {
+   "id": "I06.06",
+   "gate": "I06",
+   "requirement": "Timestamped analyst disagreement shown separately from market prices",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No analyst source",
+   "review": null
+  },
+  {
+   "id": "I06.07",
+   "gate": "I06",
+   "requirement": "Inspect dossier, provenance and prior revisions from radar or news and return to the chart",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "terminal/radar-app.js",
+    "radar/api.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C51 Chromium paired controls"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I07.01",
+   "gate": "I07",
+   "requirement": "Held-out independently curated major-event coverage",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": ">=80%",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I07.02",
+   "gate": "I07",
+   "requirement": "False-alert fraction",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": "<20%",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I07.03",
+   "gate": "I07",
+   "requirement": "Duplicate fraction",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": "<5%",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I07.04",
+   "gate": "I07",
+   "requirement": "Displayed factual claims traceable to actual source records",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": "100%",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I07.05",
+   "gate": "I07",
+   "requirement": "Primary-source coverage and adversarial verification accuracy",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": "approach 100% primary provenance",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I07.06",
+   "gate": "I07",
+   "requirement": "Publication-to-intake and intake-to-alert latency measured separately",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": "filings <5 min; eligible social <1 min",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [
+    "scripts/verify_sentinel_soak.mjs"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I07.07",
+   "gate": "I07",
+   "requirement": "Keyword baseline comparison, adversarial true/false claims, triangulation and usefulness",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": "predeclared",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I07.08",
+   "gate": "I07",
+   "requirement": "OIB V2 section 11 Phase 4: two weeks stable real-time operation, monitoring and zero data-policy violations",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": "14 days",
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [
+    "scripts/verify_sentinel_soak.mjs"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Requires two-week private host observation",
+   "review": null
+  },
+  {
+   "id": "I07.09",
+   "gate": "I07",
+   "requirement": "Comparative paper decision-impact study",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I07",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "comparative_prospective",
+    "founder_disposition"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "Deferred under FEAT02; requires separate founder authorization",
+   "review": null
+  },
+  {
+   "id": "U01.01",
+   "gate": "U01",
+   "requirement": "Dark legible TV-first chart with phone-responsive controls",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "physical_device"
+   ],
+   "code": [
+    "terminal/radar.html",
+    "terminal/radar-style.css",
+    "terminal/radar-chart.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); Chromium widths only"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U01.02",
+   "gate": "U01",
+   "requirement": "Automatic market, leaderboard and news updates",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "terminal/radar-app.js",
+    "terminal/radar-opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); leaderboard added C54"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U01.03",
+   "gate": "U01",
+   "requirement": "Selectable instruments/timeframes, indicators and pattern filter",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "terminal/radar-app.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C47"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U01.04",
+   "gate": "U01",
+   "requirement": "Zoom, pan and crosshair",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "terminal/radar-chart.js"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Range buttons only; no zoom/pan/crosshair in the canonical chart",
+   "review": null
+  },
+  {
+   "id": "U01.05",
+   "gate": "U01",
+   "requirement": "Drawings, support/resistance and Fibonacci with persistence",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented in the canonical Terminal",
+   "review": null
+  },
+  {
+   "id": "U01.06",
+   "gate": "U01",
+   "requirement": "Watchlists, data/market health, cost and account strip, linked dossiers and alerts",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "terminal/radar-app.js",
+    "terminal/radar-broker.js",
+    "terminal/radar-opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); account strip needs live broker"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U01.07",
+   "gate": "U01",
+   "requirement": "Explicit live, delayed, stale, offline, unsupported, historical, replay and fixture labels; no dummy live content",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "terminal/radar-app.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); delayed/replay labels not verified"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U01.08",
+   "gate": "U01",
+   "requirement": "Broker quote never shown as exchange trade or vice versa",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U01",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/broker-evidence.js",
+    "terminal/radar-broker.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U02.01",
+   "gate": "U02",
+   "requirement": "Secure short-lived QR pairing, expiry, revoke and isolated sessions",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U02",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented in the canonical Terminal",
+   "review": null
+  },
+  {
+   "id": "U02.02",
+   "gate": "U02",
+   "requirement": "Founder selects opportunity, inspects chart/evidence, assesses cost/risk, switches manually to eToro",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U02",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "terminal/radar-opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); selection drives chart and hurdle card"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U02.03",
+   "gate": "U02",
+   "requirement": "Remote/focus navigation, accessible labels, touch targets, reconnect and persistent drawings",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U02",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not systematically tested",
+   "review": null
+  },
+  {
+   "id": "U02.04",
+   "gate": "U02",
+   "requirement": "Actual TV and iPhone acceptance beyond Chromium emulation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U02",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": "SLO B2 p95 <=150 ms on >=2,000 candles; B3 p95 <=500 ms",
+   "required_evidence": [
+    "physical_device"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "Physical founder devices required",
+   "review": null
+  },
+  {
+   "id": "U03.01",
+   "gate": "U03",
+   "requirement": "Reproducible private startup",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U03",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "scripts/unified-radar.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "OBSERVED_LIVE_THIS_SESSION",
+    "pointer": "docs/omega/CHECKPOINT.md C54 live smoke; LIVE_INTELLIGENCE startup in an isolated container with private DB"
+   },
+   "status": "VERIFIED_LIVE",
+   "blocker": null,
+   "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+   "id": "U03.02",
+   "gate": "U03",
+   "requirement": "Recover and validate authoritative state; restart without duplication",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U03",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/recovery.js",
+    "radar/fixture.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js",
+    "radar/tests/fixture.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U03.03",
+   "gate": "U03",
+   "requirement": "Eligible backfill without fake continuity",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U03",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/coinbase-stream.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U03.04",
+   "gate": "U03",
+   "requirement": "Stale/offline when the runtime stops; safe shutdown and restore",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U03",
+    "original_document": "Drive UX specification",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "scripts/unified-radar.js",
+    "terminal/radar-app.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); client shows API unavailable; stale label not asserted"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U04.01",
+   "gate": "U04",
+   "requirement": "Observed displacement shown",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U04",
+    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js",
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U04.02",
+   "gate": "U04",
+   "requirement": "Gross move needed for +5% net on allocated capital under declared all-in (A) or pre-fee notional (N) convention",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U04",
+    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": "R_net >= 0.05",
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/net-hurdle.js"
+   ],
+   "tests": [
+    "radar/tests/net-hurdle.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); exact rational reconciliation"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U04.03",
+   "gate": "U04",
+   "requirement": "Solve from actual broker bid/ask and fee model without double counting spread",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U04",
+    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/net-hurdle.js",
+    "radar/opportunities.js"
+   ],
+   "tests": [
+    "radar/tests/net-hurdle.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live eToro quote blocked"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "U04.04",
+   "gate": "U04",
+   "requirement": "Label slippage/FX/financing assumptions and abstain when inputs unknown",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U04",
+    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/net-hurdle.js"
+   ],
+   "tests": [
+    "radar/tests/net-hurdle.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U04.05",
+   "gate": "U04",
+   "requirement": "Estimated downside/invalidation and account constraints where supported",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U04",
+    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/net-hurdle.js",
+    "radar/opportunity-attention.js"
+   ],
+   "tests": [
+    "radar/tests/net-hurdle.test.js",
+    "radar/tests/opportunity-attention.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); account constraints need live broker"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "U04.06",
+   "gate": "U04",
+   "requirement": "No trading endpoint, forced frequency, sizing or re-entry advice",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 U04",
+    "original_document": "Founder Directive and Personal Market Intelligence Benchmark",
+    "original_sha256": null,
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/server.js"
+   ],
+   "tests": [
+    "radar/tests/api.test.js",
+    "radar/tests/opportunities.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "B01.01",
+   "gate": "B01",
+   "requirement": "Current official capability and entitlement matrix verified",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B01",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-client.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C14-C49 connector reads"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B01.02",
+   "gate": "B01",
+   "requirement": "Dedicated read-only apiKey/userKey via GENESIS_ETORO_CREDENTIAL_FILE (0600, service ownership), never exposed",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B01",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-client.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B01.03",
+   "gate": "B01",
+   "requirement": "Semantic endpoint allowlist including documented read-only POST; no order mutations",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B01",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/etoro-client.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "B02.01",
+   "gate": "B02",
+   "requirement": "Real authenticated streaming subscriptions with rate/timestamp/bid/ask identity",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B02",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-stream.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B02.02",
+   "gate": "B02",
+   "requirement": "REST fallback, reconnect, health, expiry and revalidation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B02",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); owned upstream; live open"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "B02.03",
+   "gate": "B02",
+   "requirement": "Exact instrument search, metadata, eligible history and watchlist discovery per entitled asset class",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B02",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C44 connector"
+   },
+   "status": "BLOCKED",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B03.01",
+   "gate": "B03",
+   "requirement": "Profile, balance/currency, portfolio, positions/P&L, account mode reconciled with broker",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B03",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C18 connector"
+   },
+   "status": "BLOCKED",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B03.02",
+   "gate": "B03",
+   "requirement": "Secure ephemeral handling of sensitive records; no fabricated balances",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B03",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/etoro-runtime.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "B04.01",
+   "gate": "B04",
+   "requirement": "Open/close eligibility, order constraints, minimums and precision",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B04",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C48"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B04.02",
+   "gate": "B04",
+   "requirement": "Documented fee/financing estimates, spreads and FX; unknown values unknown",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B04",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/etoro-client.js",
+    "radar/net-hurdle.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js",
+    "radar/tests/net-hurdle.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C49"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B04.03",
+   "gate": "B04",
+   "requirement": "No public session schedule inferred from eligibility; API gaps marked",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B04",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/etoro-runtime.js"
+   ],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C48"
+   },
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "B05.01",
+   "gate": "B05",
+   "requirement": "Broker chart/analysis, entitled radar, OIB links and cost card in the real private runtime with host-authenticated data, outage recovery and no-write contract",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B05",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [
+    "radar/etoro-runtime.js",
+    "terminal/radar-broker.js"
+   ],
+   "tests": [
+    "radar/tests/etoro-runtime.test.js"
+   ],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B06.01",
+   "gate": "B06",
+   "requirement": "All applicable read capabilities in the original broker specification mapped, implemented and exercised",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B06",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "live"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "Original broker specification attachment absent; GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
+   "review": null
+  },
+  {
+   "id": "B06.02",
+   "gate": "B06",
+   "requirement": "Unavailable API/entitlement fields documented precisely and not claimed",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 B06",
+    "original_document": "Unified Trading MCP Blueprint (broker specification)",
+    "original_sha256": "8ae9dbfee3ee8df17068c86a17108b11c75d7807f6faec0a73af2bb291590a3b",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "docs/omega/MVP-REQUIREMENTS.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "T01.01",
+   "gate": "T01",
+   "requirement": "TA-Lib active closed-bar math, CDL mappings, warmup, parity, chart and episode evidence",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T01",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [
+    "scripts/terminal_market_analysis.py",
+    "radar/technical-analysis.js"
+   ],
+   "tests": [
+    "tests/terminal_analysis"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); live worker wrote TECHNICAL_OBSERVATION evidence in the C54 smoke"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "T01.02",
+   "gate": "T01",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T01",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T02.01",
+   "gate": "T02",
+   "requirement": "talipp incremental calculations, bounded state, correction rebuild and measured savings vs batch",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T02",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [
+    "scripts/terminal_market_analysis.py"
+   ],
+   "tests": [
+    "tests/terminal_analysis"
+   ],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Savings against repeated batch recomputation not measured on the product path",
+   "review": null
+  },
+  {
+   "id": "T02.02",
+   "gate": "T02",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T02",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T03.01",
+   "gate": "T03",
+   "requirement": "Langfuse redacted investigation trace with real receipt; local trace continuity",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T03",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "No permitted local or existing zero-cost instance",
+   "review": null
+  },
+  {
+   "id": "T03.02",
+   "gate": "T03",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T03",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T04.01",
+   "gate": "T04",
+   "requirement": "FinanceToolkit-compatible ratios on matched periods/accessions/currencies in OIB",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T04",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [
+    "radar/company-fundamentals.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "Live issuer access (GENESIS_SEC_CONTACT); FinanceToolkit parity not run",
+   "review": null
+  },
+  {
+   "id": "T04.02",
+   "gate": "T04",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T04",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T05.01",
+   "gate": "T05",
+   "requirement": "Polars activated where representative benchmark shows advantage; negative benchmark preserved",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T05",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md TECHNOLOGY-REGISTER.md"
+   },
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": "Reported negative benchmark not reproduced this session",
+   "review": null
+  },
+  {
+   "id": "T05.02",
+   "gate": "T05",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T05",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T06.01",
+   "gate": "T06",
+   "requirement": "CCXT eligible secondary venue coverage with rights",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T06",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No rights-cleared secondary venue need assessed",
+   "review": null
+  },
+  {
+   "id": "T06.02",
+   "gate": "T06",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T06",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T07.01",
+   "gate": "T07",
+   "requirement": "Lightweight Charts measured UI performance/feature parity decision",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T07",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md TECHNOLOGY-REGISTER.md"
+   },
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": "Reported comparison not reproduced; drawings parity untested",
+   "review": null
+  },
+  {
+   "id": "T07.02",
+   "gate": "T07",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T07",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T08.01",
+   "gate": "T08",
+   "requirement": "Pydantic AI typed reasoning gap evaluation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T08",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No concrete gap test",
+   "review": null
+  },
+  {
+   "id": "T08.02",
+   "gate": "T08",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T08",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T09.01",
+   "gate": "T09",
+   "requirement": "Backtrader MCP isolated install/transport/catalog preserved; no runs under FEAT02",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T09",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [
+    "scripts/setup_backtrader_mcp.py"
+   ],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md TECHNOLOGY-REGISTER.md"
+   },
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": "Reported C16; not reproduced",
+   "review": null
+  },
+  {
+   "id": "T09.02",
+   "gate": "T09",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T09",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T10.01",
+   "gate": "T10",
+   "requirement": "LangGraph durable workflow gap evaluation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T10",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No concrete gap test",
+   "review": null
+  },
+  {
+   "id": "T10.02",
+   "gate": "T10",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T10",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T11.01",
+   "gate": "T11",
+   "requirement": "hftbacktest L2/L3 reference role",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T11",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Reference disposition needs founder approval",
+   "review": null
+  },
+  {
+   "id": "T11.02",
+   "gate": "T11",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T11",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T12.01",
+   "gate": "T12",
+   "requirement": "Wickra streaming parity, performance, supply chain and licence",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T12",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not evaluated",
+   "review": null
+  },
+  {
+   "id": "T12.02",
+   "gate": "T12",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T12",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T13.01",
+   "gate": "T13",
+   "requirement": "QuantConnect LEAN accounting/portfolio/risk invariants traced in tests",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T13",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [
+    "radar/net-hurdle.js"
+   ],
+   "tests": [
+    "radar/tests/net-hurdle.test.js"
+   ],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Invariants not traced to LEAN source; hurdle accounting is native",
+   "review": null
+  },
+  {
+   "id": "T13.02",
+   "gate": "T13",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T13",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T14.01",
+   "gate": "T14",
+   "requirement": "TraderWAI Charts hosted access/rights/fees",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T14",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "BLOCKED",
+   "blocker": "Hosted rights and fees unverified",
+   "review": null
+  },
+  {
+   "id": "T14.02",
+   "gate": "T14",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T14",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T15.01",
+   "gate": "T15",
+   "requirement": "Repo Radar engineering provenance vs existing GitHub tools",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T15",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not evaluated",
+   "review": null
+  },
+  {
+   "id": "T15.02",
+   "gate": "T15",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T15",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T16.01",
+   "gate": "T16",
+   "requirement": "Market Data MCP identity/rights/coverage/read-only contract",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T16",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Upstream identity unverified",
+   "review": null
+  },
+  {
+   "id": "T16.02",
+   "gate": "T16",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T16",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T17.01",
+   "gate": "T17",
+   "requirement": "NautilusTrader architecture invariants tested, licence review",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T17",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not traced",
+   "review": null
+  },
+  {
+   "id": "T17.02",
+   "gate": "T17",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T17",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T18.01",
+   "gate": "T18",
+   "requirement": "Freqtrade GPL review, isolated reference",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T18",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "GPL review not recorded",
+   "review": null
+  },
+  {
+   "id": "T18.02",
+   "gate": "T18",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T18",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T19.01",
+   "gate": "T19",
+   "requirement": "Backtesting.py AGPL review, accounting reference",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T19",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "AGPL review not recorded",
+   "review": null
+  },
+  {
+   "id": "T19.02",
+   "gate": "T19",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T19",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T20.01",
+   "gate": "T20",
+   "requirement": "VectorBT held pending exact-version licence",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T20",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Licence review not recorded",
+   "review": null
+  },
+  {
+   "id": "T20.02",
+   "gate": "T20",
+   "requirement": "Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T20",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Owner, rollback and receipt fields incomplete",
+   "review": null
+  },
+  {
+   "id": "T21.01",
+   "gate": "T21",
+   "requirement": "Programme gate: every T01-T20 resolved with separate counts of resolved roles, connected packages, verified reference invariants, isolated research tooling and held/blocked items",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T21",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific",
+    "founder_disposition"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Depends on T01-T20",
+   "review": null
+  },
+  {
+   "id": "T21.02",
+   "gate": "T21",
+   "requirement": "Preserve 16 imported Lab skills and integrity checks",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T21",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": null
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "scripts/verify_codex_skills.py",
+    "scripts/check_skill_dependencies.py"
+   ],
+   "tests": [],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C47"
+   },
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "blocker": null,
+   "review": null
+  }
+ ]
+}
