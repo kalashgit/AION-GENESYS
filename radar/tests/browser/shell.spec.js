@@ -94,7 +94,7 @@ test('Strategies shows only recorded historical evidence and keeps research acti
   await expect(page.locator('#record-title')).toHaveText('Binance Vision personal historical replay');
   await expect(page.locator('#record-status')).toHaveText('Negative result');
   await page.getByRole('button', { name: 'Metrics' }).click();
-  await expect(page.locator('#record-body')).toContainText('-5.910440%');
+  await expect(page.locator('#record-body')).toContainText('−5.910440%');
   await page.getByRole('button', { name: /Rights-aware historical evaluation path/ }).click();
   await expect(page.locator('#record-body')).toContainText('No verified metric is recorded');
   await expect(page.getByRole('button', { name: 'New research' })).toBeDisabled();

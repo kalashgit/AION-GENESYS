@@ -10,7 +10,7 @@
       "market": "BTCUSDT, original October window",
       "status": "NEGATIVE_RESULT",
       "summary": "Real historical capture and restricted personal replay verified locally. Negative research result, not a live strategy or evidence of market edge.",
-      "metrics": [{ "label": "Portfolio net return", "value": "-5.910440%" }, { "label": "Completed round trips", "value": "144" }],
+      "metrics": [{ "label": "Portfolio net return", "value": "−5.910440%" }, { "label": "Completed round trips", "value": "144" }],
       "metricSource": "docs/PR11-STRATEGY-ITERATION-VERIFICATION.md (Run 1 PR9 truth)",
       "document": "docs/PR9-BINANCE-VISION-RESEARCH.md",
       "limitations": ["No orders, broker connection, training, deployment or merge", "Personal research rights only"]
@@ -23,7 +23,7 @@
       "market": "BTCUSDT, original October window",
       "status": "NO_IMPROVEMENT",
       "summary": "Run 1 to Run 2 reproduced the same outcome; evaluator improvements were not strategy learning.",
-      "metrics": [{ "label": "Net return Run 1 → Run 2", "value": "-5.910440% → -5.910440%" }, { "label": "Round trips", "value": "144 → 144" }, { "label": "Learning efficiency A", "value": "0 pp / iteration" }, { "label": "Learning efficiency B", "value": "0%" }],
+      "metrics": [{ "label": "Net return Run 1 → Run 2", "value": "−5.910440% → −5.910440%" }, { "label": "Round trips", "value": "144 → 144" }, { "label": "Learning efficiency A", "value": "0 pp / iteration" }, { "label": "Learning efficiency B", "value": "0%" }],
       "metricSource": "docs/PR11-STRATEGY-ITERATION-VERIFICATION.md",
       "document": "docs/PR10-EVALUATION-LAB-VERIFICATION.md",
       "limitations": ["Broader strategy efficiency not measured"]

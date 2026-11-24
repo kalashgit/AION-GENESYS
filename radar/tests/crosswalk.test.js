@@ -75,5 +75,5 @@ test('the research library only uses approved historical statuses and never show
   }
   const { readFileSync, existsSync } = await import('node:fs');
   for (const record of library.records) assert.ok(existsSync(new URL(`../../${record.document}`, import.meta.url)), `${record.document} exists`);
-  assert.ok(readFileSync(new URL('../../docs/PR11-STRATEGY-ITERATION-VERIFICATION.md', import.meta.url), 'utf8').includes('-5.910440% → -5.910440%'));
+  assert.ok(readFileSync(new URL('../../docs/PR11-STRATEGY-ITERATION-VERIFICATION.md', import.meta.url), 'utf8').includes('−5.910440% → −5.910440%'));
 });
