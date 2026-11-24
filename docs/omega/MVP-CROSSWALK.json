@@ -3,11 +3,38 @@
  "constitution_version": "1.1",
  "gate_baseline": "docs/omega/MVP-GATE-BASELINE.json",
  "candidate_commit": "c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb",
- "roster_state": "DRAFT_CONSTITUTION_DERIVED_UNREVIEWED",
+ "roster_state": "DRAFT_SOURCE_MAPPED_UNREVIEWED",
  "source_custody": {
-  "state": "ORIGINAL_ATTACHMENTS_ABSENT",
-  "detail": "The controlling attachments (hashes in MVP-REQUIREMENTS.md) are absent from the repository, the session workspace and a Drive title search. Subrequirements are decomposed from the constitution text; original_section stays null until the founder restores the attachments to private custody and a reviewer adds section locators.",
-  "founder_action": "Restore the five hashed attachments (Sentinel V4, OIB V2, pattern guide, technology register, broker/MCP blueprint) plus the Drive UX and SLO documents to a private location readable by the engineering session."
+  "state": "PARTIAL_ATTACHMENTS_RESTORED",
+  "restored": [
+   {
+    "document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "hash_verified": true
+   },
+   {
+    "document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "hash_verified": true
+   },
+   {
+    "document": "Genesis Technology & Capability Register v1.0",
+    "sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "hash_verified": true
+   }
+  ],
+  "still_absent": [
+   "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
+   "Free Market & Social Data Sources",
+   "Unified Trading MCP Blueprint (broker specification)",
+   "Drive UX specification",
+   "Drive document 15 Engineering KPI, SLO & Research Acceptance Scorecard",
+   "Drive Data/eToro specification",
+   "Founder Directive and Personal Market Intelligence Benchmark",
+   "Seven-source pattern reference collection"
+  ],
+  "detail": "The founder supplied Sentinel V4, OIB V2 and the technology register in session; SHA-256 matched MVP-REQUIREMENTS.md. Text is held outside the repository. Rows derived from those documents carry section locators; rows for absent documents keep original_section null.",
+  "founder_action": "Supply the pattern guide, Free Market & Social Data Sources, the Unified Trading MCP Blueprint, the seven-source pattern reference collection and the Drive UX/SLO/eToro documents."
  },
  "status_vocabulary": [
   "OPEN",
@@ -29,7 +56,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S01",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Final production architecture: authorized provider adapter"
    },
    "threshold": null,
    "required_evidence": [
@@ -199,7 +226,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S02",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: append-only evidence journal with tamper-evident chaining"
    },
    "threshold": null,
    "required_evidence": [
@@ -257,7 +284,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S02",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: purpose-specific fail-closed rights enforcement"
    },
    "threshold": null,
    "required_evidence": [
@@ -287,7 +314,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S02",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Adversarial findings: rights metadata; Final architecture: Genesis gate"
    },
    "threshold": null,
    "required_evidence": [
@@ -316,7 +343,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S02",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: rights revocation immediately blocks processing and model access"
    },
    "threshold": null,
    "required_evidence": [
@@ -337,7 +364,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S02",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Adversarial findings: heartbeat health vs market freshness"
    },
    "threshold": null,
    "required_evidence": [
@@ -368,7 +395,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S03",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: separate transport and market-event reconciliation"
    },
    "threshold": null,
    "required_evidence": [
@@ -397,7 +424,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S03",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: correct quiet-market semantics"
    },
    "threshold": null,
    "required_evidence": [
@@ -427,7 +454,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S03",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Adversarial findings: sequence numbers vs trade IDs"
    },
    "threshold": null,
    "required_evidence": [
@@ -456,7 +483,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S03",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: timestamp spoofing and causal-time protection"
    },
    "threshold": null,
    "required_evidence": [
@@ -517,7 +544,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S04",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Final production architecture: correction-aware event-time aggregation"
    },
    "threshold": null,
    "required_evidence": [
@@ -632,7 +659,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S04",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Readiness verdict: bounded recomputation"
    },
    "threshold": null,
    "required_evidence": [
@@ -825,7 +852,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S06",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: immutable episode revisions"
    },
    "threshold": null,
    "required_evidence": [
@@ -876,7 +903,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S06",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Adversarial findings: event identity"
    },
    "threshold": null,
    "required_evidence": [
@@ -1154,7 +1181,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S07",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Market structure: sequential false-positive control and attention burden"
    },
    "threshold": null,
    "required_evidence": [
@@ -1291,7 +1318,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S08",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: database-level invariants"
    },
    "threshold": null,
    "required_evidence": [
@@ -1322,7 +1349,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S08",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: transactional outbox with user-visible deduplication"
    },
    "threshold": null,
    "required_evidence": [
@@ -1352,7 +1379,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S08",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Concrete V4 upgrades: restart-safe state"
    },
    "threshold": null,
    "required_evidence": [
@@ -1411,7 +1438,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S08",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Readiness verdict: PostgreSQL production storage"
    },
    "threshold": null,
    "required_evidence": [
@@ -1526,7 +1553,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S09",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Final evaluation gate: failure injection"
    },
    "threshold": null,
    "required_evidence": [
@@ -1553,7 +1580,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S09",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Final evaluation gate: frozen PR #89 head-to-head"
    },
    "threshold": null,
    "required_evidence": [
@@ -1579,7 +1606,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S09",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Final evaluation gate: four hard gates"
    },
    "threshold": null,
    "required_evidence": [
@@ -1601,7 +1628,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 S09",
     "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
     "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
-    "original_section": null
+    "original_section": "Final evaluation gate: prospective observation soak"
    },
    "threshold": "72 h uninterrupted, no splicing",
    "required_evidence": [
@@ -1630,7 +1657,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§2 SEC/Regulatory Filings"
    },
    "threshold": null,
    "required_evidence": [
@@ -1659,7 +1686,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§2 Corporate Press Releases"
    },
    "threshold": null,
    "required_evidence": [
@@ -1680,7 +1707,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§2 Licensed News Feeds"
    },
    "threshold": null,
    "required_evidence": [
@@ -1722,7 +1749,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§2 Economic Releases"
    },
    "threshold": null,
    "required_evidence": [
@@ -1753,7 +1780,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§2 SEC/Regulatory Filings"
    },
    "threshold": null,
    "required_evidence": [
@@ -1781,7 +1808,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§2 Cryptocurrency and Blockchain"
    },
    "threshold": null,
    "required_evidence": [
@@ -1824,7 +1851,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Free Market & Social Data Sources",
     "original_sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
-    "original_section": null
+    "original_section": "§2 Social Media & Alternative Data"
    },
    "threshold": null,
    "required_evidence": [
@@ -1845,7 +1872,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I01",
     "original_document": "Free Market & Social Data Sources",
     "original_sha256": "dcb7dc2adecfeea6386d1e5447e28c43a9efa7ef4cb281f207504c05acde431d",
-    "original_section": null
+    "original_section": "§2 Data Catalog (Access & Costs)"
    },
    "threshold": null,
    "required_evidence": [
@@ -1869,7 +1896,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I02",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§3 Bitemporal, Event-Sourced Architecture"
    },
    "threshold": null,
    "required_evidence": [
@@ -1899,7 +1926,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I02",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§9 System Specification and State Model"
    },
    "threshold": null,
    "required_evidence": [
@@ -1920,7 +1947,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I02",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§2 Economic Releases (embargo, preliminary vs revised)"
    },
    "threshold": null,
    "required_evidence": [
@@ -1949,7 +1976,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I02",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§3 Claims/Aspects; §11 Phase 2 NLP parsing"
    },
    "threshold": null,
    "required_evidence": [
@@ -1978,7 +2005,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I02",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§4 Prompt-Injection Mitigation (cite source IDs)"
    },
    "threshold": null,
    "required_evidence": [
@@ -1999,7 +2026,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I03",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§4 Source Triangulation"
    },
    "threshold": null,
    "required_evidence": [
@@ -2020,7 +2047,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I03",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§4 Source Triangulation (Disputed)"
    },
    "threshold": null,
    "required_evidence": [
@@ -2041,7 +2068,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I03",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§4 Uncertainty and Abstention"
    },
    "threshold": null,
    "required_evidence": [
@@ -2070,7 +2097,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I03",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§4 Prompt-Injection Mitigation; Bot/Misinformation Detection"
    },
    "threshold": null,
    "required_evidence": [
@@ -2100,7 +2127,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I04",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§7 Integration Contracts"
    },
    "threshold": null,
    "required_evidence": [
@@ -2129,7 +2156,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I04",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§5 Avoiding Coincidence"
    },
    "threshold": null,
    "required_evidence": [
@@ -2158,7 +2185,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I04",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§5 Avoiding Coincidence; Mechanism Mapping"
    },
    "threshold": null,
    "required_evidence": [
@@ -2179,7 +2206,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I04",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§5 Causal Impact Modeling; Mechanism Mapping"
    },
    "threshold": null,
    "required_evidence": [
@@ -2200,7 +2227,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I05",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§5 Temporal Order; §3 dual timestamps"
    },
    "threshold": null,
    "required_evidence": [
@@ -2229,7 +2256,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I05",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§3 dual timestamps (no retroactive labelling)"
    },
    "threshold": null,
    "required_evidence": [
@@ -2283,7 +2310,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I06",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§8 Search and Alerts"
    },
    "threshold": null,
    "required_evidence": [
@@ -2312,7 +2339,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I06",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§6 Relevance Filtering; Severity Scoring; §8 Priority and Digest Modes"
    },
    "threshold": null,
    "required_evidence": [
@@ -2340,7 +2367,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I06",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§4 Human-in-the-Loop Checks; §6 Human Override (Kill)"
    },
    "threshold": null,
    "required_evidence": [
@@ -2361,7 +2388,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I06",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§11 Phase 3 basic alerting channel"
    },
    "threshold": null,
    "required_evidence": [
@@ -2390,7 +2417,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I06",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§8 Search and Alerts (email/mobile)"
    },
    "threshold": null,
    "required_evidence": [
@@ -2433,7 +2460,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I06",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§8 Event Detail View; provenance chain"
    },
    "threshold": null,
    "required_evidence": [
@@ -2462,7 +2489,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§10 Coverage; §11 Phase 3 check"
    },
    "threshold": ">=80%",
    "required_evidence": [
@@ -2483,7 +2510,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§10 Precision; §11 Phase 3 check"
    },
    "threshold": "<20%",
    "required_evidence": [
@@ -2504,7 +2531,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§10 Event Deduplication"
    },
    "threshold": "<5%",
    "required_evidence": [
@@ -2525,7 +2552,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§13 auditable outputs; §10 Source Provenance"
    },
    "threshold": "100%",
    "required_evidence": [
@@ -2546,7 +2573,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§10 Source Provenance; Verification Accuracy"
    },
    "threshold": "approach 100% primary provenance",
    "required_evidence": [
@@ -2567,7 +2594,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§10 Latency"
    },
    "threshold": "filings <5 min; eligible social <1 min",
    "required_evidence": [
@@ -2590,7 +2617,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§10 Baselines; Verification Accuracy; User Usefulness"
    },
    "threshold": "predeclared",
    "required_evidence": [
@@ -2611,7 +2638,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§11 Phase 4 check"
    },
    "threshold": "14 days",
    "required_evidence": [
@@ -2634,7 +2661,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 I07",
     "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
     "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
-    "original_section": null
+    "original_section": "§10 Impact on Decisions"
    },
    "threshold": null,
    "required_evidence": [
@@ -2755,9 +2782,12 @@
     "terminal/radar-chart.js"
    ],
    "tests": [],
-   "evidence": null,
-   "status": "OPEN",
-   "blocker": "Range buttons only; no zoom/pan/crosshair in the canonical chart",
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); crosshair readout exists; zoom and pan absent before C55"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "Zoom and pan not implemented",
    "review": null
   },
   {
@@ -3637,7 +3667,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T01",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3666,7 +3696,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T01",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -3690,7 +3720,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T02",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3715,7 +3745,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T02",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -3739,7 +3769,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T03",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3760,7 +3790,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T03",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -3784,7 +3814,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T04",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3809,7 +3839,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T04",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -3833,7 +3863,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T05",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3857,7 +3887,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T05",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -3881,7 +3911,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T06",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3902,7 +3932,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T06",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -3926,7 +3956,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T07",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3950,7 +3980,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T07",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -3974,7 +4004,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T08",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "01 Priority product technologies"
    },
    "threshold": null,
    "required_evidence": [
@@ -3995,7 +4025,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T08",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4019,7 +4049,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T09",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4045,7 +4075,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T09",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4069,7 +4099,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T10",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4090,7 +4120,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T10",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4114,7 +4144,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T11",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4135,7 +4165,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T11",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4159,7 +4189,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T12",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4180,7 +4210,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T12",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4204,7 +4234,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T13",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4229,7 +4259,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T13",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4253,7 +4283,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T14",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4274,7 +4304,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T14",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4298,7 +4328,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T15",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4319,7 +4349,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T15",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4343,7 +4373,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T16",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "02 Research and workflow candidates"
    },
    "threshold": null,
    "required_evidence": [
@@ -4364,7 +4394,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T16",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4388,7 +4418,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T17",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "03 Held candidates & existing assets"
    },
    "threshold": null,
    "required_evidence": [
@@ -4409,7 +4439,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T17",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4433,7 +4463,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T18",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "03 Held candidates & existing assets"
    },
    "threshold": null,
    "required_evidence": [
@@ -4454,7 +4484,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T18",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4478,7 +4508,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T19",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "03 Held candidates & existing assets"
    },
    "threshold": null,
    "required_evidence": [
@@ -4499,7 +4529,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T19",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4523,7 +4553,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T20",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "03 Held candidates & existing assets"
    },
    "threshold": null,
    "required_evidence": [
@@ -4544,7 +4574,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T20",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Required record for each technology"
    },
    "threshold": null,
    "required_evidence": [
@@ -4568,7 +4598,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T21",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "04 Integration verification protocol"
    },
    "threshold": null,
    "required_evidence": [
@@ -4592,7 +4622,7 @@
     "constitution": "MVP-CONSTITUTION.md v1.1 T21",
     "original_document": "Genesis Technology & Capability Register v1.0",
     "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
-    "original_section": null
+    "original_section": "Existing Oracle components to recover: Oracle Lab skills"
    },
    "threshold": null,
    "required_evidence": [
@@ -4609,6 +4639,584 @@
    },
    "status": "IMPLEMENTED_UNVERIFIED",
    "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S02.07",
+   "gate": "S02",
+   "requirement": "Genesis gate separately requires ai_inference=ALLOW; Coinbase-derived data blocked from Genesis by default",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S02",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Final production architecture: Genesis remains outside the hot path"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/provider-rights.js",
+    "radar/genesis-review.js"
+   ],
+   "tests": [
+    "radar/tests/fixture.test.js",
+    "radar/tests/poller.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S03.06",
+   "gate": "S03",
+   "requirement": "Never expose complete=true; strongest coverage language is bounded (reconciled through provider trade ID X under adapter contract version Y)",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S03",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Adversarial findings (Coinbase disclaimer paragraph)"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/trade-continuity.js",
+    "radar/api.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); no complete boolean in radar/ or the Terminal; bounded wording not asserted by a test"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S03.07",
+   "gate": "S03",
+   "requirement": "Provider-specific source-time plausibility bounds: future-time rejection and maximum-lag quarantine",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S03",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Concrete V4 upgrades: timestamp spoofing and causal-time protection"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); future event time rejected; lag bound 30 s WebSocket, 600 s REST"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S06.06",
+   "gate": "S06",
+   "requirement": "Episode identity derives from frozen provider/product/direction/detector version/inception trade ID, not mutable price anchors",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S06",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Concrete V4 upgrades: deterministic event identities"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); identity uses provider, product, direction, version and bar start (plus detector); inception trade ID not used"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "Deviation: bar-start anchor instead of inception trade ID",
+   "review": null
+  },
+  {
+   "id": "S08.06",
+   "gate": "S08",
+   "requirement": "Outbox idempotency key covers destination, episode, revision, policy and kind",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S08",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Concrete V4 upgrades: transactional outbox"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/notification-delivery.js",
+    "radar/sentinel-live.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); NOTIFICATION_INTENT key is kind+source+[episodeId, revision]; destination and policy not in the key"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "Single local destination; multi-destination/policy keys absent",
+   "review": null
+  },
+  {
+   "id": "S08.07",
+   "gate": "S08",
+   "requirement": "Database triggers reject updates and deletes of receipts and episode revisions; hash-chain predecessor verified on replay",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S08",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Concrete V4 upgrades: append-only journal; database-level invariants"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/migrations",
+    "radar/market-receipt-chain.js"
+   ],
+   "tests": [
+    "radar/tests/foundation.test.js",
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine)"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S09.08",
+   "gate": "S09",
+   "requirement": "Genesis outside the hot path: episode revision, deterministic evidence bundle, executable rights gate, Genesis only if authorized, structured claim validation",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Final production architecture: Genesis path"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/genesis-review.js",
+    "radar/advisory.js"
+   ],
+   "tests": [
+    "radar/tests/fixture.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); fixture path only; live Genesis invocation correctly denied"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "S09.09",
+   "gate": "S09",
+   "requirement": "Measure detection lead, event recall, false-attention rate, memory/CPU cost, source recovery time and human usefulness",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 S09",
+    "original_document": "Project Oracle Final Crypto Market Event Scanner — Independent Adversarial Review and V4 Upgrade",
+    "original_sha256": "5fc75a8631f5b303bea712a29fbbd1472d7c60bb39f7952817f078ab30487874",
+    "original_section": "Final evaluation gate: unmeasured properties"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Independently curated, predeclared event labels and reviewer not yet designated",
+   "review": null
+  },
+  {
+   "id": "I01.11",
+   "gate": "I01",
+   "requirement": "EDGAR via registered user-agent within 10 requests/second with caching",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§2 SEC/Regulatory Filings (rate limit)"
+   },
+   "threshold": "<=10 req/s",
+   "required_evidence": [
+    "controlled",
+    "live"
+   ],
+   "code": [
+    "radar/sec-submissions.js",
+    "radar/poller.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C17"
+   },
+   "status": "BLOCKED",
+   "blocker": "GENESIS_SEC_CONTACT fair-access identity not provisioned",
+   "review": null
+  },
+  {
+   "id": "I01.12",
+   "gate": "I01",
+   "requirement": "Social signals stored as counts/sentiment without PII; single social claims default to unverified rumor",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I01",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§2 Social Media & Alternative Data"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No eligible social source",
+   "review": null
+  },
+  {
+   "id": "I02.06",
+   "gate": "I02",
+   "requirement": "Event linking merges multiple sources about one development (entity, key terms, date proximity) into one event",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I02",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§3 pipeline: Event Linking"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Each release is its own event; no cross-source event linking",
+   "review": null
+  },
+  {
+   "id": "I02.07",
+   "gate": "I02",
+   "requirement": "Scanner contract answers what intelligence was known before a given price move",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I02",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§7 Integration Contracts: To Market Scanner"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/live-investigations.js",
+    "radar/intelligence-controls.js"
+   ],
+   "tests": [
+    "radar/tests/live-intelligence.test.js",
+    "radar/tests/sentinel-live.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); as-of reconstruction and causal linking"
+   },
+   "status": "TESTED_CONTROLLED",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I03.05",
+   "gate": "I03",
+   "requirement": "Claim status Tentative/Confirmed/Refuted; Confirmed only with two independent sources or an official document; Disputed on conflict",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I03",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§3 Verification Status; §3 two-source confirmation rule"
+   },
+   "threshold": ">=2 independent sources or official document",
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Official metadata carries attribution but no claim status machine",
+   "review": null
+  },
+  {
+   "id": "I03.06",
+   "gate": "I03",
+   "requirement": "Adversarial injection of fake releases and rumors; retraction detection (an 8-K correcting a prior 8-K)",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I03",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§4 Adversarial Testing; §11 Phase 2 retraction detection"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No adversarial suite",
+   "review": null
+  },
+  {
+   "id": "I03.07",
+   "gate": "I03",
+   "requirement": "Confidence or uncertainty presented only with calibration; below-threshold events logged, not urgently alerted",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I03",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§4 Uncertainty and Abstention; §6 Personalization"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled",
+    "founder_disposition"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "OIB V2 specifies percentage confidence; constitution I06 forbids uncalibrated numerical confidence. Calibration evidence or founder disposition required",
+   "review": null
+  },
+  {
+   "id": "I04.05",
+   "gate": "I04",
+   "requirement": "Temporal-order check: did the price move before the information was public",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I04",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§5 Temporal Order"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "radar/live-investigations.js"
+   ],
+   "tests": [
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at c1dc8113803c53a55e86e566f2aa1d15ee2ba5fb (Node 22.23.5, not the pinned Node 24 engine); windows start at publication; explicit pre-publication move comparison absent"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": null,
+   "review": null
+  },
+  {
+   "id": "I04.06",
+   "gate": "I04",
+   "requirement": "Quantified links require authorized historical base-rate evidence and separate calibration",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I04",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§5 Quantification; No Guaranteed Alpha"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "comparative_prospective"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "No authorized historical event study under FEAT02",
+   "review": null
+  },
+  {
+   "id": "I06.08",
+   "gate": "I06",
+   "requirement": "Staleness downgrade (e.g. unresolved after 12 h) and correction push updates",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§6 Freshness and Staleness Kill"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented",
+   "review": null
+  },
+  {
+   "id": "I06.09",
+   "gate": "I06",
+   "requirement": "Deduplicate and cluster related reports into at most one summary alert",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§6 Deduplication & Clustering"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Not implemented",
+   "review": null
+  },
+  {
+   "id": "I06.10",
+   "gate": "I06",
+   "requirement": "Event detail timeline with highlighted corrections, analyst notes/flags, and per-asset dossiers charting price versus events",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§8 Event Detail View; Company/Asset Dossiers"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "terminal/radar-app.js"
+   ],
+   "tests": [
+    "radar/tests/browser/terminal.spec.js"
+   ],
+   "evidence": {
+    "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
+    "pointer": "docs/omega/CHECKPOINT.md C51"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "Notes, flags and price-versus-event dossier absent",
+   "review": null
+  },
+  {
+   "id": "I06.11",
+   "gate": "I06",
+   "requirement": "Annotate price charts with OIB event markers",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 I06",
+    "original_document": "Oracle Intelligence Bureau v2 — Enhanced Event-Driven Market Intelligence",
+    "original_sha256": "04a2558f56df6590925b254879c550066befe43512b72425212ae2b5ce83a7a2",
+    "original_section": "§11 Phase 4 annotate price charts"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [
+    "terminal/radar-chart.js"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Chart shows episodes, not release markers",
+   "review": null
+  },
+  {
+   "id": "T21.03",
+   "gate": "T21",
+   "requirement": "Register status vocabulary DISCOVERED/APPROVED/STAGED/TESTED/CONNECTED/DEFERRED/REJECTED/BLOCKED; CONNECTED only with end-to-end Terminal evidence",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T21",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": "04 Required record; Acceptance gates"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "role_specific"
+   ],
+   "code": [
+    "docs/omega/TECHNOLOGY-REGISTER.md"
+   ],
+   "tests": [],
+   "evidence": null,
+   "status": "IN_PROGRESS",
+   "blocker": "Register uses partial vocabulary",
+   "review": null
+  },
+  {
+   "id": "T21.04",
+   "gate": "T21",
+   "requirement": "Custom detectors for harmonic, chart-structure and microstructure patterns unsupported by TA-Lib; seven-source pattern reference collection mapped",
+   "source": {
+    "constitution": "MVP-CONSTITUTION.md v1.1 T21",
+    "original_document": "Genesis Technology & Capability Register v1.0",
+    "original_sha256": "569852664ccc048b1e6b7e302b39b0e573f947e3a87d1f4783d64cb65f0b7f36",
+    "original_section": "Primary feed and knowledge references"
+   },
+   "threshold": null,
+   "required_evidence": [
+    "controlled"
+   ],
+   "code": [],
+   "tests": [],
+   "evidence": null,
+   "status": "OPEN",
+   "blocker": "Seven-source reference collection not restored; Original 100+ pattern guide attachment absent from repository, Drive search and this workspace",
    "review": null
   }
  ]
