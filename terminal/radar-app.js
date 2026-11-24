@@ -2,9 +2,12 @@ import './radar-style.css';
 import { renderBroker } from './radar-broker.js';
 import { PriceChart } from './radar-chart.js';
 import { refreshOpportunities } from './radar-opportunities.js';
+import { attachDrawings, syncDrawingKey } from './radar-drawings.js';
 
 const $ = id => document.getElementById(id);
 const chart = new PriceChart($('btc-chart'), $('chart-readout'));
+attachDrawings(chart);
+chart.onViewChange = () => updateWindowChange();
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 const utc = value => value ? new Date(value).toLocaleString('en-GB', { timeZone: 'UTC', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC' : '—';
 const pct = value => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
@@ -428,6 +431,8 @@ function render() {
       : data.market ? { interval: useExchangeHistory ? Number($('exchange-interval').value) : data.interval_seconds,
         symbol: useExchangeHistory ? $('exchange-instrument').value : data.instrument,
         volumeUnit: $('exchange-instrument').value.split('-')[0] } : undefined);
+  void syncDrawingKey(selectedHistory ? selectedHistory.instrument.marketInstrument : data.market ? $('exchange-instrument').value : 'BTC-USD',
+    selectedHistory ? 'ETORO_BID' : data.market ? 'COINBASE_TRADE_LAST' : 'SYNTHETIC');
   for (const [range, label] of [['60', '1H'], ['180', '3H']]) {
     const button = $('range-controls').querySelector(`[data-range="${range}"]`);
     button.textContent = chart.interval === 60 ? label : `${range} BARS`;

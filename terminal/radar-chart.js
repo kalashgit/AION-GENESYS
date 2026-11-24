@@ -1,4 +1,6 @@
-const colors = { grid: '#1b2735', muted: '#72869f', up: '#65ddd4', down: '#b39af7', text: '#cfdae6' };
+import { clampOffset, fibLevels, priceAtY, visibleBars, zoomRange } from './chart-geometry.js';
+
+const colors = { grid: '#1b2735', muted: '#72869f', up: '#65ddd4', down: '#b39af7', text: '#cfdae6', level: '#edc283', fib: '#8fb7ff' };
 const price = value => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const time = seconds => new Date(seconds * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });
 
@@ -18,11 +20,87 @@ export class PriceChart {
     this.pointer = null;
     this.observer = new ResizeObserver(() => this.draw());
     this.observer.observe(canvas);
+    this.offset = 0;          // closed bars hidden to the right (pan)
+    this.drawings = [];       // [{ type: 'LEVEL', price } | { type: 'FIB', from, to }]
+    this.tool = 'none';       // 'none' | 'level' | 'fib'
+    this.pendingFib = null;
+    this.onDrawingsChange = null;
+    this.onViewChange = null;
+    this.geometry = null;
+    this.drag = null;
+    canvas.tabIndex = 0;
+    const point = event => ({ x: event.clientX - canvas.getBoundingClientRect().left, y: event.clientY - canvas.getBoundingClientRect().top });
+    canvas.addEventListener('pointerdown', event => {
+      this.drag = { start: point(event), offset: this.offset, moved: false };
+      canvas.setPointerCapture?.(event.pointerId);
+    });
     canvas.addEventListener('pointermove', event => {
-      this.pointer = { x: event.clientX - canvas.getBoundingClientRect().left, y: event.clientY - canvas.getBoundingClientRect().top };
+      this.pointer = point(event);
+      if (this.drag && this.geometry) {
+        const dx = this.pointer.x - this.drag.start.x;
+        if (Math.abs(dx) > 4) this.drag.moved = true;
+        if (this.drag.moved && this.tool === 'none') {
+          this.offset = clampOffset(this.drag.offset + dx / this.geometry.barSpacing, this.bars.length);
+          this.onViewChange?.();
+        }
+      }
       this.draw();
     });
+    canvas.addEventListener('pointerup', event => {
+      const drag = this.drag;
+      this.drag = null;
+      if (drag && !drag.moved && this.tool !== 'none') this.place(point(event));
+    });
     canvas.addEventListener('pointerleave', () => { this.pointer = null; this.draw(); });
+    canvas.addEventListener('wheel', event => {
+      event.preventDefault();
+      this.zoom(event.deltaY > 0 ? 1 : -1);
+    }, { passive: false });
+    canvas.addEventListener('keydown', event => {
+      const step = Math.max(1, Math.round(this.range / 10));
+      const actions = { ArrowLeft: () => this.pan(step), ArrowRight: () => this.pan(-step), '+': () => this.zoom(-1), '=': () => this.zoom(-1),
+        '-': () => this.zoom(1), Home: () => this.resetView(), Escape: () => { this.pendingFib = null; this.draw(); } };
+      if (!actions[event.key]) return;
+      event.preventDefault();
+      actions[event.key]();
+    });
+  }
+
+  zoom(direction) {
+    this.range = zoomRange(this.range, direction);
+    this.onViewChange?.();
+    this.draw();
+  }
+
+  pan(bars) {
+    this.offset = clampOffset(this.offset + bars, this.bars.length);
+    this.onViewChange?.();
+    this.draw();
+  }
+
+  resetView() {
+    this.offset = 0;
+    this.onViewChange?.();
+    this.draw();
+  }
+
+  place({ x, y }) {
+    const g = this.geometry;
+    if (!g || x < g.left || x > g.right || y < g.top || y > g.bottom) return;
+    const value = Number(priceAtY(y, g).toPrecision(10));
+    if (this.tool === 'level') this.setDrawings([...this.drawings, { type: 'LEVEL', price: value }]);
+    else if (this.tool === 'fib' && this.pendingFib === null) { this.pendingFib = value; this.draw(); }
+    else if (this.tool === 'fib' && value !== this.pendingFib) {
+      const from = this.pendingFib;
+      this.pendingFib = null;
+      this.setDrawings([...this.drawings, { type: 'FIB', from, to: value }]);
+    }
+  }
+
+  setDrawings(drawings, notify = true) {
+    this.drawings = drawings;
+    if (notify) this.onDrawingsChange?.(drawings);
+    this.draw();
   }
 
   setData(bars, episodes, { interval = 60, symbol = 'BTC USD', volumeUnit = 'BTC' } = {}) {
@@ -43,8 +121,8 @@ export class PriceChart {
     ctx.font = '9px ui-monospace, monospace';
     const left = 12, right = width - 77, top = 20, bottom = height - 87, axisBottom = height - 25;
     const plotWidth = right - left;
-    const latestTime = this.bars.at(-1)?.start_ts ?? 0;
-    const bars = this.bars.filter(bar => bar.start_ts > latestTime - this.range * interval);
+    this.offset = clampOffset(this.offset, this.bars.length);
+    const bars = visibleBars(this.bars, this.range, interval, this.offset);
     for (let i = 0; i <= 5; i++) {
       const y = top + (bottom - top) * i / 5;
       ctx.strokeStyle = colors.grid;
@@ -65,6 +143,7 @@ export class PriceChart {
     const xAt = seconds => left + ((seconds - firstTime + interval / 2) / span) * plotWidth;
     const yAt = value => top + (ceiling - value) / (ceiling - floor) * (bottom - top);
     const candleWidth = Math.max(1, Math.min(9, plotWidth * interval * 2 / (3 * span)));
+    this.geometry = { left, right, top, bottom, floor, ceiling, barSpacing: Math.max(1, plotWidth * interval / span) };
     for (let i = 0; i <= 5; i++) {
       const y = top + (bottom - top) * i / 5;
       ctx.fillStyle = colors.muted;
@@ -136,6 +215,31 @@ export class PriceChart {
         ctx.stroke();
       }
     }
+    const inView = value => value >= floor && value <= ceiling;
+    const tag = (y, text, color) => { ctx.fillStyle = color; ctx.fillText(text, right - ctx.measureText(text).width - 4, y - 3); };
+    for (const drawing of this.drawings) {
+      if (drawing.type === 'LEVEL' && inView(drawing.price)) {
+        const y = yAt(drawing.price);
+        ctx.strokeStyle = colors.level; ctx.setLineDash([6, 3]);
+        ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
+        tag(y, `S/R ${price(drawing.price)}`, colors.level);
+      } else if (drawing.type === 'FIB') {
+        for (const level of fibLevels(drawing.from, drawing.to)) {
+          if (!inView(level.price)) continue;
+          const y = yAt(level.price);
+          ctx.strokeStyle = colors.fib; ctx.globalAlpha = level.ratio === 0 || level.ratio === 1 ? 0.9 : 0.55;
+          ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.globalAlpha = 1;
+          tag(y, `${(level.ratio * 100).toFixed(1)}% ${price(level.price)}`, colors.fib);
+        }
+      }
+    }
+    if (this.pendingFib !== null && inView(this.pendingFib)) {
+      const y = yAt(this.pendingFib);
+      ctx.strokeStyle = colors.fib; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
+      tag(y, 'FIB ANCHOR · select second point', colors.fib);
+    }
+    if (this.offset > 0) { ctx.fillStyle = colors.muted; ctx.fillText(`◀ PANNED ${this.offset} BARS · HOME TO RETURN`, left + 3, top - 8); }
     const latest = bars.at(-1);
     const latestY = yAt(latest.close);
     ctx.setLineDash([3, 4]); ctx.strokeStyle = '#65ddd455';
@@ -148,8 +252,13 @@ export class PriceChart {
       const x = xAt(focused.start_ts + interval);
       ctx.strokeStyle = '#a5b5cb66'; ctx.setLineDash([3, 4]);
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, axisBottom); ctx.moveTo(left, this.pointer.y); ctx.lineTo(right, this.pointer.y); ctx.stroke(); ctx.setLineDash([]);
+      if (this.pointer.y <= bottom) {
+        const pointerPrice = price(priceAtY(this.pointer.y, this.geometry));
+        ctx.fillStyle = '#26354a'; ctx.fillRect(right + 4, this.pointer.y - 8, 72, 17);
+        ctx.fillStyle = colors.text; ctx.fillText(pointerPrice, right + 8, this.pointer.y + 3);
+      }
     }
     this.readout.textContent = `${labelTime(focused.start_ts)} UTC   O ${price(focused.open)}   H ${price(focused.high)}   L ${price(focused.low)}   C ${price(focused.close)}   VOL ${focused.volume == null ? '—' : focused.volume.toFixed(3)} ${this.volumeUnit}`;
-    canvas.setAttribute('aria-label', `${this.symbol}: ${bars.length} closed candles. Latest close ${price(latest.close)} at ${labelTime(latest.start_ts + interval)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'}`);
+    canvas.setAttribute('aria-label', `${this.symbol}: ${bars.length} closed candles${this.offset ? `, panned ${this.offset} bars back` : ''}. Latest visible close ${price(latest.close)} at ${labelTime(latest.start_ts + interval)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'} ${this.drawings.length} drawing(s). Arrow keys pan, plus and minus zoom, Home returns to the latest bar.`);
   }
 }
