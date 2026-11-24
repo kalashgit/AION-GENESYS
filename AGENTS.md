@@ -4,6 +4,10 @@ This file is the persistent development contract for human engineers and coding 
 Before changing code, read the relevant existing implementation and `docs/ORACLE-ENGINEERING-PLAYBOOK.md`.
 Canonical research specification: https://drive.google.com/drive/folders/1VWkIpM_Y8NxW285Zp5Co38wtWNb_fCGv
 
+## Current MVP authority — mandatory session entrypoint
+
+Read `docs/omega/MVP-CONSTITUTION.md` before choosing or executing any Oracle MVP work. It is the founder's standing three-objective product contract and supersedes conflicting older research-first sequencing, demo-order workflows, nightly experiments and infrastructure priorities below. Preserve the safety, rights, source-integrity and historical research controls; FEAT02 remains frozen. Continue the current PR #103 integration branch, not an unrelated new branch or main. Never weaken a mandatory acceptance gate or amend the constitution without explicit founder approval. At each checkpoint report the constitution version, affected requirement IDs, actual evidence tier, blockers and exact remote commit. The constitution does not certify implementation or trading performance.
+
 ## Product identity
 
 Oracle is an evidence-driven **financial research and decision-support system**, powered by the reusable AION Genesis intelligence core. It is *not* an autonomous real-money trading bot. Charting is the user interface; the primary scientific objective is traceable observations, falsifiable hypotheses, reproducible experiments, independent evaluation, and bounded corrective learning.
