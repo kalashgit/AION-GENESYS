@@ -1,0 +1,28 @@
+{
+ "T08": {
+  "version": "2.73.0",
+  "modelCalls": 0,
+  "model": "pydantic_ai.models.test.TestModel (offline)",
+  "validNoteAccepted": true,
+  "hallucinatedSourceRejected": true,
+  "finding": "The typed output contract enforces I02.05 source-ID grounding inside the agent run (invented IDs exhaust retries and fail). The same check is a plain Pydantic or native validator; the framework adds value only once an authorized model step exists.",
+  "decision": "NOT_CONNECTED: no authorized model; keep as the candidate contract layer for a future optional reasoning step"
+ },
+ "T10": {
+  "version": "1.2.24",
+  "interruptedAfter": [
+   "observe",
+   "investigate"
+  ],
+  "resumedTo": [
+   "observe",
+   "investigate",
+   "synthesize"
+  ],
+  "resumeWorks": true,
+  "finding": "Checkpointed resume works, but Genesis investigations already resume from the append-only evidence store with lineage, leases and as-of reads. A LangGraph checkpointer would be a second state authority, which the constitution forbids (no split authority).",
+  "decision": "NOT_ADOPTED: no measured gap beyond the existing state machine; revisit only for a multi-step reasoning workflow the store cannot express"
+ },
+ "network": "none",
+ "pydantic": "2.14.4"
+}
