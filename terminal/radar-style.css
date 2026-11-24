@@ -153,7 +153,9 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 /* Radar master grid: chart ~63%, right column split dossier/pressure ~63:37, three lower modules, full-width news. */
 .radar-grid { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 63fr) minmax(0, 23.3fr) minmax(0, 13.7fr);
   grid-template-areas: "chart opp opp" "chart dossier pressure" "lower lower lower" "news news news"; }
-.radar-grid { grid-template-rows: minmax(13rem, 15rem) minmax(19rem, 21rem) auto auto; }
+.radar-grid { grid-template-rows: minmax(14rem, 16rem) minmax(21rem, 24rem) auto auto; }
+.inline-controls { display: inline-flex; gap: 0.35rem; }
+.data-table td.tier { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 10rem; }
 .radar-grid > .slot-chart { grid-area: chart; min-height: 0; }
 #opportunity-panel, #dossier-panel, #pressure-panel { overflow: auto; }
 #exchange-interval { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

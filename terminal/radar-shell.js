@@ -133,8 +133,9 @@ function renderCrossAsset() {
   const items = pairs.map(pair => {
     const other = pair.a === selected ? pair.b : pair.a;
     const li = node('li');
-    li.title = pair.rho === null ? `${other}: ${pair.reason}` : `${pair.samples} aligned 1m returns, ${pair.from.slice(11, 16)}–${pair.to.slice(11, 16)} UTC. Co-movement, not causation.`;
-    li.append(node('span', '', other.replace('-USD', '')), node('b', pair.rho === null ? '' : pair.rho >= 0 ? 'up' : 'down', pair.rho === null ? 'n/a' : `ρ ${pair.rho >= 0 ? '+' : ''}${pair.rho.toFixed(2)}`));
+    const reason = { STALE_WINDOW: `latest common window ended ${pair.to?.slice(11, 16)} UTC (stale)`, ZERO_VARIANCE: 'no price variation' }[pair.reason] ?? (pair.reason ?? '').toLowerCase().replaceAll('_', ' ');
+    li.title = pair.rho === null ? `${other}: ${reason}` : `${pair.samples} aligned 1m returns, ${pair.from.slice(11, 16)}–${pair.to.slice(11, 16)} UTC. Co-movement, not causation.`;
+    li.append(node('span', '', other.replace('-USD', '')), node('b', pair.rho === null ? '' : pair.rho >= 0 ? 'up' : 'down', pair.rho === null ? (pair.reason === 'STALE_WINDOW' ? 'stale' : 'n/a') : `ρ ${pair.rho >= 0 ? '+' : ''}${pair.rho.toFixed(2)}`));
     return li;
   });
   const left = node('ul'), right = node('ul');

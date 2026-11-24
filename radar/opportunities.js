@@ -124,12 +124,12 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
     return quote ? { instrument, basis: 'ETORO_BID_ASK', state: quote.stale ? 'STALE' : 'LIVE', last: quote.bid, lastClosedAt: quote.sourceAt, change: null, changeSince: null }
       : { instrument, basis: 'ETORO_BID_ASK', state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING', last: null, change: null };
   })];
-  return { ...matrix, context, tickers, crossAsset: crossAssetCorrelation(minuteBars), brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
+  return { ...matrix, context, tickers, crossAsset: crossAssetCorrelation(minuteBars, { nowMs }), brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
 }
 
 // Pearson correlation of aligned closed 1-minute log returns over the latest common window. Measured
 // co-movement only: it states no direction of influence and no causal mechanism.
-export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum = 30 } = {}) {
+export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum = 30, nowMs = null, maxAgeMs = 5 * 60_000 } = {}) {
   const returns = Object.fromEntries(Object.entries(barsByInstrument).map(([instrument, bars]) => {
     const map = new Map();
     for (let i = 1; i < bars.length; i += 1) {
@@ -143,6 +143,10 @@ export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum =
     const left = returns[names[a]], right = returns[names[b]];
     const common = [...left.keys()].filter(time => right.has(time)).sort((x, y) => x - y).slice(-window);
     if (common.length < minimum) { pairs.push({ a: names[a], b: names[b], rho: null, samples: common.length, reason: `NEED_${minimum}_ALIGNED_RETURNS` }); continue; }
+    if (nowMs !== null && nowMs - (common.at(-1) + 60) * 1000 > maxAgeMs) {
+      pairs.push({ a: names[a], b: names[b], rho: null, samples: common.length, reason: 'STALE_WINDOW', to: new Date((common.at(-1) + 60) * 1000).toISOString() });
+      continue;
+    }
     const x = common.map(time => left.get(time)), y = common.map(time => right.get(time));
     const mx = x.reduce((sum, v) => sum + v, 0) / x.length, my = y.reduce((sum, v) => sum + v, 0) / y.length;
     let sxy = 0, sxx = 0, syy = 0;
@@ -150,5 +154,5 @@ export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum =
     pairs.push({ a: names[a], b: names[b], rho: sxx > 0 && syy > 0 ? Number((sxy / Math.sqrt(sxx * syy)).toFixed(3)) : null, samples: common.length,
       from: new Date(common[0] * 1000).toISOString(), to: new Date((common.at(-1) + 60) * 1000).toISOString(), ...(sxx > 0 && syy > 0 ? {} : { reason: 'ZERO_VARIANCE' }) });
   }
-  return { method: 'Pearson correlation of aligned closed 1-minute log returns', window, minimum, semantics: 'MEASURED_CO_MOVEMENT_NOT_CAUSAL', pairs };
+  return { method: 'Pearson correlation of aligned closed 1-minute log returns', window, minimum, maxAgeMs, semantics: 'MEASURED_CO_MOVEMENT_NOT_CAUSAL', pairs };
 }

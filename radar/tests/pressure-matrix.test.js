@@ -119,6 +119,11 @@ test('cross-asset correlation uses only aligned contiguous closed returns and ab
   assert.equal(result.semantics, 'MEASURED_CO_MOVEMENT_NOT_CAUSAL');
   const shifted = crossAssetCorrelation({ A: series(61, wave), B: series(61, wave, T0 + 30) });
   assert.equal(shifted.pairs[0].samples, 0, 'misaligned bars never pair');
+  const lastClose = (T0 + 61 * 60) * 1000; // the 61st bar starts at T0 + 60 min and closes one minute later
+  assert.equal(crossAssetCorrelation({ A: series(61, wave), B: series(61, wave) }, { nowMs: lastClose + 60_000 }).pairs[0].rho, 1, 'a recent window is measured');
+  const stale = crossAssetCorrelation({ A: series(61, wave), B: series(61, wave) }, { nowMs: lastClose + 6 * 60_000 }).pairs[0];
+  assert.equal(stale.rho, null, 'a window that ended before an outage is not shown as current');
+  assert.equal(stale.reason, 'STALE_WINDOW');
   const flat = crossAssetCorrelation({ A: series(61, () => 0), B: series(61, wave) });
   assert.equal(flat.pairs[0].reason, 'ZERO_VARIANCE');
 });
