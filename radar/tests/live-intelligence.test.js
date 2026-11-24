@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../migrate.js';
-import { fedSource, officialTimeline } from '../official-intelligence.js';
+import { appendEvidence } from '../evidence.js';
+import { beaSource, fedSource, officialTimeline } from '../official-intelligence.js';
 import { pollIntelligence } from '../live-intelligence.js';
+import { linkMarketEpisode } from '../live-investigations.js';
+import { providerRights } from '../provider-rights.js';
 
 const publishedAt = '2026-11-23T12:00:00.000Z';
 const initial = '2026-11-23T12:02:00.000Z';
@@ -160,6 +163,82 @@ test('SEC regulatory releases enter the same OIB registry with agency metadata a
     assert.equal(revision.body.publisher, 'U.S. Securities and Exchange Commission');
     const requests = db.prepare("SELECT instrument FROM evidence WHERE kind='INVESTIGATION'").all();
     assert.deepEqual(requests.map(row => row.instrument), ['ETH-USD']);
+  } finally { db.close(); }
+});
+
+test('BEA national releases enter both investigation paths with shared identity and bounded metadata', async () => {
+  const db = openDatabase(':memory:');
+  const rss = (title, url, date = publishedAt) => `<item><title>${title}</title><link>${url}</link>
+    <description>Full release body must stay outside custody.</description><pubDate>${date}</pubDate></item>`;
+  const releaseUrl = 'www.bea.gov/news/2026/gdp-second-estimate';
+  const xml = `<rss><channel>${[
+    rss('GDP (Second Estimate), 3rd Quarter 2026', releaseUrl),
+    rss('GDP by County', 'https://www.bea.gov/news/2026/gdp-by-county'),
+    rss('Personal Income and Outlays, October 2026', 'https://bea.gov.evil.invalid/news/2026/false'),
+    rss('Personal Income and Outlays, November 2026', 'https://bea.gov/news/2026/future', corrected),
+  ].join('')}</channel></rss>`;
+  try {
+    assert.equal((await pollIntelligence(db, beaSource, {
+      clock: () => Date.parse(initial), fetchImpl: async (url, options) => {
+        assert.equal(url, 'https://apps.bea.gov/rss/rss.xml');
+        assert.equal(options.headers.Accept, 'text/xml');
+        return new Response(xml);
+      },
+    })).inserted, 1);
+    const [event] = db.prepare('SELECT id,url FROM events').all();
+    assert.equal(event.url, `https://${releaseUrl}`);
+    assert.equal(officialTimeline(db, beaSource.id, { eventId: event.id, cutoff: publishedAt }).length, 0);
+    const [claim] = officialTimeline(db, beaSource.id, { eventId: event.id, cutoff: initial });
+    assert.equal(claim.body.publisher, 'U.S. Bureau of Economic Analysis');
+    assert.doesNotMatch(JSON.stringify(claim.body), /Full release body/);
+    assert.equal(providerRights(beaSource.id, 'ai_inference').allowed, false);
+    const cases = db.prepare("SELECT instrument,body FROM evidence WHERE kind='INVESTIGATION'");
+    assert.deepEqual(cases.all().map(row => row.instrument).sort(), ['BTC-USD', 'ETH-USD', 'SOL-USD']);
+    const revisionId = appendEvidence(db, {
+      kind: 'EPISODE_REVISION', source: 'owned-test', key: ['example', 1],
+      receivedAt: corrected, processedAt: corrected, producerVersion: 'test/1', body: {},
+    });
+    linkMarketEpisode(db, { revisionId, episodeId: 'example',
+      instrument: 'BTC-USD', marketAt: corrected, receiptAt: corrected });
+    const reverse = cases.all().map(row => JSON.parse(row.body)).find(body => body.direction === 'MARKET_TO_NEWS');
+    assert.equal(reverse.caseId, event.id);
+    assert.deepEqual(reverse.supporting, [{ title: claim.body.summary, url: event.url }]);
+    assert.equal(reverse.attribution, 'ABSTAIN');
+  } finally { db.close(); }
+});
+
+test('a late official release adds source evidence to an existing market case without changing past knowledge', async () => {
+  const { liveInvestigations } = await import('../live-investigations.js');
+  const db = openDatabase(':memory:');
+  try {
+    const revisionId = appendEvidence(db, {
+      kind: 'EPISODE_REVISION', source: 'owned-test', key: ['late-news', 1],
+      receivedAt: initial, processedAt: initial, producerVersion: 'test/1', body: {},
+    });
+    linkMarketEpisode(db, { revisionId, episodeId: 'earlier-market-case',
+      instrument: 'BTC-USD', marketAt: initial, receiptAt: initial });
+    let title = 'Board publishes statement on Bitcoin';
+    let knownAt = Date.parse(corrected);
+    const poll = () => pollIntelligence(db, fedSource, { clock: () => knownAt,
+      fetchImpl: async () => new Response(feed(title)) });
+    assert.equal((await poll()).inserted, 1);
+    assert.deepEqual(liveInvestigations(db, true, initial).map(item => item.body.state), ['NO_MATCH']);
+    const amendment = liveInvestigations(db, true, corrected).find(item => item.body.state === 'SOURCE_ADDED');
+    assert.ok(amendment);
+    assert.equal(amendment.body.caseId, 'earlier-market-case');
+    assert.deepEqual(amendment.body.supporting, [{
+      title, url: 'https://www.federalreserve.gov/newsevents/pressreleases/test.htm',
+    }]);
+    assert.equal(amendment.body.attribution, 'ABSTAIN');
+    const event = db.prepare('SELECT id FROM events').get();
+    assert.equal(amendment.body.relatedEventId, event.id);
+    knownAt += fedSource.interval_ms;
+    assert.equal((await poll()).inserted, 0);
+    title = 'Board updates statement on Bitcoin';
+    knownAt += fedSource.interval_ms;
+    assert.equal((await poll()).inserted, 1);
+    const current = liveInvestigations(db, true, new Date(knownAt).toISOString());
+    assert.deepEqual(current.map(item => item.body.state), ['SOURCE_METADATA_UPDATED', 'SOURCE_ADDED', 'OBSERVATION_WINDOW_OPEN', 'NO_MATCH']);
   } finally { db.close(); }
 });
 

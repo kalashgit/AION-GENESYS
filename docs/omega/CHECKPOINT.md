@@ -1,6 +1,8 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C00–C02 are the current runnable checkpoint. The implementation commit named
+C33 is the current runnable checkpoint. Its exact SHA and hosted checks
+are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
+The implementation commit named
 `feat(omega): restore one persistent synthetic Genesis Terminal` is the first
 runnable commit. The exact SHA is in the draft consolidation PR and Git history.
 
@@ -637,3 +639,50 @@ Python tests, lint, build and three Chromium regression tests.
 The live news-to-market acceptance run, the 72-hour soak, full claim
 verification, and additional eligible capabilities remain open. The
 separate eToro credential remains pending.
+
+## C33 national releases, evidence revisions and bounded real replay
+
+The existing OIB worker now reads the official BEA national release RSS at
+its 17-minute cache interval. The first deployment reported HTTP 406. A
+`text/xml` request returned HTTP 200 in 254 ms and parsed ten eligible
+release records. The corrected runtime header is deployed. Its next
+scheduled poll will verify Terminal projection. The adapter stores agency
+metadata and maps eligible GDP, income and trade releases to the monitored
+crypto assets for post-receipt observation. Older releases do not create
+backdated market response cases.
+
+A contemporaneously published official release that arrives late now adds
+evidence to the existing Coinbase case while preserving its prior as-of
+history. The same claim may start a forward observation under its official
+event ID. Both case paths retain explicit abstention. A controlled test
+verified a late release, repeat receipt and source metadata correction.
+
+The read-only replay command exercises the production detector twice in
+memory and compares the resulting core records with the retained live
+prefix. It emits only counts, cutoff times and digests.
+
+```sh
+node scripts/verify_sentinel_live_replay.mjs "$GENESIS_DB" ETH-USD 25000
+```
+
+The three runs covered 47,678 authorized Coinbase trade receipts and
+30,632 bar revisions. All runs matched both repeated execution and the
+recorded projections. The ETH run matched three episode revisions and
+two notification intents. Episode technical-context attachment and its
+lineage are outside this replay comparison. The 72-hour acceptance and
+matched-alert-burden baseline evaluation remain open.
+
+The same Terminal WAL path passed reader isolation, bounded writer
+contention and process kills before and after commit on owned data. Evidence
+and alert outbox survived together after commit. Separate receipt coverage
+verified sub-millisecond timestamp conflicts on a duplicate trade ID.
+This verifies the tested single-host invariants. Multi-host failover and
+the full production storage envelope remain open. At 260.6 MiB after
+roughly 95 minutes, the 72-hour linear projection is about 11.6 GiB at the
+observed mix. The default 2 GiB cap and about 6 GiB of workspace free space
+cannot sustain that projection.
+
+`npm run check` passed 50 Radar cases and lint. The 160 inherited Terminal
+tests, production build and three Chromium checks passed. The live runtime
+reopened the original evidence file after process interruptions. These
+interruptions disqualify the work session as an uninterrupted soak.

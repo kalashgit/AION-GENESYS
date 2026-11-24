@@ -26,7 +26,9 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
     let recordedAt;
     let failure = null;
     try {
-      const content = await readFeed(source.url, fetchImpl, signal, { 'User-Agent': source.userAgent }, source.maxBytes);
+      const headers = { 'User-Agent': source.userAgent };
+      if (source.accept) headers.Accept = source.accept;
+      const content = await readFeed(source.url, fetchImpl, signal, headers, source.maxBytes);
       recordedAt = clockISO(clock);
       items = source.parse(content, Date.parse(recordedAt));
       if (items.length > 1000) throw new Error('Source record bound exceeded');

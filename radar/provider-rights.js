@@ -1,4 +1,4 @@
-export const RIGHTS_VERSION = 'GenesisProviderRights/2';
+export const RIGHTS_VERSION = 'GenesisProviderRights/3';
 
 const purposes = [
   'observe', 'retain', 'derive', 'private_display', 'ai_inference', 'external_model_transfer',
@@ -43,6 +43,13 @@ const providers = {
     evidence: ['https://www.sec.gov/news/pressreleases.rss', 'https://www.sec.gov/about/developer-resources'],
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
     reason: 'Official SEC publication title, time and canonical link only.',
+  },
+  'bea-releases': {
+    name: 'Bureau of Economic Analysis national releases', status: 'PUBLIC_METADATA_RIGHTS_VERIFIED',
+    approval: 'US_GOVERNMENT_PUBLIC_DOMAIN',
+    evidence: ['https://apps.bea.gov/rss/rss.xml', 'https://www.copyright.gov/title17/92chap1.html#105'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Agency-authored national release title, publication time and canonical URL with attribution.',
   },
   'sec-edgar': {
     name: 'SEC EDGAR', status: 'CONTACT_REQUIRED',

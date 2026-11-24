@@ -7,16 +7,18 @@ const parser = new XMLParser({ ignoreAttributes: false, processEntities: true, t
 const asArray = value => value == null ? [] : Array.isArray(value) ? value : [value];
 const plainText = value => decodeHTML(String(value ?? '')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-export function parseNews(xml, hostname = 'www.federalreserve.gov') {
+export function parseNews(xml, hostname = 'www.federalreserve.gov', normalizeLink = null) {
   if (typeof xml !== 'string' || /<!DOCTYPE|<!ENTITY/i.test(xml) || XMLValidator.validate(xml) !== true) {
     throw new Error('Invalid or unsafe RSS');
   }
   const root = parser.parse(xml);
   if (!root.rss?.channel) throw new Error('Expected RSS channel');
-  return asArray(root.rss.channel.item).map(item => {
+  return asArray(root.rss.channel.item).flatMap(item => {
     const title = plainText(item.title);
     const description = plainText(item.description);
-    const url = new URL(String(item.link));
+    const link = normalizeLink ? normalizeLink(String(item.link ?? '')) : String(item.link);
+    if (link === null) return [];
+    const url = new URL(link);
     // Only publish links on the official feed's host; never accept script/foreign links.
     if (url.protocol !== 'https:' || url.hostname !== hostname || url.port || url.username || url.password) {
       throw new Error('Invalid official news URL');
@@ -30,8 +32,8 @@ export function parseNews(xml, hostname = 'www.federalreserve.gov') {
     if (/\b(bitcoin|btc)\b/i.test(summary)) tags.push('BTC', 'crypto');
     else if (/\b(crypto\w*|digital assets?|stablecoins?)\b/i.test(summary)) tags.push('crypto');
     const publishedAt = new Date(date).toISOString();
-    return { sourceItemId, title, summary, url: url.href, tags, publishedAt,
-      contentHash: hash(JSON.stringify({ summary, url: url.href, tags, publishedAt })) };
+    return [{ sourceItemId, title, summary, url: url.href, tags, publishedAt,
+      contentHash: hash(JSON.stringify({ summary, url: url.href, tags, publishedAt })) }];
   });
 }
 

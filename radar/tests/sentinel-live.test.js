@@ -54,6 +54,26 @@ test('closed observed move writes a provisional episode and idempotent local not
   } finally { db.close(); }
 });
 
+test('identical trade IDs flag sub-millisecond timestamp conflicts and deduplicate equivalent representations', () => {
+  const db = openDatabase(':memory:');
+  try {
+    const sample = raw(1, 12_000, '100');
+    const seenAt = epoch + 12_005;
+    const normalized = suffix => normalizeCoinbaseTrade({
+      ...sample, time: sample.time.replace('.000Z', suffix),
+    }, product, seenAt, 'WS_MATCHES');
+    for (const suffix of ['.000100Z', '.0001Z', '.000900Z', '.000900Z']) {
+      persistSentinelTrades(db, product, [normalized(suffix)], seenAt);
+    }
+    assert.equal(normalized('.0009000000Z'), null);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='MARKET_OBSERVATION'").get().n, 1);
+    const rows = db.prepare("SELECT body,lineage FROM evidence WHERE kind='SOURCE_INTEGRITY'").all();
+    assert.equal(rows.length, 1);
+    assert.equal(JSON.parse(rows[0].body).state, 'TRADE_ID_CONFLICT');
+    assert.equal(JSON.parse(rows[0].lineage).length, 1);
+  } finally { db.close(); }
+});
+
 test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and liveness', () => {
   let socket;
   class Socket extends EventTarget {

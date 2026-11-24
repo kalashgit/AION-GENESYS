@@ -11,6 +11,7 @@ const rightsProfile = 'coinbase-founder-private-deterministic/1';
 const version = 'SentinelTradeBars/4.0';
 const iso = ms => new Date(ms).toISOString();
 const weekShiftMs = 3 * 86_400_000;
+const fraction = time => (/\.(\d{1,9})Z$/.exec(time)?.[1] ?? '').padEnd(9, '0');
 
 function bucketStart(eventMs, seconds) {
   const shift = seconds === 604_800 ? weekShiftMs : 0;
@@ -25,7 +26,8 @@ export function normalizeCoinbaseTrade(row, product, receivedMs, channel) {
       !['REST_TRADES', 'WS_MATCHES'].includes(channel) ||
       (channel === 'WS_MATCHES' && row.product_id !== product)) return null;
   const eventMs = Date.parse(row.time);
-  if (typeof row.time !== 'string' || !/Z$/.test(row.time) || !Number.isSafeInteger(eventMs) ||
+  if (typeof row.time !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(row.time) ||
+      !Number.isSafeInteger(eventMs) ||
       eventMs > receivedMs || receivedMs - eventMs > (channel === 'REST_TRADES' ? 600_000 : 30_000)) return null;
   const numeric = value => typeof value === 'string' && /^\d{1,18}(\.\d{1,12})?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 0;
   if (!Number.isSafeInteger(row.trade_id) || row.trade_id < 1 || !numeric(row.price) || !numeric(row.size) ||
@@ -249,7 +251,8 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
       const existing = db.prepare('SELECT body FROM evidence WHERE id = ?').get(id);
       if (existing) {
         const old = JSON.parse(existing.body);
-        if (Number(old.price) !== Number(trade.price) || Number(old.size) !== Number(trade.size) || old.eventMs !== trade.eventMs) {
+        if (Number(old.price) !== Number(trade.price) || Number(old.size) !== Number(trade.size) ||
+            old.eventMs !== trade.eventMs || fraction(old.sourceTime) !== fraction(trade.sourceTime)) {
           const conflict = [id, trade.price, trade.size, trade.sourceTime];
           if (!db.prepare('SELECT 1 FROM evidence WHERE id = ?').get(evidenceId('SOURCE_INTEGRITY', coinbaseSourceId, conflict))) {
             appendEvidence(db, { kind: 'SOURCE_INTEGRITY', source: coinbaseSourceId, key: conflict, instrument: product,

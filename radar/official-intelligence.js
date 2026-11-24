@@ -3,10 +3,10 @@ import { parseNews } from './news.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash } from './store.js';
 import { NEWS_SOURCE, SOURCES } from './config.js';
-import { eligibleAssets, requestMarketObservation } from './live-investigations.js';
+import { eligibleAssets, linkLateOfficialEvidence, requestMarketObservation } from './live-investigations.js';
 import { providerRights, RIGHTS_VERSION } from './provider-rights.js';
 
-const version = 'OfficialIntelligence/1';
+const version = 'OfficialIntelligence/2';
 const fedProfile = 'fed-board-release-metadata/1';
 const fedPolicy = 'https://www.federalreserve.gov/disclaimer.htm';
 const notifyWindowMs = 24 * 60 * 60_000;
@@ -54,6 +54,38 @@ export const secPressSource = {
       title: item.title.slice(0, 400), publishedAt: item.publishedAt, tags,
     }];
   }),
+};
+
+const beaRights = 'https://www.copyright.gov/title17/92chap1.html#105';
+const beaRelease = /^(?:https:\/\/)?(?:www\.)?bea\.gov(\/news\/\d{4}\/[a-z0-9-]+)$/;
+const nationalBeaRelease = /^(?:GDP \(|Gross Domestic Product,|Personal Income and Outlays,|U\.S\. International Trade in Goods and Services,)/i;
+
+export const beaSource = {
+  id: 'bea-releases',
+  kind: 'news',
+  name: 'Bureau of Economic Analysis · national releases',
+  url: 'https://apps.bea.gov/rss/rss.xml',
+  // The official feed declares a 17-minute RSS TTL.
+  interval_ms: 17 * 60_000,
+  userAgent: 'Genesis Terminal public economic release reader',
+  accept: 'text/xml',
+  publisher: 'U.S. Bureau of Economic Analysis',
+  license: beaRights,
+  rightsProfile: 'bea-public-release-metadata/1',
+  parse: xml => {
+    const items = parseNews(xml, 'www.bea.gov', link => {
+      const match = beaRelease.exec(link);
+      return match ? `https://www.bea.gov${match[1]}` : null;
+    });
+    if (!items.length) throw new Error('No recognized BEA release metadata');
+    return items.filter(item => nationalBeaRelease.test(item.title)).map(item => ({
+      key: item.url, url: item.url, title: item.title.slice(0, 400), publishedAt: item.publishedAt,
+      // National aggregates warrant observing the monitored crypto markets as
+      // broad macro context. This mapping makes no claim about expected direction.
+      instruments: ['BTC-USD', 'ETH-USD', 'SOL-USD'],
+      tags: ['macro', 'national release'],
+    }));
+  },
 };
 
 const issuers = [
@@ -108,7 +140,8 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
     const id = hash(JSON.stringify([source.id, item.key]));
     // Keep content identity independent of the derived asset classification.
     const contentHash = hash(JSON.stringify([item.title, item.publishedAt, item.tags]));
-    const tags = [...new Set([...item.tags, ...(item.instrument ? [item.instrument] : eligibleAssets(item.title))])];
+    const instruments = item.instruments ?? (item.instrument ? [item.instrument] : eligibleAssets(item.title));
+    const tags = [...new Set([...item.tags, ...instruments])];
     if (seenContent.get(id, contentHash)) continue;
     const revision = (latestById.get(id)?.revision ?? 0) + 1;
     const key = [id, revision];
@@ -123,11 +156,14 @@ export function ingestOfficialItems(db, source, items, recordedAt) {
         eventId: id, revision, state: 'VERIFIED', verificationScope: 'OFFICIAL_PUBLICATION_METADATA',
         change: revision === 1 ? 'FIRST_OBSERVATION' : 'METADATA_CORRECTION', summary: item.title,
         url: item.url, publisher: source.publisher, license: source.license,
+        instruments,
         rightsPolicyVersion: RIGHTS_VERSION, attribution: 'ABSTAIN',
       },
     });
-    requestMarketObservation(db, { caseId: id, claimId, title: item.title,
-      publishedAt: item.publishedAt, receiptAt: recordedAt, revision, instrument: item.instrument });
+    requestMarketObservation(db, { caseId: id, claimId, instruments,
+      publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
+    linkLateOfficialEvidence(db, { caseId: id, claimId, instruments, title: item.title, url: item.url,
+      publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
     inserted += appendRecord(db, 'events', {
       row_id: `${id}:${revision}`, id, revision, recorded_at: recordedAt,
       published_at: item.publishedAt, status: 'verified', source_id: source.id,

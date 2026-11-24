@@ -14,6 +14,33 @@ const relevanceMs = 30 * 60_000;
 const tracked = Object.freeze(['BTC-USD', 'ETH-USD', 'SOL-USD']);
 const asISO = ms => new Date(ms).toISOString();
 
+export function linkLateOfficialEvidence(db, { caseId, claimId, instruments, title, url, publishedAt, receiptAt, revision }) {
+  if (Date.parse(receiptAt) - Date.parse(publishedAt) > relevanceMs) return;
+  const end = asISO(Date.parse(publishedAt) + relevanceMs);
+  const findCases = db.prepare(`SELECT id, body, event_at FROM evidence WHERE source_id=? AND instrument=?
+    AND rights_profile=? AND kind='INVESTIGATION' AND event_at BETWEEN ? AND ? AND first_known_at<=?
+    AND json_extract(body,'$.direction')='MARKET_TO_NEWS'
+    AND json_extract(body,'$.state') IN ('CONTEXT_ONLY','NO_MATCH')
+    ORDER BY event_at DESC, id LIMIT 20`);
+  for (const instrument of instruments) {
+    if (!providerRights(marketSource, 'derive', instrument).allowed) continue;
+    for (const row of findCases.all(source, instrument, privateMarketProfile, publishedAt, end, receiptAt)) {
+      const known = JSON.parse(row.body);
+      appendEvidence(db, {
+        kind: 'INVESTIGATION', source, key: ['MARKET_TO_NEWS_SOURCE', known.episodeId, claimId],
+        instrument, eventAt: row.event_at, receivedAt: receiptAt, processedAt: receiptAt,
+        producerVersion: version, rightsProfile: privateMarketProfile, lineage: [row.id, claimId],
+        body: {
+          caseId: known.caseId, episodeId: known.episodeId, direction: 'MARKET_TO_NEWS',
+          state: revision > 1 ? 'SOURCE_METADATA_UPDATED' : 'SOURCE_ADDED',
+          relatedEventId: caseId, supporting: [{ title, url }],
+          basis: known.basis ?? 'COINBASE_TRADE_LAST', attribution: 'ABSTAIN',
+        },
+      });
+    }
+  }
+}
+
 export function eligibleAssets(title) {
   const specific = [
     ['BTC-USD', /\b(bitcoin|btc)\b/i], ['ETH-USD', /\b(ethereum|eth)\b/i], ['SOL-USD', /\b(solana|sol)\b/i],
@@ -34,7 +61,8 @@ export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marke
     .map(row => ({ id: row.id, instrument: row.instrument, ...JSON.parse(row.body) }));
   const relevant = new Map();
   for (const claim of claims) {
-    if (relevant.has(claim.eventId) || (claim.instrument !== instrument && !eligibleAssets(claim.summary).includes(instrument))) continue;
+    const instruments = claim.instruments ?? eligibleAssets(claim.summary);
+    if (relevant.has(claim.eventId) || (claim.instrument !== instrument && !instruments.includes(instrument))) continue;
     relevant.set(claim.eventId, claim);
   }
   const context = [...relevant.values()].slice(0, 5);
@@ -50,9 +78,9 @@ export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marke
   });
 }
 
-export function requestMarketObservation(db, { caseId, claimId, title, publishedAt, receiptAt, revision, instrument: issuer }) {
+export function requestMarketObservation(db, { caseId, claimId, instruments, publishedAt, receiptAt, revision }) {
   if (revision !== 1 || Date.parse(receiptAt) - Date.parse(publishedAt) > relevanceMs) return;
-  for (const instrument of issuer ? [issuer] : eligibleAssets(title)) {
+  for (const instrument of instruments) {
     const deadline = asISO(Date.parse(receiptAt) + responseMs);
     const key = ['NEWS_TO_MARKET', caseId, instrument, 1];
     appendEvidence(db, {

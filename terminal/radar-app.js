@@ -67,7 +67,7 @@ function renderEvents() {
     (eventFilter === 'all' || (eventFilter === 'new' ? event.outbox : event.instrument_tags.includes('crypto'))));
   $('events-count').textContent = events.length;
   for (const event of events) {
-    const sourceName = event.source_id === 'sec-press' ? 'SEC' : event.source_id.startsWith('sec-edgar:') ? 'SEC EDGAR' : 'FEDERAL RESERVE';
+    const sourceName = (data.sources ?? []).find(source => source.id === event.source_id)?.name ?? event.source_id;
     const card = node('article', `event-card${event.outbox ? ' pending' : ''}`);
     const meta = node('div', 'event-meta');
     meta.append(node('span', 'event-source', data.mode === 'SYNTHETIC' ? 'SYNTHETIC RELEASE' : sourceName), node('time', '', utc(event.published_at)));
@@ -219,8 +219,7 @@ function render() {
     $('chart-source').textContent = 'No authorized continuous market feed is configured';
     $('release-title').textContent = 'Official releases';
     $('release-mode').textContent = 'OFFICIAL METADATA';
-    $('release-source').textContent = data.sources.some(source => source.id.startsWith('sec-'))
-      ? 'Sources: Federal Reserve Board and U.S. Securities and Exchange Commission' : 'Source: Board of Governors of the Federal Reserve System';
+    $('release-source').textContent = 'Titles and publication times supplied by the credited agencies.';
   }
   if (data.mode === 'LIVE_INTELLIGENCE') {
     $('chart-empty-detail').textContent = 'Waiting for authorized broker market data.';
