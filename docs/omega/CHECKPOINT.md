@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C41 is the current runnable checkpoint. Its exact SHA and hosted checks
+C42 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -882,3 +882,36 @@ both viewport sizes displayed the owned, provisional response in its
 source release. The 56 Radar tests, lint, build and three browser
 regressions passed. A qualifying new release with a measured real market
 response still awaits live observation.
+
+## C42 active observation window and frozen detector diagnostic
+
+The prospective capture on the existing private Terminal opened
+`2026-11-24T10:47:38.000Z` with a target cutoff of
+`2026-11-27T10:47:38.000Z`. The process was running C41
+`8a3f7dddf60caf6c3d1ab714c523600c80fa9808`. This workspace uses a
+4,608 MiB evidence cap against the currently available disk. The
+72-hour run still needs a verified continuous host and sufficient
+capacity. A later host outage remains visible in the report.
+
+The read-only verifier reports source poll and healthy-poll gaps,
+market receipts and time bounds, fresh official intake and measured
+responses, research invocation count and current storage capacity.
+After 105.2 seconds it found 1,437 retained trades across BTC, ETH and
+SOL, seven healthy polls per asset, no error polls and a largest
+healthy-poll gap of 15.3 seconds. No research evaluations ran.
+
+```sh
+node scripts/verify_sentinel_soak.mjs "$GENESIS_DB" 2026-11-24T10:47:38.000Z
+```
+
+The frozen PR #89 implementation matched Git blob
+`fa7b2834695d0614e316842e5ccbd4af9004d6cb`. Its original tests passed.
+The diagnostic feeds causally visible, contiguous closed-bar prefixes
+from private Coinbase evidence to that exact observer and counts
+Sentinel's recorded first detections over the same period. In the
+162-minute comparison window it screened 150, 160 and 160 cutoffs for
+BTC, ETH and SOL. Baseline observations were zero in all three assets.
+Sentinel recorded four, three and two first detections with median
+bar-close delay of 1,395.5, 1,534 and 1,885.5 ms respectively.
+Independent event labels and a matched alert burden are still required
+to assess recall, attention or comparative detection delay.

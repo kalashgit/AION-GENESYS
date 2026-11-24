@@ -1,7 +1,7 @@
 # Project Oracle handoff for Claude Code
 
 Continue the three founder MVP objectives on `integration/genesis-terminal-omega5`
-in `kalashgit/AION-GENESYS`. Start at the C36 commit at the exact head of
+in `kalashgit/AION-GENESYS`. Start at the current exact head of
 draft PR #103. Pull fast-forward only. The retained foundation is PR #103
 at `1167c1fc45efe9b72831e8506ca4fcb2f22ca367`. Main stayed at
 `849b80191d747607ac26490161e9c0328dca4daf`. Keep one Terminal and one
@@ -38,9 +38,9 @@ python -m unittest discover -s tests
 Use a Chromium installed on the host or Playwright's pinned browser.
 The I01 Oracle suite expects exactly 11 cases under `tests`. Terminal
 analysis tests live in their dedicated subdirectory. Use [the PR Checks
-tab](https://github.com/kalashgit/AION-GENESYS/pull/103/checks) for last
-exact-head hosted evidence. The last independently confirmed complete
-hosted run was C34 with 13 checks passed and three frozen jobs skipped.
+tab](https://github.com/kalashgit/AION-GENESYS/pull/103/checks) for the
+latest exact-head hosted evidence. C37 passed 13 checks and skipped three
+frozen jobs.
 
 For an owner-only live run, use a private path with sufficient space and
 the active analysis interpreter. The prior workspace used port 8814 and

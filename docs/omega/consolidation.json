@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C41_OIB_CAUSAL_MARKET_RESPONSE_DOSSIER",
+  "checkpoint": "C42_PROSPECTIVE_CAPTURE_AND_FROZEN_BASELINE",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2068,6 +2068,25 @@
       "precise_source_ordering": true,
       "live_qualifying_response": "OPEN"
     },
+    "sentinel_prospective_window": {
+      "start": "2026-11-24T10:47:38.000Z",
+      "due": "2026-11-27T10:47:38.000Z",
+      "runtime": "8a3f7dddf60caf6c3d1ab714c523600c80fa9808",
+      "verifier": "scripts/verify_sentinel_soak.mjs",
+      "initial_seconds": 105.249,
+      "initial_trade_receipts": 1437,
+      "market_heartbeat_error_polls": 0,
+      "current": "WINDOW_IN_PROGRESS"
+    },
+    "frozen_sentinel_comparison": {
+      "source_blob": "fa7b2834695d0614e316842e5ccbd4af9004d6cb",
+      "duration_minutes": 162,
+      "eligible_baseline_cutoffs": [150, 160, 160],
+      "baseline_counts": [0, 0, 0],
+      "sentinel_counts": [4, 3, 2],
+      "sentinel_median_close_delay_ms": [1395.5, 1534, 1885.5],
+      "acceptance": "INDEPENDENT_LABELS_AND_MATCHED_ALERT_BURDEN_PENDING"
+    },
     "late_official_claim_amendments": "VERIFIED_OWNED_BITEMPORAL_CASE",
     "sqlite_process_crash": "VERIFIED_BEFORE_AFTER_COMMIT_AND_WRITER_CONTENTION",
     "sqlite_terminal_read_snapshot": "VERIFIED_DURING_CONCURRENT_WRITE",
@@ -2131,7 +2150,7 @@
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "d97bed6ab060ef4d4db10ca2083038d9ae3ffa6b",
+  "last_prior_runnable_commit": "8a3f7dddf60caf6c3d1ab714c523600c80fa9808",
   "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
