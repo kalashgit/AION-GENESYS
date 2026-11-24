@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C43 is the current runnable checkpoint. Its exact SHA and hosted checks
+C44 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -938,3 +938,25 @@ The 12:54 Athens scheduled BEA poll also produced a live source-linked
 revision for 2026 Q3 advance GDP. The API and both Chromium layouts showed
 3.4% annualized, and that historical publication opened no market-response
 window. A newly published release remains the prospective acceptance gate.
+
+## C44 additional eToro instruments
+
+The founder can add or remove 12 additional eToro instruments beyond the
+eight default entries. The picker uses eToro search, validates the exact
+broker ID and symbol through its instrument endpoint and saves the local
+preference in the canonical SQLite evidence ledger. On startup and each
+metadata refresh the runtime verifies identities before subscribing.
+REST and WebSocket rates feed the same broker snapshot. Historical bid
+candles, technical analysis and enabled deterministic custody use the
+same verified ID. Additional broker products keep an explicit
+`ETORO-<id>` analytical identity, including instruments with dots in
+their symbols. The action sends only reads to the broker.
+
+The authorized connector returned HTTP 200 for the Gold search and for
+batch metadata and rates for GOLD, GLD and WGLD.L. Its instrument types
+catalog confirmed the provider’s category IDs. Owned provider and actual
+Terminal HTTP tests verified exact matching, wrong-identity rejection,
+repeat submissions, persistence across restart, quotes, candles and
+unfollow. The owned WebSocket test verified an additional GLD topic and
+the REST fallback. Both Chromium layouts passed the WGLD.L search to bid
+chart flow. The actual Genesis host credential is still pending.

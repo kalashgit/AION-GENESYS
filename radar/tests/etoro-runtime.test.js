@@ -122,7 +122,7 @@ test('documented eToro stream feeds the quote snapshot and sampled custody, then
       const frame = JSON.parse(message);
       seenOperations.push(frame.operation);
       if (frame.operation === 'Authenticate') assert.deepEqual(frame.data, credentials);
-      else assert.deepEqual(frame.data, { topics: ['instrument:100000'], snapshot: false });
+      else assert.deepEqual(frame.data, { topics: ['instrument:100000', 'instrument:3025'], snapshot: false });
       queueMicrotask(() => {
         this.receipt({ id: frame.id, operation: frame.operation, success: true });
         if (frame.operation === 'Subscribe') {
@@ -133,6 +133,7 @@ test('documented eToro stream feeds the quote snapshot and sampled custody, then
             push('instrument:100000', '200', now, '52'),
             push('instrument:100000', '3', now - 2, '53'),
             push('instrument:100000', '200', now + 200, '54'),
+            push('instrument:3025', '301', now - 1, '59'),
           ] });
         }
       });
@@ -145,10 +146,13 @@ test('documented eToro stream feeds the quote snapshot and sampled custody, then
   try {
     const runtime = createBrokerRuntime(fixture.path, {
       clock: () => now, Socket: OwnedSocket,
+      watchlist: { read: () => [[3025, 'GLD']] },
       persistQuotes: quotes => { if (quotes[0].transport === 'WEBSOCKET') notify(quotes); },
       fetchImpl: async url => {
         if (url.pathname === '/api/v1/me') return Response.json(profile);
-        if (url.pathname.endsWith('/instruments')) return Response.json({ instrumentDisplayDatas: [{ instrumentID: 100000, symbolFull: 'BTC' }] });
+        if (url.pathname.endsWith('/instruments')) return Response.json({ instrumentDisplayDatas: [
+          { instrumentID: 100000, symbolFull: 'BTC' }, { instrumentID: 3025, symbolFull: 'GLD', instrumentTypeID: 6 },
+        ] });
         if (url.pathname.endsWith('/rates')) return Response.json({ rates: [{ instrumentID: 100000, bid: 99.5, ask: 100,
           date: new Date(start - 1).toISOString() }] });
         return new Response(null, { status: 503 });
@@ -163,6 +167,7 @@ test('documented eToro stream feeds the quote snapshot and sampled custody, then
     assert.equal(snapshot.sources.stream.status, 'OK');
     assert.equal(snapshot.instruments[0].quote.providerRateId, '52');
     assert.equal(snapshot.instruments[0].quote.bid, 101.25);
+    assert.equal(snapshot.instruments.find(row => row.id === 3025).quote.bid, 301);
     assert.doesNotMatch(JSON.stringify(snapshot), /owned-stream/);
     socket.close();
     assert.equal(runtime.snapshot().sources.stream.status, 'DISCONNECTED');
@@ -238,5 +243,83 @@ test('shared technical analysis is gated and receives broker candle identity and
     app.closeAllConnections();
     await new Promise(resolve => app.close(resolve));
     db.close();
+  }
+});
+
+test('Terminal follows a verified broker product in the same ledger and rejects an incorrect identity', async () => {
+  const { once } = await import('node:events');
+  const { openDatabase } = await import('../migrate.js');
+  const { createApp } = await import('../server.js');
+  const { brokerWatchlist, setBrokerWatch } = await import('../watchlist.js');
+  const { persistBrokerQuotes } = await import('../broker-evidence.js');
+  const fixture = fixtures();
+  const path = join(fixture.path, '..', 'terminal.sqlite');
+  let db = openDatabase(path);
+  let now = start;
+  const reached = [];
+  const buildBroker = () => createBrokerRuntime(fixture.path, {
+    clock: () => now,
+    watchlist: { read: () => brokerWatchlist(db), set: (...args) => setBrokerWatch(db, ...args) },
+    persistQuotes: (quotes, receivedAt) => persistBrokerQuotes(db, quotes, { enabled: true, receivedAt }),
+    fetchImpl: async (url, options) => {
+      assert.equal(options.method, 'GET');
+      if (url.pathname.endsWith('/me')) return Response.json(profile);
+      const ids = (url.searchParams.get('instrumentIds') ?? '').split(',').map(Number);
+      if (url.pathname.endsWith('/instruments')) {
+        reached.push(ids);
+        return Response.json({ instrumentDisplayDatas: [{ instrumentID: 100000, symbolFull: 'BTC' },
+          { instrumentID: 222, symbolFull: 'BRK.B', instrumentTypeID: 5 }].filter(row => ids.includes(row.instrumentID)) });
+      }
+      if (url.pathname.endsWith('/rates')) return Response.json({ rates: ids.map(instrumentID => ({
+        instrumentID, bid: 50, ask: 51, date: new Date(now - 1).toISOString(),
+      })) });
+      if (url.pathname.endsWith('/222/candles')) return Response.json({
+        instrumentId: 222, symbol: 'BRK.B', interval: '1m', side: 'bid', results: [],
+      });
+      return new Response(null, { status: 403 });
+    },
+  });
+  const broker = buildBroker();
+  const app = createApp(db, { broker, mode: 'LIVE_INTELLIGENCE' });
+  try {
+    app.listen(0, '127.0.0.1');
+    await once(app, 'listening');
+    const base = `http://127.0.0.1:${app.address().port}`;
+    const action = (symbol, action = 'FOLLOW', id = 222) => fetch(base + '/api/broker/watch', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-radar-action': 'broker-watch' },
+      body: JSON.stringify({ id, symbol, action }),
+    });
+    assert.equal((await fetch(base + '/api/broker/watch', { method: 'POST' })).status, 403);
+    assert.equal((await action('BTC', 'FOLLOW', 100000)).status, 400);
+    assert.equal((await action('WRONG')).status, 409);
+    assert.deepEqual(brokerWatchlist(db), []);
+    now += 1000;
+    assert.deepEqual(await (await action('BRK.B')).json(), { watchlist: [{ id: 222, symbol: 'BRK.B', available: false }] });
+    assert.equal((await action('BRK.B')).status, 200);
+    assert.deepEqual(reached, [[222], [222]]);
+    await broker.refresh();
+    assert.equal(broker.snapshot().instruments.find(row => row.id === 222).quote.bid, 50);
+    assert.equal((await broker.candles(222, '1m')).instrument.marketInstrument, 'ETORO-222');
+    assert.equal(db.prepare("SELECT count(*) AS total FROM evidence WHERE kind='BROKER_QUOTE' AND instrument='ETORO-222'").get().total, 1);
+    assert.equal(db.prepare("SELECT count(*) AS total FROM evidence WHERE kind='BROKER_WATCH_PREFERENCE'").get().total, 1);
+    await new Promise(resolve => app.close(resolve));
+    db.close();
+    db = openDatabase(path);
+    const reopened = buildBroker();
+    assert.deepEqual(reopened.snapshot().watchlist, [{ id: 222, symbol: 'BRK.B', available: false }]);
+    await reopened.refresh();
+    assert.equal(reopened.snapshot().watchlist[0].available, true);
+    await reopened.setWatch({ id: 222, symbol: 'BRK.B', action: 'UNFOLLOW' });
+    assert.deepEqual(brokerWatchlist(db), []);
+    assert.equal(reopened.snapshot().instruments.some(row => row.id === 222), false);
+    await assert.rejects(reopened.candles(222, '1m'), TypeError);
+    assert.equal(db.prepare("SELECT count(*) AS total FROM evidence WHERE kind='BROKER_WATCH_PREFERENCE'").get().total, 2);
+  } finally {
+    if (app.listening) {
+      app.closeAllConnections();
+      await new Promise(resolve => app.close(resolve));
+    }
+    db.close();
+    fixture.remove();
   }
 });

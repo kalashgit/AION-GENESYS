@@ -1,6 +1,57 @@
 const $ = id => document.getElementById(id);
 const number = value => value == null ? '—' : new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(value);
 const timestamp = value => value ? new Date(value).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : '—';
+let brokerWatchlist = [];
+let coreInstruments = new Set();
+let watchKey;
+
+function watchButton(item, action) {
+  const button = document.createElement('button');
+  button.className = 'button';
+  button.type = 'button';
+  button.textContent = action === 'FOLLOW' ? 'Watch' : 'Remove';
+  button.setAttribute('aria-label', `${button.textContent} ${item.symbol}`);
+  button.addEventListener('click', async () => {
+    const status = $('broker-watch-status');
+    status.hidden = false;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/broker/watch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-radar-action': 'broker-watch' },
+        body: JSON.stringify({ id: item.id, symbol: item.symbol, action }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        status.textContent = result.error === 'WATCHLIST_FULL' ? 'The additional watchlist is full.'
+          : result.error === 'INSTRUMENT_IDENTITY_MISMATCH' ? 'eToro did not verify this instrument.' : 'Watchlist update is unavailable.';
+        return;
+      }
+      renderWatchlist(result.watchlist);
+      status.textContent = action === 'FOLLOW' ? `${item.symbol} saved to the Terminal watchlist.` : `${item.symbol} removed.`;
+    } catch {
+      status.textContent = 'Watchlist update is unavailable.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return button;
+}
+
+function renderWatchlist(watchlist) {
+  brokerWatchlist = watchlist;
+  const key = JSON.stringify(watchlist);
+  if (key === watchKey) return;
+  watchKey = key;
+  const list = $('broker-watchlist');
+  list.hidden = !watchlist.length;
+  list.replaceChildren(...watchlist.map(item => {
+    const row = document.createElement('li');
+    row.append(item.available ? `${item.symbol} · ` : `${item.symbol} · awaiting verified metadata · `, watchButton(item, 'UNFOLLOW'));
+    return row;
+  }));
+}
 
 function rows(id, values) {
   const list = $(id);
@@ -19,6 +70,8 @@ export function renderBroker(broker) {
   $('broker-panel').hidden = !broker;
   $('broker-chart-controls').hidden = !broker?.instruments.length;
   if (!broker) return;
+  coreInstruments = new Set(broker.instruments.filter(item => !item.additional).map(item => item.id));
+  renderWatchlist(broker.watchlist ?? []);
   const select = $('broker-instrument');
   const previous = select.value;
   select.replaceChildren(...broker.instruments.map(item => new Option(item.symbol, item.id)));
@@ -70,6 +123,9 @@ $('broker-search').addEventListener('submit', async event => {
     list.replaceChildren(...matches.map(item => {
       const row = document.createElement('li');
       row.textContent = `${item.symbol} · ${item.name}${item.type ? ` · ${item.type}` : ''}`;
+      if (!coreInstruments.has(item.id) && !brokerWatchlist.some(watched => watched.id === item.id)) {
+        row.append(' ', watchButton(item, 'FOLLOW'));
+      }
       return row;
     }));
     if (!matches.length) list.textContent = 'No matching broker instruments.';

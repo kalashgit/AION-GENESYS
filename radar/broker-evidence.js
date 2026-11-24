@@ -8,7 +8,8 @@ const version = 'SentinelBrokerQuoteObservation/1';
 const maxAgeMs = 60_000;
 const thresholdPct = 2;
 
-export function brokerAsset(symbol) {
+export function brokerAsset(symbol, additionalId) {
+  if (additionalId) return `ETORO-${additionalId}`;
   return ['BTC', 'ETH', 'SOL'].includes(symbol) ? symbol + '-USD' : symbol;
 }
 
@@ -26,10 +27,11 @@ export function persistBrokerQuotes(db, quotes, { enabled, receivedAt }) {
     let added = 0;
     for (const quote of quotes) {
       const event = Date.parse(quote.sourceAt);
-      if (!Number.isSafeInteger(quote.id) || quote.id <= 0 || !/^[A-Z0-9_-]{1,20}$/.test(quote.symbol) ||
+      if (!Number.isSafeInteger(quote.id) || quote.id <= 0 ||
+        !(quote.additional ? /^[\p{L}\p{N} ._^+/:=-]{1,24}$/u : /^[A-Z0-9_-]{1,20}$/).test(quote.symbol) ||
         !Number.isFinite(event) || event > receiptMs || receiptMs - event > maxAgeMs ||
         !Number.isFinite(quote.bid) || !Number.isFinite(quote.ask) || quote.bid <= 0 || quote.ask < quote.bid) continue;
-      const instrument = brokerAsset(quote.symbol);
+      const instrument = brokerAsset(quote.symbol, quote.additional ? quote.id : null);
       const key = [quote.id, quote.sourceAt, quote.bid, quote.ask];
       const id = evidenceId('BROKER_QUOTE', brokerEvidenceSource, key);
       if (has.get(id)) continue;

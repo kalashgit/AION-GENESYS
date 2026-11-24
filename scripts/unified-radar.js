@@ -15,6 +15,7 @@ import { createCoinbaseHistory } from '../radar/coinbase-history.js';
 import { marketStorageAvailable, runCoinbaseMarket } from '../radar/coinbase-stream.js';
 import { coinbaseSourceId } from '../radar/sentinel-live.js';
 import { runIntelligence } from '../radar/live-intelligence.js';
+import { brokerWatchlist, setBrokerWatch } from '../radar/watchlist.js';
 
 const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
 accessSync(fileURLToPath(new URL('../terminal/dist/genesis/radar.html', import.meta.url)));
@@ -57,6 +58,7 @@ try {
   if (config.brokerCredentialFile) {
     config.brokerQuoteCustody = process.env.GENESIS_ETORO_QUOTE_CUSTODY === 'ALLOW';
     config.broker = createBrokerRuntime(config.brokerCredentialFile, {
+      watchlist: { read: () => brokerWatchlist(db), set: (id, symbol, enabled) => setBrokerWatch(db, id, symbol, enabled) },
       persistQuotes: config.brokerQuoteCustody
         ? (quotes, receivedAt) => {
           if (!marketStorageAvailable(db, config.database, config.maxEvidenceMiB ?? 2048)) throw new Error('Market evidence storage pressure');

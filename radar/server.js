@@ -139,6 +139,26 @@ export function createApp(db, config) {
           throw error;
         }
       }
+      if (url.pathname === '/api/broker/watch' && request.method === 'POST' && config.broker) {
+        if (request.headers['x-radar-action'] !== 'broker-watch' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON broker watch header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 1024) return json(413, { error: 'Broker watch input too large' });
+        }
+        try {
+          await config.broker.setWatch(JSON.parse(body));
+          return json(200, { watchlist: config.broker.snapshot().watchlist });
+        } catch (error) {
+          if (error instanceof SyntaxError || error instanceof TypeError) return json(400, { error: 'Invalid broker watch' });
+          if (error instanceof RangeError || error.code === 'WATCHLIST_FULL') return json(409, { error: 'WATCHLIST_FULL' });
+          if (error.code === 'INSTRUMENT_IDENTITY_MISMATCH') return json(409, { error: error.code });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
       if (url.pathname === '/api/broker/candles' && request.method === 'GET' && config.broker) {
         try {
           const result = await config.broker.candles(Number(url.searchParams.get('id')), url.searchParams.get('interval'));

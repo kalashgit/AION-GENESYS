@@ -381,8 +381,7 @@ function render() {
   chart.setData(candles, useExchangeHistory ? [] : data.episodes.filter(episode => {
     if (!episode.rights_tag.display) return false;
     const broker = episode.source_id === 'etoro-private-quotes';
-    const symbol = selectedHistory?.instrument.symbol;
-    return selectedHistory ? broker && (episode.instrument === symbol || episode.instrument === symbol + '-USD')
+    return selectedHistory ? broker && episode.instrument === selectedHistory.instrument.marketInstrument
       : !broker && episode.instrument === data.instrument;
   }),
     selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' }

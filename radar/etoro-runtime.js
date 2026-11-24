@@ -1,10 +1,17 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { BrokerUnavailable, brokerSymbols, createEtoroClient } from './etoro-client.js';
 import { normalizeBrokerQuote } from './etoro-stream.js';
+import { brokerAsset } from './broker-evidence.js';
 import { hash } from './store.js';
+import { brokerWatchLimit } from './watchlist.js';
 
 const targetIds = Object.freeze([100000, 100001, 100063, 1137, 1001, 1111, 3000, 27]);
-const idList = { instrumentIds: targetIds.join(',') };
+const defaults = new Map(targetIds.map((id, index) => [id, Object.keys(brokerSymbols)[index]]));
+const brokerProductTypes = new Map([
+  [1, 'FOREX'], [2, 'COMMODITY'], [3, 'CFD'], [4, 'BROKER_INDEX_PRODUCT'], [5, 'EQUITY'], [6, 'ETF'],
+  [7, 'BOND'], [8, 'TRUST_FUND'], [9, 'OPTION'], [10, 'CRYPTO'],
+]);
+const validSymbol = symbol => typeof symbol === 'string' && symbol.trim() === symbol && /^[\p{L}\p{N} ._^+/:=-]{1,24}$/u.test(symbol);
 const finiteOrNull = value => Number.isFinite(value) ? value : null;
 const arrayOrFail = value => {
   if (!Array.isArray(value) || value.length > 4000) throw new BrokerUnavailable('PROVIDER_SHAPE_INVALID');
@@ -12,15 +19,20 @@ const arrayOrFail = value => {
 };
 const currencyOrNull = value => typeof value === 'string' && /^[A-Z]{3}$/.test(value) ? value : null;
 
-function brokerInstruments(payload) {
+function brokerInstruments(payload, expected) {
   const identities = new Map();
+  const seen = new Set();
   for (const row of arrayOrFail(payload.instrumentDisplayDatas)) {
-    const index = targetIds.indexOf(row.instrumentID);
-    const symbol = Object.keys(brokerSymbols)[index];
-    if (!symbol || row.symbolFull !== symbol || row.isInternalInstrument === true) continue;
-    if (identities.has(row.instrumentID)) throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+    const symbol = expected.get(row.instrumentID);
+    if (!symbol) continue;
+    if (seen.has(row.instrumentID)) throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+    seen.add(row.instrumentID);
+    if (row.symbolFull !== symbol || row.isInternalInstrument === true) continue;
+    const additional = !defaults.has(row.instrumentID);
     identities.set(row.instrumentID, {
-      id: row.instrumentID, symbol, providerTypeId: row.instrumentTypeID, type: brokerSymbols[symbol],
+      id: row.instrumentID, symbol, additional, marketInstrument: brokerAsset(symbol, additional ? row.instrumentID : null),
+      providerTypeId: Number.isSafeInteger(row.instrumentTypeID) ? row.instrumentTypeID : null,
+      type: additional ? brokerProductTypes.get(row.instrumentTypeID) ?? 'BROKER_PRODUCT' : brokerSymbols[symbol],
       name: String(row.instrumentDisplayName ?? symbol).slice(0, 160),
       exchangeId: Number.isSafeInteger(row.exchangeID) && row.exchangeID > 0 ? row.exchangeID : null,
       priceSource: typeof row.priceSource === 'string' ? row.priceSource.slice(0, 100) : null,
@@ -100,6 +112,10 @@ export function createBrokerRuntime(credentialFile, options = {}) {
   const lastAttempt = new Map();
   const streamed = new Map();
   const lastCustody = new Map();
+  let watched = new Map(options.watchlist?.read());
+  let identityRevision = 0;
+  let watchInFlight = false;
+  let lastWatchAt = -Infinity;
   let activeStream;
   let streamStatus = 'WAITING', streamReceivedAt = null;
   let evidenceHealth = options.persistQuotes ? 'WAITING' : 'DISPLAY_ONLY';
@@ -135,8 +151,8 @@ export function createBrokerRuntime(credentialFile, options = {}) {
     if (status !== 'SUBSCRIBED') streamed.clear();
   };
   const readTasks = [
-    ['instruments', 15 * 60_000, idList, brokerInstruments],
-    ['rates', 15_000, idList, data => brokerRates(data, results.get('instruments')?.value ?? new Map(), clock())],
+    ['instruments', 15 * 60_000],
+    ['rates', 15_000],
     ['balances', 60_000, { accountTypes: 'Trading', expand: 'equityDetails', includeZeroBalances: 'true' }, balances],
     ['portfolio', 60_000, {}, positions],
     ['positions', 60_000, { positionLevel: 'Normal', orderLevel: 'None', mirrorLevel: 'None' }, positionBreakdown],
@@ -149,10 +165,20 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       const retryInterval = results.get(operation)?.status === 'OK' ? interval : Math.min(interval, 30_000);
       if (now - (lastAttempt.get(operation) ?? -Infinity) < retryInterval) continue;
       lastAttempt.set(operation, now);
+      const market = operation === 'instruments' || operation === 'rates';
+      const revision = identityRevision;
+      const expected = new Map([...defaults, ...watched]);
       try {
-        const value = normalize(await read(operation, { signal, params }));
+        const data = await read(operation, { signal, params: market ? { instrumentIds: [...expected.keys()].join(',') } : params });
+        if (market && revision !== identityRevision) continue;
+        const instruments = results.get('instruments')?.value ?? new Map();
+        const value = operation === 'instruments' ? brokerInstruments(data, expected)
+          : operation === 'rates' ? brokerRates(data, instruments, clock()) : normalize(data);
         const receivedAt = new Date(clock()).toISOString();
         results.set(operation, { value, status: 'OK', receivedAt });
+        if (operation === 'instruments' && (instruments.size !== value.size || [...instruments.keys()].some(id => !value.has(id)))) {
+          activeStream?.abort();
+        }
         if (operation === 'rates') {
           const receivedMs = Date.parse(receivedAt);
           persistSamples(new Map([...value].filter(([id]) => {
@@ -161,8 +187,8 @@ export function createBrokerRuntime(credentialFile, options = {}) {
           })), receivedMs);
         }
       } catch (error) {
+        if (market && revision !== identityRevision) continue;
         const status = error instanceof BrokerUnavailable ? error.code : 'PROVIDER_SHAPE_INVALID';
-        const market = operation === 'instruments' || operation === 'rates';
         const transient = /^(?:RATE_LIMITED|PROVIDER_UNAVAILABLE|HTTP_429|HTTP_5\d\d)$/.test(status);
         if (market) {
           candleCache.clear();
@@ -196,6 +222,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       const instruments = results.get('instruments')?.value;
       if (instruments?.size) {
         activeStream = new AbortController();
+        const session = activeStream;
         try {
           const sessionSignal = AbortSignal.any([signal, activeStream.signal]);
           await read.streamRates([...instruments.keys()], sessionSignal, receiveStream, setStreamStatus);
@@ -204,7 +231,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
         } finally {
           activeStream = null;
         }
-        backoff = streamStatus === 'SESSION_REFRESH' ? 5000 : Math.min(backoff * 2, 60_000);
+        backoff = streamStatus === 'SESSION_REFRESH' || session.signal.aborted ? 5000 : Math.min(backoff * 2, 60_000);
         if (streamStatus === 'STREAM_RATE_LIMITED' || streamStatus === 'STREAM_KEY_PAIR_REQUIRED') backoff = 60_000;
       }
       try { await delay(backoff, undefined, { signal }); }
@@ -221,6 +248,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       const quotes = results.get('rates')?.value ?? new Map();
       return {
         provider: 'ETORO', priceBasis: 'BROKER_BID_ASK', evidenceHealth,
+        watchlist: [...watched].map(([id, symbol]) => ({ id, symbol, available: instruments.has(id) })),
         instruments: [...instruments.values()].map(instrument => {
           const latest = streamed.get(instrument.id), rest = quotes.get(instrument.id);
           const quote = latest && (!rest || latest.sourceAt >= rest.sourceAt) ? latest : rest;
@@ -247,14 +275,51 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       try {
         const data = await read('search', { params: { query: query.trim(), limit: '20' }, signal });
         return arrayOrFail(data.results).flatMap(item => {
-          if (!Number.isSafeInteger(item.instrumentId) || item.instrumentId < 1 ||
-            typeof item.symbol !== 'string' || !/^[\p{L}\p{N} ._^+/:=-]{1,24}$/u.test(item.symbol)) return [];
+          if (!Number.isSafeInteger(item.instrumentId) || item.instrumentId < 1 || !validSymbol(item.symbol)) return [];
           return [{ id: item.instrumentId, symbol: item.symbol, name: String(item.displayName ?? item.symbol).slice(0, 160),
             type: typeof item.type === 'string' ? item.type.slice(0, 64) : null }];
         });
       } finally {
         searchInFlight = false;
       }
+    },
+    async setWatch(input) {
+      const { id, symbol, action } = input ?? {};
+      if (Object.keys(input ?? {}).length !== 3 || !Number.isSafeInteger(id) || id < 1 || defaults.has(id) ||
+        !validSymbol(symbol) || !['FOLLOW', 'UNFOLLOW'].includes(action)) throw new TypeError('Invalid broker watch');
+      if (!options.watchlist) throw new BrokerUnavailable('WATCHLIST_UNAVAILABLE');
+      const enabled = action === 'FOLLOW';
+      if (enabled ? watched.get(id) === symbol : !watched.has(id)) return;
+      if (watched.has(id) && watched.get(id) !== symbol) throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+      if (watchInFlight) throw new BrokerUnavailable('WATCH_REQUEST_LIMIT');
+      if (enabled) {
+        if (watched.size >= brokerWatchLimit) throw new BrokerUnavailable('WATCHLIST_FULL');
+        const now = clock();
+        if (now - lastWatchAt < 1000) throw new BrokerUnavailable('WATCH_REQUEST_LIMIT');
+        watchInFlight = true;
+        lastWatchAt = now;
+        try {
+          const data = await read('instruments', { params: { instrumentIds: String(id) } });
+          if (!brokerInstruments(data, new Map([[id, symbol]])).has(id)) {
+            throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+          }
+          options.watchlist.set(id, symbol, true);
+        } finally {
+          watchInFlight = false;
+        }
+      } else {
+        options.watchlist.set(id, symbol, false);
+        results.get('instruments')?.value?.delete(id);
+        results.get('rates')?.value?.delete(id);
+        streamed.delete(id);
+        lastCustody.delete(id);
+        for (const interval of ['1m', '5m', '15m', '1h', '4h', '1d']) candleCache.delete(`${id}/${interval}`);
+        activeStream?.abort();
+      }
+      watched = new Map(options.watchlist.read());
+      identityRevision++;
+      lastAttempt.delete('instruments');
+      lastAttempt.delete('rates');
     },
     async candles(instrumentId, interval, signal) {
       const selected = results.get('instruments')?.value?.get(instrumentId);
@@ -281,6 +346,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       } finally {
         historyInFlight--;
       }
+      if (!results.get('instruments')?.value?.has(instrumentId)) throw new BrokerUnavailable('INSTRUMENT_UNAVAILABLE');
       if (data.instrumentId !== instrumentId || data.symbol !== selected.symbol || data.interval !== interval || data.side !== 'bid') {
         throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
       }
