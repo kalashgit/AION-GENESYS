@@ -1,0 +1,212 @@
+{
+ "observedAt": "2026-11-24T22:55:49+00:00",
+ "method": "Public registry metadata for the latest release; declared licence only, not a legal review",
+ "technologies": {
+  "T03": [
+   {
+    "registry": "pypi",
+    "name": "langfuse",
+    "found": true,
+    "version": "5.2.0",
+    "licenseExpression": "MIT",
+    "licenseField": null,
+    "licenseClassifiers": [],
+    "homepage": "https://langfuse.com"
+   }
+  ],
+  "T06": [
+   {
+    "registry": "pypi",
+    "name": "ccxt",
+    "found": true,
+    "version": "4.5.94",
+    "licenseExpression": "MIT",
+    "licenseField": null,
+    "licenseClassifiers": [],
+    "homepage": "https://ccxt.com"
+   },
+   {
+    "registry": "npm",
+    "name": "ccxt",
+    "found": true,
+    "version": "4.5.94",
+    "licenseField": "MIT",
+    "homepage": "https://ccxt.com"
+   }
+  ],
+  "T08": [
+   {
+    "registry": "pypi",
+    "name": "pydantic-ai",
+    "found": true,
+    "version": "2.73.0",
+    "licenseExpression": "MIT",
+    "licenseField": null,
+    "licenseClassifiers": [],
+    "homepage": "https://pydantic.dev/docs/ai/"
+   }
+  ],
+  "T09": [
+   {
+    "registry": "pypi",
+    "name": "backtrader",
+    "found": true,
+    "version": "1.9.78.123",
+    "licenseExpression": null,
+    "licenseField": "GPLv3+",
+    "licenseClassifiers": [
+     "GNU General Public License v3 or later (GPLv3+)"
+    ],
+    "homepage": "https://github.com/mementum/backtrader"
+   }
+  ],
+  "T10": [
+   {
+    "registry": "pypi",
+    "name": "langgraph",
+    "found": true,
+    "version": "1.2.24",
+    "licenseExpression": "MIT",
+    "licenseField": null,
+    "licenseClassifiers": [],
+    "homepage": "https://docs.langchain.com/oss/python/langgraph/overview"
+   }
+  ],
+  "T11": [
+   {
+    "registry": "pypi",
+    "name": "hftbacktest",
+    "found": true,
+    "version": "2.4.4",
+    "licenseExpression": null,
+    "licenseField": null,
+    "licenseClassifiers": [
+     "MIT License"
+    ],
+    "homepage": null
+   }
+  ],
+  "T12": [
+   {
+    "registry": "pypi",
+    "name": "wickra",
+    "found": true,
+    "version": "2.1.1",
+    "licenseExpression": null,
+    "licenseField": null,
+    "licenseClassifiers": [],
+    "homepage": "https://github.com/wickra-lib/wickra"
+   },
+   {
+    "registry": "npm",
+    "name": "wickra",
+    "found": true,
+    "version": "2.1.1",
+    "licenseField": "MIT OR Apache-2.0",
+    "homepage": "https://github.com/wickra-lib/wickra"
+   }
+  ],
+  "T13": [
+   {
+    "registry": "pypi",
+    "name": "lean",
+    "found": true,
+    "version": "1.0.234",
+    "licenseExpression": null,
+    "licenseField": null,
+    "licenseClassifiers": [
+     "Apache Software License"
+    ],
+    "homepage": "https://lean.io/cli"
+   }
+  ],
+  "T15": [
+   {
+    "registry": "npm",
+    "name": "repo-radar-mcp",
+    "found": false,
+    "status": 404
+   },
+   {
+    "registry": "pypi",
+    "name": "repo-radar-mcp",
+    "found": false,
+    "status": 404
+   }
+  ],
+  "T16": [
+   {
+    "registry": "npm",
+    "name": "market-data-mcp",
+    "found": false,
+    "status": 404
+   },
+   {
+    "registry": "pypi",
+    "name": "market-data-mcp",
+    "found": true,
+    "version": "1.0.0",
+    "licenseExpression": null,
+    "licenseField": "MIT",
+    "licenseClassifiers": [
+     "MIT License"
+    ],
+    "homepage": "https://github.com/SmashToes/market-data-mcp"
+   }
+  ],
+  "T17": [
+   {
+    "registry": "pypi",
+    "name": "nautilus_trader",
+    "found": true,
+    "version": "1.231.0",
+    "licenseExpression": null,
+    "licenseField": "LGPL-3.0-or-later",
+    "licenseClassifiers": [
+     "GNU Lesser General Public License v3 or later (LGPLv3+)"
+    ],
+    "homepage": "https://nautilustrader.io"
+   }
+  ],
+  "T18": [
+   {
+    "registry": "pypi",
+    "name": "freqtrade",
+    "found": true,
+    "version": "2026.10",
+    "licenseExpression": null,
+    "licenseField": "GPLv3",
+    "licenseClassifiers": [
+     "GNU General Public License v3 (GPLv3)"
+    ],
+    "homepage": "https://github.com/freqtrade/freqtrade"
+   }
+  ],
+  "T19": [
+   {
+    "registry": "pypi",
+    "name": "backtesting",
+    "found": true,
+    "version": "0.6.6",
+    "licenseExpression": null,
+    "licenseField": "AGPL-3.0",
+    "licenseClassifiers": [
+     "GNU Affero General Public License v3 or later (AGPLv3+)"
+    ],
+    "homepage": "https://kernc.github.io/backtesting.py/"
+   }
+  ],
+  "T20": [
+   {
+    "registry": "pypi",
+    "name": "vectorbt",
+    "found": true,
+    "version": "1.2.1",
+    "licenseExpression": null,
+    "licenseField": null,
+    "licenseClassifiers": [],
+    "homepage": "https://github.com/polakowo/vectorbt"
+   }
+  ]
+ }
+}

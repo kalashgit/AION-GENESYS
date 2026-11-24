@@ -1,0 +1,38 @@
+{
+ "requirement": "T12 Wickra: streaming indicator numerical parity, performance, supply chain and licence",
+ "package": {
+  "name": "wickra",
+  "version": "2.1.1",
+  "licence": "MIT OR Apache-2.0 (declared)",
+  "nativeBinary": "wickra-linux-x64-gnu 2.1.1 (napi-rs prebuilt)",
+  "nativeBinarySha256": "6138718680ebab223e2f4f4f9adab59409b8f70f622d5733fc0b7897b3490083",
+  "installScripts": "none"
+ },
+ "reference": "TA-Lib 0.6.8, owned synthetic series, seeds 3/17/42, 2,000 bars, periods 5/14/50",
+ "tolerance": "|a-b| <= 1e-8 * max(1,|b|) after warmup; null/NaN required exactly where TA-Lib has none",
+ "comparedValues": 106794,
+ "warmupMismatches": 0,
+ "maxNormalizedError": {
+  "SMA streaming": 3.333e-15,
+  "SMA batch": 3.333e-15,
+  "EMA streaming": 1.444e-15,
+  "EMA batch": 1.444e-15,
+  "RSI streaming": 1.587e-15,
+  "RSI batch": 1.587e-15
+ },
+ "pass": true,
+ "scope": "SMA, EMA and RSI compared with TA-Lib; ATR reported separately as a convention difference",
+ "atrConvention": {
+  "finding": "Wilder ATR seeded with the first bar high-low as a true range; first output at index n-1 (TA-Lib: index n)",
+  "maxErrorAgainstThatConvention": 1.443e-15,
+  "maxRelativeGapToTalibAfter10n": 0.000006422,
+  "interchangeableWithTalibATR": false
+ },
+ "streamingUpdateNs": {
+  "SMA": 208,
+  "EMA": 216,
+  "RSI": 218,
+  "ATR": 227
+ },
+ "node": "v22.23.5"
+}
