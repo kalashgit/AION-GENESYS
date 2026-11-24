@@ -221,35 +221,36 @@ r('B05.01', 'Broker chart/analysis, entitled radar, OIB links and cost card in t
 r('B06.01', 'All applicable read capabilities in the original broker specification mapped, implemented and exercised', ['live'], 'BLOCKED', [], [], None, 'Original broker specification attachment absent; ' + CRED)
 r('B06.02', 'Unavailable API/entitlement fields documented precisely and not claimed', ['controlled'], 'IN_PROGRESS', ['docs/omega/MVP-REQUIREMENTS.md'], [], None)
 
-# ---- T01..T21
+# ---- T01..T21 (evidence from docs/omega/technology-register.json and docs/omega/benchmarks/)
+TR_TEST = 'radar/tests/technology-register.test.js'; INV = 'radar/tests/reference-invariants.test.js'; FD = ['role_specific', 'founder_disposition']
+HELD = 'Founder approval of the held/reference disposition'
 tech = {
-  'T01': ('TA-Lib active closed-bar math, CDL mappings, warmup, parity, chart and episode evidence', 'TESTED_CONTROLLED', ['scripts/terminal_market_analysis.py', 'radar/technical-analysis.js'], [TA], None),
-  'T02': ('talipp incremental calculations, bounded state, correction rebuild and measured savings vs batch', 'IN_PROGRESS', ['scripts/terminal_market_analysis.py'], [TA], 'Savings against repeated batch recomputation not measured on the product path'),
-  'T03': ('Langfuse redacted investigation trace with real receipt; local trace continuity', 'BLOCKED', [], [], 'No permitted local or existing zero-cost instance'),
-  'T04': ('FinanceToolkit-compatible ratios on matched periods/accessions/currencies in OIB', 'BLOCKED', ['radar/company-fundamentals.js'], [LI], 'Live issuer access (GENESIS_SEC_CONTACT); FinanceToolkit parity not run'),
-  'T05': ('Polars activated where representative benchmark shows advantage; negative benchmark preserved', 'IMPLEMENTED_UNVERIFIED', [], [], 'Reported negative benchmark not reproduced this session'),
-  'T06': ('CCXT eligible secondary venue coverage with rights', 'OPEN', [], [], 'No rights-cleared secondary venue need assessed'),
-  'T07': ('Lightweight Charts measured UI performance/feature parity decision', 'IMPLEMENTED_UNVERIFIED', [], [], 'Reported comparison not reproduced; drawings parity untested'),
-  'T08': ('Pydantic AI typed reasoning gap evaluation', 'OPEN', [], [], 'No concrete gap test'),
-  'T09': ('Backtrader MCP isolated install/transport/catalog preserved; no runs under FEAT02', 'IMPLEMENTED_UNVERIFIED', ['scripts/setup_backtrader_mcp.py'], [], 'Reported C16; not reproduced'),
-  'T10': ('LangGraph durable workflow gap evaluation', 'OPEN', [], [], 'No concrete gap test'),
-  'T11': ('hftbacktest L2/L3 reference role', 'OPEN', [], [], 'Reference disposition needs founder approval'),
-  'T12': ('Wickra streaming parity, performance, supply chain and licence', 'OPEN', [], [], 'Not evaluated'),
-  'T13': ('QuantConnect LEAN accounting/portfolio/risk invariants traced in tests', 'OPEN', ['radar/net-hurdle.js'], [HUR], 'Invariants not traced to LEAN source; hurdle accounting is native'),
-  'T14': ('TraderWAI Charts hosted access/rights/fees', 'BLOCKED', [], [], 'Hosted rights and fees unverified'),
-  'T15': ('Repo Radar engineering provenance vs existing GitHub tools', 'OPEN', [], [], 'Not evaluated'),
-  'T16': ('Market Data MCP identity/rights/coverage/read-only contract', 'OPEN', [], [], 'Upstream identity unverified'),
-  'T17': ('NautilusTrader architecture invariants tested, licence review', 'OPEN', [], [], 'Not traced'),
-  'T18': ('Freqtrade GPL review, isolated reference', 'OPEN', [], [], 'GPL review not recorded'),
-  'T19': ('Backtesting.py AGPL review, accounting reference', 'OPEN', [], [], 'AGPL review not recorded'),
-  'T20': ('VectorBT held pending exact-version licence', 'OPEN', [], [], 'Licence review not recorded'),
+  'T01': ('TA-Lib active closed-bar math, CDL mappings, warmup, parity, chart and episode evidence', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/terminal_market_analysis.py', 'radar/technical-analysis.js'], [TA, 'tests/terminal_analysis/test_talib_reference_parity.py'], rep('71,190 values within 3.9e-15 of independent references; live worker wrote TECHNICAL_OBSERVATION evidence in the C54 smoke'), None),
+  'T02': ('talipp incremental calculations, bounded state, correction rebuild and measured savings vs batch', ['role_specific'], 'TESTED_CONTROLLED', ['genesis_knowledge/market_replay/upstream_indicators.py', 'scripts/terminal_market_analysis.py', 'terminal/radar-app.js'], ['tests/terminal_analysis/test_talipp_incremental.py'], rep('incremental update ~45 us vs talipp rebuild ~4.5 ms; native TA-Lib batch ~25 us is faster (negative speed result kept)'), None),
+  'T03': ('Langfuse redacted investigation trace with real receipt; local trace continuity', ['role_specific'], 'BLOCKED', ['radar/investigation-trace.js'], ['radar/tests/investigation-trace.test.js'], rep('local redacted lineage trace served at /api/trace; Langfuse-format batch generated and never transmitted'), 'No permitted local or existing zero-cost Langfuse instance; a real receipt is required'),
+  'T04': ('FinanceToolkit-compatible ratios on matched periods/accessions/currencies in OIB', ['role_specific'], 'BLOCKED', ['radar/company-fundamentals.js', 'scripts/financetoolkit_parity.py'], ['radar/tests/financetoolkit-parity.test.js', LI], rep('FinanceToolkit 2.3.5 formulas equal native ratios on owned matched fact sets'), 'Live issuer facts need the GENESIS_SEC_CONTACT fair-access identity'),
+  'T05': ('Polars activated where representative benchmark shows advantage; negative benchmark preserved', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/audit_bars_polars.py', 'scripts/benchmark_polars_aggregation.py'], ['radar/tests/polars-audit.test.js'], rep('isolated audit matched 201/201 closed bars from 84,198 real trades; batch benchmark favours Polars, earlier extraction-path negative result kept'), None),
+  'T06': ('CCXT eligible secondary venue coverage with rights', ['role_specific'], 'BLOCKED', [], [TR_TEST], rep('registry identity only (4.5.94, MIT); not installed'), 'No rights-cleared secondary venue; founder approval of a venue market-data agreement required'),
+  'T07': ('Lightweight Charts measured UI performance/feature parity decision', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/benchmark_chart_renderers.mjs', 'terminal/radar-chart.js'], ['radar/tests/browser/drawings.spec.js'], rep('frame-tied pan p95 33.5 vs 34.1 ms headless at 2,000 candles; Canvas kept for Fibonacci, persisted drawings and episode semantics'), None),
+  'T08': ('Pydantic AI typed reasoning gap evaluation', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/evaluate_agent_frameworks.py'], ['scripts/evaluate_agent_frameworks.py'], rep('offline typed output rejected an invented evidence ID; not adopted without an authorized model'), None),
+  'T09': ('Backtrader MCP isolated install/transport/catalog preserved; no runs under FEAT02', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/setup_backtrader_mcp.py'], ['scripts/setup_backtrader_mcp.py'], rep('isolated install and doctor passed at pinned server ad6312a and runtime 3c967ed; no backtests'), None),
+  'T10': ('LangGraph durable workflow gap evaluation', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/evaluate_agent_frameworks.py'], ['scripts/evaluate_agent_frameworks.py'], rep('interrupt/resume reproduced; not adopted: a checkpointer would be a second state authority'), None),
+  'T11': ('hftbacktest L2/L3 reference role', FD, 'IN_PROGRESS', [], [TR_TEST], rep('MIT licence at 5f3ec40; no eligible depth data'), HELD),
+  'T12': ('Wickra streaming parity, performance, supply chain and licence', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/benchmark_wickra_parity.mjs'], ['scripts/benchmark_wickra_parity.mjs'], rep('SMA/EMA/RSI parity with TA-Lib; ATR seed convention differs; not adopted'), None),
+  'T13': ('QuantConnect LEAN accounting/portfolio/risk invariants traced in tests', ['role_specific'], 'TESTED_CONTROLLED', ['radar/net-hurdle.js'], [INV, HUR], rep('bid/ask-sided fills and separate fee amounts traced to LEAN adac927'), None),
+  'T14': ('TraderWAI Charts hosted access/rights/fees', FD, 'BLOCKED', [], [TR_TEST], rep('repository CC-BY-4.0 at fd1ce1d; hosted terms unverified'), 'Hosted TraderWAI terms, rights and fees unverified; founder confirmation required'),
+  'T15': ('Repo Radar engineering provenance vs existing GitHub tools', ['role_specific'], 'TESTED_CONTROLLED', ['scripts/evaluate_repo_radar.py', 'scripts/upstream_licence_check.py'], [TR_TEST], rep('9 tools return popularity metadata, no commit SHA or licence hash, and need a GitHub token; not adopted as duplicative'), None),
+  'T16': ('Market Data MCP identity/rights/coverage/read-only contract', FD, 'BLOCKED', [], [TR_TEST], rep('only a name-matched PyPI package found; identity unverified'), 'Upstream identity and data rights unverified; founder must identify the intended server'),
+  'T17': ('NautilusTrader architecture invariants tested, licence review', FD, 'TESTED_CONTROLLED', ['radar/sentinel-live.js'], [INV], rep('event versus init time separation traced to 6702552; LGPL-3.0, not imported'), HELD),
+  'T18': ('Freqtrade GPL review, isolated reference', FD, 'IN_PROGRESS', [], [TR_TEST], rep('GPL-3.0 at 7fcb509; not activated'), HELD),
+  'T19': ('Backtesting.py AGPL review, accounting reference', FD, 'IN_PROGRESS', [], [TR_TEST], rep('AGPL-3.0 at ca2e261; not activated'), HELD),
+  'T20': ('VectorBT held pending exact-version licence', FD, 'IN_PROGRESS', [], [TR_TEST], rep('Apache-2.0 with Commons Clause at 9ac1b69; not imported'), HELD),
 }
-for gid, (text, status, code, tests, blocker) in tech.items():
-  ev = (rep('live worker wrote TECHNICAL_OBSERVATION evidence in the C54 smoke') if gid == 'T01' else rep()) if status == 'TESTED_CONTROLLED' else (reported('TECHNOLOGY-REGISTER.md') if status == 'IMPLEMENTED_UNVERIFIED' else None)
-  r(f'{gid}.01', text, ['role_specific'], status, code, tests, ev, blocker)
-  r(f'{gid}.02', 'Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action', ['role_specific', 'founder_disposition'], 'IN_PROGRESS', ['docs/omega/TECHNOLOGY-REGISTER.md'], [], None, 'Owner, rollback and receipt fields incomplete')
-r('T21.01', 'Programme gate: every T01-T20 resolved with separate counts of resolved roles, connected packages, verified reference invariants, isolated research tooling and held/blocked items', ['role_specific', 'founder_disposition'], 'IN_PROGRESS', ['docs/omega/TECHNOLOGY-REGISTER.md'], [], None, 'Depends on T01-T20')
-r('T21.02', 'Preserve 16 imported Lab skills and integrity checks', ['controlled'], 'IMPLEMENTED_UNVERIFIED', ['scripts/verify_codex_skills.py', 'scripts/check_skill_dependencies.py'], [], reported('C47'))
+for gid, (text, tier, status, code, tests, ev, blocker) in tech.items():
+  r(f'{gid}.01', text, tier, status, code, tests, ev, blocker)
+  r(f'{gid}.02', 'Register record: exact source, upstream revision, licence, purpose, decision, integration path, benchmark/negative result, receipt, limitation, owner, rollback, next action', ['role_specific', 'founder_disposition'], 'TESTED_CONTROLLED', ['docs/omega/technology-register.json', 'scripts/build_technology_register.py'], [TR_TEST], rep('all T21 fields present and evidence files exist'), 'Founder or independent acceptance of the recorded decision pending')
+r('T21.01', 'Programme gate: every T01-T20 resolved with separate counts of resolved roles, connected packages, verified reference invariants, isolated research tooling and held/blocked items', ['role_specific', 'founder_disposition'], 'IN_PROGRESS', ['docs/omega/technology-register.json', 'radar/technology-status.js', 'terminal/radar-sources.js'], [TR_TEST, 'radar/tests/crosswalk.test.js', 'radar/tests/browser/shell.spec.js'], rep('20 recorded decisions: 10 resolved pending review, 5 awaiting founder disposition, 5 blocked; 2 active packages, 2 reference invariants, 2 isolated tooling, 5 not adopted, 4 held'), 'Five founder dispositions, five external blockers and independent review')
+r('T21.02', 'Preserve 16 imported Lab skills and integrity checks', ['controlled'], 'TESTED_CONTROLLED', ['scripts/verify_codex_skills.py', 'scripts/check_skill_dependencies.py'], ['scripts/verify_codex_skills.py', 'scripts/check_skill_dependencies.py'], rep('16 skills, 0 errors; 16 installed, 0 missing or mismatched'))
 
 
 V4 = 'SENTINEL_V4'; O2 = 'OIB_V2'; TR = 'TECH_REGISTER'
@@ -280,7 +281,7 @@ r('I06.08', 'Staleness downgrade (e.g. unresolved after 12 h) and correction pus
 r('I06.09', 'Deduplicate and cluster related reports into at most one summary alert', ['controlled'], 'OPEN', [], [], None, 'Not implemented', doc=O2)
 r('I06.10', 'Event detail timeline with highlighted corrections, analyst notes/flags, and per-asset dossiers charting price versus events', ['controlled'], 'IN_PROGRESS', ['terminal/radar-app.js'], [BR], reported('C51'), 'Notes, flags and price-versus-event dossier absent', doc=O2)
 r('I06.11', 'Annotate price charts with OIB event markers', ['controlled', 'live'], 'TESTED_CONTROLLED', ['terminal/radar-chart.js', 'terminal/chart-geometry.js'], ['radar/tests/chart-drawings.test.js', 'radar/tests/browser/releases.spec.js'], rep('markers at publication time with first-receipt readout and late-intake flag'), doc=O2)
-r('T21.03', 'Register status vocabulary DISCOVERED/APPROVED/STAGED/TESTED/CONNECTED/DEFERRED/REJECTED/BLOCKED; CONNECTED only with end-to-end Terminal evidence', ['role_specific'], 'IN_PROGRESS', ['docs/omega/TECHNOLOGY-REGISTER.md'], [], None, 'Register uses partial vocabulary', doc=TR)
+r('T21.03', 'Register status vocabulary DISCOVERED/APPROVED/STAGED/TESTED/CONNECTED/DEFERRED/REJECTED/BLOCKED; CONNECTED only with end-to-end Terminal evidence', ['role_specific'], 'TESTED_CONTROLLED', ['docs/omega/technology-register.json'], [TR_TEST], rep('full vocabulary; CONNECTED limited to TA-Lib and talipp, whose values reach the Terminal'), doc=TR)
 r('T21.04', 'Custom detectors for harmonic, chart-structure and microstructure patterns unsupported by TA-Lib; seven-source pattern reference collection mapped', ['controlled'], 'OPEN', [], [], None, 'Seven-source reference collection not restored; ' + GUIDE, doc=TR)
 
 LOC = {

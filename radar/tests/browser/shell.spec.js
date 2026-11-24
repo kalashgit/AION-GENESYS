@@ -81,6 +81,12 @@ test('Sources shows the registry, purpose-specific rights and the twenty technol
   await page.getByRole('button', { name: 'Technology' }).click();
   await expect(page.locator('#tech-table tr')).toHaveCount(20);
   await expect(page.locator('#tech-note')).toContainText('not an active package');
+  await expect(page.locator('#tech-counts')).toContainText('Active product packages');
+  await expect(page.locator('#tech-counts')).toContainText('Awaiting founder disposition');
+  const techRow = gate => page.locator('#tech-table tr').filter({ has: page.locator('td:first-child', { hasText: new RegExp(`^${gate}$`) }) });
+  await expect(techRow('T18')).toContainText('Founder disposition required');
+  await expect(techRow('T01')).toContainText('active product package');
+  await expect(techRow('T20')).not.toContainText('active product package');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

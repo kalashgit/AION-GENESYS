@@ -1,0 +1,64 @@
+{
+ "requirement": "T15 Repo Radar: distinct engineering provenance function versus existing tools",
+ "upstream": {
+  "repository": "https://github.com/javiermorron/repo-radar-mcp",
+  "headCommit": "9b16aca01e7e1d7876e922b5106bc18f38fdfa45",
+  "sourceSha256": {
+   "__init__.py": "27e8febb48ada44153ea2add9969a2c50a9831a74d9755fdd53c549a888b1cc2",
+   "formatters.py": "301dbc2f1d5f8d789512ab7dcca1441695154bfc460cfcd6613e39cadc3fe859",
+   "github_client.py": "b63190ea220daa6f05369fe104a1c96c5adf9510c1da678b26b38bdebf1b8599",
+   "models.py": "ad04dc5d170ce17c9fa8751165c4b3ff0a5990ed27f93dd2d447db7beb19f66a",
+   "scoring.py": "846f97cc1188ece7d6c3114f9e26609e681f6255088d9e00185206ded115ee5b",
+   "server.py": "9ed26a433ad49b9c213c4450b6db7aa970d46efbaf0f32fcada6d3f5201e3860"
+  }
+ },
+ "tools": [
+  "search_repositories",
+  "search_repositories_markdown",
+  "rank_repositories",
+  "rank_repositories_markdown",
+  "analyze_repository",
+  "analyze_repository_markdown",
+  "compare_repositories",
+  "compare_repositories_markdown",
+  "get_repository_readme"
+ ],
+ "returnedFields": [
+  "RepositorySummary",
+  "archived",
+  "description",
+  "forks",
+  "forks_count",
+  "full_name",
+  "html_url",
+  "language",
+  "license",
+  "login",
+  "name",
+  "open_issues",
+  "open_issues_count",
+  "owner",
+  "spdx_id",
+  "stargazers_count",
+  "stars",
+  "topics",
+  "updated_at",
+  "url"
+ ],
+ "needsGithubToken": true,
+ "registerNeeds": {
+  "exactUpstreamCommit": false,
+  "licenceFileHash": false
+ },
+ "existingTools": {
+  "exactUpstreamCommit": "scripts/upstream_licence_check.py (git clone at HEAD; commit recorded)",
+  "licenceFileHash": "scripts/upstream_licence_check.py (SHA-256 of the licence file)",
+  "declaredRegistryLicence": "scripts/technology_registry_metadata.py (PyPI/npm declared licence and version)"
+ },
+ "decision": "NOT_ADOPTED",
+ "reason": "Its functions are GitHub search, popularity scoring (stars, forks, recency, SPDX id, issues) and README fetch. It returns no commit SHA or licence file hash, so it cannot pin provenance; it would also need a GitHub token, which this project may not repurpose. Pinned provenance is already produced by the two read-only scripts.",
+ "limitations": [
+  "Source inspection only; the server was not run",
+  "Popularity scores are not provenance"
+ ]
+}

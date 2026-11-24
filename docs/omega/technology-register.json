@@ -1,0 +1,504 @@
+{
+ "schema": "GenesisTechnologyRegister/1",
+ "source": "Genesis Technology & Capability Register v1.0 (sha256 56985266…) and constitution T01-T21",
+ "statusVocabulary": [
+  "DISCOVERED",
+  "APPROVED",
+  "STAGED",
+  "TESTED",
+  "CONNECTED",
+  "DEFERRED",
+  "REJECTED",
+  "BLOCKED"
+ ],
+ "counts": {
+  "recordedDecisions": 20,
+  "resolvedPendingIndependentReview": 10,
+  "awaitingFounderDisposition": 5,
+  "blockedOnExternalDependency": 5,
+  "activeProductPackages": 2,
+  "referenceInvariantsVerified": 2,
+  "isolatedResearchTooling": 2,
+  "evaluatedNotAdopted": 5,
+  "heldReference": 4,
+  "blocked": 5
+ },
+ "note": "A recorded decision is not founder approval or independent review; no role is reviewed, so none counts as a passed gate. Held, blocked and not-adopted roles are distinct from active packages; none is counted as running.",
+ "technologies": [
+  {
+   "gate": "T01",
+   "name": "TA-Lib",
+   "source": "https://github.com/TA-Lib/ta-lib-python",
+   "upstreamRevision": "TA-Lib 0.6.8 (C 0.6.4)",
+   "licence": "BSD-3-Clause",
+   "purpose": "Closed-bar indicators, CDL mappings, warmup and parity",
+   "status": "CONNECTED",
+   "category": "ACTIVE_PRODUCT_PACKAGE",
+   "decision": "Active in the shared analysis worker for live charts and Sentinel technical context",
+   "integrationPath": "scripts/terminal_market_analysis.py -> radar/technical-analysis.js -> /api/market/analysis and TECHNICAL_OBSERVATION evidence",
+   "evidence": [
+    "docs/omega/benchmarks/t01-talib-reference-parity.json",
+    "docs/omega/PATTERN-GUIDE-MAP.json"
+   ],
+   "benchmarkOrNegativeResult": "71,190 values match independent references within 3.9e-15 (C1 target 1e-8)",
+   "testReceipt": [
+    "tests/terminal_analysis/test_talib_reference_parity.py",
+    "tests/terminal_analysis/test_terminal_market_analysis.py",
+    "tests/terminal_analysis/test_pattern_guide_map.py"
+   ],
+   "limitation": "Pattern matches are geometric and uncalibrated; 52 guide entries unresolved",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Pin to the prior wheel in requirements/terminal-analysis.txt; analysis is optional at runtime",
+   "nextAction": "Close remaining guide entries; independent review of per-rule cases",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T02",
+   "name": "talipp",
+   "source": "https://github.com/nardew/talipp",
+   "upstreamRevision": "2.7.0 (f65d5460d61e32ea3e3ae265d3b8fc4c664b06b5)",
+   "licence": "MIT",
+   "purpose": "Incremental indicators, bounded state, correction rebuild",
+   "status": "CONNECTED",
+   "category": "ACTIVE_PRODUCT_PACKAGE",
+   "decision": "Active for SMA5/EMA5 chart overlays; role is correction-aware incremental state and an independent cross-check, not throughput",
+   "integrationPath": "genesis_knowledge/market_replay/upstream_indicators.py -> scripts/terminal_market_analysis.py -> radar/technical-analysis.js -> terminal/radar-app.js SMA5/EMA5 overlay",
+   "evidence": [
+    "docs/omega/benchmarks/t02-talipp-incremental.json"
+   ],
+   "benchmarkOrNegativeResult": "Incremental update ~100x cheaper than talipp rebuild; native TA-Lib batch ~1.7x faster than talipp incremental (negative speed result kept)",
+   "testReceipt": [
+    "tests/terminal_analysis/test_talipp_incremental.py"
+   ],
+   "limitation": "Python worker only; Node live path does not use it",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Remove the talipp backend flag; native backend remains",
+   "nextAction": "Use in-place update for corrected developing bars in the worker",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T03",
+   "name": "Langfuse",
+   "source": "https://github.com/langfuse/langfuse",
+   "upstreamRevision": "SDK 5.2.0 (registry metadata)",
+   "licence": "MIT (SDK); platform portions vary",
+   "purpose": "Redacted investigation traces and lineage",
+   "status": "BLOCKED",
+   "category": "BLOCKED",
+   "decision": "Local trace continuity implemented; Langfuse receipt blocked: no permitted local or zero-cost instance",
+   "integrationPath": "radar/investigation-trace.js -> /api/trace (local); Langfuse-format batch generated, never transmitted",
+   "evidence": [
+    "docs/omega/benchmarks/technology-registry-metadata.json"
+   ],
+   "benchmarkOrNegativeResult": "No receipt possible without an instance",
+   "testReceipt": [
+    "radar/tests/investigation-trace.test.js"
+   ],
+   "limitation": "No real Langfuse receipt",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Drop the /api/trace route; evidence lineage is unchanged",
+   "nextAction": "Founder: provide a permitted local or existing zero-cost Langfuse project, then test a redacted receipt",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T04",
+   "name": "FinanceToolkit",
+   "source": "https://github.com/JerBouma/FinanceToolkit",
+   "upstreamRevision": "2.3.5",
+   "licence": "MIT",
+   "purpose": "Fundamental ratios for OIB with provenance",
+   "status": "BLOCKED",
+   "category": "BLOCKED",
+   "decision": "Formula parity verified against native matched-filing ratios; live issuer facts blocked on SEC fair-access identity",
+   "integrationPath": "radar/company-fundamentals.js (native) cross-checked by scripts/financetoolkit_parity.py",
+   "evidence": [
+    "radar/tests/financetoolkit-parity.test.js"
+   ],
+   "benchmarkOrNegativeResult": "Exact equality on owned fact sets incl. large, fractional and negative values",
+   "testReceipt": [
+    "radar/tests/financetoolkit-parity.test.js",
+    "radar/tests/live-intelligence.test.js"
+   ],
+   "limitation": "Library data sources (FinancialModelingPrep) not used: paid key and rights",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Remove the parity script; native path unchanged",
+   "nextAction": "Founder: set GENESIS_SEC_CONTACT; then verify live matched facts",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T05",
+   "name": "Polars",
+   "source": "https://github.com/pola-rs/polars",
+   "upstreamRevision": "1.44.2",
+   "licence": "MIT",
+   "purpose": "Batch and columnar work where measurably advantageous",
+   "status": "TESTED",
+   "category": "ISOLATED_RESEARCH_TOOLING",
+   "decision": "Adopted as an independent offline audit that rebuilds closed Sentinel bars; not in the live Node path",
+   "integrationPath": "scripts/audit_bars_polars.py (read-only on the private store)",
+   "evidence": [
+    "docs/omega/benchmarks/t05-polars-aggregation.json",
+    "docs/omega/benchmarks/t05-polars-bar-audit-live.json"
+   ],
+   "benchmarkOrNegativeResult": "Live audit matched 201/201 closed bars from 84,198 real trades; batch benchmark: Polars end-to-end faster than SQLite window aggregation, extraction dominates (earlier extraction-path negative result kept)",
+   "testReceipt": [
+    "radar/tests/polars-audit.test.js"
+   ],
+   "limitation": "Isolated venv; not part of the product runtime",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Delete the audit script and venv",
+   "nextAction": "Run the audit at each live checkpoint",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T06",
+   "name": "CCXT",
+   "source": "https://github.com/ccxt/ccxt",
+   "upstreamRevision": "4.5.94 (registry metadata)",
+   "licence": "MIT",
+   "purpose": "Secondary venue coverage with rights",
+   "status": "BLOCKED",
+   "category": "BLOCKED",
+   "decision": "No secondary venue has rights-cleared market data; Coinbase native and eToro remain the sources",
+   "integrationPath": "None (not installed)",
+   "evidence": [
+    "docs/omega/benchmarks/technology-registry-metadata.json"
+   ],
+   "benchmarkOrNegativeResult": "Not run: rights precede any data request",
+   "testReceipt": [],
+   "limitation": "Venue terms not reviewed",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: approve a secondary venue's market-data terms if cross-venue confirmation (S06.05) is wanted",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T07",
+   "name": "Lightweight Charts",
+   "source": "https://github.com/tradingview/lightweight-charts",
+   "upstreamRevision": "5.1.0 (standalone sha256 756b0ba9…)",
+   "licence": "Apache-2.0",
+   "purpose": "Chart performance and parity evaluation",
+   "status": "REJECTED",
+   "category": "EVALUATED_NOT_ADOPTED",
+   "decision": "Canvas preserved by the T07 rule: equal frame latency, Canvas draw p95 4.2 ms, and Lightweight Charts lacks Fibonacci, persisted drawings and episode semantics",
+   "integrationPath": "Benchmark only (.local/bench-lwc)",
+   "evidence": [
+    "docs/omega/benchmarks/t07-chart-renderers.json"
+   ],
+   "benchmarkOrNegativeResult": "Pan p95 33.5 ms vs 34.1 ms; crosshair 33.6 vs 33.5 ms at 2,000 candles (headless)",
+   "testReceipt": [
+    "scripts/benchmark_chart_renderers.mjs"
+   ],
+   "limitation": "Headless Chromium, not the founder TV",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Re-measure on the physical TV",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T08",
+   "name": "Pydantic AI",
+   "source": "https://github.com/pydantic/pydantic-ai",
+   "upstreamRevision": "2.73.0",
+   "licence": "MIT",
+   "purpose": "Typed reasoning and evidence-validation contracts",
+   "status": "TESTED",
+   "category": "EVALUATED_NOT_ADOPTED",
+   "decision": "Offline gap test: typed output rejects invented evidence IDs (I02.05); not connected because no authorized model exists",
+   "integrationPath": "Evaluation only (.local/agents-eval)",
+   "evidence": [
+    "docs/omega/benchmarks/t08-t10-agent-frameworks.json"
+   ],
+   "benchmarkOrNegativeResult": "Grounded note accepted; invented source rejected inside the run; zero model calls",
+   "testReceipt": [
+    "scripts/evaluate_agent_frameworks.py"
+   ],
+   "limitation": "Same check is achievable with plain validators",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Revisit only with an authorized optional reasoning step",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T09",
+   "name": "Backtrader MCP",
+   "source": "https://github.com/cloudQuant/backtrader-mcp",
+   "upstreamRevision": "server ad6312a11c2fe7ff9a4c3fcfcfab5037a951b58c; runtime 3c967ed61be184c0099ba5bef55d4bed09ad0b4a",
+   "licence": "Server MIT; runtime GPL-3.0 (isolated)",
+   "purpose": "Isolated research tooling availability",
+   "status": "TESTED",
+   "category": "ISOLATED_RESEARCH_TOOLING",
+   "decision": "Install and doctor reproduced; no backtests under FEAT02",
+   "integrationPath": "scripts/setup_backtrader_mcp.py (.local/backtrader-mcp)",
+   "evidence": [
+    "docs/omega/benchmarks/t09-backtrader-mcp-doctor.json"
+   ],
+   "benchmarkOrNegativeResult": "Doctor passed; runtime commit verified",
+   "testReceipt": [
+    "scripts/setup_backtrader_mcp.py --doctor"
+   ],
+   "limitation": "No Codex host registration in this session",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Delete .local/backtrader-mcp",
+   "nextAction": "Keep frozen until founder authorizes research",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T10",
+   "name": "LangGraph",
+   "source": "https://github.com/langchain-ai/langgraph",
+   "upstreamRevision": "1.2.24",
+   "licence": "MIT",
+   "purpose": "Durable investigation workflow evaluation",
+   "status": "TESTED",
+   "category": "EVALUATED_NOT_ADOPTED",
+   "decision": "Resume works, but a checkpointer would be a second state authority; the append-only store already resumes with lineage",
+   "integrationPath": "Evaluation only (.local/agents-eval)",
+   "evidence": [
+    "docs/omega/benchmarks/t08-t10-agent-frameworks.json"
+   ],
+   "benchmarkOrNegativeResult": "Interrupt after investigate, resume to synthesize",
+   "testReceipt": [
+    "scripts/evaluate_agent_frameworks.py"
+   ],
+   "limitation": "No multi-step reasoning workflow exists to justify it",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Revisit only for a workflow the store cannot express",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T11",
+   "name": "hftbacktest",
+   "source": "https://github.com/nkaz001/hftbacktest",
+   "upstreamRevision": "5f3ec40b2afb764e0fea112f941ed85523ef4e88",
+   "licence": "MIT",
+   "purpose": "L2/L3 latency and fill research reference",
+   "status": "DEFERRED",
+   "category": "HELD_REFERENCE",
+   "decision": "Reference only: no eligible depth data and no research authorization under FEAT02",
+   "integrationPath": "None",
+   "evidence": [
+    "docs/omega/benchmarks/upstream-licences.json"
+   ],
+   "benchmarkOrNegativeResult": "Not run",
+   "testReceipt": [],
+   "limitation": "Trade or candle samples cannot validate queue behaviour",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: approve the held reference disposition",
+   "founderApprovalRequired": true
+  },
+  {
+   "gate": "T12",
+   "name": "Wickra",
+   "source": "https://github.com/wickra-lib/wickra",
+   "upstreamRevision": "2.1.1 (linux-x64 binary sha256 61387186…)",
+   "licence": "MIT OR Apache-2.0",
+   "purpose": "Streaming indicator parity and performance",
+   "status": "TESTED",
+   "category": "EVALUATED_NOT_ADOPTED",
+   "decision": "SMA/EMA/RSI match TA-Lib; ATR uses a different Wilder seed; no Node bottleneck justifies a native binary in the hot path",
+   "integrationPath": "Evaluation only (.local/bench-wickra)",
+   "evidence": [
+    "docs/omega/benchmarks/t12-wickra-parity.json"
+   ],
+   "benchmarkOrNegativeResult": "106,794 values within 3.4e-15; ~0.2 us Node updates; ATR not interchangeable",
+   "testReceipt": [
+    "scripts/benchmark_wickra_parity.mjs"
+   ],
+   "limitation": "Prebuilt native binary supply chain",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Revisit if Node-side indicator load becomes a measured bottleneck",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T13",
+   "name": "QuantConnect LEAN",
+   "source": "https://github.com/QuantConnect/Lean",
+   "upstreamRevision": "adac927f6c94a85b828dff79657bdfe5160c4ad3",
+   "licence": "Apache-2.0",
+   "purpose": "Accounting and fill reference invariants",
+   "status": "TESTED",
+   "category": "REFERENCE_INVARIANTS_VERIFIED",
+   "decision": "Bid/ask-sided fills and separate fee amounts traced to source and tested in the hurdle solver",
+   "integrationPath": "radar/net-hurdle.js",
+   "evidence": [
+    "docs/omega/benchmarks/upstream-licences.json"
+   ],
+   "benchmarkOrNegativeResult": "Invariants hold",
+   "testReceipt": [
+    "radar/tests/reference-invariants.test.js",
+    "radar/tests/net-hurdle.test.js"
+   ],
+   "limitation": "No C# code imported",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Trace further invariants only when accounting features grow",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T14",
+   "name": "TraderWAI Charts",
+   "source": "https://github.com/leonardo-mazzitelli/traderwai-charts",
+   "upstreamRevision": "fd1ce1dbf8d7b65a674d5b2f1848497bc3db1be1",
+   "licence": "CC-BY-4.0 (repository); hosted service terms unverified",
+   "purpose": "Read-only hosted chart inspection",
+   "status": "BLOCKED",
+   "category": "BLOCKED",
+   "decision": "Hosted access, rights and fees unverified; local Canvas covers inspection",
+   "integrationPath": "None",
+   "evidence": [
+    "docs/omega/benchmarks/upstream-licences.json"
+   ],
+   "benchmarkOrNegativeResult": "Not run",
+   "testReceipt": [],
+   "limitation": "Hosted service, not a library",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: confirm hosted terms and zero cost, or approve a blocked disposition",
+   "founderApprovalRequired": true
+  },
+  {
+   "gate": "T15",
+   "name": "Repo Radar MCP",
+   "source": "https://github.com/javiermorron/repo-radar-mcp",
+   "upstreamRevision": "9b16aca01e7e1d7876e922b5106bc18f38fdfa45",
+   "licence": "MIT",
+   "purpose": "Engineering repository provenance",
+   "status": "REJECTED",
+   "category": "EVALUATED_NOT_ADOPTED",
+   "decision": "Duplicative: repository provenance is operationalized with git and two read-only scripts",
+   "integrationPath": "scripts/upstream_licence_check.py, scripts/technology_registry_metadata.py",
+   "evidence": [
+    "docs/omega/benchmarks/t15-repo-radar-evaluation.json",
+    "docs/omega/benchmarks/upstream-licences.json",
+    "docs/omega/benchmarks/technology-registry-metadata.json"
+   ],
+   "benchmarkOrNegativeResult": "9 tools (GitHub search, popularity score, README); returns no commit SHA or licence hash; needs a GitHub token; not on PyPI or npm",
+   "testReceipt": [
+    "scripts/evaluate_repo_radar.py",
+    "scripts/upstream_licence_check.py"
+   ],
+   "limitation": "Source inspection only; server not run",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "None",
+   "founderApprovalRequired": false
+  },
+  {
+   "gate": "T16",
+   "name": "Market Data MCP",
+   "source": "https://mcpmarket.com/server/market-data",
+   "upstreamRevision": "Unverified (a name-matched PyPI package market-data-mcp 1.0.0 exists)",
+   "licence": "Unverified",
+   "purpose": "Authorized distinct market data, if any",
+   "status": "BLOCKED",
+   "category": "BLOCKED",
+   "decision": "Upstream identity and data rights unverified; a name match is not identity",
+   "integrationPath": "None",
+   "evidence": [
+    "docs/omega/benchmarks/technology-registry-metadata.json"
+   ],
+   "benchmarkOrNegativeResult": "Not run",
+   "testReceipt": [],
+   "limitation": "No broker-grade feed verified",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: identify the intended upstream, or approve a blocked disposition",
+   "founderApprovalRequired": true
+  },
+  {
+   "gate": "T17",
+   "name": "NautilusTrader",
+   "source": "https://github.com/nautechsystems/nautilus_trader",
+   "upstreamRevision": "6702552d2e0653ced9581b0d86701594b165cbc0",
+   "licence": "LGPL-3.0-or-later",
+   "purpose": "Event-driven architecture reference",
+   "status": "DEFERRED",
+   "category": "REFERENCE_INVARIANTS_VERIFIED",
+   "decision": "Held reference; event versus init time separation traced and tested; no import",
+   "integrationPath": "radar/sentinel-live.js",
+   "evidence": [
+    "docs/omega/benchmarks/upstream-licences.json"
+   ],
+   "benchmarkOrNegativeResult": "Invariant holds",
+   "testReceipt": [
+    "radar/tests/reference-invariants.test.js"
+   ],
+   "limitation": "LGPL obligations apply only if distributed; not imported",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: approve the held reference disposition",
+   "founderApprovalRequired": true
+  },
+  {
+   "gate": "T18",
+   "name": "Freqtrade",
+   "source": "https://github.com/freqtrade/freqtrade",
+   "upstreamRevision": "7fcb509a434cfaa5e0943a7ccc005967cfd0b9d9",
+   "licence": "GPL-3.0",
+   "purpose": "Isolated research control reference",
+   "status": "DEFERRED",
+   "category": "HELD_REFERENCE",
+   "decision": "Held: GPL-3.0 and FEAT02 forbid activation or new experiments",
+   "integrationPath": "None",
+   "evidence": [
+    "docs/omega/benchmarks/upstream-licences.json"
+   ],
+   "benchmarkOrNegativeResult": "Not run",
+   "testReceipt": [],
+   "limitation": "Copyleft on distribution",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: approve the held disposition",
+   "founderApprovalRequired": true
+  },
+  {
+   "gate": "T19",
+   "name": "Backtesting.py",
+   "source": "https://github.com/kernc/backtesting.py",
+   "upstreamRevision": "ca2e2611621e472542ba90f7243a1fa06a7d7108",
+   "licence": "AGPL-3.0",
+   "purpose": "Independent accounting reference",
+   "status": "DEFERRED",
+   "category": "HELD_REFERENCE",
+   "decision": "Held: AGPL network-use obligations and FEAT02; accounting invariants come from LEAN instead",
+   "integrationPath": "None",
+   "evidence": [
+    "docs/omega/benchmarks/upstream-licences.json"
+   ],
+   "benchmarkOrNegativeResult": "Not run",
+   "testReceipt": [],
+   "limitation": "AGPL network clause",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: approve the held disposition",
+   "founderApprovalRequired": true
+  },
+  {
+   "gate": "T20",
+   "name": "VectorBT",
+   "source": "https://github.com/polakowo/vectorbt",
+   "upstreamRevision": "9ac1b697166b00911def494cf95937274218aa54",
+   "licence": "Apache 2.0 with Commons Clause",
+   "purpose": "Vectorized analysis candidate",
+   "status": "DEFERRED",
+   "category": "HELD_REFERENCE",
+   "decision": "Held: Commons Clause restricts selling; no demonstrated need; FEAT02",
+   "integrationPath": "None",
+   "evidence": [
+    "docs/omega/benchmarks/upstream-licences.json"
+   ],
+   "benchmarkOrNegativeResult": "Not run",
+   "testReceipt": [],
+   "limitation": "Non-OSI licence condition",
+   "owner": "Founder (product owner); engineering steward: integration session",
+   "rollback": "Nothing to roll back",
+   "nextAction": "Founder: approve the held disposition",
+   "founderApprovalRequired": true
+  }
+ ]
+}

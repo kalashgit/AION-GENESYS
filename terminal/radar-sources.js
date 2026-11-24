@@ -51,10 +51,18 @@ function renderRegistry() {
   }));
   if (technology) {
     $('tech-note').textContent = `${technology.note} Source: ${technology.source} at ${technology.candidate?.slice(0, 7)}.`;
+    const labels = { recordedDecisions: 'Recorded decisions', resolvedPendingIndependentReview: 'Resolved, pending review', awaitingFounderDisposition: 'Awaiting founder disposition',
+      blockedOnExternalDependency: 'Blocked', activeProductPackages: 'Active product packages', referenceInvariantsVerified: 'Reference invariants verified',
+      isolatedResearchTooling: 'Isolated research tooling', evaluatedNotAdopted: 'Evaluated, not adopted', heldReference: 'Held reference' };
+    $('tech-counts').replaceChildren(...Object.entries(labels).filter(([key]) => technology.registerCounts?.[key] !== undefined)
+      .map(([key, label]) => { const pair = node('div'); pair.append(node('dt', '', label), node('dd', '', String(technology.registerCounts[key]))); return pair; }));
     $('tech-table').replaceChildren(...technology.technologies.map(item => {
       const tr = node('tr');
-      tr.append(node('td', '', item.gate), node('td', '', item.name), node('td', '', item.role ?? '—'),
-        node('td', item.status === 'BLOCKED' ? 'caution' : item.status === 'TESTED_CONTROLLED' ? 'up' : 'muted', item.status.replaceAll('_', ' ').toLowerCase()), node('td', '', item.blocker ?? '—'));
+      const decision = node('td', '', item.decision ?? '—');
+      if (item.founderApprovalRequired && item.status !== 'BLOCKED') decision.append(node('small', '', 'Founder disposition required'));
+      tr.append(node('td', '', item.gate), node('td', '', item.name), node('td', '', (item.category ?? 'unrecorded').replaceAll('_', ' ').toLowerCase()),
+        node('td', item.status === 'BLOCKED' ? 'caution' : item.status === 'TESTED_CONTROLLED' ? 'up' : 'muted', item.status.replaceAll('_', ' ').toLowerCase()),
+        decision, node('td', '', item.blocker ?? item.nextAction ?? '—'));
       return tr;
     }));
   }
