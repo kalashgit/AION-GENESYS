@@ -2,6 +2,8 @@ const $ = id => document.getElementById(id);
 const number = value => value == null ? '—' : new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(value);
 const timestamp = value => value ? new Date(value).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : '—';
 const eligibilityStatus = (label, flag) => flag === true ? `${label} allowed` : flag === false ? `${label} unavailable` : `${label} unknown`;
+const costLabels = { markup: 'Markup', marketSpread: 'Market spread', transactionFee: 'Transaction fee',
+  overnightFee: 'Overnight financing', overWeekendFee: 'Weekend financing', sdrt: 'Stamp duty reserve tax' };
 let brokerWatchlist = [];
 let coreInstruments = new Set();
 let watchKey;
@@ -78,6 +80,15 @@ export function renderBroker(broker) {
   select.replaceChildren(...broker.instruments.map(item => new Option(item.symbol, item.id)));
   if (broker.instruments.some(item => String(item.id) === previous)) select.value = previous;
   else if (broker.instruments.some(item => item.symbol === 'BTC')) select.value = String(broker.instruments.find(item => item.symbol === 'BTC').id);
+  const costInstrument = $('broker-cost-instrument');
+  const currentIds = Array.from(costInstrument.options, option => option.value).join(',');
+  if (currentIds !== broker.instruments.map(instrument => instrument.id).join(',')) {
+    const previousCostInstrument = costInstrument.value;
+    costInstrument.replaceChildren(...broker.instruments.map(instrument => new Option(instrument.symbol, instrument.id)));
+    costInstrument.value = broker.instruments.some(instrument => String(instrument.id) === previousCostInstrument)
+      ? previousCostInstrument : select.value;
+  }
+  $('broker-cost-estimate').hidden = !broker.instruments.length;
   $('broker-status').textContent = broker.sources.stream?.status === 'OK' ? 'STREAMING' : broker.sources.rates.status;
   $('broker-health').textContent = Object.entries(broker.sources).map(([name, source]) =>
     `${name}: ${source.status}${source.receivedAt ? ` (${timestamp(source.receivedAt)})` : ''}`).join(' · ') + ` · Evidence ${broker.evidenceHealth ?? 'DISPLAY_ONLY'}`;
@@ -133,6 +144,35 @@ $('broker-search').addEventListener('submit', async event => {
     if (!matches.length) list.textContent = 'No matching broker instruments.';
   } catch {
     list.textContent = 'Broker search is unavailable.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('broker-cost-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const params = new URLSearchParams(new FormData(form));
+  params.set('currency', params.get('currency').toUpperCase());
+  const list = $('broker-cost-items');
+  const status = $('broker-cost-status');
+  const button = form.querySelector('button');
+  button.disabled = true;
+  list.replaceChildren();
+  status.textContent = 'Requesting an eToro estimate…';
+  try {
+    const response = await fetch(`/api/broker/costs?${params}`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    status.textContent = `${result.symbol} · ${result.direction} · ${number(result.amount)} ${result.currency} · leverage ${result.leverage}× · eToro estimate at ${timestamp(result.updatedAt)}`;
+    list.replaceChildren(...result.costs.map(item => {
+      const row = document.createElement('li');
+      row.textContent = `${costLabels[item.costType]} · ${number(item.value)} ${item.currency}`;
+      return row;
+    }));
+    if (!result.costs.length) status.append(' · No cost components returned');
+  } catch {
+    status.textContent = 'eToro cost estimate is unavailable.';
   } finally {
     button.disabled = false;
   }

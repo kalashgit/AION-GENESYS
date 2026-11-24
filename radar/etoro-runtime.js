@@ -20,6 +20,7 @@ const arrayOrFail = value => {
 const currencyOrNull = value => typeof value === 'string' && /^[A-Z]{3}$/.test(value) ? value : null;
 const boolOrNull = value => typeof value === 'boolean' ? value : null;
 const eligibilityInterval = 5 * 60_000;
+const feeComponents = new Set(['markup', 'marketSpread', 'transactionFee', 'overnightFee', 'overWeekendFee', 'sdrt']);
 
 function brokerInstruments(payload, expected) {
   const identities = new Map();
@@ -233,6 +234,8 @@ export function createBrokerRuntime(credentialFile, options = {}) {
   let historyRequests = 0;
   let searchInFlight = false;
   let lastSearchAt = -Infinity;
+  let lastCostAt = -Infinity;
+  let costInFlight = false;
   async function runRest(signal) {
     while (!signal.aborted) {
       await refresh(signal);
@@ -348,6 +351,38 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       lastAttempt.delete('instruments');
       lastAttempt.delete('rates');
       lastAttempt.delete('eligibility');
+    },
+    async costs(id, { amount, leverage, direction, currency }) {
+      const instrument = results.get('instruments')?.value?.get(id);
+      if (!instrument) throw new TypeError('Unknown broker instrument');
+      const now = clock();
+      if (costInFlight || now - lastCostAt < 4000) throw new BrokerUnavailable('COST_REQUEST_LIMIT');
+      costInFlight = true;
+      lastCostAt = now;
+      try {
+        const data = await read('costs', { id, amount, leverage, direction, currency });
+        if (data.instrumentId !== id || data.symbol !== instrument.symbol ||
+          results.get('instruments')?.value?.get(id)?.symbol !== instrument.symbol) {
+          throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+        }
+        const updated = Date.parse(data.lastUpdated);
+        if (typeof data.lastUpdated !== 'string' || !/(Z|[+-]\d\d:\d\d)$/i.test(data.lastUpdated) ||
+          !Number.isFinite(updated) || updated > clock() + 2000 || clock() - updated > 90_000) {
+          throw new BrokerUnavailable('COST_ESTIMATE_STALE');
+        }
+        const seen = new Set();
+        const costs = arrayOrFail(data.costs).map(({ costType, value, currency: reportedCurrency }) => {
+          if (!feeComponents.has(costType) || seen.has(costType) || !Number.isFinite(value) || reportedCurrency !== currency) {
+            throw new BrokerUnavailable('PROVIDER_SHAPE_INVALID');
+          }
+          seen.add(costType);
+          return { costType, value, currency: reportedCurrency };
+        });
+        return { instrumentId: id, symbol: instrument.symbol, amount, leverage, direction,
+          currency, updatedAt: new Date(updated).toISOString(), costs };
+      } finally {
+        costInFlight = false;
+      }
     },
     async candles(instrumentId, interval, signal) {
       const selected = results.get('instruments')?.value?.get(instrumentId);

@@ -66,6 +66,13 @@ test('runtime validates broker identity, projects only selected fields, preserve
           assert.deepEqual(JSON.parse(options.body), { instrumentIds: [100000] });
           return Response.json({ eligibilities: [{ instrumentId: 100000, symbol: 'BTC',
             allowOpenPosition: false, allowClosePosition: true, maxUnitsPerOrder: 100 }] });
+        case '/api/v2/trading/info/costs':
+          assert.equal(options.method, 'POST');
+          assert.deepEqual(JSON.parse(options.body), {
+            action: 'open', transaction: 'buy', instrumentId: 100000, orderType: 'mkt', leverage: 1, amount: 100, orderCurrency: 'usd',
+          });
+          return Response.json({ instrumentId: 100000, symbol: 'BTC', lastUpdated: new Date(start).toISOString(),
+            costs: [{ costType: 'overnightFee', value: 0, currency: 'USD' }, { costType: 'transactionFee', value: 0.99, currency: 'USD' }] });
         case '/api/v1/balances': return Response.json({
           balances: [{ accountType: 'Trading', accountId: 'private-id', balance: 12, currency: 'USD', equityDetails: { available: 8 } }],
         });
@@ -103,8 +110,17 @@ test('runtime validates broker identity, projects only selected fields, preserve
     assert.equal(candle.basis, 'BROKER_BID');
     assert.equal(candle.candles[0].volume, null);
     await assert.rejects(runtime.candles(100001, '1m'), TypeError);
+    const request = { amount: 100, leverage: 1, direction: 'buy', currency: 'USD' };
+    await assert.rejects(runtime.costs(100001, request), TypeError);
+    const estimate = await runtime.costs(100000, request);
+    assert.deepEqual(estimate.costs, [{ costType: 'overnightFee', value: 0, currency: 'USD' },
+      { costType: 'transactionFee', value: 0.99, currency: 'USD' }]);
+    assert.equal(estimate.updatedAt, new Date(start).toISOString());
+    assert(!JSON.stringify(runtime.snapshot()).includes('transactionFee'));
+    await assert.rejects(runtime.costs(100000, request), /COST_REQUEST_LIMIT/);
     now += 10 * 60_000 + 1;
     assert.equal(runtime.snapshot().instruments[0].eligibility, null);
+    await assert.rejects(runtime.costs(100000, request), /COST_ESTIMATE_STALE/);
   } finally { fixture.remove(); }
 });
 

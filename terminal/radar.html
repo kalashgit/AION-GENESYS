@@ -101,6 +101,18 @@
             <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Bid</th><th>Ask</th><th>Spread</th><th>Source time</th><th>Account eligibility</th></tr></thead><tbody id="broker-quotes"></tbody></table></div>
             <div class="table-wrap"><table><thead><tr><th>Position</th><th>Units</th><th>Entry</th><th>Exposure</th><th>Liquidation value</th><th>P&amp;L</th><th>Reported fees</th><th>Overnight fees &amp; dividends</th></tr></thead><tbody id="broker-positions"></tbody></table></div>
             <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Net exposure</th><th>Liquidation value</th><th>Return</th><th>Reported fees</th></tr></thead><tbody id="broker-exposures"></tbody></table></div>
+            <details id="broker-cost-estimate" class="radar-details" hidden>
+              <summary>Fee and financing estimate</summary>
+              <form id="broker-cost-form" class="event-toolbar official-search">
+                <label>Instrument <select id="broker-cost-instrument" name="id" required></select></label>
+                <label>Amount <input name="amount" type="number" min="0.01" max="10000000" step="0.01" required /></label>
+                <label>Currency <input name="currency" pattern="[A-Za-z]{3}" maxlength="3" value="USD" required /></label>
+                <label>Direction <select name="direction"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+                <label>Leverage <input name="leverage" type="number" min="1" max="100" value="1" required /></label>
+                <button class="button" type="submit">Estimate costs</button>
+              </form>
+              <p id="broker-cost-status" role="status"></p><ul id="broker-cost-items"></ul>
+            </details>
             <div id="broker-health" class="radar-details"></div>
           </section>
           <section class="panel sources-panel" id="sources" aria-labelledby="sources-title">

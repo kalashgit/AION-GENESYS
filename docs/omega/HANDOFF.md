@@ -76,8 +76,10 @@ node --use-env-proxy scripts/unified-radar.js
    bounded venue-qualified confirmation. Compare against frozen PR #89
    with independently labeled, identical time-visible inputs. Measure
    delay, recall, false attention, duplicates, recovery and resources.
-   Run the 72-hour prospective test on an existing private host with
-   capacity. The pre-C37 workload projected about 11.6 GiB. C37 reduced a
+   The exact C48 runtime started the fresh prospective test at
+   `2026-11-24T11:21:44.000Z`. Verify the elapsed window and capacity after
+   `2026-11-27T11:21:44.000Z`. The isolated worktree avoids analysis code
+   being reloaded from a changing implementation checkout. The pre-C37 workload projected about 11.6 GiB. C37 reduced a
    bounded replay by 56.2%, and the production storage envelope still
    needs measurement. The app defaults to a 2 GiB evidence cap. Set `GENESIS_EVIDENCE_MAX_MIB` only against verified
    available capacity. Evaluate SQLite single-host durability against
@@ -107,8 +109,9 @@ node --use-env-proxy scripts/unified-radar.js
    credentials out of chat, logs and GitHub. Enable
    `GENESIS_ETORO_QUOTE_CUSTODY=ALLOW` only where the actual rights cover
    retention and deterministic use. Verify revalidation, reconnection,
-   available account and position fields, portfolio, history, quotes and
-   measured broker responses inside the Terminal. The real transport
+   available account and position fields, portfolio, history, quotes,
+   eligibility, read-only cost estimates and measured broker responses
+   inside the Terminal. The real transport
    opened, while authenticated streaming, account binding and live
    custody await host credentials. The reviewed catalog has no public
    market-session schedule route.

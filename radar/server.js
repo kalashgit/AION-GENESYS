@@ -189,6 +189,19 @@ export function createApp(db, config) {
           return json(503, { error: 'eToro bid analysis unavailable' });
         }
       }
+      if (url.pathname === '/api/broker/costs' && request.method === 'GET' && config.broker) {
+        try {
+          const params = url.searchParams;
+          return json(200, await config.broker.costs(Number(params.get('id')), {
+            amount: Number(params.get('amount')), leverage: Number(params.get('leverage')),
+            currency: params.get('currency'), direction: params.get('direction'),
+          }));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
       if (url.pathname === '/api/radar' && request.method === 'GET') {
         return json(200, snapshot(db, config, Date.now(), {
           instrument: url.searchParams.get('instrument'), seconds: Number(url.searchParams.get('seconds')),

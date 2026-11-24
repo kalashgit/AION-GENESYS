@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C48 is the current runnable checkpoint. Its exact SHA and hosted checks
+C49 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -1033,3 +1033,25 @@ behavior on obsolete flags. The actual account view displayed the flags
 at phone and TV Chromium sizes using an owned provider. The 59 Radar
 tests, lint, production build and three standard browser tests passed.
 Authenticated verification on the Genesis host is pending.
+
+## C49 eToro fee and financing estimates
+
+The broker panel submits a private read-only cost estimate for a
+verified instrument, size, currency, side and leverage. The adapter
+builds the exact eToro cost request, validates response identity and
+freshness, and keeps scenario results out of the persistent ledger.
+The estimate lists only reported components and preserves zero values.
+
+The authorized connector returned a real read-only BTC estimate with
+three components. Owned tests exercised the fixed provider request,
+read-only host API, stale observations, throttling and both Chromium
+layouts. The 59 Radar tests, lint, production build and three standard
+Chromium regressions passed. Actual host credentials are pending.
+
+The private Terminal runs from an isolated checkout of exact C48
+(`3ac199947e05b4e1e72db005d0e10f11599a6d29`). Its prospective market
+acceptance window started 24 November at 13:21:44 Athens and is due
+27 November at 13:21:44 Athens. The prior 35,489 trade sample remains
+engineering evidence. Its process could reload Python analysis from
+the mutable checkout while retaining the old producer label, so that
+sample was excluded from the exact-version acceptance window.

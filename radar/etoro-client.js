@@ -15,6 +15,7 @@ const routes = {
   positions: '/api/v2/trading/info/instrument-breakdown',
   aggregates: '/api/v1/trading/info/aggregate-portfolio',
   eligibility: '/api/v2/trading/info/eligibility',
+  costs: '/api/v2/trading/info/costs',
   instruments: '/api/v1/market-data/instruments',
   search: '/api/v2/market-data/instruments/search',
   rates: '/api/v1/market-data/instruments/rates',
@@ -56,17 +57,15 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
   let backoffUntil = 0;
   let session;
 
-  async function read(operation, auth, { signal, params, id, instrumentIds } = {}) {
+  async function read(operation, auth, { signal, params, id, readBody } = {}) {
     if (clock() < backoffUntil) throw new BrokerUnavailable('RATE_LIMITED');
     const route = routes[operation];
     const url = new URL(typeof route === 'function' ? route(id) : route, origin);
     if (params) url.search = new URLSearchParams(params);
-    // The broker documents eligibility as a read-only lookup with a JSON request body.
-    const eligibility = operation === 'eligibility';
     try {
       const response = await fetchImpl(url, {
-        method: eligibility ? 'POST' : 'GET', redirect: 'error',
-        ...(eligibility ? { body: JSON.stringify({ instrumentIds }) } : {}),
+        method: readBody ? 'POST' : 'GET', redirect: 'error',
+        ...(readBody ? { body: JSON.stringify(readBody) } : {}),
         headers: { ...auth, Accept: 'application/json', 'Content-Type': 'application/json', 'x-request-id': randomUUID() },
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000),
       });
@@ -116,11 +115,25 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
       const list = options.instrumentIds;
       if (!Array.isArray(list) || !list.length || list.length > 20 || !list.every(validId) ||
         new Set(list).size !== list.length || options.params !== undefined) throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
-      options = { instrumentIds: [...list], signal: options.signal };
+      options = { readBody: { instrumentIds: [...list] }, signal: options.signal };
+    } else if (operation === 'costs') {
+      const { id, amount, leverage, direction, currency, signal } = options;
+      if (!validId(id) || !Number.isFinite(amount) || amount < 0.01 || amount > 10_000_000 ||
+        !Number.isSafeInteger(leverage) || leverage < 1 || leverage > 100 ||
+        !['buy', 'sell'].includes(direction) || typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency)) {
+        throw new TypeError('Invalid cost estimate');
+      }
+      options = { signal, readBody: {
+        action: 'open', transaction: direction, instrumentId: id, orderType: 'mkt', leverage, amount, orderCurrency: currency.toLowerCase(),
+      } };
+    } else {
+      // Other operations use only their documented GET request.
+      const { signal, params, id } = options;
+      options = { signal, params, id };
     }
     const { auth, identity } = await validateAuthorization(options);
     const permitted = operation === 'balances' ? ['etoro-public:money.balance:read']
-      : ['portfolio', 'positions', 'aggregates', 'eligibility'].includes(operation) ? ['etoro-public:trade.real:read', 'etoro-public:real:read']
+      : ['portfolio', 'positions', 'aggregates', 'eligibility', 'costs'].includes(operation) ? ['etoro-public:trade.real:read', 'etoro-public:real:read']
       : ['etoro-public:market-data:read'];
     if (!permitted.some(scope => identity.scopes.has(scope))) throw new BrokerUnavailable('READ_ENTITLEMENT_MISSING');
     const data = await read(operation, auth, options);
