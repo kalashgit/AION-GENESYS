@@ -1,0 +1,30 @@
+name: Verify Oracle Lab Codex skill provenance
+on:
+  pull_request:
+    paths:
+      - ".agents/skills/**"
+      - "AGENTS.md"
+      - "SKILLS-INVENTORY.md"
+      - "docs/oracle-codex-skills-manifest.json"
+      - "docs/ORACLE-LAB-TO-GENESYS-SKILLS.md"
+      - "scripts/verify_codex_skills.py"
+      - "scripts/check_skill_dependencies.py"
+      - ".github/workflows/codex-skills-provenance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify skill dependencies
+        run: python scripts/check_skill_dependencies.py
+      - name: Verify all 55 pinned source blobs and skill metadata
+        run: python scripts/verify_codex_skills.py

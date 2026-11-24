@@ -1,0 +1,577 @@
+{
+  "schema": "GenesisMvpGateBaseline/1",
+  "constitution_version": "1.1",
+  "constitution_commit": "65e277bcc8b70e693cb6fed42dd673aeaf7e23e0",
+  "baseline_engineering_commit": "389998a5cf3c384476d403fcfed81d34945443a5",
+  "gate_count": 47,
+  "objective_counts": {
+    "1": 20,
+    "2": 6,
+    "3": 21
+  },
+  "baseline_status": "TOP_LEVEL_ROSTER_FROZEN; original-source granular crosswalk and independent evidence review remain required before scoring",
+  "scoring": {
+    "denominator": 47,
+    "verified_pass": "all mandatory subrequirements verified at required evidence tier, reviewed and applicable to candidate",
+    "conditional_resolution": "explicit founder-approved source-conditional disposition; separate from passes",
+    "blocked_credit": 0,
+    "unassessed_credit": 0,
+    "full_acceptance": "all required gate evidence accepted; no unresolved mandatory requirement",
+    "guard": "No silent addition/removal/renumbering or threshold reduction; founder versioned change only. Ledger is not a result or implementation proof."
+  },
+  "gates": [
+    {
+      "id": "S01",
+      "objective": 1,
+      "title": "Universe and feed",
+      "required_evidence": [
+        "live"
+      ],
+      "criterion": "Authorized market universe and source coverage; fixed eligible universe and measured monitored/stale/unavailable counts",
+      "source_locator": "MVP-CONSTITUTION.md S01",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S02",
+      "objective": 1,
+      "title": "Time, provenance and rights",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Purpose-specific rights, immutable timing/provenance, revocation and external-AI boundaries",
+      "source_locator": "MVP-CONSTITUTION.md S02",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S03",
+      "objective": 1,
+      "title": "Transport and recovery",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Provider-specific sequence/ID reconciliation, heartbeat, loss, backpressure, REST recovery and honest health",
+      "source_locator": "MVP-CONSTITUTION.md S03",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S04",
+      "objective": 1,
+      "title": "Causal candles",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Eight supported timeframes, source basis, provisional/confirmed bars, corrections and causal replay",
+      "source_locator": "MVP-CONSTITUTION.md S04",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S05",
+      "objective": 1,
+      "title": "Mathematical and pattern breadth",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Original guide crosswalk including inputs, eligibility, confirmation, reference parity and causal prefix tests",
+      "source_locator": "MVP-CONSTITUTION.md S05",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S06",
+      "objective": 1,
+      "title": "Market episodes",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Immutable first detection, versioned episode lifecycle, corrections, invalidation and deduplication",
+      "source_locator": "MVP-CONSTITUTION.md S06",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S07",
+      "objective": 1,
+      "title": "Opportunity intelligence",
+      "required_evidence": [
+        "controlled",
+        "live",
+        "comparative"
+      ],
+      "criterion": "Live cross-asset leaderboard, disclosed versioned rank factors, attention budget and matched-burden evaluation",
+      "source_locator": "MVP-CONSTITUTION.md S07",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S08",
+      "objective": 1,
+      "title": "Durability and storage",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Atomic journal, outbox, leases, restore and capacity; PostgreSQL production requirement or approved equivalent",
+      "source_locator": "MVP-CONSTITUTION.md S08",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "S09",
+      "objective": 1,
+      "title": "Sentinel source acceptance",
+      "required_evidence": [
+        "controlled",
+        "live",
+        "comparative",
+        "prospective"
+      ],
+      "criterion": "Frozen PR89 comparison, independent labels, zero invariant violations, uninterrupted 72-hour pinned soak",
+      "source_locator": "MVP-CONSTITUTION.md S09",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "I01",
+      "objective": 1,
+      "title": "OIB source coverage",
+      "required_evidence": [
+        "live"
+      ],
+      "criterion": "Authorized official, corporate, news, analyst, macro, crypto, cross-asset and eligible social coverage; precise gaps",
+      "source_locator": "MVP-CONSTITUTION.md I01",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "I02",
+      "objective": 1,
+      "title": "Registry and structured claims",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Bitemporal registry, lifecycle, publication/receipt, extracted claims, revision, embargo and lineage",
+      "source_locator": "MVP-CONSTITUTION.md I02",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "I03",
+      "objective": 1,
+      "title": "Verification and trust",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Independent-source corroboration, syndication, contradiction, injection resistance and abstention",
+      "source_locator": "MVP-CONSTITUTION.md I03",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "I04",
+      "objective": 1,
+      "title": "Market-to-news",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Real episode triggers causal dossier and mechanism hypotheses",
+      "source_locator": "MVP-CONSTITUTION.md I04",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "I05",
+      "objective": 1,
+      "title": "News-to-market",
+      "required_evidence": [
+        "controlled",
+        "live",
+        "prospective"
+      ],
+      "criterion": "Genuine fresh eligible release, prospective measured response, timing and named price basis",
+      "source_locator": "MVP-CONSTITUTION.md I05",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "I06",
+      "objective": 1,
+      "title": "OIB attention and controls",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Source-linked searchable cases, alerts, digests, human flag/withdrawal, review and revision",
+      "source_locator": "MVP-CONSTITUTION.md I06",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "I07",
+      "objective": 1,
+      "title": "OIB source acceptance",
+      "required_evidence": [
+        "controlled",
+        "live",
+        "comparative",
+        "prospective"
+      ],
+      "criterion": "Independent coverage/precision/deduplication/provenance/latency metrics, two-week readiness check, decision-impact study disposition under freeze",
+      "source_locator": "MVP-CONSTITUTION.md I07",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "U01",
+      "objective": 1,
+      "title": "Live cockpit",
+      "required_evidence": [
+        "controlled",
+        "live",
+        "physical_device"
+      ],
+      "criterion": "Live charts, radar, news, broker views, drawings, responsiveness, explicit modes and linked evidence",
+      "source_locator": "MVP-CONSTITUTION.md U01",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "U02",
+      "objective": 1,
+      "title": "Secure TV and phone workflow",
+      "required_evidence": [
+        "controlled",
+        "physical_device"
+      ],
+      "criterion": "QR pairing, expiry/revoke, session isolation, actual founder device verification",
+      "source_locator": "MVP-CONSTITUTION.md U02",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "U03",
+      "objective": 1,
+      "title": "Session lifecycle",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Private access, reproducible start/stop, persistent state recovery and truthful offline status",
+      "source_locator": "MVP-CONSTITUTION.md U03",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "U04",
+      "objective": 1,
+      "title": "Cost and risk context",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Broker basis, net target hurdle, cost/FX assumptions, invalidation, incomplete inputs and no order path",
+      "source_locator": "MVP-CONSTITUTION.md U04",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "B01",
+      "objective": 2,
+      "title": "Host identity and broker security",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Actual dedicated read-only host credentials, permission matrix, semantic allowlist and no secret exposure",
+      "source_locator": "MVP-CONSTITUTION.md B01",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "B02",
+      "objective": 2,
+      "title": "Broker live market flow",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Authenticated streaming, REST fallback, search, quotes, history, subscription and reconnect",
+      "source_locator": "MVP-CONSTITUTION.md B02",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "B03",
+      "objective": 2,
+      "title": "Broker account flow",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Authorized profile, balances, positions, portfolio, currencies, identity and reconciliation",
+      "source_locator": "MVP-CONSTITUTION.md B03",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "B04",
+      "objective": 2,
+      "title": "Broker feasibility",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Actual eligibility, available cost/financing, minimum/precision/FX and explicitly unsupported fields",
+      "source_locator": "MVP-CONSTITUTION.md B04",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "B05",
+      "objective": 2,
+      "title": "Broker shared application path",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "Actual authenticated data through canonical UI, evidence, analysis and recovery",
+      "source_locator": "MVP-CONSTITUTION.md B05",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "B06",
+      "objective": 2,
+      "title": "Read-only source acceptance",
+      "required_evidence": [
+        "controlled",
+        "live"
+      ],
+      "criterion": "All applicable original read capabilities mapped, tested and verified; no writes",
+      "source_locator": "MVP-CONSTITUTION.md B06",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T01",
+      "objective": 3,
+      "title": "TA-Lib",
+      "required_evidence": [
+        "role_specific",
+        "controlled",
+        "live"
+      ],
+      "criterion": "Pinned active mathematical features and CDL, warmup and chart/episode lineage",
+      "source_locator": "MVP-CONSTITUTION.md T01",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T02",
+      "objective": 3,
+      "title": "talipp",
+      "required_evidence": [
+        "role_specific",
+        "controlled",
+        "live"
+      ],
+      "criterion": "Active incremental calculation, bounded correction parity and measured resource benefit",
+      "source_locator": "MVP-CONSTITUTION.md T02",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T03",
+      "objective": 3,
+      "title": "Langfuse",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Real permitted zero-cost trace receipt, local lineage and telemetry privacy",
+      "source_locator": "MVP-CONSTITUTION.md T03",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T04",
+      "objective": 3,
+      "title": "FinanceToolkit",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Pinned ratio correctness, compatible active contribution and permitted actual issuer data",
+      "source_locator": "MVP-CONSTITUTION.md T04",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T05",
+      "objective": 3,
+      "title": "Polars",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Representative workload comparison and activation where measurable benefit",
+      "source_locator": "MVP-CONSTITUTION.md T05",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T06",
+      "objective": 3,
+      "title": "CCXT",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Distinct permitted secondary read-only coverage or evidenced approved disposition",
+      "source_locator": "MVP-CONSTITUTION.md T06",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T07",
+      "objective": 3,
+      "title": "Lightweight Charts",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Feature/device parity, measured comparative UI performance and justified deployment decision",
+      "source_locator": "MVP-CONSTITUTION.md T07",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T08",
+      "objective": 3,
+      "title": "Pydantic AI",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Concrete contract gap and verified compatible contribution or approved redundancy disposition",
+      "source_locator": "MVP-CONSTITUTION.md T08",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T09",
+      "objective": 3,
+      "title": "Backtrader MCP",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Pinned isolated research tooling transport and scope; no experiment activation",
+      "source_locator": "MVP-CONSTITUTION.md T09",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T10",
+      "objective": 3,
+      "title": "LangGraph",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Measured durable workflow benefit or approved redundancy disposition",
+      "source_locator": "MVP-CONSTITUTION.md T10",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T11",
+      "objective": 3,
+      "title": "hftbacktest",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Depth/latency research-reference role, eligible input and freeze boundaries",
+      "source_locator": "MVP-CONSTITUTION.md T11",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T12",
+      "objective": 3,
+      "title": "Wickra",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Streaming numerical parity, performance, exact licence and supply-chain review",
+      "source_locator": "MVP-CONSTITUTION.md T12",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T13",
+      "objective": 3,
+      "title": "QuantConnect LEAN",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Accounting/risk reference invariants traced to verified contracts",
+      "source_locator": "MVP-CONSTITUTION.md T13",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T14",
+      "objective": 3,
+      "title": "TraderWAI Charts",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Verified hosted scope/rights/cost and distinct function or explicit blocker",
+      "source_locator": "MVP-CONSTITUTION.md T14",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T15",
+      "objective": 3,
+      "title": "Repo Radar",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Distinct repository provenance utility versus current tools and role evidence",
+      "source_locator": "MVP-CONSTITUTION.md T15",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T16",
+      "objective": 3,
+      "title": "Market Data MCP",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Verified upstream identity and eligible distinct read-only data capability",
+      "source_locator": "MVP-CONSTITUTION.md T16",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T17",
+      "objective": 3,
+      "title": "NautilusTrader",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Pinned licence, architectural reference and tested adopted invariants",
+      "source_locator": "MVP-CONSTITUTION.md T17",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T18",
+      "objective": 3,
+      "title": "Freqtrade",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Held isolated research reference with licence/freeze restriction",
+      "source_locator": "MVP-CONSTITUTION.md T18",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T19",
+      "objective": 3,
+      "title": "Backtesting.py",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Independent accounting/reference role and AGPL review",
+      "source_locator": "MVP-CONSTITUTION.md T19",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T20",
+      "objective": 3,
+      "title": "VectorBT",
+      "required_evidence": [
+        "role_specific"
+      ],
+      "criterion": "Exact-version licence and need assessment, held restrictions",
+      "source_locator": "MVP-CONSTITUTION.md T20",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    },
+    {
+      "id": "T21",
+      "objective": 3,
+      "title": "Technology programme acceptance",
+      "required_evidence": [
+        "role_specific",
+        "controlled"
+      ],
+      "criterion": "20 role-specific evidence outcomes, actual connected package count, skill integrity, rollback and required production function verification",
+      "source_locator": "MVP-CONSTITUTION.md T21",
+      "conditional_policy": "Only source-specific conditional subrequirements with founder-approved documented disposition; top-level N/A not presumed."
+    }
+  ]
+}

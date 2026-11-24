@@ -1,0 +1,2267 @@
+{
+  "schema": "OracleConsolidation/1",
+  "branch": "integration/genesis-terminal-omega5",
+  "original_base": "fc57c9613e6d1caee5c144cb123ee231a7213b47",
+  "recovered_checkpoint": "f58fb0b1f8d83b2513a3165feec52dc05688c1d8",
+  "ancestry": [
+    {
+      "sentinel_vs_pr": 68,
+      "counts": [
+        "79",
+        "0"
+      ],
+      "merge_base": "648c3c8d01d627a2a8606ac89de38b1c32e5a7d1"
+    },
+    {
+      "sentinel_vs_pr": 83,
+      "counts": [
+        "36",
+        "0"
+      ],
+      "merge_base": "6bbe26d63ebcb6a7b999a2ba320cdfed01a85deb"
+    },
+    {
+      "sentinel_vs_pr": 101,
+      "counts": [
+        "191",
+        "7"
+      ],
+      "merge_base": "849b80191d747607ac26490161e9c0328dca4daf"
+    }
+  ],
+  "open_issues": [
+    {
+      "number": 102,
+      "state": "OPEN",
+      "title": "[ORACLE][MVP-02] Multi-source OIB investigations + Sentinel multi-timeframe sentiment",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/102"
+    },
+    {
+      "number": 100,
+      "state": "OPEN",
+      "title": "[ORACLE][MVP-01] \u03a9\u2075 Sentinel \u00d7 Intelligence Bureau \u2014 working intelligence radar, one draft PR",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/100"
+    },
+    {
+      "number": 99,
+      "state": "OPEN",
+      "title": "[FOUNDER][R0-R6] Zero-additional-spend Genesis Terminal master integration & release train (no new experiments)",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/99"
+    },
+    {
+      "number": 98,
+      "state": "OPEN",
+      "title": "FOUNDER DECISION: +5% realized net per qualifying trade, not +5% portfolio per 72h; staged paper \u2192 small live \u2192 scaling",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/98"
+    },
+    {
+      "number": 96,
+      "state": "OPEN",
+      "title": "PROJECT FIRSTLIGHT FL-001 \u2014 independent spot breakout-onset scanner (research charter)",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/96"
+    },
+    {
+      "number": 90,
+      "state": "OPEN",
+      "title": "MARKETSCAN-02: build live multi-market intelligence radar (Coinbase first, iPhone/TV, research-only)",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/90"
+    },
+    {
+      "number": 88,
+      "state": "OPEN",
+      "title": "MARKETSCAN-01: continuous BTC/SOL/ETH/stocks/SPX observation scanner with causal alerts (no new trading experiment)",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/88"
+    },
+    {
+      "number": 85,
+      "state": "OPEN",
+      "title": "[GENESIS][FEAT02][P0] Outcome-grounded indicator families + Backtrader independent audit + Langfuse slow-path traces",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/85"
+    },
+    {
+      "number": 82,
+      "state": "OPEN",
+      "title": "[GENESIS][FEAT01][P0] Real 1m/5m/1h causal fast-path vertical slice, latency benchmarks and after-cost shadow decisions",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/82"
+    },
+    {
+      "number": 80,
+      "state": "OPEN",
+      "title": "[GENESIS][HIST01][P0] Execute rights-cleared Nov BTC price-pattern historical replay with causal next-open and full costs",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/80"
+    },
+    {
+      "number": 78,
+      "state": "OPEN",
+      "title": "[GENESIS][MTRUTH-02][P0] Wire actual synthetic replay \u2192 Notion metric truth vectors \u2192 controlled corrective cases",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/78"
+    },
+    {
+      "number": 75,
+      "state": "OPEN",
+      "title": "[GENESIS][SA01-SA05][P0] Codex Extreme: causal +5% synthetic research campaign with mathematical and sealed-world proof gates",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/75"
+    },
+    {
+      "number": 73,
+      "state": "OPEN",
+      "title": "[ORACLE][LIVE-01][P0] Founder-controlled terminal execution slice: simulator \u2192 wallet-confirmed Uniswap (release gated)",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/73"
+    },
+    {
+      "number": 70,
+      "state": "OPEN",
+      "title": "[ORACLE][CRYPTO] Intake and security gate for supplied Uniswap wallet trader (read-only first)",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/70"
+    },
+    {
+      "number": 62,
+      "state": "OPEN",
+      "title": "[I12][C4][P0] Run independent operational readiness and full-system acceptance campaign",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/62"
+    },
+    {
+      "number": 61,
+      "state": "OPEN",
+      "title": "[S12][C3][P0] Independently reproduce and archive the complete scientific cycle",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/61"
+    },
+    {
+      "number": 60,
+      "state": "OPEN",
+      "title": "[O14][C2][P0] Run earliest eligible 864-bar forward paper challenge and separate longer study",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/60"
+    },
+    {
+      "number": 59,
+      "state": "OPEN",
+      "title": "[S10][C3][P0] Seal fresh confirmation and distinguish synthetic, historical and forward evidence",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/59"
+    },
+    {
+      "number": 58,
+      "state": "OPEN",
+      "title": "[O13][C2][P1] Verify iPhone, TV remote and accessible Oracle interactions",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/58"
+    },
+    {
+      "number": 57,
+      "state": "OPEN",
+      "title": "[I11][C4][P1] Build founder engineering and research control views in existing terminal",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/57"
+    },
+    {
+      "number": 56,
+      "state": "OPEN",
+      "title": "[O12][C2][P1] Integrate professional paper, market and research views into Oracle",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/56"
+    },
+    {
+      "number": 55,
+      "state": "OPEN",
+      "title": "[S09][C3][P1] Produce reproducible scorecards and trust-status projections",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/55"
+    },
+    {
+      "number": 54,
+      "state": "OPEN",
+      "title": "[G12][C1][P1] Add self-diagnosis and long-horizon continuity regression gates",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/54"
+    },
+    {
+      "number": 53,
+      "state": "OPEN",
+      "title": "[G11][C1][P1] Research multi-model selection and reasoning improvements without weight changes",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/53"
+    },
+    {
+      "number": 52,
+      "state": "OPEN",
+      "title": "[G09][C1][P2] Execute one controlled model-weight adaptation trial under explicit rights gates",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/52"
+    },
+    {
+      "number": 51,
+      "state": "OPEN",
+      "title": "[S08][C3][P0] Implement evidence-backed champion\u2013challenger research promotion",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/51"
+    },
+    {
+      "number": 50,
+      "state": "OPEN",
+      "title": "[S07][C3][P0] Control multiple testing, adaptive search and economic statistical uncertainty",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/50"
+    },
+    {
+      "number": 49,
+      "state": "OPEN",
+      "title": "[O11][C2][P1] Analyze negative results, unnecessary trades, missed gains and avoided losses",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/49"
+    },
+    {
+      "number": 48,
+      "state": "OPEN",
+      "title": "[G08][C1][P1] Turn failures and missed opportunities into reviewed corrective memory",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/48"
+    },
+    {
+      "number": 47,
+      "state": "OPEN",
+      "title": "[S06][C3][P1] Create causal failure investigations and evidence-memory proposals",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/47"
+    },
+    {
+      "number": 46,
+      "state": "OPEN",
+      "title": "[S05][C3][P1] Implement adversarial market and execution stress suites",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/46"
+    },
+    {
+      "number": 45,
+      "state": "OPEN",
+      "title": "[O10][C2][P1] Implement fair five-group controls with synthetic ML/RL admission gates",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/45"
+    },
+    {
+      "number": 44,
+      "state": "OPEN",
+      "title": "[O09][C2][P1] Implement entry, exit and abstention decision lifecycle",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/44"
+    },
+    {
+      "number": 43,
+      "state": "OPEN",
+      "title": "[O06][C2][P2] Build probabilistic forecasting with chronological uncertainty evaluation",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/43"
+    },
+    {
+      "number": 42,
+      "state": "OPEN",
+      "title": "[O05][C2][P1] Create versioned strategy families and cost-aware opportunity ranking",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/42"
+    },
+    {
+      "number": 41,
+      "state": "OPEN",
+      "title": "[O04][C2][P1] Implement point-in-time multi-timeframe features and regime uncertainty",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/41"
+    },
+    {
+      "number": 40,
+      "state": "OPEN",
+      "title": "[G07][C1][P1] Calibrate uncertainty and selective abstention on fresh evidence",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/40"
+    },
+    {
+      "number": 39,
+      "state": "OPEN",
+      "title": "[S04][C3][P0] Enforce chronological splits, purging, embargo and genuine holdout custody",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/39"
+    },
+    {
+      "number": 38,
+      "state": "OPEN",
+      "title": "[I10][C4][P0] Package staged deployment, backup, restore and rollback",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/38"
+    },
+    {
+      "number": 37,
+      "state": "OPEN",
+      "title": "[I09][C4][P1] Implement observability, incident detection and operator recovery",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/37"
+    },
+    {
+      "number": 36,
+      "state": "OPEN",
+      "title": "[O08][C2][P0] Implement independent deterministic sizing, exposure and kill-switch governor",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/36"
+    },
+    {
+      "number": 35,
+      "state": "OPEN",
+      "title": "[G06][C1][P1] Add causal outcome attribution and explicit counterfactual diagnostics",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/35"
+    },
+    {
+      "number": 34,
+      "state": "OPEN",
+      "title": "[O07][C2][P0] Extend simulator costs, liquidity and independent position accounting",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/34"
+    },
+    {
+      "number": 33,
+      "state": "OPEN",
+      "title": "[S03][C3][P0] Define deterministic simulator protocol and separate independent economic evaluator",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/33"
+    },
+    {
+      "number": 32,
+      "state": "OPEN",
+      "title": "[I08][C4][P1] Add bounded scheduling and unified compute/API budgets",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/32"
+    },
+    {
+      "number": 31,
+      "state": "OPEN",
+      "title": "[S02][C3][P0] Generalize Autonomous Experiment Controller with bounded isolated workers",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/31"
+    },
+    {
+      "number": 30,
+      "state": "OPEN",
+      "title": "[G10][C1][P0] Freeze intelligence baselines and novel-case regression evaluations",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/30"
+    },
+    {
+      "number": 29,
+      "state": "OPEN",
+      "title": "[I06][C4][P1] Instrument research with redacted Langfuse traces and replayable evaluations",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/29"
+    },
+    {
+      "number": 28,
+      "state": "OPEN",
+      "title": "[S01][C3][P0] Build immutable hypothesis, experiment and artifact registry",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/28"
+    },
+    {
+      "number": 27,
+      "state": "OPEN",
+      "title": "[O03][C2][P1] Define Coinbase, Binance and eToro adapter capability boundaries",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/27"
+    },
+    {
+      "number": 26,
+      "state": "OPEN",
+      "title": "[O02][C2][P0] Implement historical and live feed quality, sequence and revision verification",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/26"
+    },
+    {
+      "number": 25,
+      "state": "OPEN",
+      "title": "[O01][C2][P0] Normalize market observations with explicit provenance and purpose rights",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/25"
+    },
+    {
+      "number": 24,
+      "state": "OPEN",
+      "title": "[G05][C1][P1] Implement structured investigation, planning and cooperating researcher roles",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/24"
+    },
+    {
+      "number": 23,
+      "state": "OPEN",
+      "title": "[G04][C1][P1] Add memory consolidation, contradiction and staleness maintenance",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/23"
+    },
+    {
+      "number": 22,
+      "state": "OPEN",
+      "title": "[G03][C1][P1] Build scoped epistemic and episodic memory with as-of retrieval",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/22"
+    },
+    {
+      "number": 21,
+      "state": "OPEN",
+      "title": "[G02][C1][P0] Implement durable bounded orchestration with a compatibility decision gate",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/21"
+    },
+    {
+      "number": 20,
+      "state": "OPEN",
+      "title": "[G01][C1][P0] Bind a real Genesis model behind a bounded structured research adapter",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/20"
+    },
+    {
+      "number": 19,
+      "state": "OPEN",
+      "title": "[I07][C4][P0] Harden CI and supply-chain gates without exposing private evidence",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/19"
+    },
+    {
+      "number": 18,
+      "state": "OPEN",
+      "title": "[I05][C4][P0] Enforce scoped tool capabilities and source-purpose rights",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/18"
+    },
+    {
+      "number": 17,
+      "state": "OPEN",
+      "title": "[I04][C4][P0] Implement private durable evidence custody and artifact access roles",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/17"
+    },
+    {
+      "number": 16,
+      "state": "OPEN",
+      "title": "[I03][C4][P0] Publish versioned Genesis\u2013Oracle\u2013lab contracts and migration adapters",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/16"
+    },
+    {
+      "number": 15,
+      "state": "OPEN",
+      "title": "[I02][C4][P0] Create a locked offline development and contract-test environment",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/15"
+    },
+    {
+      "number": 14,
+      "state": "OPEN",
+      "title": "[I01][C4][P0] Freeze source lineage and prepare a canonical development integration candidate",
+      "url": "https://github.com/kalashgit/AION-GENESYS/issues/14"
+    }
+  ],
+  "pull_requests": [
+    {
+      "baseRefName": "main",
+      "headRefName": "feature/oracle-intel-mvp",
+      "headRefOid": "8bef8c092bbf9c5af9808666af166c95215e0d32",
+      "isDraft": true,
+      "number": 101,
+      "state": "OPEN",
+      "title": "Add Market Intelligence Radar MVP with free BTC and official news feeds"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "project/oracle-firstlight-20261123",
+      "headRefOid": "73f274035cf76296f1555c00843ba53506007191",
+      "isDraft": true,
+      "number": 97,
+      "state": "OPEN",
+      "title": "DRAFT: PROJECT FIRSTLIGHT FL-001 \u2014 new independent crypto breakout-onset project"
+    },
+    {
+      "baseRefName": "feature/marketscan-01-causal-observer-20261123",
+      "headRefName": "feature/oracle-verity-spot-cost-truth-20261123",
+      "headRefOid": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "isDraft": true,
+      "number": 95,
+      "state": "OPEN",
+      "title": "ORACLE VERITY V2: account-bound spot execution-cost truth (software only)"
+    },
+    {
+      "baseRefName": "feature/marketscan-01-causal-observer-20261123",
+      "headRefName": "feature/oracle-cascade-leverage-stress-20261123",
+      "headRefOid": "a1baf32e462ee79ce6b0b209d6eab947bba3c1b7",
+      "isDraft": true,
+      "number": 94,
+      "state": "OPEN",
+      "title": "ORACLE CASCADE-01: causal perpetual leverage-pressure scanner (synthetic only)"
+    },
+    {
+      "baseRefName": "feature/marketscan-01-causal-observer-20261123",
+      "headRefName": "feature/oracle-lattice-liquidity-field-20261123",
+      "headRefOid": "09272d39c389729b8b2c111af864a412b06ad1b0",
+      "isDraft": true,
+      "number": 93,
+      "state": "OPEN",
+      "title": "ORACLE LATTICE-01: offline cross-venue liquidity depth analysis (synthetic only)"
+    },
+    {
+      "baseRefName": "feature/marketscan-01-causal-observer-20261123",
+      "headRefName": "feature/oracle-sentinel-evidence-core-20261123",
+      "headRefOid": "fc57c9613e6d1caee5c144cb123ee231a7213b47",
+      "isDraft": true,
+      "number": 92,
+      "state": "OPEN",
+      "title": "ORACLE SENTINEL-01: evidence-gated crypto event core + adversarial synthetic replay"
+    },
+    {
+      "baseRefName": "feature/marketscan-01-causal-observer-20261123",
+      "headRefName": "design/marketscan-02-v2-hardening-20261123",
+      "headRefOid": "f5b57d39fa296f223ef55b816318712ec92f4126",
+      "isDraft": true,
+      "number": 91,
+      "state": "OPEN",
+      "title": "MARKETSCAN-02 V2: harden episode intelligence, data integrity and release gates"
+    },
+    {
+      "baseRefName": "feat02/recovery-20261123",
+      "headRefName": "feature/marketscan-01-causal-observer-20261123",
+      "headRefOid": "7417240de02f03d44a2a79e0829f6437a074c1c8",
+      "isDraft": true,
+      "number": 89,
+      "state": "OPEN",
+      "title": "MARKETSCAN-01A: causal multi-market trend observer and first-seen alerts (no new trading experiments)"
+    },
+    {
+      "baseRefName": "research/feato1-synthetic-backend-economic-compare-20261123",
+      "headRefName": "integration/backtrader-mcp-offline-codex-20261123",
+      "headRefOid": "008a148e03e6da30ba68cac2e1aeffb8e4136b87",
+      "isDraft": true,
+      "number": 87,
+      "state": "OPEN",
+      "title": "MCP-BACKTRADER-01: source-pinned offline Codex install, doctor and Genesis paper-audit setup"
+    },
+    {
+      "baseRefName": "research/feato1-synthetic-backend-economic-compare-20261123",
+      "headRefName": "feat02/recovery-20261123",
+      "headRefOid": "b9bcf3ea2e22aa94660fb5d6fe98ea42efd6bdff",
+      "isDraft": true,
+      "number": 86,
+      "state": "OPEN",
+      "title": "FEAT02: recovered baseline, causal indicator families and 630 costed paper trials"
+    },
+    {
+      "baseRefName": "integration/feato1-talipp-pilot-20261123",
+      "headRefName": "research/feato1-synthetic-backend-economic-compare-20261123",
+      "headRefOid": "2b21b5bd77f902472b9f62192e55f129bb8df4cc",
+      "isDraft": true,
+      "number": 84,
+      "state": "OPEN",
+      "title": "FEAT01-ECO01: 15-world paired synthetic net trading economics \u2014 talipp vs native, rule filters and 3\u00d7 cost stress"
+    },
+    {
+      "baseRefName": "research/genesis-dual-speed-cognition-20261123",
+      "headRefName": "integration/feato1-talipp-pilot-20261123",
+      "headRefOid": "6bbe26d63ebcb6a7b999a2ba320cdfed01a85deb",
+      "isDraft": true,
+      "number": 83,
+      "state": "OPEN",
+      "title": "FEAT01-OSS: Pinned talipp source \u2192 causal 1m/5m/1h streaming features \u2192 dual-speed research router"
+    },
+    {
+      "baseRefName": "research/genesis-btc-geometry-market-20261123",
+      "headRefName": "research/genesis-dual-speed-cognition-20261123",
+      "headRefOid": "8c32c565c00317c37e5c2d48ab06d52ac96438a6",
+      "isDraft": true,
+      "number": 81,
+      "state": "OPEN",
+      "title": "DUAL-SPEED-01: Genesis fast reflex and deep strategist with 1m\u20135m\u20131h venue-cost routing"
+    },
+    {
+      "baseRefName": "research/genesis-metric-truth-graph-v1",
+      "headRefName": "research/genesis-btc-geometry-market-20261123",
+      "headRefOid": "c80632792ec047036047b7337de3a5be2481093c",
+      "isDraft": true,
+      "number": 79,
+      "state": "OPEN",
+      "title": "BTC-GEOMETRY-01: Founder chart opportunity audit and causal 1h BTC pattern candidates"
+    },
+    {
+      "baseRefName": "research/genesis-synthetic-reachability-v1",
+      "headRefName": "research/genesis-metric-truth-graph-v1",
+      "headRefOid": "a144896d9d881bb40ab44523f65e8fc2a529ce45",
+      "isDraft": true,
+      "number": 77,
+      "state": "OPEN",
+      "title": "MTRUTH-01: Canonical Notion metric DAG, primitive truth engine and safe Genesis teaching seam"
+    },
+    {
+      "baseRefName": "research/genesis-synthetic-5pct-math-gates-20261123",
+      "headRefName": "research/genesis-synthetic-reachability-v1",
+      "headRefOid": "4220b435833e5c45e80f6ae3c253edb94861195b",
+      "isDraft": true,
+      "number": 76,
+      "state": "OPEN",
+      "title": "SA01: Frozen synthetic development regimes, causal control and noncausal reachability bound"
+    },
+    {
+      "baseRefName": "campaign/i03-versioned-research-contracts",
+      "headRefName": "research/genesis-synthetic-5pct-math-gates-20261123",
+      "headRefOid": "90cafacb6c6a70ee53f7045c77f11c2040e4eeef",
+      "isDraft": true,
+      "number": 74,
+      "state": "OPEN",
+      "title": "MATH-01: Capital-correct +5% synthetic feasibility, adversarial tests and stability gate"
+    },
+    {
+      "baseRefName": "campaign/i03-versioned-research-contracts",
+      "headRefName": "campaign/i04-durable-evidence-store",
+      "headRefOid": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "isDraft": true,
+      "number": 72,
+      "state": "OPEN",
+      "title": "I04: durable private evidence store \u2014 external custody blocked"
+    },
+    {
+      "baseRefName": "campaign/i02-reproducible-environment",
+      "headRefName": "campaign/i03-versioned-research-contracts",
+      "headRefOid": "348ec8c96a873ef94bf048502bba5a43be4edbac",
+      "isDraft": true,
+      "number": 71,
+      "state": "OPEN",
+      "title": "I03: versioned Genesis research contracts and unverified Oracle inspection"
+    },
+    {
+      "baseRefName": "integration/i01-reconciled-intelligence-foundation",
+      "headRefName": "campaign/i02-reproducible-environment",
+      "headRefOid": "5ddb3c647ffb597ef779dcfab1c0a7373d83e58c",
+      "isDraft": true,
+      "number": 69,
+      "state": "OPEN",
+      "title": "I02: reproducible pinned environments and network-denied contract checks"
+    },
+    {
+      "baseRefName": "integration/i01-major-vertical-slice-20261122",
+      "headRefName": "integration/i01-reconciled-intelligence-foundation",
+      "headRefOid": "648c3c8d01d627a2a8606ac89de38b1c32e5a7d1",
+      "isDraft": true,
+      "number": 68,
+      "state": "OPEN",
+      "title": "I01: reconcile PR66 source controls with PR67 verified vertical slice"
+    },
+    {
+      "baseRefName": "integration/oracle-lab-codex-skills-v1-20261122",
+      "headRefName": "integration/i01-major-vertical-slice-20261122",
+      "headRefOid": "91245e53e5221d63f3a0d85468bf076b2fe90019",
+      "isDraft": true,
+      "number": 67,
+      "state": "OPEN",
+      "title": "I01 major vertical slice: pinned Genesis Lab experiment \u2192 verified Oracle TV/iPhone browser + integration source lock"
+    },
+    {
+      "baseRefName": "integration/oracle-lab-codex-skills-v1-20261122",
+      "headRefName": "integration/i01-canonical-skills-candidate-20261122",
+      "headRefOid": "7d35245b40ec402d469ae50a003035751eaffb32",
+      "isDraft": true,
+      "number": 66,
+      "state": "OPEN",
+      "title": "I01: verified source-lock and complete regression candidate over Oracle Lab skill-enabled Genesis"
+    },
+    {
+      "baseRefName": "integration/lab-campaign-diagnostics-v1",
+      "headRefName": "integration/oracle-lab-codex-skills-v1-20261122",
+      "headRefOid": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "isDraft": true,
+      "number": 65,
+      "state": "OPEN",
+      "title": "Integrate all 16 pinned Oracle Lab Codex engineering skills into Genesis application"
+    },
+    {
+      "baseRefName": "review/master-engineering-campaign-2026-11-22",
+      "headRefName": "codex/founder-terminal-vision-handoff-20261122",
+      "headRefOid": "e1c936a2d37b6b2d1a1989e478ce498e45d2181b",
+      "isDraft": true,
+      "number": 64,
+      "state": "OPEN",
+      "title": "Founder Codex terminal directive + reconciliation of both Notion mathematical proof specs"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "review/master-engineering-campaign-2026-11-22",
+      "headRefOid": "ee3e5440a6d5a01fb90a6b28a764b2bc1a74295d",
+      "isDraft": true,
+      "number": 63,
+      "state": "OPEN",
+      "title": "Master engineering campaign: audited Genesis \u00d7 Oracle integration, science and 50 executable tasks"
+    },
+    {
+      "baseRefName": "feature/pr12-controlled-bot-benchmark",
+      "headRefName": "integration/lab-campaign-diagnostics-v1",
+      "headRefOid": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "isDraft": true,
+      "number": 13,
+      "state": "OPEN",
+      "title": "Integrate synthetic Genesis Lab receipts into existing Oracle terminal (read-only)"
+    },
+    {
+      "baseRefName": "feature/pr11-profit-efficiency-iteration",
+      "headRefName": "feature/pr12-controlled-bot-benchmark",
+      "headRefOid": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "isDraft": true,
+      "number": 12,
+      "state": "OPEN",
+      "title": "Run 4: Notion five-group Genesis controls + single-variable causal A/B"
+    },
+    {
+      "baseRefName": "feature/pr10-genesis-evaluation-lab",
+      "headRefName": "feature/pr11-profit-efficiency-iteration",
+      "headRefOid": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "isDraft": true,
+      "number": 11,
+      "state": "OPEN",
+      "title": "Run 3: measured strategy loss reduction and founder effectiveness"
+    },
+    {
+      "baseRefName": "feature/pr9-binance-vision-personal-backtest",
+      "headRefName": "feature/pr10-genesis-evaluation-lab",
+      "headRefOid": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "isDraft": true,
+      "number": 10,
+      "state": "OPEN",
+      "title": "PR10: Genesis evaluation lab and measured historical failure audit"
+    },
+    {
+      "baseRefName": "feature/pr8-authorized-btc-strategy-eval",
+      "headRefName": "feature/pr9-binance-vision-personal-backtest",
+      "headRefOid": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "isDraft": true,
+      "number": 9,
+      "state": "OPEN",
+      "title": "PR9: real Binance Vision personal historical backtest and negative outcome"
+    },
+    {
+      "baseRefName": "feature/pr7-real-market-paper-terminal",
+      "headRefName": "feature/pr8-authorized-btc-strategy-eval",
+      "headRefOid": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "isDraft": true,
+      "number": 8,
+      "state": "OPEN",
+      "title": "PR8: rights-gated historical importer and source-aware research feed"
+    },
+    {
+      "baseRefName": "feature/grd1-outcome-grounded-replay",
+      "headRefName": "feature/pr7-real-market-paper-terminal",
+      "headRefOid": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "isDraft": true,
+      "number": 7,
+      "state": "OPEN",
+      "title": "PR7: real Coinbase observations and local paper terminal"
+    },
+    {
+      "baseRefName": "feature/grd1-ingestion-evaluation",
+      "headRefName": "feature/grd1-outcome-grounded-replay",
+      "headRefOid": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "isDraft": true,
+      "number": 6,
+      "state": "OPEN",
+      "title": "GRD-1: outcome-grounded replay and bounded synthetic correction"
+    },
+    {
+      "baseRefName": "feature/genesis-research-intake",
+      "headRefName": "feature/grd1-ingestion-evaluation",
+      "headRefOid": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "isDraft": true,
+      "number": 5,
+      "state": "OPEN",
+      "title": "GRD-1: offline ingestion, purged temporal splits and advisory evaluation"
+    },
+    {
+      "baseRefName": "feature/genesis-universal-knowledge",
+      "headRefName": "feature/genesis-research-intake",
+      "headRefOid": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "isDraft": true,
+      "number": 4,
+      "state": "OPEN",
+      "title": "Connect Gemini research bundles to Genesis evidence and offline Academy evaluation"
+    },
+    {
+      "baseRefName": "feature/oracle-market-foundation",
+      "headRefName": "feature/genesis-universal-knowledge",
+      "headRefOid": "06a075f3f789846d75736b68e949e75f57daf147",
+      "isDraft": true,
+      "number": 3,
+      "state": "OPEN",
+      "title": "Seed universal Genesis knowledge, trader casebook, and Oracle scanner research"
+    },
+    {
+      "baseRefName": "feature/oracle-genesys-extraction",
+      "headRefName": "feature/oracle-market-foundation",
+      "headRefOid": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "isDraft": true,
+      "number": 2,
+      "state": "OPEN",
+      "title": "Define reusable Oracle engineering and deep-AI research charter"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feature/oracle-genesys-extraction",
+      "headRefOid": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "isDraft": true,
+      "number": 1,
+      "state": "OPEN",
+      "title": "Import Oracle and Genesys with verified local access and snapshot identity"
+    }
+  ],
+  "lineage_files": [
+    "docs/ORACLE-UNIFIED-SOURCE-RECOVERY.json",
+    "docs/ORACLE-RADAR-101-SOURCE-MAP.json",
+    "SKILLS-INVENTORY.md"
+  ],
+  "components": [
+    {
+      "branch": "campaign/i02-reproducible-environment",
+      "source_commit": "5ddb3c647ffb597ef779dcfab1c0a7373d83e58c",
+      "component": "I02: require frozen registration history before offline acceptance",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 69,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "campaign/i03-versioned-research-contracts",
+      "source_commit": "348ec8c96a873ef94bf048502bba5a43be4edbac",
+      "component": "I03: implement strict cross-language research contracts and read-only Oracle inspection",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 71,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "campaign/i04-durable-evidence-store",
+      "source_commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "component": "I04: reject empty recovery sources and retain failed SLO measurements",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 72,
+      "dependencies": [
+        "Python 3.12",
+        "requirements/custody.lock"
+      ],
+      "original_test_evidence": {
+        "headRefOid": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T22:14:40Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45076241003/job/137374006644",
+            "name": "genesis-oracle-vertical",
+            "startedAt": "2026-11-22T22:10:54Z",
+            "status": "COMPLETED",
+            "workflowName": "I01 major vertical integration - Genesis Lab to Oracle TV and iPhone"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T22:11:24Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45076240789/job/137373975438",
+            "name": "environment",
+            "startedAt": "2026-11-22T22:10:48Z",
+            "status": "COMPLETED",
+            "workflowName": "I02 reproducible offline environment"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T22:11:07Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45076240990/job/137373975600",
+            "name": "contracts",
+            "startedAt": "2026-11-22T22:10:48Z",
+            "status": "COMPLETED",
+            "workflowName": "I03 versioned research contracts"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T22:11:39Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45076241001/job/137373975785",
+            "name": "store",
+            "startedAt": "2026-11-22T22:10:49Z",
+            "status": "COMPLETED",
+            "workflowName": "I04 durable private evidence software"
+          }
+        ]
+      },
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "RESEARCH_CUSTODY_ONLY",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [
+        "External scientific custody blocked"
+      ],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Keep research custody isolated. Runtime verified equivalent same-host SQLite copy and restore using node:sqlite."
+    },
+    {
+      "branch": "codex/founder-terminal-vision-handoff-20261122",
+      "source_commit": "e1c936a2d37b6b2d1a1989e478ce498e45d2181b",
+      "component": "docs: give Codex verified I01 synthetic vertical proof and exact next true-model E2E-01 implementation target",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 64,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "design/marketscan-02-v2-hardening-20261123",
+      "source_commit": "f5b57d39fa296f223ef55b816318712ec92f4126",
+      "component": "docs(marketscan): harden Oracle market intelligence architecture and release gates",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 91,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feat02/recovery-20261123",
+      "source_commit": "b9bcf3ea2e22aa94660fb5d6fe98ea42efd6bdff",
+      "component": "Verify paper reproducibility and fix phone inspection while retaining negative outcomes",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 86,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "feature/genesis-research-intake",
+      "source_commit": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "component": "Document offline Gemini research CLI and real Genesis evidence gate bridge",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 4,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/genesis-universal-knowledge",
+      "source_commit": "06a075f3f789846d75736b68e949e75f57daf147",
+      "component": "Connect Genesis learning charter to reusable knowledge and scanner research work",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 3,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/grd1-ingestion-evaluation",
+      "source_commit": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "component": "Extract original GRD-1 archive and quarantine provenance failures",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 5,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/grd1-outcome-grounded-replay",
+      "source_commit": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "component": "Verify outcome-grounded replay with separate evaluator processes",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 6,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/marketscan-01-causal-observer-20261123",
+      "source_commit": "7417240de02f03d44a2a79e0829f6437a074c1c8",
+      "component": "Run offline causal scanner unit and CLI smoke without strategy research or live feeds",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 89,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/oracle-cascade-leverage-stress-20261123",
+      "source_commit": "a1baf32e462ee79ce6b0b209d6eab947bba3c1b7",
+      "component": "fix(cascade): enforce signed funding decimal scale and format",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 94,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "VERIFIED_STANDALONE",
+      "runtime_connection": "DISABLED_NO_AUTHORIZED_TRANSPORT",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve synthetic regressions. Review permission and source comparability before connecting."
+    },
+    {
+      "branch": "feature/oracle-genesys-extraction",
+      "source_commit": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "component": "Archive exact-commit CI results and PR remediation assessment",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 1,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/oracle-intel-mvp",
+      "source_commit": "8bef8c092bbf9c5af9808666af166c95215e0d32",
+      "component": "docs(radar): document free feeds, local startup and verified MVP limitations",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 101,
+      "dependencies": [
+        "Node 24",
+        "Vite",
+        "node:sqlite",
+        "fast-xml-parser"
+      ],
+      "original_test_evidence": {
+        "headRefOid": "8bef8c092bbf9c5af9808666af166c95215e0d32",
+        "statusCheckRollup": []
+      },
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "SYNTHETIC_CANVAS_RELEASES_ALERTS_SQLITE",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [
+        "Release UI assets missing in inherited integration checkpoint",
+        "Historical placeholder rights cannot authorize live data"
+      ],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Keep live transports blocked pending operation-specific rights and integrate Sentinel episode revisions."
+    },
+    {
+      "branch": "feature/oracle-lattice-liquidity-field-20261123",
+      "source_commit": "09272d39c389729b8b2c111af864a412b06ad1b0",
+      "component": "fix(lattice): label offsetting venue depth without causal migration inference",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 93,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "VERIFIED_STANDALONE",
+      "runtime_connection": "DISABLED_NO_AUTHORIZED_TRANSPORT",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve synthetic regressions. Review permission and source comparability before connecting."
+    },
+    {
+      "branch": "feature/oracle-market-foundation",
+      "source_commit": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "component": "Document Oracle coding, AI training, quant and security capability map",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 2,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/oracle-sentinel-evidence-core-20261123",
+      "source_commit": "fc57c9613e6d1caee5c144cb123ee231a7213b47",
+      "component": "docs(sentinel): record passing prior CI and 16-test expanded suite",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 92,
+      "dependencies": [
+        "Node 24"
+      ],
+      "original_test_evidence": {
+        "headRefOid": "fc57c9613e6d1caee5c144cb123ee231a7213b47",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-23T11:43:32Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45166857892/job/137665944495",
+            "name": "genesis-oracle-vertical",
+            "startedAt": "2026-11-23T11:37:31Z",
+            "status": "COMPLETED",
+            "workflowName": "I01 major vertical integration - Genesis Lab to Oracle TV and iPhone"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-23T11:38:04Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45166857393/job/137665944680",
+            "name": "environment",
+            "startedAt": "2026-11-23T11:37:31Z",
+            "status": "COMPLETED",
+            "workflowName": "I02 reproducible offline environment"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-23T11:37:53Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45166857351/job/137665946106",
+            "name": "contracts",
+            "startedAt": "2026-11-23T11:37:31Z",
+            "status": "COMPLETED",
+            "workflowName": "I03 versioned research contracts"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-23T11:37:33Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45166857348/job/137665913739",
+            "name": "synthetic-replay-only",
+            "startedAt": "2026-11-23T11:37:27Z",
+            "status": "COMPLETED",
+            "workflowName": "Oracle Sentinel 01 - synthetic evidence core"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-23T11:37:40Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45166851780/job/137665899830",
+            "name": "synthetic-replay-only",
+            "startedAt": "2026-11-23T11:37:26Z",
+            "status": "COMPLETED",
+            "workflowName": "Oracle Sentinel 01 - synthetic evidence core"
+          }
+        ]
+      },
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "SYNTHETIC_DURABLE_RECEIPTS_EPISODE_CORRECTIONS_NOTIFICATION_UI",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Connect rights-cleared provider adapters and bounded OIB review."
+    },
+    {
+      "branch": "feature/oracle-verity-spot-cost-truth-20261123",
+      "source_commit": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "component": "test(verity): reject unbounded financial decimal strings",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 95,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "SYNTHETIC_ADVISORY_ABSTENTION",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Verify broker quote mapping and fee entitlement before computing a real cost hurdle."
+    },
+    {
+      "branch": "feature/pr10-genesis-evaluation-lab",
+      "source_commit": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "component": "Keep evaluation histogram labels readable on phone and TV",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 10,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/pr11-profit-efficiency-iteration",
+      "source_commit": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "component": "Record six measured Run 3 failures, corrected founder metrics and final verification",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 11,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "feature/pr12-controlled-bot-benchmark",
+      "source_commit": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "component": "docs: prioritize Notion five-group control experiment in 48-hour research sprint",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 12,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "feature/pr7-real-market-paper-terminal",
+      "source_commit": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "component": "Record PR7 provenance, verification and provider rights limits",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 7,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/pr8-authorized-btc-strategy-eval",
+      "source_commit": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "component": "Record PR8 rights review, blocked real evaluation and synthetic proof",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 8,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "feature/pr9-binance-vision-personal-backtest",
+      "source_commit": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "component": "Record actual Vision provenance, negative real research results and local verification",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 9,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "integration/backtrader-mcp-offline-codex-20261123",
+      "source_commit": "008a148e03e6da30ba68cac2e1aeffb8e4136b87",
+      "component": "Audit true installed Backtrader VCS provenance independently of doctor checkout-SHA display",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 87,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "integration/feato1-talipp-pilot-20261123",
+      "source_commit": "6bbe26d63ebcb6a7b999a2ba320cdfed01a85deb",
+      "component": "Correct synthetic breakout candle to bullish while retaining prior highs and preserving failed CI",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 83,
+      "dependencies": [
+        "Python 3.12",
+        "pinned talipp source"
+      ],
+      "original_test_evidence": {
+        "headRefOid": "6bbe26d63ebcb6a7b999a2ba320cdfed01a85deb",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:58Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982025/job/137398253172",
+            "name": "geometry",
+            "startedAt": "2026-11-22T23:34:34Z",
+            "status": "COMPLETED",
+            "workflowName": "Genesis BTC market-geometry research"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:52Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982019/job/137398252991",
+            "name": "deterministic-research",
+            "startedAt": "2026-11-22T23:34:34Z",
+            "status": "COMPLETED",
+            "workflowName": "Genesis dual-speed market intelligence research"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:56Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982177/job/137398253617",
+            "name": "truths",
+            "startedAt": "2026-11-22T23:34:34Z",
+            "status": "COMPLETED",
+            "workflowName": "Genesis metric truth decomposition"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:59Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982105/job/137398253338",
+            "name": "pinned-talipp-research",
+            "startedAt": "2026-11-22T23:34:34Z",
+            "status": "COMPLETED",
+            "workflowName": "Genesis pinned upstream indicator pilot"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:50Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083975388/job/137398233122",
+            "name": "pinned-talipp-research",
+            "startedAt": "2026-11-22T23:34:29Z",
+            "status": "COMPLETED",
+            "workflowName": "Genesis pinned upstream indicator pilot"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:55Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982210/job/137398253675",
+            "name": "math",
+            "startedAt": "2026-11-22T23:34:34Z",
+            "status": "COMPLETED",
+            "workflowName": "Genesis synthetic 5pct mathematical guards"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:59Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982027/job/137398252836",
+            "name": "reachability",
+            "startedAt": "2026-11-22T23:34:34Z",
+            "status": "COMPLETED",
+            "workflowName": "Genesis synthetic development reachability"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:35:18Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982023/job/137398277822",
+            "name": "environment",
+            "startedAt": "2026-11-22T23:34:40Z",
+            "status": "COMPLETED",
+            "workflowName": "I02 reproducible offline environment"
+          },
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T23:34:55Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45083982118/job/137398253190",
+            "name": "contracts",
+            "startedAt": "2026-11-22T23:34:34Z",
+            "status": "COMPLETED",
+            "workflowName": "I03 versioned research contracts"
+          }
+        ]
+      },
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Reuse existing parity fixtures and prove the product adapter separately."
+    },
+    {
+      "branch": "integration/i01-canonical-skills-candidate-20261122",
+      "source_commit": "7d35245b40ec402d469ae50a003035751eaffb32",
+      "component": "ci(I01): carry checked-out source SHA in I01_CHECKOUT_SHA rather than GitHub's reserved merge commit variable",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 66,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "integration/i01-major-vertical-slice-20261122",
+      "source_commit": "91245e53e5221d63f3a0d85468bf076b2fe90019",
+      "component": "feat(I01): include 393 vendor+11 Oracle regression receipts and separate static Codex skill probe in evidence audit",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 67,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "integration/i01-reconciled-intelligence-foundation",
+      "source_commit": "648c3c8d01d627a2a8606ac89de38b1c32e5a7d1",
+      "component": "I01: reconcile source candidates and preserve the verified Lab-to-Oracle vertical slice",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 68,
+      "dependencies": [],
+      "original_test_evidence": {
+        "headRefOid": "648c3c8d01d627a2a8606ac89de38b1c32e5a7d1",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-22T21:11:01Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/kalashgit/AION-GENESYS/actions/runs/45070289292/job/137355499197",
+            "name": "genesis-oracle-vertical",
+            "startedAt": "2026-11-22T21:07:25Z",
+            "status": "COMPLETED",
+            "workflowName": "I01 major vertical integration - Genesis Lab to Oracle TV and iPhone"
+          }
+        ]
+      },
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "OWNED_FIXTURE_PYTHON_EVIDENCE_REVIEW",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Retain offline evaluator and corrective-memory contracts. Reconnect only through separately validated evidence scopes."
+    },
+    {
+      "branch": "integration/lab-campaign-diagnostics-v1",
+      "source_commit": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "component": "Run end-to-end pinned lab Python artifact through existing Oracle JavaScript adapter",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 13,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "integration/oracle-lab-codex-skills-v1-20261122",
+      "source_commit": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "component": "docs: repair skill-path code spans in Genesis agent instructions",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 65,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "integration/oracle-unified-terminal",
+      "source_commit": "f58fb0b1f8d83b2513a3165feec52dc05688c1d8",
+      "component": "integration: connect Radar fixture data to existing causal scanner and local terminal",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "main",
+      "source_commit": "849b80191d747607ac26490161e9c0328dca4daf",
+      "component": "Initial commit",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "project/oracle-firstlight-20261123",
+      "source_commit": "73f274035cf76296f1555c00843ba53506007191",
+      "component": "FIRSTLIGHT: specify single-event architecture and falsification gates",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 97,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "DEFERRED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [
+        "Research specification only at reviewed head"
+      ],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Retain FL-001 as a separate lab hypothesis without execution."
+    },
+    {
+      "branch": "research/feato1-synthetic-backend-economic-compare-20261123",
+      "source_commit": "2b21b5bd77f902472b9f62192e55f129bb8df4cc",
+      "component": "Guard optional talipp paired tests in native-only CI; dedicated pinned workflow continues full parity",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 84,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "research/genesis-btc-geometry-market-20261123",
+      "source_commit": "c80632792ec047036047b7337de3a5be2481093c",
+      "component": "Correct final BTC chart ruler to 5.27pct upside with 0 elapsed bars",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 79,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "research/genesis-dual-speed-cognition-20261123",
+      "source_commit": "8c32c565c00317c37e5c2d48ab06d52ac96438a6",
+      "component": "Gate dual-speed 1m/5m/1h routing, fee economics and original 90-test research suite",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 81,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "research/genesis-metric-truth-graph-v1",
+      "source_commit": "a144896d9d881bb40ab44523f65e8fc2a529ce45",
+      "component": "Use numerical tolerance for long-division PF across Decimal contexts",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 77,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "research/genesis-synthetic-5pct-math-gates-20261123",
+      "source_commit": "90cafacb6c6a70ee53f7045c77f11c2040e4eeef",
+      "component": "CI: run exact-head capital, causality and statistics adversarial math guards",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 74,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "research/genesis-synthetic-reachability-v1",
+      "source_commit": "4220b435833e5c45e80f6ae3c253edb94861195b",
+      "component": "Fix development study module import path after preserving failing CI",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 76,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "INHERITED_UNVERIFIED",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Preserve freeze and negative outcomes. No tuning, data collection or scientific promotion."
+    },
+    {
+      "branch": "review/master-engineering-campaign-2026-11-22",
+      "source_commit": "ee3e5440a6d5a01fb90a6b28a764b2bc1a74295d",
+      "component": "docs: normalize campaign document endings after committed-tree validation",
+      "repository": "kalashgit/AION-GENESYS",
+      "pr": 63,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "campaign/a0-private-integration-evidence-20261123",
+      "source_commit": "c5a23db1fb9df21c952594133d48cea987dcdfa9",
+      "component": "A0: append reviewable integration evidence handoff",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "campaign/full-system-research-v1",
+      "source_commit": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+      "component": "Record verified skill closure, durable local journal and Oracle cross-repo integration evidence",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "campaign/persistent-evidence-v1",
+      "source_commit": "6aca909f06b21f846957a0a30d454208492c1974",
+      "component": "Add cross-run synthetic evidence ledger with HMAC integrity and replay tests",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "docs/founder-agent-directive-2026-11",
+      "source_commit": "68081b083f8a5e27f7e8d8187958a6527b0a5405",
+      "component": "Document founder research directive and evidence-gated agent operating rules",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "engineering/complete-ml4t-skill-dependencies",
+      "source_commit": "85802def4eda4cd531dc8e7721fd37d332aa7ff5",
+      "component": "Resolve four ML4T skill companion dependencies and enforce skill closure in CI",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "main",
+      "source_commit": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+      "component": "Install 12 pinned Genesis and Oracle agent skills (#1)",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "research/2026-11-23-open-source-mcp-component-scout",
+      "source_commit": "7447b39ab71c89d7c1d3ab72fe44d4072f481cd5",
+      "component": "Preserve four founder stock-model GitHub examples, leakage audit and measured indicator-pilot selection",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "research/closed-loop-harness-v0",
+      "source_commit": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac",
+      "component": "Document Genesis Oracle research architecture and autonomous agent mission",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "research/legacy-ai-mentor-handoff-20261122",
+      "source_commit": "852384e415f2bb4b0ffb184060895de18f14268e",
+      "component": "docs: record migrated source scope and unrecovered artifacts honestly",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "research/research-evidence-bridge-v1",
+      "source_commit": "6eabd0ab46c52c31099a4a4867a912d064ffc079",
+      "component": "Test import of high-precision Genesis decimal outputs",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    },
+    {
+      "branch": "setup/genesis-oracle-skills",
+      "source_commit": "6552e43220851c036536dfc5d6a69e44de1f636d",
+      "component": "Complete skill references, attribution and lab safety guidance",
+      "repository": "kalashgit/AION-ORACLE-LAB",
+      "pr": null,
+      "dependencies": [],
+      "original_test_evidence": null,
+      "status": "RESEARCH_ONLY",
+      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
+      "known_defects": [],
+      "acceptance_criteria": [
+        "Exact source lineage and applicable regression receipt",
+        "Prove runtime contract before promotion"
+      ],
+      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+    }
+  ],
+  "blockers": [
+    "The authorized eToro connector returned real read responses. The application host has yet to receive a separate read-only credential file path. Durable eToro quote custody remains gated on applicable use rights.",
+    "Live SEC issuer filings and Company Facts require a working fair-access deployment identity. The workspace Company Facts probe returned HTTP 403.",
+    "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
+    "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
+  ],
+  "checkpoint": "C53_PROSPECTIVE_MARKET_HEALTH_GAPS",
+  "runtime_verification": {
+    "mode": "SYNTHETIC",
+    "inherited_terminal_tests": 160,
+    "radar_tests": 63,
+    "browser_tests": 3,
+    "persistent_restart": true,
+    "sqlite_backup_and_restore": true,
+    "sentinel_episode_lineage": true,
+    "coinbase_ephemeral_observation": "OBSERVED_299_CLOSED_ROWS",
+    "etoro_fixture_schema": true,
+    "provisional_timeframe_context": true,
+    "bidirectional_fixture_investigation": true,
+    "verity_advisory_abstention": true,
+    "actual_python_genesis_review": true,
+    "local_release_ready": "SYNTHETIC_CORE_ONLY",
+    "production_process_restart": true,
+    "history_and_acknowledgement_recovery": true,
+    "other_rights_cleared_live_instruments": [],
+    "live_fed_metadata_rows": 20,
+    "live_fed_chromium_viewports": 2,
+    "bls_major_indicator_snapshot": {
+      "real_rss_values": 9,
+      "terminal_chromium_viewports": 2,
+      "historical_response_requests": 0,
+      "local_alerts": 0,
+      "verification_scope": "OFFICIAL_REPORTED_SNAPSHOT"
+    },
+    "etoro_oauth_connector": "VERIFIED",
+    "etoro_cost_estimate": {
+      "connector_http": 200,
+      "real_components": 3,
+      "terminal_owned_chromium_viewports": 2,
+      "persisted_scenarios": 0,
+      "host_credentials": "PENDING"
+    },
+    "ecb_releases": {
+      "feed": "HTTP_200",
+      "eligible_real_releases": 3,
+      "chromium_viewports": 2,
+      "retrospective_observation_windows": 0,
+      "verified_eurusd_spot_etoro_id": 1
+    },
+    "pinned_prospective_run_c51": {
+      "runtime_sha": "f29713844014af315c1eb2cc27c27b3bd224ffd5",
+      "started_at": "2026-11-24T12:06:26.000Z",
+      "due_at": "2026-11-27T12:06:26.000Z",
+      "c53_comparison_receipts": 5905,
+      "c53_maximum_healthy_poll_gap_ms": 15667,
+      "status": "IN_PROGRESS"
+    },
+    "pinned_prospective_run": {
+      "runtime_sha": "3ac199947e05b4e1e72db005d0e10f11599a6d29",
+      "started_at": "2026-11-24T11:21:44.000Z",
+      "due_at": "2026-11-27T11:21:44.000Z",
+      "initial_real_receipts": 2009,
+      "initial_failed_polls": 0,
+      "checkpoint_real_receipts": 6160,
+      "checkpoint_healthy_polls": 90,
+      "checkpoint_fresh_oib_releases": 0,
+      "checkpoint_oib_report": "OWNED_ORDERED_LATENCY_AND_ACTUAL_ZERO_QUALIFYING_RELEASES",
+      "status": "INTERRUPTED_BY_WORKSPACE",
+      "receipts_before_interruption": 11116,
+      "c53_maximum_healthy_poll_gap_ms": 1851399
+    },
+    "etoro_account_eligibility": {
+      "real_connector_matching_products": 5,
+      "terminal_owned_chromium_viewports": 2,
+      "broker_lookup": "READ_ONLY_ELIGIBILITY",
+      "public_session_schedule": "UNAVAILABLE_IN_REVIEWED_API"
+    },
+    "etoro_additional_watch": {
+      "capacity": 12,
+      "real_connector_search_metadata_and_rates": ["GOLD", "GLD", "WGLD.L"],
+      "terminal": "OWNED_REST_WEBSOCKET_RESTART_AND_2_CHROMIUM_VIEWPORTS",
+      "identity": "ETORO_INSTRUMENT_ID",
+      "host_credentials": "PENDING"
+    },
+    "etoro_runtime_chromium_viewports": 2,
+    "etoro_runtime_upstream": "OWNED_FIXTURE",
+    "coinbase_live_market": {
+      "BTC-USD": 12067,
+      "ETH-USD": 1228,
+      "SOL-USD": 613
+    },
+    "live_custody_check": "SQLITE_QUICK_CHECK_OK",
+    "live_market_chromium_viewports_after_restart": 2,
+    "oib_bidirectional_regression": "OWNED_ORDERED_RECEIPTS",
+    "ta_lib": "0.6.8",
+    "ta_lib_native": "0.6.4",
+    "talipp": "2.7.0",
+    "technical_chart_live_chromium_viewports": 2,
+    "technical_pattern_registry_count": 85,
+    "contextual_pattern_verification": {
+      "real_coinbase_windows": 5,
+      "rows_per_window": 250,
+      "heikin_ashi_marks": 10,
+      "daily_ema_marks": 1,
+      "volume_climax_marks": 0,
+      "chromium_pattern_filter_viewports": 2,
+      "owned_worker_tests": 6
+    },
+    "hosted_ci": {
+      "last_green_head": "859e386b6b01197f45e663029d754e6dd73db99a",
+      "success": 13,
+      "frozen_skips": 3,
+      "startup_block_on_following_heads": "GITHUB_BILLING_OR_SPENDING_LIMIT"
+    },
+    "coinbase_historical_analysis": {
+      "real_btc_usd_daily_candles": 250,
+      "ema200": true,
+      "volume_indicators": true,
+      "chromium_viewports": 2,
+      "live_episodes": 0
+    },
+    "backtrader_stdio": "DOCTOR_PASSED_CATALOG_1155",
+    "sec_edgar": "ENDPOINT_HEAD_200_AND_OWNED_RECEIPT_VERIFIED",
+    "live_oib_search_and_mute": "VERIFIED_CHROMIUM",
+    "sqlite_full_and_reader_recovery": "VERIFIED_CONTROLLED",
+    "etoro_search_connector": "HTTP_200",
+    "etoro_position_breakdown_connector": "HTTP_200",
+    "etoro_search_and_position_ui": "OWNED_UPSTREAM_CHROMIUM",
+    "ta_lib_and_talipp_durable_context": "LIVE_COINBASE_THREE_TIMEFRAMES",
+    "technical_context_in_episode_and_oib": "OWNED_CAUSAL_REGRESSION",
+    "browser_notification_dispatch": "CHROMIUM_API_AND_DURABLE_RECEIPT_OWNED_RELEASE",
+    "notification_lease_fencing": "VERIFIED",
+    "coinbase_paginated_trades": "TWO_REAL_REST_PAGES_HTTP_200",
+    "trade_continuity": "DURABLE_MIGRATION_AND_PARTIAL_REPAIR_VERIFIED",
+    "market_health_chromium_live": "TRADE_TRANSPORT_REST_DISTINGUISHED",
+    "late_episode_correction": "VERIFIED_EPISODE_OIB_OUTBOX_REVISIONS",
+    "coinbase_extended_smoke": {
+      "BTC-USD": 59811,
+      "ETH-USD": 8089,
+      "SOL-USD": 5201,
+      "window_seconds": 3298,
+      "size_mib": 168,
+      "live_episode_revisions": 0,
+      "genesis_research_calls": 0
+    },
+    "bls_upcoming_schedule_live": {
+      "entries": 14,
+      "chromium_viewports": 2
+    },
+    "coinbase_history_live": {
+      "BTC-USD": {
+        "frame_seconds": 3600,
+        "closed_candles": 150
+      },
+      "chromium_viewports": 2
+    },
+    "lifecycle_official_sources": [
+      "Federal Reserve press releases",
+      "SEC press releases",
+      "BLS release calendar"
+    ],
+    "sec_press_live": {
+      "entries": 25,
+      "crypto_tagged": 2,
+      "chromium_viewports": 2
+    },
+    "guide_formula_regression": "PASSED_2_PYTHON_TESTS_AND_LIVE_CHART",
+    "polars_compatibility": "MATCHED_1667_BARS_EXTRACTION_PATH_SLOWER",
+    "lightweight_charts": "V5_1_0_VIEWPORT_BENCHMARK_NO_MIGRATION",
+    "sentinel_structural_detector": "LIVE_RUNTIME_ENABLED_OWNED_CAUSAL_TEST",
+    "sec_xbrl_fundamentals": "OWNED_DOSSIER_PASS_PROVIDER_403_ON_PROBE",
+    "watchlist": "LIVE_CHROMIUM_STATE_RELOAD_AND_FILTER_OWNED_NOTIFICATION_MATCH",
+    "broker_evidence_to_sentinel_and_oib": "VERIFIED_OWNED_RECEIPTS_AND_CHROMIUM",
+    "late_official_evidence_to_broker_episode": "VERIFIED_RIGHTS_GATE_ORDERED_OWNED_RECEIPTS_AND_2_CHROMIUM_VIEWPORTS",
+    "terminal_tests": 160,
+    "terminal_analysis_python_tests": 3,
+    "live_market_to_news": {
+      "initial_cases": 2,
+      "assets": [
+        "BTC-USD",
+        "ETH-USD"
+      ],
+      "corrections": 1,
+      "outcome": "NO_MATCH_ABSTAIN",
+      "buy_sell_authority": false,
+      "closed_bar_to_first_detection_ms": {
+        "BTC-USD": 2270,
+        "ETH-USD": 9561
+      },
+      "trade_receipts_at_check": 99697,
+      "genesis_research_calls": 0,
+      "chromium_viewports": 2
+    },
+    "bea_national_release_metadata": {
+      "status": "CONNECTED_LIVE_RUNTIME_AND_CHROMIUM",
+      "eligible_entries": 10,
+      "poll_interval_minutes": 17,
+      "chromium_viewports": 2
+    },
+    "bea_typed_release_evidence": {
+      "real_feed_parsed_releases": 10,
+      "real_feed_parsed_values": 27,
+      "official_release_checks": ["REAL_GDP", "PERSONAL_INCOME", "NOMINAL_CONSUMPTION", "GOODS_SERVICES_BALANCE"],
+      "timeline_and_correction": "VERIFIED_OWNED_RECEIPTS",
+      "live_typed_projection": "VERIFIED_ACTUAL_SCHEDULED_POLL_API_AND_2_CHROMIUM_VIEWPORTS"
+    },
+    "oib_market_response_dossier": {
+      "owner_fixture_actual_http": "PASSED",
+      "chromium_viewports": 2,
+      "late_processed_trades_excluded": true,
+      "precise_source_ordering": true,
+      "live_qualifying_response": "OPEN"
+    },
+    "sentinel_prospective_window": {
+      "start": "2026-11-24T10:47:38.000Z",
+      "due": "2026-11-27T10:47:38.000Z",
+      "runtime": "8a3f7dddf60caf6c3d1ab714c523600c80fa9808",
+      "verifier": "scripts/verify_sentinel_soak.mjs",
+      "initial_seconds": 105.249,
+      "initial_trade_receipts": 1437,
+      "market_heartbeat_error_polls": 0,
+      "current": "WINDOW_IN_PROGRESS"
+    },
+    "frozen_sentinel_comparison": {
+      "source_blob": "fa7b2834695d0614e316842e5ccbd4af9004d6cb",
+      "duration_minutes": 162,
+      "eligible_baseline_cutoffs": [150, 160, 160],
+      "baseline_counts": [0, 0, 0],
+      "sentinel_counts": [4, 3, 2],
+      "sentinel_median_close_delay_ms": [1395.5, 1534, 1885.5],
+      "acceptance": "INDEPENDENT_LABELS_AND_MATCHED_ALERT_BURDEN_PENDING"
+    },
+    "late_official_claim_amendments": "VERIFIED_OWNED_BITEMPORAL_CASE",
+    "sqlite_process_crash": "VERIFIED_BEFORE_AFTER_COMMIT_AND_WRITER_CONTENTION",
+    "sqlite_terminal_read_snapshot": "VERIFIED_DURING_CONCURRENT_WRITE",
+    "receipt_batch_chain": {
+      "live_receipts_verified": 3413,
+      "live_batches_verified": 159,
+      "instruments": ["BTC-USD", "ETH-USD", "SOL-USD"],
+      "controlled_tamper_detection": true
+    },
+    "episode_inspection": {
+      "chromium_viewports": 2,
+      "live": "ETH_RANGE_BREAK_CORRECTION_AND_LINKED_OIB_ABSTENTION",
+      "owned": "LINKED_OFFICIAL_SOURCE_AND_CUSTODY_GATES"
+    },
+    "etoro_quote_websocket": {
+      "protocol": "OFFICIAL_READ_ONLY_KEY_PAIR_AND_INSTRUMENT_TOPICS",
+      "workspace_transport": "OPENED_UNAUTHENTICATED_WITHOUT_SUBSCRIPTION",
+      "owned_terminal_chromium_viewports": 2,
+      "owned_fallback": "REST_QUOTE_DISPLAYED_AFTER_SOCKET_CLOSE",
+      "live_entitlement": "HOST_READ_ONLY_KEY_PAIR_REQUIRED"
+    },
+    "etoro_shared_technical_analysis": {
+      "engine": "PINNED_TA_LIB_AND_TALIPP",
+      "price_basis": "ETORO_BID",
+      "registry_entries": 82,
+      "owned_chromium_viewports": 2,
+      "session": "UNVERIFIED",
+      "volume": "UNVERIFIED_EXCLUDED",
+      "live": "HOST_READ_ONLY_KEY_PAIR_REQUIRED"
+    },
+    "live_deterministic_replay": {
+      "receipts": 47678,
+      "bar_revisions": 30632,
+      "episode_revisions": 3,
+      "notification_intents": 2,
+      "repeat_matches": 3,
+      "recorded_core_matches": 3,
+      "technical_attachment_lineage_in_scope": false
+    },
+    "compact_sentinel_bars": {
+      "benchmark_retained_trade_receipts": 42320,
+      "benchmark_prior_bytes": 127787008,
+      "benchmark_current_bytes": 55918592,
+      "closed_revisions_unchanged_in_benchmark": 1043,
+      "matching_live_cutover_replay_receipts": 15951,
+      "verified_live_compact_windows": 6,
+      "private_backup_quick_check": "OK"
+    },
+    "coinbase_transport_overlap": {
+      "live_compared": 300,
+      "exact": 148,
+      "timestamp_disagreements": 152,
+      "hard_conflicts": 0,
+      "chromium_viewports": 2,
+      "owned_heartbeat_clock_and_partial_staleness": "VERIFIED"
+    },
+    "postgresql_storage_comparison": {
+      "version": "17.12-0+deb13u1",
+      "fixture_type": "OWNED_SYNTHETIC_NATIVE_LOCAL_CLUSTER",
+      "procedure": "scripts/verify_terminal_postgres.py",
+      "reader_isolation": "PASSED",
+      "independent_queue_row_lease": "PASSED",
+      "immediate_restart_and_atomic_outbox": "PASSED",
+      "concurrent_idempotent_retries": 8,
+      "observed_restart_ms": [210, 213]
+    },
+    "prior_exact_head_ci": {
+      "sha": "4f15750cc812024edf4fd6b65e4fd17cb755deee",
+      "passed": 13,
+      "frozen_jobs_skipped": 3
+    }
+  },
+  "last_prior_runnable_commit": "2bd92acc511f996535a6c66ddf01a0ee68186ffa",
+  "handoff": "docs/omega/HANDOFF.md",
+  "source_register": "docs/omega/source-register.json",
+  "acceptance": {
+    "software_synthetic_core": "VERIFIED",
+    "live_operation": "PARTIAL_LIVE_COINBASE_FED_SEC_PRESS_BLS_BEA",
+    "scientific_predictive_validity": "NOT_MEASURED",
+    "financial_performance": "NOT_MEASURED",
+    "exact_head_integrated_hosted_suite": "SEE_PR_103_CHECKS_FOR_EXACT_HEAD",
+    "physical_iphone_tv": "NOT_RUN",
+    "c05_exhaustive_primary_source_policy": "IN_PROGRESS",
+    "c06_full_pattern_catalog": "IN_PROGRESS",
+    "c08_oib_v2_full_recovery": "IN_PROGRESS",
+    "mature_market_retention_policy": "DEFERRED",
+    "independent_guardian": "NOT_LOCATED",
+    "corrective_learning": "RESEARCH_ONLY",
+    "etoro": "SERVER_CREDENTIAL_AND_OPERATIONAL_VERIFICATION_PENDING",
+    "sentinel_prospective": "SHORT_LIVE_SMOKE_PASSED_FULL_SOAK_UNVERIFIED",
+    "oib_bidirectional_live": "MARKET_TO_NEWS_PROVISIONAL_VERIFIED_NEWS_TO_MARKET_LIVE_PENDING",
+    "technology_fusion": "PARTIAL_TA_LIB_TALIPP_CONNECTED_BACKTRADER_ISOLATED_VERIFIED",
+    "sqlite_single_host": "WAL_RECOVERY_STORAGE_PRESSURE_CRASH_AND_WRITER_FENCING_VERIFIED",
+    "postgresql_production_storage": "NATIVE_LOCAL_INVARIANT_COMPARISON_PASSED_PRODUCTION_ENVELOPE_OPEN"
+  },
+  "next_action": "Run the eToro client in the private Terminal once its read-only secret is bound, verify the live broker path, and complete the pending live and technology acceptance gates.",
+  "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
+  "technology_register": "docs/omega/TECHNOLOGY-REGISTER.md"
+}

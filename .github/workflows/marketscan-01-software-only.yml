@@ -1,0 +1,50 @@
+name: MARKETSCAN-01 causal observer software-only
+on:
+  push:
+    branches: ['feature/marketscan-01-causal-observer-20261123']
+    paths:
+      - 'terminal/opportunity-scanner.js'
+      - 'terminal/opportunity-watchlist.json'
+      - 'terminal/tests/opportunity-scanner.test.js'
+      - 'terminal/tests/fixtures/marketscan-synthetic.json'
+      - 'scripts/scan_opportunity_snapshot.mjs'
+      - '.github/workflows/marketscan-01-software-only.yml'
+  pull_request:
+    paths:
+      - 'terminal/opportunity-scanner.js'
+      - 'terminal/opportunity-watchlist.json'
+      - 'terminal/tests/opportunity-scanner.test.js'
+      - 'terminal/tests/fixtures/marketscan-synthetic.json'
+      - 'scripts/scan_opportunity_snapshot.mjs'
+      - '.github/workflows/marketscan-01-software-only.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marketscan-01-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pure-observation-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run pure source/causality/alert-dedupe software tests only
+        run: node --test terminal/tests/opportunity-scanner.test.js
+      - name: Offline synthetic software CLI smoke (NOT strategy research)
+        run: |
+          node scripts/scan_opportunity_snapshot.mjs terminal/tests/fixtures/marketscan-synthetic.json /tmp/marketscan-smoke.json
+          node - <<'JS'
+          const fs=require('node:fs');
+          const x=JSON.parse(fs.readFileSync('/tmp/marketscan-smoke.json','utf8'));
+          if (x.scans.length!==1 || x.alerts.newObservations.length!==1 ||
+              x.scans[0].tradingIntent!=='NONE' || x.isHistoricalProfitabilityEvidence!==false)
+              process.exit(1);
+          console.log('SOFTWARE_ONLY_OBSERVER_PASS: no provider, trade, model or backtest calls');
+          JS

@@ -1,0 +1,42 @@
+name: I03 versioned research contracts
+on:
+  pull_request:
+    paths: ['contracts/**', 'oracle/**', 'terminal/**', 'scripts/**', 'tests/contracts/**', '.github/workflows/i03-contracts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: i03-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: python scripts/check_environment.py
+      - run: python -m unittest discover -s tests/contracts -v
+      - run: python scripts/check_research_contracts.py
+      - run: python scripts/benchmark_research_contracts.py
+      - uses: actions/checkout@v4
+        with:
+          repository: kalashgit/AION-ORACLE-LAB
+          ref: 6aca909f06b21f846957a0a30d454208492c1974
+          path: .i01-public-lab
+          persist-credentials: false
+      - name: Actual pinned Lab report through lossless private envelope and JS contract
+        run: |
+          mkdir -p artifacts
+          (cd .i01-public-lab && python -m campaign.run --output ../artifacts/i03-lab-report.json)
+          python scripts/import_legacy_contract.py --input artifacts/i03-lab-report.json --output artifacts/i03-envelope.json
+          node --input-type=module -e "import fs from 'node:fs'; import {validateResearchEnvelope} from './terminal/research-contract.js'; const e=await validateResearchEnvelope(fs.readFileSync('artifacts/i03-envelope.json','utf8')); if(e.payload.trust!=='UNVERIFIED_SOURCE_REPORTED')throw Error('Trust escalation'); console.log('I03 actual Lab envelope accepted as unverified');"

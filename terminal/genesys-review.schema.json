@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OracleGenesysReview/2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "engine",
+    "source_commit",
+    "status",
+    "provider",
+    "basis",
+    "evidence_state",
+    "action",
+    "model_inference",
+    "broker_writes",
+    "training_started",
+    "training_eligible",
+    "promotion",
+    "strategy_evaluated",
+    "request_id",
+    "snapshot_hash",
+    "evidence_hash",
+    "snapshot_revision",
+    "research_cutoff_ms",
+    "as_of_ms",
+    "timeframe_seconds",
+    "candles_reviewed",
+    "missing_buckets",
+    "symbol",
+    "data_class",
+    "source_refs",
+    "reasons"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "OracleGenesysReview/2"
+    },
+    "engine": {
+      "type": "string",
+      "const": "genesys"
+    },
+    "source_commit": {
+      "type": "string",
+      "const": "9606d722eeb9dedf042a7751b381896c4091c6dd"
+    },
+    "status": {
+      "type": "string",
+      "const": "UNVERIFIED_RESEARCH_ONLY"
+    },
+    "provider": {
+      "type": "string",
+      "enum": ["COINBASE_EXCHANGE", "OWNED_SYNTHETIC"]
+    },
+    "basis": {
+      "type": "string",
+      "enum": ["TRADE_LAST", "SYNTHETIC_OHLC"]
+    },
+    "evidence_state": {
+      "type": "string",
+      "const": "unverified"
+    },
+    "action": {
+      "type": "string",
+      "const": "NO_TRADE"
+    },
+    "model_inference": {
+      "type": "boolean",
+      "const": false
+    },
+    "broker_writes": {
+      "type": "boolean",
+      "const": false
+    },
+    "training_started": {
+      "type": "boolean",
+      "const": false
+    },
+    "training_eligible": {
+      "type": "boolean",
+      "const": false
+    },
+    "promotion": {
+      "type": "boolean",
+      "const": false
+    },
+    "strategy_evaluated": {
+      "type": "boolean",
+      "const": false
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "snapshot_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evidence_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "snapshot_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "research_cutoff_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "as_of_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "timeframe_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600,
+      "enum": [
+        15,
+        30,
+        60,
+        300,
+        900,
+        3600
+      ]
+    },
+    "candles_reviewed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 128
+    },
+    "missing_buckets": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "symbol": {
+      "type": "string",
+      "enum": [
+        "BTC-USD",
+        "ETH-USD",
+        "SOL-USD",
+        "DOGE-USD",
+        "XRP-USD",
+        "ADA-USD"
+      ]
+    },
+    "data_class": {
+      "type": "string",
+      "enum": [
+        "BROWSER_REFERENCE",
+        "REPLAY",
+        "SYNTHETIC"
+      ]
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^snapshot/[a-f0-9]{64}$"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "maxLength": 250
+      }
+    }
+  }
+}

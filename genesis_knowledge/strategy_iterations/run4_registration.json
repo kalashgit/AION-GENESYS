@@ -1,0 +1,161 @@
+{
+  "schema": "GenesisControlledExperiment/1",
+  "id": "run-04-2026-11-22-single-variable-ema-regime",
+  "registration_date_utc": "2026-11-22",
+  "status": "PREPARATION_ONLY_NO_MARKET_EVALUATION",
+  "predecessor_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+  "question": "Does adding ONLY the 4h EMA trend confirmation filter to the frozen wick+SMA candidate improve net after-cost return on identical BTCUSDT research data?",
+  "founder_success": {
+    "min_net_return_pct": 5,
+    "aspirational_net_return_pct": 66.7,
+    "net_of_costs": true,
+    "proposed_time_horizon_calendar_days": 30,
+    "horizon_approval": "PROPOSED_NOT_YET_FOUNDER_CONFIRMED",
+    "max_drawdown_pct_research_guardrail": 10,
+    "guardrail_approval": "RESEARCH_DEFAULT_NOT_PERMANENT_FOUNDER_APPROVAL",
+    "trading_success_requires": "positive >=5% per fixed 30d window plus cash and risk/exposure matched outperform, preregistered DD, future independent confirmation; no retrospective promotion"
+  },
+  "causal_test": {
+    "independent_variable": "enable_closed_4h_EMA20_EMA50_trend_entry_gate",
+    "control_value": false,
+    "treatment_value": true,
+    "base_strategy": "wick_sma_gate_v1",
+    "base_sha_from_predecessor": true,
+    "treatment_rule": "At each eligible unchanged wick_sma_gate_v1 completed 5m entry decision, accept ONLY if LAST fully completed UTC 4h EMA20>EMA50 and that 4h close>EMA50. No other signal/exit modification. Both arms compute same closed 4h indicators.",
+    "unchanged": [
+      "exit rule (frozen three-bar)",
+      "5m entry signal",
+      "warmup and all 4h observations",
+      "next contiguous 5m open fill",
+      "capital and entry cap",
+      "instrument/currency/venue",
+      "fees/slippage/spread",
+      "risk and drawdown guardrails",
+      "price source and calendar",
+      "classification, missing-bar policy",
+      "measured host/profile iterations"
+    ],
+    "max_single_variable_changes_per_trial": 1,
+    "component_hash_must_be_locked_before_data_read": true,
+    "cross_arm_state": "Separate paper portfolios but identical input and execution model",
+    "causal_effect": "treatment return minus control return; report paired time-window delta and trade/compute differences",
+    "reject_if": "unregistered parameter or gate modification, changed exit/cost/timeframe/position sizing, future bars, new retraining, source mismatch or missing dates"
+  },
+  "external_benchmarks": {
+    "role": "INDEPENDENT_COMPARATIVE_CONTROLS_NOT_CAUSAL_VARIATIONS",
+    "frozen_rules": [
+      "cash",
+      "capped_buy_hold",
+      "sma_10_30",
+      "ema20_50_4h_long_flat_control_v1",
+      "donchian20_10_4h_control_v1"
+    ],
+    "candidate_bot": "freqtrade/freqtrade",
+    "runtime_status": "RESEARCH_REFERENCE_NO_EXECUTION",
+    "mechanism": "sample indicator signals and FreqAI documentation only",
+    "eligibility": "only after same-data/simulator/rights/strategy-hash/return-ledger verification",
+    "notes": "QuantConnect LEAN, Microsoft Qlib, FinRL-X and Hummingbot assessed as frameworks, not proven positive BTC strategies. Full bot-vs-bot comparison is competitive benchmark, not a single independent variable."
+  },
+  "scenario": {
+    "source": "BINANCE_VISION_PERSONAL_NONPRODUCTION_HISTORICAL",
+    "venue": "BINANCE_SPOT",
+    "instrument": "BTCUSDT",
+    "currency": "USDT",
+    "bar_minutes": 5,
+    "capital": "1000 USDT",
+    "max_entry_budget": "100 USDT",
+    "position": "ONE_LONG_OR_FLAT_NO_LEVERAGE",
+    "costs": {
+      "fee_bps_side": 10,
+      "slippage_bps_side": 5,
+      "full_spread_bps": 10,
+      "stress_factors": [
+        1,
+        2,
+        5
+      ]
+    },
+    "fills": "NEXT_CONTIGUOUS_5M_OPEN_AFTER_CLOSED_SIGNAL",
+    "warmup_closed_4h": 50,
+    "match_horizon": "30 FULL UTC CALENDAR DAYS, with pre-window 4h warmup from earlier permitted archives; otherwise INCOMPLETE and not scored"
+  },
+  "chronology": {
+    "existing_months_2026_05_to_2026_10": "EXPOSED_RETROSPECTIVE_EXPLORATORY_NOT_CLEAN_HOLDOUT",
+    "forward_reserved": [
+      "2026-12",
+      "2027-01"
+    ],
+    "forward_availability": "future/unavailable at registration",
+    "future_rights": "REVERIFY_DATA_PERMISSION_AND_AVAILABILITY",
+    "no_holdout_relabel": true
+  },
+  "metrics": {
+    "primary": "R_pct = (final/start-1)*100",
+    "trades": "completed entry+exit round trips",
+    "learning_A": "(newR_pct-priorR_pct)/registered_iteration_delta, pp/iteration",
+    "learning_B": "1-(lateLoss/earlyLoss) when prior loss>0",
+    "efficiency": "frozen weighted score with measured net-return progress, round-trips, signal p95, CPU, RSS, model calls/tokens, hotpath ops",
+    "other": [
+      "max_drawdown",
+      "gross_vs_net_cost",
+      "net_expectancy",
+      "profit_factor_when_defined",
+      "turnover",
+      "risk_normalized_delta",
+      "confidence_interval",
+      "data_rights",
+      "source_hash"
+    ]
+  },
+  "repeat_plan": {
+    "replay_hash_repetitions": 20,
+    "profile_repetitions": 5,
+    "independent_windows": "at least 6 when rights/data support; identical 20x simulations are not independent periods",
+    "per_trial_ledger": true,
+    "all_variants_logged": true,
+    "empty_results_mean": "NOT_MEASURED"
+  },
+  "material_requirements": [
+    "immutable protocol + exact source-hash + consent receipt",
+    "independently reviewed open-source license and code",
+    "six-month frozen original archives and 30-day span inventory",
+    "causal OHLCV unit tests, 4h closed bar tests, timing parity",
+    "compartmentalized read-only external comparator",
+    "CPU memory latency profiling, no LLM permitted",
+    "scratch artifacts ignored and private",
+    "rollback plan",
+    "unchanged PR9-11 regressions, 168 vendor hashes",
+    "read-only local terminal founder metrics"
+  ],
+  "time_tracking": [
+    "protocol registration UTC",
+    "first new candidate implementation UTC",
+    "first actual data exposure UTC",
+    "analysis wall and CPU seconds",
+    "replays/attempts / exposed periods count",
+    "final decision/report UTC",
+    "time to initial signal and final finding"
+  ],
+  "sources": [
+    "https://github.com/freqtrade/freqtrade",
+    "https://github.com/AI4Finance-Foundation/FinRL-Trading",
+    "https://github.com/microsoft/qlib",
+    "https://github.com/AI4Finance-Foundation/FinRL",
+    "https://github.com/hummingbot/hummingbot",
+    "https://github.com/QuantConnect/Lean"
+  ],
+  "permissions": {
+    "raw_binance_prices_public": false,
+    "restricted_training": false,
+    "live_orders": false,
+    "production_signals": false,
+    "broker_keys": false,
+    "auto_promotion": false
+  },
+  "results": null,
+  "reporting": {
+    "notion_formulas_file": "docs/GENESIS-FOUNDER-METRICS-CONTRACT.md",
+    "aggregate_shared_sheet": "https://docs.google.com/spreadsheets/d/1qZR8Sx0crU_RdrnMrhEA0DbbnnPjGMLm_rbsC6lbukw/edit",
+    "record": "Run 4 hypothesis and separate treatment vs controls. Do not fabricate a measured outcome."
+  }
+}

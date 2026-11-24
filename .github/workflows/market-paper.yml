@@ -1,0 +1,49 @@
+name: Real observation interfaces and paper terminal
+on:
+  push:
+    branches: [feature/pr7-real-market-paper-terminal, feature/pr8-authorized-btc-strategy-eval, feature/pr9-binance-vision-personal-backtest, feature/pr10-genesis-evaluation-lab, feature/pr11-profit-efficiency-iteration]
+  pull_request:
+    branches: [feature/grd1-outcome-grounded-replay, feature/pr7-real-market-paper-terminal, feature/pr8-authorized-btc-strategy-eval, feature/pr9-binance-vision-personal-backtest, feature/pr10-genesis-evaluation-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: paper-terminal-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
+      - name: Knowledge, replay, negative provider and portfolio tests (mock network only)
+        run: python -m unittest discover -s genesis_knowledge/tests -v
+      - name: Preserve all imported sources
+        run: python scripts/verify-extraction.py
+      - name: Preserve original and outcome-grounded synthetic replays
+        run: |
+          python -m genesis_knowledge.grd1 --out /tmp/grd1-original
+          python -m genesis_knowledge.grd1.replay_experiment --out /tmp/grd1-outcomes
+      - run: npm ci
+        working-directory: terminal
+      - run: npm test
+        working-directory: terminal
+      - run: npm run build
+        working-directory: terminal
+      - run: npx playwright install --with-deps chromium
+        working-directory: terminal
+      - name: Responsive chart, paper workflow and localhost security
+        run: npm run test:browser
+        working-directory: terminal
+      # Never collect Coinbase data or upload personal observations/derived works in CI.

@@ -1,0 +1,86 @@
+name: Oracle isolated source and research checks
+on:
+  push:
+    branches: [feature/oracle-genesys-extraction]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oracle-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  genesys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/run-check.py source
+      - run: python scripts/run-check.py oracle
+      - run: python scripts/run-check.py core
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-genesys-${{ github.sha }}
+          path: verification/genesys/
+          retention-days: 7
+  terminal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/run-check.py install
+      - run: python scripts/run-check.py build
+      - run: python scripts/run-check.py node
+      - run: npx playwright install --with-deps chromium
+        working-directory: terminal
+      - run: python scripts/run-check.py browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-terminal-${{ github.sha }}
+          path: verification/terminal/
+          retention-days: 7
+  report:
+    if: always()
+    needs: [genesys, terminal]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: oracle-genesys-${{ github.sha }}
+          path: verification/genesys/
+      - uses: actions/download-artifact@v4
+        with:
+          name: oracle-terminal-${{ github.sha }}
+          path: verification/terminal/
+      - run: python scripts/ci-report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-verification-${{ github.sha }}
+          path: |
+            docs/verification.md
+            verification/
+          retention-days: 7

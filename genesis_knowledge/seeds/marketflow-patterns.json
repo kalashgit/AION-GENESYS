@@ -1,0 +1,917 @@
+{
+  "schema": "GenesisPatternReferenceCorpus/1",
+  "source": {
+    "title": "12 PATTERN CATALOG · MARKETFLOW",
+    "kind": "USER_AUTHORED_DRIVE_SHEET",
+    "url": "https://docs.google.com/spreadsheets/d/16YV6tQDuZ-cYdd9paOHhyxLt1eWhFuWDxGLZcNCl56M/edit",
+    "file_id": "16YV6tQDuZ-cYdd9paOHhyxLt1eWhFuWDxGLZcNCl56M",
+    "tab": "12 PATTERN CATALOG · MARKETFLOW",
+    "observed_dataset_size": 100
+  },
+  "research_status": "UNTESTED_REFERENCE_PATTERNS",
+  "rights": "RETRIEVAL_ALLOWED",
+  "training_labels_approved": false,
+  "classification": "descriptive geometries, not validated signals",
+  "patterns": [
+    {
+      "id": "P001",
+      "category": "single",
+      "pattern": "long bullish candle",
+      "textbook_bias": "bullish",
+      "geometry_or_structure": "large positive body with short wicks",
+      "context_check": "trend stage and resistance",
+      "primary_failure": "exhaustion at highs"
+    },
+    {
+      "id": "P002",
+      "category": "single",
+      "pattern": "long bearish candle",
+      "textbook_bias": "bearish",
+      "geometry_or_structure": "large negative body with short wicks",
+      "context_check": "trend stage and support",
+      "primary_failure": "capitulation at lows"
+    },
+    {
+      "id": "P003",
+      "category": "single",
+      "pattern": "bullish marubozu",
+      "textbook_bias": "bullish",
+      "geometry_or_structure": "open near low close near high",
+      "context_check": "relative range and volume",
+      "primary_failure": "late buying climax"
+    },
+    {
+      "id": "P004",
+      "category": "single",
+      "pattern": "bearish marubozu",
+      "textbook_bias": "bearish",
+      "geometry_or_structure": "open near high close near low",
+      "context_check": "relative range and volume",
+      "primary_failure": "late selling climax"
+    },
+    {
+      "id": "P005",
+      "category": "single",
+      "pattern": "spinning top",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "small body with upper and lower tails",
+      "context_check": "range versus trend",
+      "primary_failure": "indecision has no directional edge"
+    },
+    {
+      "id": "P006",
+      "category": "single",
+      "pattern": "classic doji",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "open approximately equals close",
+      "context_check": "session and normal range",
+      "primary_failure": "weak signal alone"
+    },
+    {
+      "id": "P007",
+      "category": "single",
+      "pattern": "dragonfly doji",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "flat open close and long lower shadow",
+      "context_check": "after downtrend at historical support",
+      "primary_failure": "downtrend continues"
+    },
+    {
+      "id": "P008",
+      "category": "single",
+      "pattern": "gravestone doji",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "flat open close and long upper shadow",
+      "context_check": "after uptrend at resistance",
+      "primary_failure": "uptrend continues"
+    },
+    {
+      "id": "P009",
+      "category": "single",
+      "pattern": "long-legged doji",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "small body with long shadows both ways",
+      "context_check": "high volatility regime",
+      "primary_failure": "large stop distance"
+    },
+    {
+      "id": "P010",
+      "category": "single",
+      "pattern": "hammer",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "long lower wick small upper body",
+      "context_check": "after decline with support context",
+      "primary_failure": "downtrend accelerates"
+    },
+    {
+      "id": "P011",
+      "category": "single",
+      "pattern": "hanging man",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "hammer shape after advance",
+      "context_check": "prior uptrend and confirmation",
+      "primary_failure": "advance continues"
+    },
+    {
+      "id": "P012",
+      "category": "single",
+      "pattern": "inverted hammer",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "long upper wick after decline",
+      "context_check": "location and next bar",
+      "primary_failure": "rebound fails"
+    },
+    {
+      "id": "P013",
+      "category": "single",
+      "pattern": "shooting star",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "long upper wick after rise",
+      "context_check": "resistance and trend maturity",
+      "primary_failure": "breakout resumes"
+    },
+    {
+      "id": "P014",
+      "category": "single",
+      "pattern": "bullish pin bar",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "lower tail significantly exceeds body",
+      "context_check": "predefined tail ratio and support",
+      "primary_failure": "tail is random noise"
+    },
+    {
+      "id": "P015",
+      "category": "single",
+      "pattern": "bearish pin bar",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "upper tail significantly exceeds body",
+      "context_check": "predefined tail ratio and resistance",
+      "primary_failure": "tail is random noise"
+    },
+    {
+      "id": "P016",
+      "category": "single",
+      "pattern": "high-wave candle",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "long upper and lower tails with small body",
+      "context_check": "illiquidity versus high volume",
+      "primary_failure": "extreme variance"
+    },
+    {
+      "id": "P017",
+      "category": "single",
+      "pattern": "bullish belt hold",
+      "textbook_bias": "bullish",
+      "geometry_or_structure": "bull candle opens near low and closes strong",
+      "context_check": "trend position",
+      "primary_failure": "late momentum"
+    },
+    {
+      "id": "P018",
+      "category": "single",
+      "pattern": "bearish belt hold",
+      "textbook_bias": "bearish",
+      "geometry_or_structure": "bear candle opens near high and closes weak",
+      "context_check": "trend position",
+      "primary_failure": "late momentum"
+    },
+    {
+      "id": "P019",
+      "category": "two",
+      "pattern": "bullish engulfing",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "up body surrounds previous down body",
+      "context_check": "preceding fall and level",
+      "primary_failure": "downtrend continuation"
+    },
+    {
+      "id": "P020",
+      "category": "two",
+      "pattern": "bearish engulfing",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "down body surrounds previous up body",
+      "context_check": "preceding rise and level",
+      "primary_failure": "uptrend continuation"
+    },
+    {
+      "id": "P021",
+      "category": "two",
+      "pattern": "bullish harami",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "small up body within preceding larger down body",
+      "context_check": "trend and follow-through",
+      "primary_failure": "sideways churn"
+    },
+    {
+      "id": "P022",
+      "category": "two",
+      "pattern": "bearish harami",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "small down body within preceding larger up body",
+      "context_check": "trend and follow-through",
+      "primary_failure": "sideways churn"
+    },
+    {
+      "id": "P023",
+      "category": "two",
+      "pattern": "piercing line",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "bull body closes deeply within previous bear body",
+      "context_check": "gap conventions and prior decline",
+      "primary_failure": "failed reversal"
+    },
+    {
+      "id": "P024",
+      "category": "two",
+      "pattern": "dark cloud cover",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "bear body closes deeply within previous bull body",
+      "context_check": "gap conventions and prior rise",
+      "primary_failure": "failed reversal"
+    },
+    {
+      "id": "P025",
+      "category": "two",
+      "pattern": "tweezer bottom",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "consecutive similar lows with fixed tolerance",
+      "context_check": "zone and volatility tolerance",
+      "primary_failure": "range breaks lower"
+    },
+    {
+      "id": "P026",
+      "category": "two",
+      "pattern": "tweezer top",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "consecutive similar highs with fixed tolerance",
+      "context_check": "zone and volatility tolerance",
+      "primary_failure": "range breaks higher"
+    },
+    {
+      "id": "P027",
+      "category": "two",
+      "pattern": "bullish kicker",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "abrupt gap and directional reversal",
+      "context_check": "scheduled sessions and gaps",
+      "primary_failure": "gap filled"
+    },
+    {
+      "id": "P028",
+      "category": "two",
+      "pattern": "bearish kicker",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "abrupt gap and directional reversal",
+      "context_check": "scheduled sessions and gaps",
+      "primary_failure": "gap filled"
+    },
+    {
+      "id": "P029",
+      "category": "two",
+      "pattern": "bullish outside bar",
+      "textbook_bias": "bullish or neutral",
+      "geometry_or_structure": "high above and low below prior bar with strong close",
+      "context_check": "trend and range",
+      "primary_failure": "unpredictable expansion"
+    },
+    {
+      "id": "P030",
+      "category": "two",
+      "pattern": "bearish outside bar",
+      "textbook_bias": "bearish or neutral",
+      "geometry_or_structure": "high above and low below prior bar with weak close",
+      "context_check": "trend and range",
+      "primary_failure": "unpredictable expansion"
+    },
+    {
+      "id": "P031",
+      "category": "two",
+      "pattern": "inside bar",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "current high lower than prior and low higher than prior",
+      "context_check": "compression and next trigger",
+      "primary_failure": "false breakout"
+    },
+    {
+      "id": "P032",
+      "category": "two",
+      "pattern": "matching low",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "near-equal closing lows",
+      "context_check": "price tolerance and regime",
+      "primary_failure": "lower break"
+    },
+    {
+      "id": "P033",
+      "category": "two",
+      "pattern": "matching high",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "near-equal closing highs",
+      "context_check": "price tolerance and regime",
+      "primary_failure": "higher break"
+    },
+    {
+      "id": "P034",
+      "category": "two",
+      "pattern": "upside separating lines",
+      "textbook_bias": "bullish continuation",
+      "geometry_or_structure": "same opening price different direction bodies",
+      "context_check": "session conventions",
+      "primary_failure": "choppy continuation"
+    },
+    {
+      "id": "P035",
+      "category": "two",
+      "pattern": "downside separating lines",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "same opening price different direction bodies",
+      "context_check": "session conventions",
+      "primary_failure": "choppy continuation"
+    },
+    {
+      "id": "P036",
+      "category": "two",
+      "pattern": "on-neck line",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "small recovery closes near preceding bear low",
+      "context_check": "precise threshold",
+      "primary_failure": "unexpected rebound"
+    },
+    {
+      "id": "P037",
+      "category": "two",
+      "pattern": "in-neck line",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "recovery closes modestly inside preceding bear body",
+      "context_check": "precise threshold",
+      "primary_failure": "unexpected rebound"
+    },
+    {
+      "id": "P038",
+      "category": "two",
+      "pattern": "thrusting pattern",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "bull recovery fails to reclaim midpoint",
+      "context_check": "trend context",
+      "primary_failure": "full reversal"
+    },
+    {
+      "id": "P039",
+      "category": "three_plus",
+      "pattern": "morning star",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "bear candle small middle then bull candle",
+      "context_check": "prior fall and completion",
+      "primary_failure": "selling resumes"
+    },
+    {
+      "id": "P040",
+      "category": "three_plus",
+      "pattern": "evening star",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "bull candle small middle then bear candle",
+      "context_check": "prior rise and completion",
+      "primary_failure": "buying resumes"
+    },
+    {
+      "id": "P041",
+      "category": "three_plus",
+      "pattern": "morning doji star",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "doji middle in three-bar bullish reversal",
+      "context_check": "gap/session conventions",
+      "primary_failure": "small sample bias"
+    },
+    {
+      "id": "P042",
+      "category": "three_plus",
+      "pattern": "evening doji star",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "doji middle in three-bar bearish reversal",
+      "context_check": "gap/session conventions",
+      "primary_failure": "small sample bias"
+    },
+    {
+      "id": "P043",
+      "category": "three_plus",
+      "pattern": "three white soldiers",
+      "textbook_bias": "bullish",
+      "geometry_or_structure": "three strong consecutive up bodies",
+      "context_check": "late-stage trend check",
+      "primary_failure": "overbought correction"
+    },
+    {
+      "id": "P044",
+      "category": "three_plus",
+      "pattern": "three black crows",
+      "textbook_bias": "bearish",
+      "geometry_or_structure": "three strong consecutive down bodies",
+      "context_check": "capitulation check",
+      "primary_failure": "short covering"
+    },
+    {
+      "id": "P045",
+      "category": "three_plus",
+      "pattern": "three inside up",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "harami followed by bullish confirmation",
+      "context_check": "prior fall and cost",
+      "primary_failure": "reversal fails"
+    },
+    {
+      "id": "P046",
+      "category": "three_plus",
+      "pattern": "three inside down",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "harami followed by bearish confirmation",
+      "context_check": "prior rise and cost",
+      "primary_failure": "reversal fails"
+    },
+    {
+      "id": "P047",
+      "category": "three_plus",
+      "pattern": "three outside up",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "bullish engulfing then stronger close",
+      "context_check": "prior fall and session",
+      "primary_failure": "upside fails"
+    },
+    {
+      "id": "P048",
+      "category": "three_plus",
+      "pattern": "three outside down",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "bearish engulfing then lower close",
+      "context_check": "prior rise and session",
+      "primary_failure": "downside fails"
+    },
+    {
+      "id": "P049",
+      "category": "three_plus",
+      "pattern": "bullish three-line strike",
+      "textbook_bias": "controversial",
+      "geometry_or_structure": "three rising candles then large counter candle",
+      "context_check": "definition and higher trend",
+      "primary_failure": "signal contradictory"
+    },
+    {
+      "id": "P050",
+      "category": "three_plus",
+      "pattern": "bearish three-line strike",
+      "textbook_bias": "controversial",
+      "geometry_or_structure": "three falling candles then large counter candle",
+      "context_check": "definition and higher trend",
+      "primary_failure": "signal contradictory"
+    },
+    {
+      "id": "P051",
+      "category": "three_plus",
+      "pattern": "rising three methods",
+      "textbook_bias": "bullish continuation",
+      "geometry_or_structure": "big up bar small inside pause then break higher",
+      "context_check": "pole and pause thresholds",
+      "primary_failure": "failed breakout"
+    },
+    {
+      "id": "P052",
+      "category": "three_plus",
+      "pattern": "falling three methods",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "big down bar small inside pause then break lower",
+      "context_check": "pole and pause thresholds",
+      "primary_failure": "failed breakdown"
+    },
+    {
+      "id": "P053",
+      "category": "three_plus",
+      "pattern": "bullish abandoned baby",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "gapped isolated doji after decline",
+      "context_check": "venue session gaps",
+      "primary_failure": "rare pattern"
+    },
+    {
+      "id": "P054",
+      "category": "three_plus",
+      "pattern": "bearish abandoned baby",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "gapped isolated doji after rise",
+      "context_check": "venue session gaps",
+      "primary_failure": "rare pattern"
+    },
+    {
+      "id": "P055",
+      "category": "three_plus",
+      "pattern": "tri-star",
+      "textbook_bias": "neutral reversal candidate",
+      "geometry_or_structure": "three dojis around local extreme",
+      "context_check": "adequate volume and sessions",
+      "primary_failure": "low frequency"
+    },
+    {
+      "id": "P056",
+      "category": "three_plus",
+      "pattern": "upside tasuki gap",
+      "textbook_bias": "bullish continuation",
+      "geometry_or_structure": "gap up then partial counter retrace",
+      "context_check": "session gap validity",
+      "primary_failure": "full gap fill"
+    },
+    {
+      "id": "P057",
+      "category": "three_plus",
+      "pattern": "downside tasuki gap",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "gap down then partial counter retrace",
+      "context_check": "session gap validity",
+      "primary_failure": "full gap fill"
+    },
+    {
+      "id": "P058",
+      "category": "three_plus",
+      "pattern": "mat hold",
+      "textbook_bias": "bullish continuation",
+      "geometry_or_structure": "large up body orderly pause then up continuation",
+      "context_check": "trend and consolidation",
+      "primary_failure": "break fails"
+    },
+    {
+      "id": "P059",
+      "category": "three_plus",
+      "pattern": "ladder bottom",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "multi-bar decline ending reversal",
+      "context_check": "rare signal sample",
+      "primary_failure": "decline resumes"
+    },
+    {
+      "id": "P060",
+      "category": "three_plus",
+      "pattern": "concealing baby swallow",
+      "textbook_bias": "potential bullish",
+      "geometry_or_structure": "rare multi-bar decline reversal",
+      "context_check": "rare signal sample",
+      "primary_failure": "decline resumes"
+    },
+    {
+      "id": "P061",
+      "category": "three_plus",
+      "pattern": "deliberation pattern",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "up candles exhibit slowing progress",
+      "context_check": "trend maturity",
+      "primary_failure": "trend acceleration"
+    },
+    {
+      "id": "P062",
+      "category": "three_plus",
+      "pattern": "advance block",
+      "textbook_bias": "potential bearish",
+      "geometry_or_structure": "up candles weaken progressively",
+      "context_check": "trend maturity",
+      "primary_failure": "trend acceleration"
+    },
+    {
+      "id": "P063",
+      "category": "chart",
+      "pattern": "bull flag",
+      "textbook_bias": "bullish continuation",
+      "geometry_or_structure": "sharp advance then shallow downward channel",
+      "context_check": "volume and retracement depth",
+      "primary_failure": "failed continuation"
+    },
+    {
+      "id": "P064",
+      "category": "chart",
+      "pattern": "bear flag",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "sharp fall then shallow upward channel",
+      "context_check": "volume and retracement depth",
+      "primary_failure": "failed continuation"
+    },
+    {
+      "id": "P065",
+      "category": "chart",
+      "pattern": "bull pennant",
+      "textbook_bias": "bullish continuation",
+      "geometry_or_structure": "impulse then short convergent range",
+      "context_check": "objective pattern windows",
+      "primary_failure": "breakout opposite"
+    },
+    {
+      "id": "P066",
+      "category": "chart",
+      "pattern": "bear pennant",
+      "textbook_bias": "bearish continuation",
+      "geometry_or_structure": "decline then short convergent range",
+      "context_check": "objective pattern windows",
+      "primary_failure": "breakout opposite"
+    },
+    {
+      "id": "P067",
+      "category": "chart",
+      "pattern": "ascending triangle",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "flat resistance and ascending lows",
+      "context_check": "prior trend and test repetitions",
+      "primary_failure": "false upside break"
+    },
+    {
+      "id": "P068",
+      "category": "chart",
+      "pattern": "descending triangle",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "flat support and descending highs",
+      "context_check": "prior trend and test repetitions",
+      "primary_failure": "false downside break"
+    },
+    {
+      "id": "P069",
+      "category": "chart",
+      "pattern": "symmetrical triangle",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "drawing together upper and lower boundaries",
+      "context_check": "choose breakout direction only after observation",
+      "primary_failure": "false break both sides"
+    },
+    {
+      "id": "P070",
+      "category": "chart",
+      "pattern": "rectangle range",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "horizontal upper and lower bounds with repeats",
+      "context_check": "number of tests and volatility",
+      "primary_failure": "structural breakout"
+    },
+    {
+      "id": "P071",
+      "category": "chart",
+      "pattern": "rising wedge",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "convergent upward sloped boundaries",
+      "context_check": "trend context and slope definition",
+      "primary_failure": "upward continuation"
+    },
+    {
+      "id": "P072",
+      "category": "chart",
+      "pattern": "falling wedge",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "convergent downward sloped boundaries",
+      "context_check": "trend context and slope definition",
+      "primary_failure": "downward continuation"
+    },
+    {
+      "id": "P073",
+      "category": "chart",
+      "pattern": "ascending channel",
+      "textbook_bias": "bullish or neutral",
+      "geometry_or_structure": "parallel higher boundaries",
+      "context_check": "trend health and break definitions",
+      "primary_failure": "channel breakdown"
+    },
+    {
+      "id": "P074",
+      "category": "chart",
+      "pattern": "descending channel",
+      "textbook_bias": "bearish or neutral",
+      "geometry_or_structure": "parallel lower boundaries",
+      "context_check": "trend health and break definitions",
+      "primary_failure": "channel upside break"
+    },
+    {
+      "id": "P075",
+      "category": "chart",
+      "pattern": "cup and handle",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "rounded base then smaller handle",
+      "context_check": "window selection and objective depth",
+      "primary_failure": "no breakout"
+    },
+    {
+      "id": "P076",
+      "category": "chart",
+      "pattern": "inverse cup and handle",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "rounded top then small rebound",
+      "context_check": "window selection and objective depth",
+      "primary_failure": "no breakdown"
+    },
+    {
+      "id": "P077",
+      "category": "chart",
+      "pattern": "volatility contraction",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "successively smaller ranges",
+      "context_check": "volatility comparison and liquidity",
+      "primary_failure": "extended compression"
+    },
+    {
+      "id": "P078",
+      "category": "chart",
+      "pattern": "double top",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "two tests of high and neckline",
+      "context_check": "neckline confirmed by later close",
+      "primary_failure": "third upward breakout"
+    },
+    {
+      "id": "P079",
+      "category": "chart",
+      "pattern": "double bottom",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "two tests of low and neckline",
+      "context_check": "neckline confirmed by later close",
+      "primary_failure": "third lower breakdown"
+    },
+    {
+      "id": "P080",
+      "category": "chart",
+      "pattern": "triple top",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "three tests of area and neckline",
+      "context_check": "objective level tolerance",
+      "primary_failure": "break upward"
+    },
+    {
+      "id": "P081",
+      "category": "chart",
+      "pattern": "triple bottom",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "three tests of area and neckline",
+      "context_check": "objective level tolerance",
+      "primary_failure": "break downward"
+    },
+    {
+      "id": "P082",
+      "category": "chart",
+      "pattern": "head and shoulders",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "three highs center highest and neckline",
+      "context_check": "pivot confirmation delay",
+      "primary_failure": "neckline reclaim"
+    },
+    {
+      "id": "P083",
+      "category": "chart",
+      "pattern": "inverse head and shoulders",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "three lows center lowest and neckline",
+      "context_check": "pivot confirmation delay",
+      "primary_failure": "neckline rejection"
+    },
+    {
+      "id": "P084",
+      "category": "chart",
+      "pattern": "rounding bottom",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "extended curving base",
+      "context_check": "objective smoothing and duration",
+      "primary_failure": "downturn resumes"
+    },
+    {
+      "id": "P085",
+      "category": "chart",
+      "pattern": "rounding top",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "extended curving crest",
+      "context_check": "objective smoothing and duration",
+      "primary_failure": "uptrend resumes"
+    },
+    {
+      "id": "P086",
+      "category": "chart",
+      "pattern": "broadening megaphone",
+      "textbook_bias": "neutral",
+      "geometry_or_structure": "series of expanding highs and lows",
+      "context_check": "high realized volatility",
+      "primary_failure": "arbitrary boundary choice"
+    },
+    {
+      "id": "P087",
+      "category": "chart",
+      "pattern": "diamond top",
+      "textbook_bias": "conditional bearish",
+      "geometry_or_structure": "broadening then contracting formation",
+      "context_check": "low sample and subjectivity",
+      "primary_failure": "upward break"
+    },
+    {
+      "id": "P088",
+      "category": "chart",
+      "pattern": "diamond bottom",
+      "textbook_bias": "conditional bullish",
+      "geometry_or_structure": "broadening then contracting formation",
+      "context_check": "low sample and subjectivity",
+      "primary_failure": "downward break"
+    },
+    {
+      "id": "P089",
+      "category": "chart",
+      "pattern": "island reversal",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "gap away and gap back isolating price bars",
+      "context_check": "session gap verification",
+      "primary_failure": "gap not maintained"
+    },
+    {
+      "id": "P090",
+      "category": "chart",
+      "pattern": "parabolic climax",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "accelerating slopes and extreme ranges",
+      "context_check": "trend strength versus exhaustion",
+      "primary_failure": "continuation longer than expected"
+    },
+    {
+      "id": "P091",
+      "category": "price_action",
+      "pattern": "break of structure",
+      "textbook_bias": "conditional trend",
+      "geometry_or_structure": "pierce or close beyond frozen swing extreme",
+      "context_check": "know swing only after confirmation",
+      "primary_failure": "false structural shift"
+    },
+    {
+      "id": "P092",
+      "category": "price_action",
+      "pattern": "change of character",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "first break against prior swing sequence",
+      "context_check": "consistent pivot method",
+      "primary_failure": "ordinary pullback"
+    },
+    {
+      "id": "P093",
+      "category": "price_action",
+      "pattern": "failed breakout",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "price crosses boundary then closes back inside",
+      "context_check": "entry after failure observed",
+      "primary_failure": "true breakout later"
+    },
+    {
+      "id": "P094",
+      "category": "price_action",
+      "pattern": "failed breakdown",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "price crosses lower boundary then closes inside",
+      "context_check": "entry after failure observed",
+      "primary_failure": "true breakdown later"
+    },
+    {
+      "id": "P095",
+      "category": "price_action",
+      "pattern": "retest breakout",
+      "textbook_bias": "conditional continuation",
+      "geometry_or_structure": "return to prior boundary after break",
+      "context_check": "pre-frozen boundary and finite retest window",
+      "primary_failure": "retest failure"
+    },
+    {
+      "id": "P096",
+      "category": "price_action",
+      "pattern": "swing failure",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "probe recent extreme with close back inside",
+      "context_check": "defined swing and trigger",
+      "primary_failure": "trend persistence"
+    },
+    {
+      "id": "P097",
+      "category": "price_action",
+      "pattern": "opening range breakout",
+      "textbook_bias": "conditional continuation",
+      "geometry_or_structure": "price leaves fixed opening window",
+      "context_check": "session type and timezone",
+      "primary_failure": "false breakout"
+    },
+    {
+      "id": "P098",
+      "category": "price_action",
+      "pattern": "VWAP reclaim",
+      "textbook_bias": "conditional continuation",
+      "geometry_or_structure": "price crosses VWAP and closes back above",
+      "context_check": "valid volume and session",
+      "primary_failure": "sideways chop"
+    },
+    {
+      "id": "P099",
+      "category": "price_action",
+      "pattern": "prior-day high sweep",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "move above previous session high then reclaim inside",
+      "context_check": "exact session boundary and spread",
+      "primary_failure": "upward follow-through"
+    },
+    {
+      "id": "P100",
+      "category": "price_action",
+      "pattern": "prior-day low sweep",
+      "textbook_bias": "conditional reversal",
+      "geometry_or_structure": "move below previous session low then reclaim inside",
+      "context_check": "exact session boundary and spread",
+      "primary_failure": "downward follow-through"
+    }
+  ]
+}

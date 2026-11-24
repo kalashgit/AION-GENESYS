@@ -1,0 +1,97 @@
+{
+  "schema": "StrategyIterationProtocol/1",
+  "experiment_id": "run-03-2026-11-22-profit-efficiency",
+  "registered_utc": "2026-11-22T10:26:44Z",
+  "registration_sha256": "2ead4db943084228b046f62898f5c90328fefa406232ac303e48657d7fd4b1b5",
+  "amendment_sha256": "b559de0ca1f08193df163af63a508403a5836938336095a7f3a130d29698c6d4",
+  "candidates": [
+    "wick_sma_gate_v1",
+    "wick_cooldown_v1",
+    "sma_hysteresis_v1"
+  ],
+  "controls": [
+    "genesis_wick",
+    "sma_10_30",
+    "buy_hold",
+    "cash",
+    "ema20_50_4h_long_flat_control_v1",
+    "donchian20_10_4h_control_v1"
+  ],
+  "candidate_budget": 3,
+  "independent_control_budget": 2,
+  "parameter_search": false,
+  "parameters": {
+    "cooldown_bars": 12,
+    "hysteresis_bps": "10",
+    "ema_fast": 20,
+    "ema_slow": 50,
+    "donchian_entry": 20,
+    "donchian_exit": 10
+  },
+  "definitions": {
+    "sma_hysteresis_v1": "Enter SMA10>SMA30 and close>SMA30*(1+.001); exit SMA10<=SMA30 and close<SMA30*(1-.001); else hold. 30 contiguous closes.",
+    "wick_cooldown_v1": "After exit fill E, suppress BUY until decision close >= E+12*300 seconds; original 3-bar exit.",
+    "ema_seed": "SMA of first N contiguous complete 4h closes then alpha=2/(N+1); reset on gap.",
+    "four_hour": "Exactly 48 consecutive UTC-aligned completed 5m bars. Prior channel excludes latest 4h bar. Close signals fill next contiguous 5m open.",
+    "calendar": "July, August DEVELOPMENT; September, October EXPOSED_DIAGNOSTIC. May, June initially UNINSPECTED_RETROSPECTIVE then exposed upon read. December forbidden.",
+    "window": "Each month: 50 complete UTC 4h bars prewarm ALL rules; first scored 5m bar at month start+200h; start flat. Signals first submitted after first scored 5m close. Entire remaining month scored. This is a NEW shared scenario; recompute Run2 baseline. Never substitute original October -5.910440 for this baseline.",
+    "primary": "July wick_sma_gate_v1 vs recomputed frozen genesis_wick; fixed before outcomes, not best-result selection."
+  },
+  "calendar": {
+    "2026-07": "DEVELOPMENT",
+    "2026-08": "DEVELOPMENT",
+    "2026-09": "EXPOSED_DIAGNOSTIC",
+    "2026-10": "EXPOSED_DIAGNOSTIC",
+    "2026-05": "UNINSPECTED_RETROSPECTIVE",
+    "2026-06": "UNINSPECTED_RETROSPECTIVE"
+  },
+  "execution_order": [
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-05",
+    "2026-06"
+  ],
+  "max_new_archives": 2,
+  "reserved": [
+    "2026-12"
+  ],
+  "risk": {
+    "initial_cash": "1000",
+    "entry_fraction": "0.10"
+  },
+  "costs": {
+    "fee_bps": "10",
+    "slippage_bps": "5",
+    "spread_bps": "10"
+  },
+  "stresses": [
+    1,
+    2,
+    5
+  ],
+  "replay_repeats": 20,
+  "profile": {
+    "warmups": 1,
+    "repeats": 5,
+    "order": "alternate forward/reverse each repetition",
+    "cpu": "process_time for signal pass only; simulator separate",
+    "memory": "fresh subprocess per strategy, ru_maxrss whole process MiB including same input; not incremental allocator attribution",
+    "operations": "Count declared primitive signal work incl scalar reads/adds/comparisons, history appends, aggregation events; not CPU instructions. Frozen summations count each input.",
+    "zero_models": "No model client or tokenization path; counters actual 0. Zero/zero excluded from resource savings.",
+    "latency": "perf_counter_ns around each completed 5m observation -> signal incl 4h aggregation; p50/p95/max; clock instrumentation overhead separate",
+    "weights": {
+      "return_progress": 0.5,
+      "entry_reduction": 0.2,
+      "latency_reduction": 0.15,
+      "resource_savings": 0.1,
+      "path_savings": 0.05
+    }
+  },
+  "scope": "PERSONAL_NONPRODUCTION_BACKTEST_ONLY",
+  "broker_enabled": false,
+  "live_signals": false,
+  "ml_training": false,
+  "success": "Default no promotion. Positive returns alone on six retrospective months cannot establish independent forward evidence. Controls never auto-become Genesis."
+}

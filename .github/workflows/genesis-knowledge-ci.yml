@@ -1,0 +1,25 @@
+name: Genesis knowledge contracts and research corpus
+on:
+  push:
+    branches: [feature/genesis-universal-knowledge]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genesis-knowledge-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  knowledge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run domain isolation, source licensing, temporal and seed tests
+        run: python -m unittest discover -s genesis_knowledge/tests -v
+      - name: Check imported Genesys source integrity
+        run: python scripts/verify-extraction.py

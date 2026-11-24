@@ -1,0 +1,254 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { claimNotifications, recordNotificationDispatch } from './notification-delivery.js';
+import { acknowledge, inspectEpisode, snapshot } from './api.js';
+import { brokerEvidenceSource } from './broker-evidence.js';
+import { setWatchlist } from './watchlist.js';
+import { findOfficialEvents, setEventMute } from './intelligence-controls.js';
+import { BrokerUnavailable } from './etoro-client.js';
+import { officialTimeline } from './official-intelligence.js';
+import { liveInvestigations } from './live-investigations.js';
+import { localRequestAllowed } from '../terminal/local-access.js';
+import { readCoinbaseHistoryWindow } from './coinbase-history.js';
+import { marketPollFreshnessMs } from './coinbase-stream.js';
+
+const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+
+export function createApp(db, config) {
+  const intelligenceSources = config.officialSources?.filter(item => item.kind === 'news').map(item => item.id) ?? [config.newsSource];
+  return createServer(async (request, response) => {
+    const json = (status, body) => {
+      response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+      response.end(JSON.stringify(body));
+    };
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    try {
+      if (!localRequestAllowed(request, request.socket.localPort)) return json(403, { error: 'Local access only' });
+      const url = new URL(request.url, `http://${request.headers.host}`);
+      if (url.pathname === '/api/health' && request.method === 'GET' && (config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE')) {
+        db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
+        const poll = config.fixtureMode ? null : db.prepare('SELECT status, recorded_at FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(config.newsSource);
+        const intelligenceLive = poll?.status === 'ok' && Date.now() - Date.parse(poll.recorded_at) < 300_000;
+        const marketPoll = config.coinbaseLive && db.prepare(`SELECT status, recorded_at FROM source_polls
+          WHERE source_id = ? ORDER BY id DESC LIMIT 1`).get(`${config.marketSource}:BTC-USD`);
+        const marketLive = Boolean(!config.marketRuntime?.storagePressure && marketPoll && marketPoll.status === 'ok' &&
+          Date.now() - Date.parse(marketPoll.recorded_at) < marketPollFreshnessMs);
+        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
+          ['/api/notifications/claim', '/api/notifications/dispatched'].includes(url.pathname)) {
+        if (request.headers['x-radar-action'] !== 'browser-notification' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON browser notification header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 4096) return json(413, { error: 'Notification input too large' });
+        }
+        try {
+          const input = JSON.parse(body);
+          if (url.pathname.endsWith('/claim')) {
+            return json(200, claimNotifications(db, {
+              episodeSources: [config.marketSource, ...(config.brokerQuoteCustody ? [brokerEvidenceSource] : [])], intelligenceSources,
+            }));
+          }
+          return recordNotificationDispatch(db, input) ? json(200, { dispatched: true }) : json(409, { error: 'Dispatch lease expired' });
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid notification input' });
+          throw error;
+        }
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence' && request.method === 'GET') {
+        try {
+          return json(200, findOfficialEvents(db, intelligenceSources, url.searchParams));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/market/episode' && request.method === 'GET') {
+        try {
+          const result = inspectEpisode(db, config, url.searchParams.get('id'));
+          return result ? json(200, result) : json(404, { error: 'Episode unavailable' });
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
+          ['/api/intelligence/review', '/api/intelligence/watchlist'].includes(url.pathname)) {
+        if (request.headers['x-radar-action'] !== 'intelligence-review' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON intelligence review header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 4096) return json(413, { error: 'Review too large' });
+        }
+        try {
+          const input = JSON.parse(body);
+          if (url.pathname.endsWith('/watchlist')) return json(200, { watchlist: setWatchlist(db, input) });
+          return setEventMute(db, intelligenceSources, input) ? json(200, { accepted: true }) : json(404, { error: 'Event not found' });
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid event review' });
+          throw error;
+        }
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' &&
+          ['/api/intelligence/timeline', '/api/intelligence/case'].includes(url.pathname) && request.method === 'GET') {
+        try {
+          const source = url.searchParams.get('source') ?? config.newsSource;
+          if (!intelligenceSources.includes(source)) return json(400, { error: 'Unknown intelligence source' });
+          const eventId = url.searchParams.get('id');
+          const cutoff = url.searchParams.get('as_of') ?? new Date().toISOString();
+          const timeline = officialTimeline(db, source, { eventId, cutoff });
+          if (url.pathname.endsWith('/timeline')) return json(200, timeline);
+          if (!timeline.length) return json(404, { error: 'Intelligence evidence unavailable' });
+          const investigations = liveInvestigations(db, config.coinbaseLive, cutoff, config.brokerQuoteCustody, eventId);
+          return json(200, { timeline, investigations });
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/market/history' && request.method === 'GET' && config.marketHistory) {
+        try {
+          return json(200, await config.marketHistory(url.searchParams.get('instrument'), Number(url.searchParams.get('seconds'))));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'Coinbase historical candles unavailable' });
+        }
+      }
+      if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.coinbaseLive && config.technicalAnalysis) {
+        try {
+          const instrument = url.searchParams.get('instrument');
+          const seconds = Number(url.searchParams.get('seconds'));
+          const history = url.searchParams.get('history');
+          if (history !== null) {
+            if (!config.marketHistory) return json(404, { error: 'Historical candles unavailable' });
+            const window = readCoinbaseHistoryWindow(db, instrument, seconds, history);
+            if (!window) return json(404, { error: 'Historical candle window unavailable' });
+            return json(200, await config.technicalAnalysis(db, instrument, seconds, window.candles, window.basis));
+          }
+          const result = await config.technicalAnalysis(db, instrument, seconds);
+          return json(200, result);
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'Technical analysis unavailable' });
+        }
+      }
+      if (url.pathname === '/api/broker/search' && request.method === 'GET' && config.broker) {
+        try {
+          return json(200, await config.broker.search(url.searchParams.get('query')));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/broker/watch' && request.method === 'POST' && config.broker) {
+        if (request.headers['x-radar-action'] !== 'broker-watch' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON broker watch header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 1024) return json(413, { error: 'Broker watch input too large' });
+        }
+        try {
+          await config.broker.setWatch(JSON.parse(body));
+          return json(200, { watchlist: config.broker.snapshot().watchlist });
+        } catch (error) {
+          if (error instanceof SyntaxError || error instanceof TypeError) return json(400, { error: 'Invalid broker watch' });
+          if (error instanceof RangeError || error.code === 'WATCHLIST_FULL') return json(409, { error: 'WATCHLIST_FULL' });
+          if (error.code === 'INSTRUMENT_IDENTITY_MISMATCH') return json(409, { error: error.code });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/broker/candles' && request.method === 'GET' && config.broker) {
+        try {
+          const result = await config.broker.candles(Number(url.searchParams.get('id')), url.searchParams.get('interval'));
+          return json(200, result);
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/broker/analysis' && request.method === 'GET' &&
+          config.broker && config.brokerQuoteCustody && config.technicalAnalysis) {
+        try {
+          const result = await config.broker.candles(Number(url.searchParams.get('id')), url.searchParams.get('interval'));
+          return json(200, await config.technicalAnalysis(db, result.instrument.id, result.interval_seconds, result.candles, 'ETORO_BID'));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'eToro bid analysis unavailable' });
+        }
+      }
+      if (url.pathname === '/api/broker/costs' && request.method === 'GET' && config.broker) {
+        try {
+          const params = url.searchParams;
+          return json(200, await config.broker.costs(Number(params.get('id')), {
+            amount: Number(params.get('amount')), leverage: Number(params.get('leverage')),
+            currency: params.get('currency'), direction: params.get('direction'),
+          }));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/radar' && request.method === 'GET') {
+        return json(200, snapshot(db, config, Date.now(), {
+          instrument: url.searchParams.get('instrument'), seconds: Number(url.searchParams.get('seconds')),
+        }));
+      }
+      if (url.pathname === '/api/alerts/receipt' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'alert-receipt' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON alert receipt header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 4096) return json(413, { error: 'Receipt too large' });
+        }
+        let input;
+        try { input = JSON.parse(body); } catch { return json(400, { error: 'Invalid JSON' }); }
+        try {
+          return acknowledge(db, input) ? json(200, { outbox: false }) : json(404, { error: 'Alert not found' });
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (url.pathname.startsWith('/api/')) return json(404, { error: 'Unknown read-only radar route' });
+      if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: 'Method not allowed' });
+      const staticRoot = config.staticRoot ?? root;
+      const homepage = config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE' ? '/radar.html' : '/index.html';
+      const path = resolve(staticRoot, `.${decodeURIComponent(url.pathname === '/' ? homepage : url.pathname)}`);
+      if (!path.startsWith(staticRoot + sep) || !mime[extname(path)]) return json(404, { error: 'Not found' });
+      try {
+        const content = await readFile(path);
+        response.writeHead(200, { 'Content-Type': mime[extname(path)] });
+        response.end(request.method === 'HEAD' ? undefined : content);
+      } catch (error) {
+        if (error.code === 'ENOENT' || error.code === 'EISDIR') return json(404, { error: 'Run npm run build to serve the UI' });
+        throw error;
+      }
+    } catch {
+      console.error('Genesis API request failed');
+      if (!response.headersSent) json(500, { error: 'Radar request failed' });
+      else response.end();
+    }
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  throw new Error('Standalone Radar startup disabled; use unified terminal.');
+}

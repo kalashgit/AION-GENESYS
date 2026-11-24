@@ -1,0 +1,178 @@
+{
+  "schema": "GenesisNotionControlGroups/1",
+  "source": {
+    "page_title": "AION GENESIS CONTROL GROUP",
+    "page_id": "420f639e-2373-8070-be5e-f80a03d0d7d7",
+    "url": "https://app.notion.com/p/420f639e23738070be5ef80a03d0d7d7",
+    "fetched_as_of": "2026-11-22T11:13:26.260Z"
+  },
+  "created_utc_date": "2026-11-22",
+  "status": "PREPARED_NOT_EXECUTED",
+  "sprint": {
+    "development_and_historical_evaluation_target_hours": 48,
+    "clock_type": "ENGINEERING_SPRINT_NOT_RETURN_HORIZON",
+    "not_a_promise": true,
+    "notes": "Use an independent process/runner for long jobs; phone uptime isn't an experiment variable."
+  },
+  "controls": [
+    {
+      "id": "A",
+      "source_name": "Passive Buy & Hold (BTC/USDT)",
+      "class": "passive",
+      "needs_training": false,
+      "build": "Existing capped_buy_hold adapter plus clearly declared passive allocation; preserve distinction between 10%-capped and 100%-fully-invested buy-hold.",
+      "run_on_vision_historical": "PERSONAL_NONPRODUCTION_RESEARCH_ONLY",
+      "notion_learning": "N/A",
+      "lookahead_verified": "RECHECK_IMPLEMENTATION"
+    },
+    {
+      "id": "B",
+      "source_name": "Rule Baseline (Freqtrade EMA/RSI)",
+      "class": "rule_based",
+      "framework": "freqtrade/freqtrade",
+      "license": "GPL-3.0",
+      "needs_training": false,
+      "build": "Pin a concrete independently defined EMA/RSI rule, timeframe, exit and parameters with code hash before evaluation, test Freqtrade behavior on identical 5m BTCUSDT spot bars and costs. No parameters provided in Notion; cannot assume.",
+      "run_on_vision_historical": "PERSONAL_NONPRODUCTION_RESEARCH_ONLY; avoid source-copying before license review",
+      "lookahead_verified": "PENDING"
+    },
+    {
+      "id": "C",
+      "source_name": "Open-Source ML (FreqAI LightGBM / XGBoost)",
+      "class": "supervised_ml",
+      "framework": "freqtrade/freqtrade FreqAI",
+      "license": "GPL-3.0",
+      "needs_training": true,
+      "build": "Select and version ONE of LightGBM/XGBoost as separate trial; point-in-time feature creation, train/validate/test with fitted scalers only in training, embargo, no target leakage, cycle counter; use synthetic first.",
+      "training_dataset_status": "BLOCKED_WITH_BINANCE_VISION_LICENSE_FOR_ML_TRAINING; seek separately authorized licensed source",
+      "real_market_performance": "NOT_MEASURED",
+      "lookahead_verified": "PENDING"
+    },
+    {
+      "id": "D",
+      "source_name": "Open-Source RL (FinRL PPO Agent)",
+      "class": "reinforcement_learning",
+      "framework": "AI4Finance-Foundation/FinRL",
+      "license": "MIT",
+      "needs_training": true,
+      "build": "Freeze environment observation/action/reward and hyperparameters; define training cycles; synthetic fixtures first. Train only on separately authorized data with strict temporal split. No competing training changes in a causal single-variable A/B.",
+      "training_dataset_status": "BLOCKED_WITH_BINANCE_VISION_LICENSE_FOR_ML_TRAINING; seek separately authorized licensed source",
+      "real_market_performance": "NOT_MEASURED",
+      "lookahead_verified": "PENDING"
+    },
+    {
+      "id": "Treatment",
+      "source_name": "My AI Model (v1)",
+      "class": "genesis",
+      "build": "Precisely define version boundary; current PR11 wick_SMA strategy is deterministic (zero model calls), so label it as Genesis rule baseline rather than pretend it is a trained neural AI. A new trained Genesis model requires separately authorized data and a new version; preserve existing frozen rule as control.",
+      "needs_training": "DEPENDS_ON_ACTUAL_VERSION; zero model calls in PR11",
+      "lookahead_verified": "PENDING"
+    }
+  ],
+  "experiment_controls": {
+    "instrument": "BTC/USDT SPOT",
+    "timeframe": "5m",
+    "evaluation_window": "MUST_PIN_SHARED_UTC_DATE_RANGE_BEFORE_RESULTS; NO 30_DAY_ASSUMPTION",
+    "research_initial_paper_capital_USDT": 1000,
+    "notion_capital_field": "[e.g., 10000 USDT] is a placeholder, not a mandate",
+    "fee_bps_per_side": 10,
+    "slippage_definition": "Slippage_i=P_fill_i-P_reference_i; signed buy/sell impact also report direction",
+    "assumptions_from_genesis": {
+      "slippage_bps_per_side": 5,
+      "full_spread_bps": 10,
+      "max_entry_notional_USDT": 100,
+      "one_long_or_flat": true,
+      "leverage": false,
+      "fill": "NEXT_CONTIGUOUS_5M_OPEN"
+    },
+    "fair_control_note": "Passive whole-portfolio buyhold and capped hold have different exposures; compare both raw and comparable exposure normalized results without claiming equal risk if not equal.",
+    "exactly_one_variable_causal_comparison": "PR12 existing EMA4h filter ON/OFF within the same frozen wick+SMA, all other conditions equal; distinct from the five-architecture Notion competitive comparison"
+  },
+  "primary_metrics": [
+    {
+      "id": "R_pct",
+      "equation": "((V_end-V_start)/V_start)*100",
+      "unit": "percent_net_portfolio_return"
+    },
+    {
+      "id": "N_trades",
+      "equation": "count(completed round-trip trades)",
+      "unit": "completed_trades"
+    },
+    {
+      "id": "LE_walkforward",
+      "equation": "(M_second_half-M_first_half)/N_training_cycles",
+      "unit": "metric_points_per_training_cycle",
+      "definition": "Notion Control Group page; count actual training cycles; N=0 -> NOT_APPLICABLE, not 0"
+    }
+  ],
+  "supporting_metrics": [
+    "Sharpe",
+    "Sortino",
+    "Maximum Drawdown",
+    "Calmar",
+    "Profit Factor",
+    "Expectancy",
+    "Slippage",
+    "Turnover"
+  ],
+  "extra_founder_metrics": [
+    "Prior Notion LE-A version-over-version return uplift; separately labeled from Notion control group LE_walkforward",
+    "Loss reduction LE-B",
+    "Resource efficiency 50/20/15/10/5, only when comparable measurements exist"
+  ],
+  "csv_schema": [
+    "run_id",
+    "timestamp_open",
+    "timestamp_close",
+    "side",
+    "qty",
+    "ref_price",
+    "fill_price",
+    "fee_paid",
+    "pnl_net",
+    "equity_after",
+    "training_window_id"
+  ],
+  "success": {
+    "min_net_return_pct": 5,
+    "aspirational_net_return_pct": 66.7,
+    "source": "Founder latest directions",
+    "horizon": "UNSPECIFIED; registered matched historical/forward window required",
+    "must_pass": [
+      "after_costs",
+      "same_window_comparability",
+      "nontrivial_trades",
+      "risk_limits",
+      "independent_unseen_validation_before_validated_label"
+    ],
+    "allow_overfitted_history": "NO"
+  },
+  "training_rights": "Binance Vision personal non-production backtesting accepted, NOT license to train ML/RL agents; independent training rights to be verified before real market training or trading signal use",
+  "prohibited": [
+    "no live orders",
+    "no public raw historical prices",
+    "no unverified training on Binance data",
+    "no automatic broker credentials",
+    "no synthetic profits passed as real",
+    "no assertion of lookahead-free solely from one CLI command"
+  ],
+  "source_commands": {
+    "notion_sample_period": "2025-10-01 to 2026-03-31",
+    "source_time_status": "EXAMPLE_ONLY; does not match our available May-Oct 2026 captures",
+    "freqtrade_example": "Illustrative Notion commands need actual configuration/version/license and data verification before execution; a lookahead-analysis pass alone does not establish no leakage."
+  },
+  "logging": [
+    "source hash & provenance",
+    "rules/model artifact & algorithm hash",
+    "train cycle count",
+    "model inputs after latency and embargo",
+    "training and evaluation periods",
+    "fee/slippage/spread",
+    "net returns and full ledger",
+    "lookahead checks",
+    "energy/CPU/RSS latency and model calls",
+    "versioned experiment ID, CI outcomes",
+    "all negative trials"
+  ]
+}

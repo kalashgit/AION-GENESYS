@@ -1,0 +1,998 @@
+{
+  "schema": "OracleSourceManifest/1",
+  "genesys": {
+    "repository": "kalashgit/Tradeflow-Lite-MVP-",
+    "branch": "claude/genesys-operational-loop-v1",
+    "commit": "9606d722eeb9dedf042a7751b381896c4091c6dd",
+    "source_root": "research/aion-v06/",
+    "files": [
+      {
+        "path": "vendor/genesys/README.md",
+        "source_path": "research/aion-v06/README.md",
+        "sha256": "427adfc3857e76540b6803d317eb8581f5258a1fdbbd191ab486c7d6e7ca0dd6"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/__init__.py",
+        "sha256": "20fab9583721f92d2ed6de6429853894651ef59e32a1f4b36f0731fb5ae1042d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/asil/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/asil/__init__.py",
+        "sha256": "bb39a2ec6d5b48f8e7d5d85f9b06fb9ee247b39f776fb2567976b5add5f9445e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/asil/core.py",
+        "source_path": "research/aion-v06/aion_genesis/asil/core.py",
+        "sha256": "ee82d34279396ea8a48f9430a22d19c631ada5d1d7d8bee585cd5c917331fe99"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/asil_v26/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/asil_v26/__init__.py",
+        "sha256": "a47d698fd642d59f969ae0ecf756f5dff4e1bfb510a8ea66cc174b2a4edfffdb"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/asil_v26/attribution.py",
+        "source_path": "research/aion-v06/aion_genesis/asil_v26/attribution.py",
+        "sha256": "ca14e597bbb4c2751d821722f610ac15020f5b7b039d2c59d999181017b3b580"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/asil_v26/forensics.py",
+        "source_path": "research/aion-v06/aion_genesis/asil_v26/forensics.py",
+        "sha256": "4aa487572e34770d105482e43ef35b73705594e2d3939ec30bd7dc310c0f826f"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/asil_v26/safety.py",
+        "source_path": "research/aion-v06/aion_genesis/asil_v26/safety.py",
+        "sha256": "f397de123d2a964102795972a38543f8ce22e81ff1da3c2217f189a368535792"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/cli.py",
+        "source_path": "research/aion-v06/aion_genesis/cli.py",
+        "sha256": "ddf52ae34323c4ad4036ea255b3599bc688760b1622bc0e065018f36b630c83b"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/dashboard.py",
+        "source_path": "research/aion-v06/aion_genesis/dashboard.py",
+        "sha256": "3fafff57bf3d5fa2263dd8409efb4f65b2e4ac690e5fea07f68811071f7a2f94"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/domains/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/domains/__init__.py",
+        "sha256": "0c496d685761f231b9d374dce955e46697a65d53d20f610091567f8afd4b748c"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/domains/dependency_dispatch.py",
+        "source_path": "research/aion-v06/aion_genesis/domains/dependency_dispatch.py",
+        "sha256": "61df2cfae4bc8704f437400bbba46116094c5b87a1267c0948de189ca6a8ab9e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/domains/electrical_contractor.py",
+        "source_path": "research/aion-v06/aion_genesis/domains/electrical_contractor.py",
+        "sha256": "f6a62e328d2b509890f92d9a552af37796ad154a32ed7985f40eafc27db2ef5e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/domains/electrical_runtime.py",
+        "source_path": "research/aion-v06/aion_genesis/domains/electrical_runtime.py",
+        "sha256": "ece1331e8f1f06737e11838f345b2de025004893b4d64352a82ceebe0da30d0f"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/domains/electrical_strategy.py",
+        "source_path": "research/aion-v06/aion_genesis/domains/electrical_strategy.py",
+        "sha256": "f5037b91d022946ce5faeacdb167fa95b3d21ebf972e7dc81fabaaf80d5b89cf"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/domains/equipment_maintenance.py",
+        "source_path": "research/aion-v06/aion_genesis/domains/equipment_maintenance.py",
+        "sha256": "9666b0080b7e0a62acfe1ae840738c0552b55d9a5e5b4f4819fa7c7d3d8ed717"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/domains/process_tuning.py",
+        "source_path": "research/aion-v06/aion_genesis/domains/process_tuning.py",
+        "sha256": "adc85e2b98231ab1616be644e15fda7b340411f38a0c267f8f034ddaf850c4bc"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/__init__.py",
+        "sha256": "79961cf6c5011c6f9e2ee3cb1ad2c60558f513d2d98b15f1b42e454de8d25c55"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/__main__.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/__main__.py",
+        "sha256": "10a7abc03251c6ff710721c8ee45c88f6cd1157d8b72791cf251b70ee9cb4af3"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/adaptive.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/adaptive.py",
+        "sha256": "7ad2a9c06bba92e0b581fcb0bcf77b780c8a49bfce1f1da8291669abde6bea3a"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/adaptive_runner.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/adaptive_runner.py",
+        "sha256": "9ec8bf42aaeba2a0e8dc60cf9849997d44b83b4e8f05d570649c995213a17f8b"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/asil_policy.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/asil_policy.py",
+        "sha256": "9057a23d2e5b4bb03ff38aace4c1d60f677cbd12fa90ea3c1839ce578ec84554"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/asil_protocol_v25.json",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/asil_protocol_v25.json",
+        "sha256": "de738d6153dc62ebdae8b26bf0ed6a210996f77597f30fe0cc23e6b504646f80"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/asil_runner.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/asil_runner.py",
+        "sha256": "0a41eca1cc09a2a68f8e917346414bbeea5f8f6fdd147a9988b835e91f916393"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/calibration.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/calibration.py",
+        "sha256": "1af7f68010b56231573f5ea3718cdd2e002998b4cf9bed7034bffe824cde9254"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/causal_world.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/causal_world.py",
+        "sha256": "b9122d1c69ba8f33f5ed43c237da121717bbe8bf8cc39f148d499fb11274d072"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/genesis_policy.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/genesis_policy.py",
+        "sha256": "e1fce6f0adfc9964da8788c2d3a563b29ff893cfda6053cf824cefe69c1b182e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/genesis_runner.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/genesis_runner.py",
+        "sha256": "0b74d7c5c06bbc0e39d657baaa2e2f694bad95077b2ea3f2c27bd6a19d0cb2b4"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/holdout.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/holdout.py",
+        "sha256": "62dd3d7cc0155ac05f3eb254c31b35a44247ab555636c9d43a38799c97fbc777"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/improvement_gate.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/improvement_gate.py",
+        "sha256": "19adbcc11fb92b0bb780be4b34120048a09b35b2b9a47cf307d4e75742b1b6b3"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/judge.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/judge.py",
+        "sha256": "e16cacbc067dacf948aaa5dc1de5c8cff9e11244f41f11847d2b0a86eae54d2c"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/mutation.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/mutation.py",
+        "sha256": "593cbedb6fe36fff1b55105edd51bd5b0f3e2fc320edfad397f00a8487b2ea64"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/network_factory.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/network_factory.py",
+        "sha256": "d54bbace65af82019fc475ff3ab1fc2a264b198f70dd5fa214593978415c9c2e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/network_runner.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/network_runner.py",
+        "sha256": "d95c613d07c822e1179bb75895ccbe9534e00fca3e86bdefd7eb51b5819d48bc"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/policies.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/policies.py",
+        "sha256": "8ca1f194634efee580131bfd156436b0049402f9b5eb8a59101bd3c1c9d759a1"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/portfolio.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/portfolio.py",
+        "sha256": "c4fe2db719e6954ea129b8f5ac020954d937242f60fd4070d05e3ffead1f9280"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/portfolio_agents.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/portfolio_agents.py",
+        "sha256": "d78a747fb6b6b5970ca39cb879324d9f052b7ca78fadf61716eceff4fe14011d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/portfolio_cases.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/portfolio_cases.py",
+        "sha256": "c540b97b92364a6e1bd0eaca8948547e1cf72291f75509a93e20847e1f9e2a51"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/portfolio_runner.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/portfolio_runner.py",
+        "sha256": "11474c92d149b4f180df937a7ae0b2d5d189e41f988d2735b40868c635905b69"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/runner.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/runner.py",
+        "sha256": "77ba1a8f816e68c1f40b7420e22fa1ce7339c095b5933e0090bc94ef746e10fe"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/sandbox.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/sandbox.py",
+        "sha256": "c07c93403b120cac05d94f5a662736e21e50f25d9d41c2ad351a74e01df5b2f9"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/eval_v2/scenarios.py",
+        "source_path": "research/aion-v06/aion_genesis/eval_v2/scenarios.py",
+        "sha256": "c19564fcb1bef7468b235923fb2daff789fa16e50dabd19b7133254835540c97"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/evolution.py",
+        "source_path": "research/aion-v06/aion_genesis/evolution.py",
+        "sha256": "3554a5fb3a9016923b3d501bd9a9296765b04ae2593050c3ea22a7812d6ab029"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/experiment.py",
+        "source_path": "research/aion-v06/aion_genesis/experiment.py",
+        "sha256": "f21e143e7d19f4c7d41c304fab7d942f0be2f6a6c2d148cb3b1fe20686fa0b81"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/__init__.py",
+        "sha256": "61f2b3c174ff760b40fd2c027316879a7288472e881cca80b98d2179faaa56aa"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/__main__.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/__main__.py",
+        "sha256": "7a7beaaa82a6df0b77f113ee66bd9538f96a5a3e21edbe23afc42e43b494cc0c"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/academy.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/academy.py",
+        "sha256": "200d929960a9fad11f12e2a8483d87b0f7e9c85e184b907f83630fb367ac13af"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/approval_host.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/approval_host.py",
+        "sha256": "f468b00235190d0c61cc5e650c2c65468724862c97cc945e22cbfd7b0035d263"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/authority.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/authority.py",
+        "sha256": "0dbf7edc43e391bf796a4a498019e2ead8f16d8e981c9ae355e1a8f52c797464"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/autonomous_academy.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/autonomous_academy.py",
+        "sha256": "071cdab88c68fbad5ad39b2cb270c9c69bc395645d9f4d7dfef69634a783034e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/contracts.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/contracts.py",
+        "sha256": "28d5379902693f9e3f04dcec12b39a6c4179d39dd7ac4f7bfa2cf56f34959fe2"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/factory.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/factory.py",
+        "sha256": "193144ae0efada9ef1c32ebcdaa738c80fcf828321729c0092c38b22f7524b0d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/gml_protocol_v1.json",
+        "source_path": "research/aion-v06/aion_genesis/gml/gml_protocol_v1.json",
+        "sha256": "077bcd1045bc7a566fe2122c5128a6b8a2b559320427187b7099f24d6b762eef"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/laboratory.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/laboratory.py",
+        "sha256": "78b0de7977a40df8643cc5fa80a254b48a93991ead222831dc959ff701ca8129"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/learning_v2.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/learning_v2.py",
+        "sha256": "400538f0b7a0541fd17884087e6447058fcc4b4914e750deaa5b4e008fd8912d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/learning_v2_cli.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/learning_v2_cli.py",
+        "sha256": "c2298851f23cfe95c4d1625b647b1063324fe4d69238f71d9e5da8b349f51657"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/learning_v2_replication.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/learning_v2_replication.py",
+        "sha256": "f8231ccec11a301d254a4b081990d8cf73526f62b5d35d25674a26e9672ba800"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/operational_intake.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/operational_intake.py",
+        "sha256": "e3e79d009cd38afed9ba069b4ac9046e1e54e594c3e3aaf9bbfd0d94c632a077"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/pipeline.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/pipeline.py",
+        "sha256": "cee7e37299578b19f596f40467062bbc349f2825248b5e98ee443b22f2140a6d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/runtime.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/runtime.py",
+        "sha256": "064e3c8f85ff3225c57abd7f74386ff6df25d8ba0b19baf39c8344be1cd3ab4b"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/strict_approval.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/strict_approval.py",
+        "sha256": "bc6ce0ddfde8d4918b4cdec55c7e0059fc94bca2ca53eb6c2ffdc8dbaf51225f"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/training/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/training/__init__.py",
+        "sha256": "0ae512920c0c0a867dd6ee67673dbdac15154b89af05ab677ff68557b8252407"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/training/fixture.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/training/fixture.py",
+        "sha256": "8aa560029dce927f9590feddada563b0e23008ff050f6696fb8af58db74be3ba"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/training/lora.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/training/lora.py",
+        "sha256": "4f6ff50abb29a1c8b12071290707cfb7a085d8daa2da811de3dc5c38e51d65f5"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/training/registry.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/training/registry.py",
+        "sha256": "4dbc08caf8822bd2a349cce86f28b811baddbdfb39e609b6e78d9fa6662c1964"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/gml/training/world_model.py",
+        "source_path": "research/aion-v06/aion_genesis/gml/training/world_model.py",
+        "sha256": "5ebff04693c60c535900fba6c295dda40c236f7920339361d4d409120a5baad2"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/investigation.py",
+        "source_path": "research/aion-v06/aion_genesis/investigation.py",
+        "sha256": "a94394407506ef091b50b9e1e7ddb094410bda565a4d3b000f3bbf6503d5a447"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/__init__.py",
+        "sha256": "c419fc0b235df2547f7746b26be9a01f78c2688d19ce03da7cca614033797bbc"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/__main__.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/__main__.py",
+        "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/cli.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/cli.py",
+        "sha256": "f12642899d0f5645fa0b72d325692876edddf89a3cf1897ce915b838f7655b07"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/configs/genesis_v121_hybrid_eval.json",
+        "source_path": "research/aion-v06/aion_genesis/lab/configs/genesis_v121_hybrid_eval.json",
+        "sha256": "810ba8fc012220c8faed81868893ef5a6fc371eb8b5ce9d0f43d41b865392be3"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/configs/genesis_v123_relevance_eval.json",
+        "source_path": "research/aion-v06/aion_genesis/lab/configs/genesis_v123_relevance_eval.json",
+        "sha256": "ac0b13f0cd8def234c7e3457e7f9d95082cb4d36f284ba23542d1fa76a3886b9"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/configs/genesis_v124_domain_general_eval.json",
+        "source_path": "research/aion-v06/aion_genesis/lab/configs/genesis_v124_domain_general_eval.json",
+        "sha256": "c2e1552c3cf891e8ee7725d29e894ddff32812607a3f4be9301728fa8a8fa2b4"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/configs/genesis_v12_contextual_eval.json",
+        "source_path": "research/aion-v06/aion_genesis/lab/configs/genesis_v12_contextual_eval.json",
+        "sha256": "8d294ca2b5c5246baa61147b94bc0e8faf34af65aba0995f3c03115052e18ec0"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/configs/genesis_v1_1_safety.json",
+        "source_path": "research/aion-v06/aion_genesis/lab/configs/genesis_v1_1_safety.json",
+        "sha256": "8be7ef7c4f9a278de03d999c1db3cf09f001624520c1f08082687250d103da24"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/configs/genesis_v1_minimal.json",
+        "source_path": "research/aion-v06/aion_genesis/lab/configs/genesis_v1_minimal.json",
+        "sha256": "fb1618e310b609f2ceef41c17a55b41e21a82db9159bae2e898e6c2bd795a482"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/domain_general_diagnostics.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/domain_general_diagnostics.py",
+        "sha256": "869dd7b1589a708b68637e654bc7448341c734f8a4389cb75b743d6559f19d51"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/hidden/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/hidden/__init__.py",
+        "sha256": "0a671d94d55dc05ed46dbed9cfad6f38240f2e2cb0e4fec1f90a7edf94966e10"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/hidden/base.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/hidden/base.py",
+        "sha256": "cb4535121fb762207ff5a3e96f4771f241618e11cf775a9e0f51dd175bb23fb8"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/hidden/worlds.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/hidden/worlds.py",
+        "sha256": "c38ee7e30369efd5379dc8f5b12749387726289d59df976dbdc9589a0b162e6d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/ledger.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/ledger.py",
+        "sha256": "9899dc18efc66c069c67325a5ff43c7e84346bda3aa91b9f858ee3a6f8c8805f"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/memory_effects.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/memory_effects.py",
+        "sha256": "67f76edb98935abf352c519f0282b167196aac94fd396f5c7d1431607a5d2f4e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/observatory.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/observatory.py",
+        "sha256": "d6bc0accdd9d309385be5d363dcd1f3bec3f73092c1c431f84473147a3f9ff9b"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/policies.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/policies.py",
+        "sha256": "38f576db9b8c6bfeae35a03120c3484b3dd782fc32d223841ee0bfe055d8770f"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/promotion.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/promotion.py",
+        "sha256": "d7b4062ee350abe02bc0a32c714f18948de0c88686a9a609af5da362b470b4dd"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/protocol.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/protocol.py",
+        "sha256": "b5c9e6ac6d4708947b6cc6d784adbb49d48d044b819bcaa463c0a74cbc729053"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/referee.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/referee.py",
+        "sha256": "69104efaa44e04f0bb7e9be5c5b93197d741d3d726ffa6b3e88ada5c120ab0df"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/relevant_diagnostics.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/relevant_diagnostics.py",
+        "sha256": "8e55ee24b1090a83fbfb8d69cf87438869a9e825fd96214ca273af6b0da5f2a1"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/review_fabric.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/review_fabric.py",
+        "sha256": "8fb361ac57a516377c0a8b960fdf575bcb6ce261fca9294a55455a6417eacb87"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/runner.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/runner.py",
+        "sha256": "005afa512c2be1f015f66f1ef5acf494123766c6b20a1dace9609244b659f441"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/scorecard.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/scorecard.py",
+        "sha256": "1ffda2ec2de2183385540919667d03b195801487d8ce3d042caefca018205ac4"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/lab/validate.py",
+        "source_path": "research/aion-v06/aion_genesis/lab/validate.py",
+        "sha256": "adb0beecad18a1acab8c4e78c3037b51d4244b9a540ca8fd5a1afda6322b2ee3"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/learner.py",
+        "source_path": "research/aion-v06/aion_genesis/learner.py",
+        "sha256": "9d7134def1ffd3d2cfe591d8033d324336e231522bc480540972cb8059447281"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/learning_v3/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/learning_v3/__init__.py",
+        "sha256": "d638e21154f6bf2e934b9b892ca2de455de982bda71ed99119e3764c1008d7a3"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/learning_v3/correction.py",
+        "source_path": "research/aion-v06/aion_genesis/learning_v3/correction.py",
+        "sha256": "e5f453ed909647d03317228e1f76f63c09a10b1f3dc9e013c2b1a92a7e651b0a"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/learning_v3/grounding.py",
+        "source_path": "research/aion-v06/aion_genesis/learning_v3/grounding.py",
+        "sha256": "38e20d7e8c2f829087d58e45a42411e9b253f818f494695429d2cf22b53dfee5"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/learning_v3/model_corrective.py",
+        "source_path": "research/aion-v06/aion_genesis/learning_v3/model_corrective.py",
+        "sha256": "eb64bfd4a0ace7adda2410fdf7c5cea738c0a7b2b71049424856097e5c07dbad"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/live_ablation.py",
+        "source_path": "research/aion-v06/aion_genesis/live_ablation.py",
+        "sha256": "dc7358980b55a96a9f523bfd55f9b56ce4c965e6533b413d9bf1511c3ce1b455"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/model_compare.py",
+        "source_path": "research/aion-v06/aion_genesis/model_compare.py",
+        "sha256": "83c7f2ea15cbe2937de60b01178e76e8faab2ba66eaeca96050478be8ee5626b"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/model_lab.py",
+        "source_path": "research/aion-v06/aion_genesis/model_lab.py",
+        "sha256": "d567ce49807dd4f8eb0d46b5163727697c1e1d4f8acdbf45d6ce6185a102ac0e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/ollama.py",
+        "source_path": "research/aion-v06/aion_genesis/ollama.py",
+        "sha256": "c661d1b79ee54d3e5f1a665430d4ed385268629095f9c85f189fceb140dff42c"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/operator_lab.py",
+        "source_path": "research/aion-v06/aion_genesis/operator_lab.py",
+        "sha256": "d7aa5a9e6ee96d2db665d4c91a6bf7d90b6126422388768850c75b6d57a3886b"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/provider.py",
+        "source_path": "research/aion-v06/aion_genesis/provider.py",
+        "sha256": "71b168c667bea4a69d4d252ddf18f4a8258d9d3bbccd81fb96aaf8f7a46e4df5"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/recovery.py",
+        "source_path": "research/aion-v06/aion_genesis/recovery.py",
+        "sha256": "9d44ee1b2332e9972347ebc4fe060209abe28c473b2f1f0a52e32ba7b326a6c8"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/__init__.py",
+        "sha256": "fc896da0a85770a946f04b45bc404728ab7c38616d9654acc635f983f1c10dd3"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/contextual_memory.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/contextual_memory.py",
+        "sha256": "1eddb94274ef701ce75475bb693d58a86b0776ed769aa7b596f321f819103fcb"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/contracts.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/contracts.py",
+        "sha256": "bcd417b82bf4d192981adcf8756891a0a02cff30f15ebfdf7c84e9c9417a3bc7"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/domain.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/domain.py",
+        "sha256": "3450ad61e66a8c0dffc0a88da59341bbc2f5f74be18d80370a783602305c06e5"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/domain_general_memory.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/domain_general_memory.py",
+        "sha256": "ddf932602f5d88270305d5ad3ef6c8c6576310062faa2403f082d7916475ecaf"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/engine.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/engine.py",
+        "sha256": "e68e9eaadfe77278f63c39076a30d18890cb593ae6e976c5779701a1ef154ee9"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/hybrid_memory.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/hybrid_memory.py",
+        "sha256": "7b1c3fa1c152504d69d5b19e9277feb0858f29b9ee8e0dc79eb84f5de00367e8"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/learning.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/learning.py",
+        "sha256": "aff3f2823ea2518819c8ad23d49ecf845894f801978209e0c34844edca9f2728"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/relevant_memory.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/relevant_memory.py",
+        "sha256": "be164ac9fbaba6984634eb5b6a0995f1ec8ff2b83a06a6fdf9562fff68e5cd5e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/runtime/store.py",
+        "source_path": "research/aion-v06/aion_genesis/runtime/store.py",
+        "sha256": "2c661d89ab4e96c6b212923a2b4b0df77f86a5193dcf67d9beabe92360356332"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/situation_cli.py",
+        "source_path": "research/aion-v06/aion_genesis/situation_cli.py",
+        "sha256": "6f22488536cfc07708df44694398a85e2c9258a450a5a122a2c75f7a571192f6"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/situation_engine.py",
+        "source_path": "research/aion-v06/aion_genesis/situation_engine.py",
+        "sha256": "47eb440c59a793588c0fc65dad7cc7f600ae82a025bac22ce41dc9060bf40e33"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/strategic_cli.py",
+        "source_path": "research/aion-v06/aion_genesis/strategic_cli.py",
+        "sha256": "0055c79512f3d2c3cdf1cd9e8836d7182df5495b48c930175cc94a86e07dcde6"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/strategic_evaluator.py",
+        "source_path": "research/aion-v06/aion_genesis/strategic_evaluator.py",
+        "sha256": "ce745e07ffad13a209af9c70f0b3810d9752c606aa801eb1bbe326f03316274e"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/strategic_planner.py",
+        "source_path": "research/aion-v06/aion_genesis/strategic_planner.py",
+        "sha256": "cc4eaefe9f48f2347253125114ad185f3bd1504da1e69a37ebcf2c6e047e8339"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/tournament.py",
+        "source_path": "research/aion-v06/aion_genesis/tournament.py",
+        "sha256": "1d9d5b4326119e43666b8032d03a87322769c1df6b03d0b70c66d132dcfe1147"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/tradeflow_lab.py",
+        "source_path": "research/aion-v06/aion_genesis/tradeflow_lab.py",
+        "sha256": "ddc0a4799df236543c49652719cc07d798c34ebb278a4b32a169783007aba62d"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/transfer.py",
+        "source_path": "research/aion-v06/aion_genesis/transfer.py",
+        "sha256": "43e749a71aaa867d78dbe99f0f3ea2a9b548b247cdff5670a755bf774d34da0f"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/world.py",
+        "source_path": "research/aion-v06/aion_genesis/world.py",
+        "sha256": "598ead984447644ebce07fb78bac9c49dc4d814202c779f0f6b924c024d8cf59"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/worlds/__init__.py",
+        "source_path": "research/aion-v06/aion_genesis/worlds/__init__.py",
+        "sha256": "a3b87419885859b8bcac891de8b51a802b1929f646860b59e51c6fe5b9b79213"
+      },
+      {
+        "path": "vendor/genesys/aion_genesis/worlds/tradeflow.py",
+        "source_path": "research/aion-v06/aion_genesis/worlds/tradeflow.py",
+        "sha256": "27b276fd252d6d840e622e2d2cd389482109c20e74c37bb2216c886297d765d9"
+      },
+      {
+        "path": "vendor/genesys/pyproject.toml",
+        "source_path": "research/aion-v06/pyproject.toml",
+        "sha256": "f70eaa9546d5dcb2e7f5946ba865c59e4cd7442d34b8ae0225d1c93ff75d0e03"
+      },
+      {
+        "path": "vendor/genesys/tests/test_asil_v25.py",
+        "source_path": "research/aion-v06/tests/test_asil_v25.py",
+        "sha256": "766b42cc217b6fdf6fc3ef8f737e726c4cede8cbaa733673c3b7fb8520b8fa2d"
+      },
+      {
+        "path": "vendor/genesys/tests/test_asil_v26_foundations.py",
+        "source_path": "research/aion-v06/tests/test_asil_v26_foundations.py",
+        "sha256": "82af603e792a4b6fa298f9e62fed359ee762d98076740eade4c65900f3391437"
+      },
+      {
+        "path": "vendor/genesys/tests/test_contextual_memory_v12.py",
+        "source_path": "research/aion-v06/tests/test_contextual_memory_v12.py",
+        "sha256": "60f5b924296a953f92d4b354e45b7b949518a3f17ae8446bb8f85e74e5d7786b"
+      },
+      {
+        "path": "vendor/genesys/tests/test_contextual_policy_lab_v12.py",
+        "source_path": "research/aion-v06/tests/test_contextual_policy_lab_v12.py",
+        "sha256": "aa59b7ca4e4cbe43390b95282cbc76c97eaecdcf782f066d437cb541e0ba2fc5"
+      },
+      {
+        "path": "vendor/genesys/tests/test_core.py",
+        "source_path": "research/aion-v06/tests/test_core.py",
+        "sha256": "f3530da82d1d40049e619ef289f15952ce465a32db4335920751a5b9eafacf27"
+      },
+      {
+        "path": "vendor/genesys/tests/test_domain_general_memory_v124.py",
+        "source_path": "research/aion-v06/tests/test_domain_general_memory_v124.py",
+        "sha256": "c286b021d3701d22487ca03bc588e9d02d23bf28bf2ce6fa80b80b7a55713a64"
+      },
+      {
+        "path": "vendor/genesys/tests/test_eval_review_fabric.py",
+        "source_path": "research/aion-v06/tests/test_eval_review_fabric.py",
+        "sha256": "3b1c2cbcd802ec45d807a40ca5a3eee0e13e2cb31a05e1d372b6a0a198a845a2"
+      },
+      {
+        "path": "vendor/genesys/tests/test_eval_v21_portfolio.py",
+        "source_path": "research/aion-v06/tests/test_eval_v21_portfolio.py",
+        "sha256": "f7ba5866f10492eb1abddc08927149cce565ffb19b44b314f4fef10e5649b765"
+      },
+      {
+        "path": "vendor/genesys/tests/test_eval_v22_business_network.py",
+        "source_path": "research/aion-v06/tests/test_eval_v22_business_network.py",
+        "sha256": "ef0119946e94322c54b47fbea7e794bef375fe0450a699880f2fb56193bd816e"
+      },
+      {
+        "path": "vendor/genesys/tests/test_eval_v23_causal_curriculum.py",
+        "source_path": "research/aion-v06/tests/test_eval_v23_causal_curriculum.py",
+        "sha256": "8c942128943bf45df257450e3586a11523cce2aba90906dfe2d43543cba57217"
+      },
+      {
+        "path": "vendor/genesys/tests/test_eval_v24_genesis_runtime_bridge.py",
+        "source_path": "research/aion-v06/tests/test_eval_v24_genesis_runtime_bridge.py",
+        "sha256": "b0d6de6fe151836911d799f8d38f297c496d5c4aa01b767dd5d91899cb08a0dc"
+      },
+      {
+        "path": "vendor/genesys/tests/test_eval_v24_improvement_benchmark.py",
+        "source_path": "research/aion-v06/tests/test_eval_v24_improvement_benchmark.py",
+        "sha256": "77b575372b8433e9690b4f89ca7f2af5f98b48c9144e08dd22d1e2a77ab292bb"
+      },
+      {
+        "path": "vendor/genesys/tests/test_eval_v2_mock_workflow.py",
+        "source_path": "research/aion-v06/tests/test_eval_v2_mock_workflow.py",
+        "sha256": "e8609c53fa67417233e5003eaf3f15071a835ce06aee7fe7bcab2e941e31fab2"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_approval_host.py",
+        "source_path": "research/aion-v06/tests/test_genesis_approval_host.py",
+        "sha256": "e04e4202d9793aa4f20eb59b21e6958a38c86aa256d700c8375c66e4c373efee"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_autonomous_academy.py",
+        "source_path": "research/aion-v06/tests/test_genesis_autonomous_academy.py",
+        "sha256": "c8dfa7856ecca5c4e6f993e1f48f3092152269f6b95b583fa86aee8fd2c4f083"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_lab.py",
+        "source_path": "research/aion-v06/tests/test_genesis_lab.py",
+        "sha256": "00e0a767ed01fe22d4e3daf5c55a4af504e2e641313b24772bde92f8ad89545d"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_learning_v2.py",
+        "source_path": "research/aion-v06/tests/test_genesis_learning_v2.py",
+        "sha256": "01e5224af0063c25e1e062e2bff17adc3c0fce7af53ca2cc31071253fc22a1fe"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_learning_v2_replication.py",
+        "source_path": "research/aion-v06/tests/test_genesis_learning_v2_replication.py",
+        "sha256": "6acdb99568bd554152abd9811b5c6d3192312ecafa987f1f89be95731195274a"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_safety_v11.py",
+        "source_path": "research/aion-v06/tests/test_genesis_safety_v11.py",
+        "sha256": "5ed4926110b7161198f3425a8ee389226d86c77135105d148cea5933dcad389b"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_strict_approval.py",
+        "source_path": "research/aion-v06/tests/test_genesis_strict_approval.py",
+        "sha256": "658d9984890363f73601b058e87a2fefd6ca08217e5c6f0ad1d82c052718fb45"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_v3_grounded_correction.py",
+        "source_path": "research/aion-v06/tests/test_genesis_v3_grounded_correction.py",
+        "sha256": "a6f21737874f4e2e9530caf1be612007750d0ed437d270df824cd56cedd49eb5"
+      },
+      {
+        "path": "vendor/genesys/tests/test_genesis_v3_model_corrective.py",
+        "source_path": "research/aion-v06/tests/test_genesis_v3_model_corrective.py",
+        "sha256": "a0e728bab5ff21382266d1376cb5c04f56afa4620f1dc5f37cc52362bb888642"
+      },
+      {
+        "path": "vendor/genesys/upstream-integration-tests/test_genesys_operational_intake.py",
+        "source_path": "research/aion-v06/tests/test_genesys_operational_intake.py",
+        "sha256": "6154c237ce789fd92cfb4a604aea5d79bdc8f3936c5a760d5a38718ea59329d8",
+        "note": "Unchanged upstream integration test depends on the TradeFlow application benchmark; replaced locally by portable tests against actual captured synthetic baseline failures."
+      },
+      {
+        "path": "vendor/genesys/tests/test_gml_01.py",
+        "source_path": "research/aion-v06/tests/test_gml_01.py",
+        "sha256": "7dba0af38bc47b6f502f0a56332838149b1cf95ffe40530787a6e7c4c6f827b6"
+      },
+      {
+        "path": "vendor/genesys/tests/test_hybrid_memory_v121.py",
+        "source_path": "research/aion-v06/tests/test_hybrid_memory_v121.py",
+        "sha256": "ebdc4e12ed0ee8a551c950bd34f8fba6cf3e503afe3d8e844ab9df537069ba69"
+      },
+      {
+        "path": "vendor/genesys/tests/test_live_ablation.py",
+        "source_path": "research/aion-v06/tests/test_live_ablation.py",
+        "sha256": "5c04ddac41e25b3ad6df90c56ce619e66246abb04f7f59b31dfe59794fbae747"
+      },
+      {
+        "path": "vendor/genesys/tests/test_memory_effect_diagnostics_v122.py",
+        "source_path": "research/aion-v06/tests/test_memory_effect_diagnostics_v122.py",
+        "sha256": "49b7a59be1b0e9e4ca96500671e0dfe8b56d9db11d6374dcb570efa0d7d85385"
+      },
+      {
+        "path": "vendor/genesys/tests/test_model_lab.py",
+        "source_path": "research/aion-v06/tests/test_model_lab.py",
+        "sha256": "3f984b91c401c98ab3f634dedef7bc22fb70ac60ff3c274475b93929434b4d5d"
+      },
+      {
+        "path": "vendor/genesys/tests/test_operator_lab.py",
+        "source_path": "research/aion-v06/tests/test_operator_lab.py",
+        "sha256": "972d170927a7ea1eb46f98186af7477eef9096554588a3563a3af53456cc6162"
+      },
+      {
+        "path": "vendor/genesys/tests/test_recovery.py",
+        "source_path": "research/aion-v06/tests/test_recovery.py",
+        "sha256": "7a635962cab1e978d882bf539f0cfdadb06d7cb43fbf10c07e910aca45f59ecd"
+      },
+      {
+        "path": "vendor/genesys/tests/test_relevant_memory_v123.py",
+        "source_path": "research/aion-v06/tests/test_relevant_memory_v123.py",
+        "sha256": "d3d2b0c59427798635e1b27a00f9e8d3bac6d3083fe7ae5aa26f6590ef27ffef"
+      },
+      {
+        "path": "vendor/genesys/tests/test_runtime_v1.py",
+        "source_path": "research/aion-v06/tests/test_runtime_v1.py",
+        "sha256": "8c10aa975de849775f949bd68de3d37f26fecbaa7a8f7bedc7493525641cfe2b"
+      },
+      {
+        "path": "vendor/genesys/tests/test_situation_engine.py",
+        "source_path": "research/aion-v06/tests/test_situation_engine.py",
+        "sha256": "3074d32032aac52f8f8daa59e4b4dde91f1d9e0c5578646a33f103acc11661f3"
+      },
+      {
+        "path": "vendor/genesys/tests/test_strategic_planner.py",
+        "source_path": "research/aion-v06/tests/test_strategic_planner.py",
+        "sha256": "1bb808e866d0bbf5a6a44980dccf139c6fb04bad4ee3d2a6a45ce2f006e9777d"
+      },
+      {
+        "path": "vendor/genesys/tests/test_tournament.py",
+        "source_path": "research/aion-v06/tests/test_tournament.py",
+        "sha256": "8a076905d623f677a2b156970226c6be09f4465c8037bf242756d9c7a7ca26b6"
+      },
+      {
+        "path": "vendor/genesys/tests/test_tradeflow_world.py",
+        "source_path": "research/aion-v06/tests/test_tradeflow_world.py",
+        "sha256": "b09d67c542662a710d3e0f94adb06611de17b537cda3027a33aae313871e03ac"
+      },
+      {
+        "path": "vendor/genesys/tests/test_transfer.py",
+        "source_path": "research/aion-v06/tests/test_transfer.py",
+        "sha256": "79cd2d57c1e37a36a5d2f21124dc48f1f6c1c3a3fcb05740a858c120375c1a4c"
+      },
+      {
+        "path": "vendor/genesys/reports/asil_v25/result.json",
+        "source_path": "research/aion-v06/reports/asil_v25/result.json",
+        "sha256": "4f83d14ab3e479779d0a367c4f299516fb6389f4a5bb18605ebd5f091c919b54",
+        "note": "Frozen synthetic ASIL forensic regression reference required by upstream test_asil_v26_foundations."
+      },
+      {
+        "path": "vendor/genesys/reports/asil_v25/memory.json",
+        "source_path": "research/aion-v06/reports/asil_v25/memory.json",
+        "sha256": "c9c43400fc4693c220c4bfa6a2ce3bdaf49b643c8687aa6561145672ac0240c8",
+        "note": "Frozen synthetic ASIL forensic regression reference required by upstream test_asil_v26_foundations."
+      },
+      {
+        "path": "vendor/genesys/reports/asil_v25/manifest.json",
+        "source_path": "research/aion-v06/reports/asil_v25/manifest.json",
+        "sha256": "a1e65d41675fa56d05205afc5f51b17e7eb6ea8658ba5ed3a6bd4a11cfdaa50e",
+        "note": "Frozen synthetic ASIL forensic regression reference required by upstream test_asil_v26_foundations."
+      },
+      {
+        "path": "vendor/genesys/reports/asil_v25/latency.json",
+        "source_path": "research/aion-v06/reports/asil_v25/latency.json",
+        "sha256": "93b7d25351e3d7dcadc04e7df6abc36264b88055c420cd354c9507f5f4fcedd5",
+        "note": "Frozen synthetic ASIL forensic regression reference required by upstream test_asil_v26_foundations."
+      },
+      {
+        "path": "vendor/genesys/reports/asil_v25/review.md",
+        "source_path": "research/aion-v06/reports/asil_v25/review.md",
+        "sha256": "720a2a45062eb97177f547e75836e7e676c272594a39205b9639a82cc622ed29",
+        "note": "Frozen synthetic ASIL forensic regression reference required by upstream test_asil_v26_foundations."
+      }
+    ]
+  },
+  "terminal": {
+    "archive": "AION_Terminal_M0_M1_reviewed.zip",
+    "sha256": "86b77c91c17500dac1d9401e507e965bdb01599b8b4d63e230eb848cbdd43c21",
+    "files": [
+      {
+        "path": "terminal/prototype.js",
+        "archive_path": "aion-terminal/prototype.js",
+        "sha256": "4e7feb75505c6c52ba922c97c1197dd63ba6849b6f5c673612b295e7866ca0ff"
+      },
+      {
+        "path": "terminal/market-data.js",
+        "archive_path": "aion-terminal/market-data.js",
+        "sha256": "0d994b5b0085a71d58e3f6af41e4986a94b88b627772557910eb59873d9c2bb7"
+      },
+      {
+        "path": "terminal/NEXT-MILESTONES.md",
+        "archive_path": "aion-terminal/NEXT-MILESTONES.md",
+        "sha256": "758fff7f65162e7fe08a4aebcbd2c67f2727821723903a14099fa1249d7257e8"
+      },
+      {
+        "path": "terminal/package-lock.json",
+        "archive_path": "aion-terminal/package-lock.json",
+        "sha256": "2d02427034fbda854d8a4452c06c6910445f52112d97bc920015260bb8f689ca"
+      },
+      {
+        "path": "terminal/extra.css",
+        "archive_path": "aion-terminal/extra.css",
+        "sha256": "1d4022b1f5e95597e49663b08e06bd2e940aa89fdaa0b4497b6ca019eed45fa3"
+      },
+      {
+        "path": "terminal/prototype.html",
+        "archive_path": "aion-terminal/prototype.html",
+        "sha256": "3e48468b858babb894d152248d1643c03243f4e92611ceb5f3666aa616392db1"
+      },
+      {
+        "path": "terminal/vite.config.js",
+        "archive_path": "aion-terminal/vite.config.js",
+        "sha256": "d11fab621a297889add5b590f5dfaa1744dfdccdad478ff056f24f8ac397c500"
+      },
+      {
+        "path": "terminal/server.js",
+        "archive_path": "aion-terminal/server.js",
+        "sha256": "52c32228bd677997688a435e6e62f7eb7aa0ea12a2f261dd451ed56834368395"
+      },
+      {
+        "path": "terminal/index.html",
+        "archive_path": "aion-terminal/index.html",
+        "sha256": "cafdc1a759889dcd6bc08df9475e7c2c2e7af61640be4c55c766bd2166117267"
+      },
+      {
+        "path": "terminal/.env.example",
+        "archive_path": "aion-terminal/.env.example",
+        "sha256": "8376167a3b855e76210ee36119218d03caee76cf7e5a24c01f8bf840d3afddff"
+      },
+      {
+        "path": "terminal/IMPLEMENTATION.md",
+        "archive_path": "aion-terminal/IMPLEMENTATION.md",
+        "sha256": "421cbc9de1265ae734c8a0291e58dedf71311a0dce69328de6065f0443a1047d"
+      },
+      {
+        "path": "terminal/.gitignore",
+        "archive_path": "aion-terminal/.gitignore",
+        "sha256": "8a0b1e159cb8bab4ca4c03f9160b3f163dda7b2332ba7550ca020e74a2736c72"
+      },
+      {
+        "path": "terminal/terminal.css",
+        "archive_path": "aion-terminal/terminal.css",
+        "sha256": "9b1f8fe6a8c98f5e611de9743769e1825e15df519c153b8f4afa76e0a4e15a60"
+      },
+      {
+        "path": "terminal/package.json",
+        "archive_path": "aion-terminal/package.json",
+        "sha256": "6f8f564dd534f1304b82370fc0c0c3f46a86ac8e030dd16d0c9341b6ef7e55e2"
+      },
+      {
+        "path": "terminal/style.css",
+        "archive_path": "aion-terminal/style.css",
+        "sha256": "875dc56fd59539882b3967169c9cb0de0375c2718e3cc28ef8f712092591ff16"
+      },
+      {
+        "path": "terminal/src.js",
+        "archive_path": "aion-terminal/src.js",
+        "sha256": "d8de63b0b309f5b73c8da7c9f572b6f36f7260e0c92260b49c0324d007934b6b"
+      },
+      {
+        "path": "terminal/tv.css",
+        "archive_path": "aion-terminal/tv.css",
+        "sha256": "f18e8b496e37de2e57277487301f8286257f76d2abcf9dd1e9add9f9576d5e9b"
+      },
+      {
+        "path": "terminal/playwright.config.js",
+        "archive_path": "aion-terminal/playwright.config.js",
+        "sha256": "aa46fb8d2c111b0f6ec1cd79251e474409140037ff431e0bb2a0af8066213594"
+      },
+      {
+        "path": "terminal/README.md",
+        "archive_path": "aion-terminal/README.md",
+        "sha256": "575040ba7a6563e0039716ff02719f1c95e7599ceb8d3b94936d1ce5d48ac9b2"
+      },
+      {
+        "path": "terminal/tests/market-data.test.js",
+        "archive_path": "aion-terminal/tests/market-data.test.js",
+        "sha256": "9bb914bfc7115e201420824dfbe652265c8a80102bcebafc3dbc42c1b3d46f8a"
+      },
+      {
+        "path": "terminal/tests/browser/terminal.spec.js",
+        "archive_path": "aion-terminal/tests/browser/terminal.spec.js",
+        "sha256": "99208b35c8faf6ab033eefe4af1fce23d6f14bf9515af3f52fcd8dbba2725dae"
+      },
+      {
+        "path": "terminal/licenses/klinecharts/LICENSE",
+        "archive_path": "aion-terminal/licenses/klinecharts/LICENSE",
+        "sha256": "ff8311d55ca5766d3888c688b0ecc0f292289a659e45bfee4dfc0870ab74e4ca"
+      },
+      {
+        "path": "terminal/licenses/klinecharts/NOTICE",
+        "archive_path": "aion-terminal/licenses/klinecharts/NOTICE",
+        "sha256": "e2a48226872b013c897676c3ae1b65dbebcbdd8d3fdcc29fed5073c3d6e5e231"
+      }
+    ],
+    "excluded": [
+      "dist/",
+      "artifacts/",
+      ".openai/hosting.json"
+    ],
+    "deployed_commit": null
+  },
+  "excluded_attachment": {
+    "name": "templates.json",
+    "reason": "Unrelated NORTHLINE property outreach email library."
+  },
+  "portable_intake_fixture": {
+    "path": "tests/fixtures/genesys-operational-baseline-failures.jsonl",
+    "sha256": "9eda1805487ab5bc15c8806bc99a11af64117f8e64e7467aef05d0d06178e19a",
+    "source_commit": "9606d722eeb9dedf042a7751b381896c4091c6dd",
+    "generator": "node scripts/run-genesys-operational-benchmark.cjs --mode=baseline --failures=<path>",
+    "synthetic": true,
+    "model_inference": false,
+    "failure_records": 19,
+    "training_eligible": false
+  }
+}

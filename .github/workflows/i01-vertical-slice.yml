@@ -1,0 +1,119 @@
+name: I01 major vertical integration - Genesis Lab to Oracle TV and iPhone
+on:
+  pull_request:
+    paths:
+      - "campaign/**"
+      - "terminal/**"
+      - ".github/workflows/i01-vertical-slice.yml"
+      - "docs/INTEGRATION-READINESS.md"
+      - "AGENTS.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: i01-vertical-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  genesis-oracle-vertical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      I01_CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout staged Genesis candidate with history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Validate source lock, exact pinned ancestry and no live/promotion authority
+        run: |
+          python -m campaign.verify_integration_lock --check-checkout
+          python -m unittest discover -s campaign/tests -v
+      - name: Recheck current GitHub PR heads against frozen source manifest
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m campaign.verify_integration_lock --check-live
+      - name: Verify imported agent skills and untouched Genesis vendor snapshot
+        run: |
+          python scripts/check_skill_dependencies.py
+          python scripts/verify_codex_skills.py
+          python scripts/verify-extraction.py
+      - name: Full existing Genesis knowledge and market-paper Python tests
+        run: python -m unittest discover -s genesis_knowledge/tests -v
+      - name: Run original Oracle adapter and full 393-case Genesis vendor core, preserving exact test-count receipts
+        run: |
+          python scripts/run-check.py oracle
+          python scripts/run-check.py core
+      - name: Prove Codex skill inputs are available locally (not actual Codex use)
+        run: |
+          python -m campaign.probe_skills
+          python -m unittest discover -s campaign/tests -v
+
+      - name: Checkout actual pinned public Oracle Lab source into isolated directory
+        uses: actions/checkout@v4
+        with:
+          repository: kalashgit/AION-ORACLE-LAB
+          ref: 6aca909f06b21f846957a0a30d454208492c1974
+          path: .i01-public-lab
+          persist-credentials: false
+      - name: Verify laboratory source pin and run all synthetic research tests
+        working-directory: .i01-public-lab
+        run: |
+          test "$(git rev-parse HEAD)" = "6aca909f06b21f846957a0a30d454208492c1974"
+          python -m unittest discover -s tests -v
+      - name: Execute real synthetic laboratory Python code, generate and replay-verify report
+        working-directory: .i01-public-lab
+        run: |
+          mkdir -p ../artifacts
+          python -m campaign.run --output ../artifacts/i01-lab-report.json
+          python -m campaign.verify --input ../artifacts/i01-lab-report.json
+      - name: Set up Node for existing Oracle terminal
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
+      - name: Install pinned terminal dependencies only (no auto-run imported skills)
+        working-directory: terminal
+        run: npm ci
+      - name: Verify genuine lab Python report through the existing JS contract
+        run: node terminal/scripts/check-lab-report.mjs artifacts/i01-lab-report.json
+      - name: Run existing full Oracle Node unit suite and production Vite build
+        working-directory: terminal
+        run: |
+          npm test
+          npm run build
+      - name: Install Chromium for actual local browser E2E
+        working-directory: terminal
+        run: npx playwright install --with-deps chromium
+      - name: Test actual Python-to-browser research journey, iPhone and TV, plus tamper/authority denials
+        working-directory: terminal
+        run: npx playwright test tests/browser/i01-vertical.spec.js --reporter=line
+      - name: Run inherited complete terminal browser regression suite
+        working-directory: terminal
+        run: npx playwright test --reporter=line
+      - name: Write truthful cross-runtime I01 evidence with report, source and screenshot hashes
+        run: python -m campaign.i01_evidence
+      - name: Preserve generated I01 research evidence and browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: i01-cross-runtime-research-evidence
+          path: |
+            campaign/integration-lock.json
+            artifacts/i01-lab-report.json
+            artifacts/i01-evidence.json
+            artifacts/i01-static-skills.json
+            verification/genesys/
+            terminal/artifacts/i01-oracle-*.png
+            terminal/playwright-report/
+            terminal/test-results/
+          if-no-files-found: warn
+          retention-days: 14

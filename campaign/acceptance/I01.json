@@ -1,0 +1,11 @@
+{
+  "schema": "TaskAcceptance/1",
+  "task": "I01",
+  "classification": "TECHNICAL_SOURCE_GATE_VERIFIED",
+  "source_sha": "648c3c8d01d627a2a8606ac89de38b1c32e5a7d1",
+  "pr": 68,
+  "run_id": 45070289292,
+  "artifact_sha256": "448261c841dd1cfcf64a8ec97e3ecf4a85d6d2deac1f241b26daaa50d703ba79",
+  "independent_review": "NOT_APPROVED",
+  "merge_authorized": false
+}

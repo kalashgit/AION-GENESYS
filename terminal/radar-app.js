@@ -1,0 +1,794 @@
+import './radar-style.css';
+import { renderBroker } from './radar-broker.js';
+import { PriceChart } from './radar-chart.js';
+
+const $ = id => document.getElementById(id);
+const chart = new PriceChart($('btc-chart'), $('chart-readout'));
+const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+const utc = value => value ? new Date(value).toLocaleString('en-GB', { timeZone: 'UTC', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC' : '—';
+const pct = value => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
+let data;
+let eventFilter = 'all';
+let refreshing = false;
+let brokerHistory;
+let lastHistoryRequest = 0;
+let historySequence = 0;
+let chartSource = 'exchange';
+let exchangeHistory;
+let historyStatus;
+let exchangeRequest = 0;
+const frameLabels = { 15: '15s', 60: '1m', 300: '5m', 900: '15m', 3600: '1h', 14400: '4h', 21600: '6h', 86400: '1d', 604800: '1w' };
+let analysisResult;
+let analysisIdentity;
+let pendingAnalysis;
+let officialQuery;
+let officialResults;
+let officialRequest = 0;
+const eventEvidence = new Map();
+const officialMetrics = {
+  REAL_GDP: 'Real GDP',
+  GOODS_SERVICES_BALANCE: 'Goods and services balance',
+  PERSONAL_INCOME: 'Personal income',
+  NOMINAL_CONSUMPTION: 'Current-dollar consumer spending',
+  CPI: 'Consumer Price Index',
+  UNEMPLOYMENT_RATE: 'Unemployment rate',
+  PAYROLL_EMPLOYMENT: 'Payroll employment change',
+  HOURLY_EARNINGS_CHANGE: 'Average hourly earnings change',
+  PPI_FINAL_DEMAND: 'Producer Price Index, final demand',
+  EMPLOYMENT_COST_INDEX: 'Employment Cost Index',
+  LABOR_PRODUCTIVITY: 'Labor productivity',
+  IMPORT_PRICE_INDEX: 'Import Price Index',
+  EXPORT_PRICE_INDEX: 'Export Price Index',
+};
+const officialUnits = { ANNUAL_RATE_PERCENT: '% annualized', MONTHLY_PERCENT: '% month over month', BILLION_USD: ' billion USD',
+  PERCENT: '%', JOBS: ' jobs', USD: ' USD', QUARTERLY_PERCENT: '% quarter over quarter' };
+let browserNotifications = false;
+let pollingNotifications = false;
+let inspectedEpisode;
+let inspectionRequest = 0;
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function showError(message) {
+  $('connection-error').textContent = message;
+  $('connection-error').hidden = false;
+}
+
+function alertControls(kind, record) {
+  if (!record.outbox) return node('span', 'reviewed', '✓ Reviewed');
+  const controls = node('div', 'alert-actions');
+  for (const action of ['acknowledge', 'dismiss']) {
+    const button = node('button', action === 'dismiss' ? 'dismiss' : '', action === 'dismiss' ? 'Dismiss' : 'Acknowledge');
+    button.setAttribute('aria-label', `${action === 'dismiss' ? 'Dismiss' : 'Acknowledge'} ${kind} alert ${record.row_id}`);
+    button.addEventListener('click', async () => {
+      for (const item of controls.children) item.disabled = true;
+      try {
+        const response = await fetch('/api/alerts/receipt', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'alert-receipt' },
+          body: JSON.stringify({ kind, row_id: record.row_id, action }), signal: AbortSignal.timeout(10_000) });
+        if (!response.ok) throw new Error(`Receipt HTTP ${response.status}`);
+        await refresh();
+      } catch (error) { showError(`Alert was not confirmed: ${error.message}. Retry when the local API is available.`); }
+      finally { for (const item of controls.children) item.disabled = false; }
+    });
+    controls.append(button);
+  }
+  return controls;
+}
+
+function renderEvents() {
+  const list = $('event-list');
+  const open = new Set([...list.querySelectorAll('details[open]')].map(details => details.dataset.eventId));
+  list.replaceChildren();
+  const events = (officialResults ?? data.events).filter(event => event.rights_tag.display &&
+    (eventFilter === 'all' || (eventFilter === 'new' ? event.outbox : event.instrument_tags.includes('crypto'))));
+  $('events-count').textContent = events.length;
+  for (const event of events) {
+    const sourceName = (data.sources ?? []).find(source => source.id === event.source_id)?.name ?? event.source_id;
+    const card = node('article', `event-card${event.outbox ? ' pending' : ''}`);
+    const meta = node('div', 'event-meta');
+    meta.append(node('span', 'event-source', data.mode === 'SYNTHETIC' ? 'SYNTHETIC RELEASE' : sourceName), node('time', '', utc(event.published_at)));
+    const summary = node('h3', 'event-summary', event.summary);
+    summary.title = event.summary;
+    const tags = node('div', 'event-tags');
+    for (const tag of event.instrument_tags) tags.append(node('span', 'tag', tag));
+    tags.append(node('span', 'tag unverified', event.status === 'verified' ? 'Official publication' : event.status));
+    if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') tags.append(node('span', 'tag', `Updated evidence · r${event.revision}`));
+    const bottom = node('div', 'event-bottom');
+    const link = node('a', '', 'Read release ↗');
+    if (data.mode === 'SYNTHETIC') link.textContent = 'Owned fixture';
+    else link.href = event.url;
+    link.target = '_blank'; link.rel = 'noopener noreferrer';
+    bottom.append(link, alertControls('event', event));
+    if (data.mode === 'LIVE_INTELLIGENCE') {
+      const mute = node('button', 'button', event.muted ? 'Unmute' : 'Mute');
+      mute.addEventListener('click', async () => {
+        mute.disabled = true;
+        try {
+          const response = await fetch('/api/intelligence/review', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'intelligence-review' },
+            body: JSON.stringify({ id: event.id, action: event.muted ? 'UNMUTE' : 'MUTE' }), signal: AbortSignal.timeout(5000),
+          });
+          if (!response.ok) throw new Error('Review unavailable');
+          await refresh();
+        } catch {
+          showError('Event review could not be saved.');
+        } finally {
+          mute.disabled = false;
+        }
+      });
+      bottom.append(mute);
+    }
+    card.append(meta, summary, tags, bottom);
+    if (data.mode === 'LIVE_INTELLIGENCE') {
+      const history = node('details', 'radar-details');
+      history.dataset.eventId = event.id;
+      history.open = open.has(event.id);
+      const entries = node('ul');
+      history.append(node('summary', '', 'Evidence history'), entries);
+      history.addEventListener('toggle', async () => {
+        if (!history.open || entries.children.length) return;
+        try {
+          const identity = `${event.id}/${event.revision}`;
+          let cached = eventEvidence.get(identity);
+          if (!cached || Date.now() - cached.fetchedAt >= 15_000) {
+            const response = await fetch(`/api/intelligence/case?id=${encodeURIComponent(event.id)}&source=${encodeURIComponent(event.source_id)}`, { signal: AbortSignal.timeout(5000) });
+            if (!response.ok) throw new Error('Failed to load evidence history');
+            cached = { ...await response.json(), fetchedAt: Date.now() };
+            if (eventEvidence.size >= 100) eventEvidence.delete(eventEvidence.keys().next().value);
+            eventEvidence.set(identity, cached);
+          }
+          for (const revision of cached.timeline) {
+            const item = node('li', '', `r${revision.body.revision} · known ${utc(revision.first_known_at)} · ${revision.body.publisher} · ${revision.body.summary}`);
+            if (revision.body.verificationScope === 'OFFICIAL_REPORTED_SNAPSHOT') {
+              item.append(node('small', '', ` Digest published ${utc(revision.published_at)}. The figures span individual releases.`));
+            }
+            if (revision.body.facts?.length) {
+              const values = node('ul');
+              for (const fact of revision.body.facts) {
+                const value = node('li', '', `${officialMetrics[fact.metric]} · ${fact.period} · ${fact.value}${officialUnits[fact.unit]}${fact.preliminary ? ' · preliminary' : ''}`);
+                if (fact.sourceUrl) {
+                  const link = node('a', '', ' · Release page');
+                  link.href = fact.sourceUrl;
+                  link.target = '_blank';
+                  link.rel = 'noopener noreferrer';
+                  value.append(link);
+                }
+                values.append(value);
+              }
+              item.append(values);
+            }
+            entries.append(item);
+          }
+          const responses = cached.investigations.filter(item => item.body.direction === 'NEWS_TO_MARKET');
+          const settled = new Set(responses.map(item => item.body.requestId).filter(Boolean));
+          for (const { id, instrument, body } of responses) {
+            if (settled.has(id)) continue;
+            const status = body.state.replaceAll('_', ' ').toLowerCase();
+            const windowEnd = body.windowEnd ?? body.deadline;
+            const basis = body.basis === 'ETORO_BID' ? ' · eToro bid' : body.basis === 'COINBASE_TRADE_LAST' ? ' · Coinbase trades' : '';
+            const observed = typeof body.observed === 'number' ? ` · ${pct(body.observed)}` : '';
+            const samples = typeof body.count === 'number' ? ` · ${body.count} observations` : '';
+            entries.append(node('li', '', `${instrument}${basis} · ${status}${observed}${samples} · ${utc(body.windowStart)} to ${utc(windowEnd)} · causation unestablished`));
+          }
+          const linked = new Set();
+          for (const { instrument, body } of cached.investigations) {
+            if (body.relatedEventId !== event.id || !body.episodeId || linked.has(body.episodeId)) continue;
+            linked.add(body.episodeId);
+            const item = node('li', '', `${instrument} · ${body.basis === 'ETORO_BID' ? 'eToro bid' : 'Coinbase trades'} · related market episode`);
+            const inspect = node('button', 'button', 'Inspect episode');
+            inspect.type = 'button';
+            inspect.addEventListener('click', () => beginEpisodeInspection(body.episodeId));
+            item.append(' ', inspect);
+            entries.append(item);
+          }
+        } catch {
+          showError('Evidence history is unavailable. Reopen the timeline to retry.');
+        }
+      });
+      card.append(history);
+    }
+    list.append(card);
+  }
+  if (!events.length) {
+    const empty = node('div', 'empty-state');
+    empty.append(node('span', '', '▤'), node('b', '', 'No releases in this view'), node('p', '', eventFilter === 'new' ? 'All displayed alerts have been reviewed.' : 'No matching releases in the available evidence.'));
+    list.append(empty);
+  }
+}
+
+function renderEpisodes() {
+  const list = $('episode-list');
+  const filter = $('episode-filter').value;
+  const episodes = data.episodes.filter(episode => episode.rights_tag.display && (filter === 'all' || episode.status === filter));
+  list.replaceChildren();
+  $('episode-empty').hidden = episodes.length > 0;
+  for (const episode of episodes) {
+    const row = node('tr');
+    const instrument = node('td');
+    const broker = episode.source_id === 'etoro-private-quotes';
+    instrument.append(node('strong', '', episode.instrument), node('small', '', (broker ? 'eToro bid · ' : '') + utc(episode.observed_at)));
+    const move = node('td', episode.price_change_pct >= 0 ? 'up' : 'down', pct(episode.price_change_pct));
+    const status = node('td');
+    status.append(node('span', `status-pill${episode.status === 'active' ? ' ok' : ''}`, episode.status.toUpperCase()));
+    status.title = episode.end_at ? `Resolved ${utc(episode.end_at)}` : `Detected ${utc(episode.observed_at)}; anchored to ${money(episode.start_price)}`;
+    const revision = node('td', '', `r${episode.revision}`);
+    if (data.mode === 'LIVE_INTELLIGENCE') {
+      const inspect = node('button', 'button', 'Evidence');
+      inspect.type = 'button';
+      inspect.dataset.episodeId = episode.id;
+      inspect.setAttribute('aria-label', `Inspect ${episode.instrument} episode evidence`);
+      inspect.addEventListener('click', () => beginEpisodeInspection(episode.id));
+      revision.append(node('br'), inspect);
+    }
+    const alert = node('td'); alert.append(alertControls('episode', episode));
+    row.append(instrument, move, status, revision, alert);
+    list.append(row);
+  }
+}
+
+function beginEpisodeInspection(id) {
+  inspectedEpisode = id;
+  $('episode-inspection').hidden = false;
+  $('episode-inspection-title').focus();
+  $('episode-inspection-status').textContent = 'Loading episode evidence…';
+  $('episode-revisions').replaceChildren();
+  $('episode-investigations').replaceChildren();
+  void loadEpisodeInspection();
+}
+
+async function loadEpisodeInspection() {
+  const request = ++inspectionRequest;
+  try {
+    const response = await fetch(`/api/market/episode?id=${encodeURIComponent(inspectedEpisode)}`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error('Episode unavailable');
+    const { episode, timeline, investigations } = await response.json();
+    if (request !== inspectionRequest) return;
+    const label = value => value.replaceAll('_', ' ').toLowerCase();
+    $('episode-inspection-title').textContent = `${episode.instrument} episode evidence`;
+    $('episode-inspection-status').textContent = `First detected ${utc(episode.observed_at)}`;
+    $('episode-revisions').replaceChildren(...timeline.map(({ body, first_known_at: at }) => {
+      const row = node('li', '', `r${body.revision} · ${label(body.state)} · known ${utc(at)}`);
+      if (body.detector) row.append(` · ${label(body.detector)}`);
+      const structure = body.structure;
+      if (structure) row.append(` · prior range ${structure.priorLow}–${structure.priorHigh} · ${structure.relativeVolume.toFixed(2)}× volume`);
+      const technical = body.technicalContext;
+      if (technical) row.append(` · ${label(technical.state)} · ${label(technical.volatility)} volatility`);
+      return row;
+    }));
+    const cases = $('episode-investigations');
+    cases.replaceChildren(...investigations.map(({ body }) => {
+      const row = node('li', '', `OIB · ${label(body.state)} · causation unestablished`);
+      for (const source of body.supporting ?? []) {
+        const link = node('a', '', ` · ${source.title}`);
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        row.append(link);
+      }
+      return row;
+    }));
+    if (!investigations.length) cases.append(node('li', '', 'No linked OIB investigation.'));
+  } catch {
+    if (request === inspectionRequest) $('episode-inspection-status').textContent = 'Episode evidence unavailable. Select the episode to retry.';
+  }
+}
+
+$('close-episode-inspection').addEventListener('click', () => {
+  const previous = inspectedEpisode;
+  inspectedEpisode = null;
+  inspectionRequest++;
+  $('episode-inspection').hidden = true;
+  document.querySelector(`[data-episode-id="${CSS.escape(previous)}"]`)?.focus();
+});
+
+function renderSources() {
+  const list = $('source-list'); list.replaceChildren();
+  let fresh = 0;
+  for (const source of data.sources) {
+    const isFresh = source.status === 'ok' && !source.stale;
+    if (isFresh) fresh++;
+    const row = node('article', 'source-row');
+    const top = node('div', 'source-top');
+    top.append(node('strong', '', source.name),
+      node('span', `status-pill${isFresh ? ' ok' : ' warning'}`, source.status === 'synthetic' ? 'SYNTHETIC' : source.status === 'error' ? 'ERROR' : isFresh ? 'FRESH' : source.status === 'waiting' ? 'WAITING' : 'STALE'));
+    const details = node('div', 'source-details');
+    const fields = [['Updated at', utc(source.updated_at)], ['Latest data', utc(source.data_at)],
+      ['Origin', source.status === 'synthetic' ? 'Offline fixture' : source.url ? new URL(source.url).hostname : source.trade_span ? 'Coinbase Exchange' : 'Unavailable']];
+    if (source.trade_span) {
+      fields.push(['Observed trade IDs', `${source.trade_span.gaps} gaps · ${source.trade_span.missingIds.toLocaleString('en-US')} IDs missing`]);
+    }
+    if (source.transport) {
+      fields.push(['Filtered transport sequence', `${source.transport.jumps ?? 0} jumps · ${source.transport.reordered ?? 0} reordered`]);
+    }
+    if (source.reconciliation) {
+      const reconciliation = source.reconciliation;
+      fields.push(['REST reconciliation', reconciliation.status === 'ok'
+        ? `${reconciliation.inserted_count} inserted · ${utc(reconciliation.recorded_at)}`
+        : `${reconciliation.error} · ${utc(reconciliation.recorded_at)}`]);
+      const overlap = reconciliation.overlap;
+      if (overlap) fields.push(['WebSocket / REST overlap',
+        `${overlap.exact}/${overlap.compared} exact · ${overlap.timestampDisagreements} time differences · ${overlap.conflicts} conflicts`]);
+    }
+    for (const [label, value] of fields) {
+      const pair = node('div'); pair.append(node('span', '', label), node('b', '', value)); details.append(pair);
+    }
+    row.append(top, details);
+    if (source.error) row.append(node('p', 'source-error', `${source.error} · last attempt ${utc(source.attempted_at)}`));
+    list.append(row);
+  }
+  for (const provider of data.providers) {
+    const row = node('article', 'source-row');
+    const top = node('div', 'source-top');
+    top.append(node('strong', '', provider.name), node('span', 'status-pill warning', provider.status));
+    row.append(top, node('p', 'source-error', provider.reason));
+    list.append(row);
+  }
+  $('source-coverage').textContent = `${fresh} live`;
+  const market = (data.market && data.sources.find(source => source.id === data.market.sourceId)) ?? data.sources.find(source => source.kind === 'market');
+  const healthy = market.status === 'ok' && !market.stale;
+  $('market-health').textContent = market.status === 'synthetic' ? 'SYNTHETIC' : healthy ? 'FEED FRESH' : market.status === 'error' ? 'FEED ERROR' : market.stale && market.updated_at ? 'DATA STALE' : 'WAITING';
+  $('market-health').className = `status-pill ${healthy ? 'ok' : 'warning'}`;
+  $('chart-updated').textContent = `Updated ${utc(market.updated_at)}`;
+}
+
+function render() {
+  $('official-search').hidden = data.mode !== 'LIVE_INTELLIGENCE';
+  const watched = $('watched-assets');
+  watched.replaceChildren(...(data.watchlist ?? []).map(asset => {
+    const button = node('button', 'button', `${asset} ×`);
+    button.type = 'button';
+    button.setAttribute('aria-label', `Unfollow ${asset}`);
+    button.addEventListener('click', () => void updateWatchlist(asset, 'UNFOLLOW'));
+    return button;
+  }));
+  $('notification-controls').hidden = data.mode !== 'LIVE_INTELLIGENCE' || typeof Notification !== 'function';
+  if (data.mode === 'LIVE_INTELLIGENCE') {
+    $('runtime-mode').textContent = 'READ-ONLY · LIVE INTELLIGENCE';
+    $('market-mode').textContent = 'UNAVAILABLE';
+    $('market-symbol').textContent = 'Market';
+    $('last-price-label').textContent = 'Latest closed candle';
+    $('chart-title').textContent = 'Market chart';
+    $('chart-source').textContent = 'No authorized continuous market feed is configured';
+    $('release-title').textContent = 'Official releases';
+    $('release-mode').textContent = 'OFFICIAL METADATA';
+    $('release-source').textContent = 'Titles and publication times supplied by the credited agencies.';
+  }
+  if (data.mode === 'LIVE_INTELLIGENCE') {
+    $('chart-empty-detail').textContent = 'Waiting for authorized broker market data.';
+    $('radar-subtitle').textContent = 'Market observations and official releases';
+  }
+  renderBroker(data.broker);
+  $('exchange-chart-controls').hidden = !data.market;
+  $('exchange-series').hidden = !(data.market?.historicalFrames?.length);
+  const useExchangeHistory = Boolean(data.market && chartSource === 'exchange' && $('exchange-series').value === 'history');
+  const selectedHistory = (!data.market || chartSource === 'broker') &&
+    brokerHistory?.instrument.id === Number($('broker-instrument').value) ? brokerHistory : null;
+  if (data.market && !selectedHistory) {
+    $('chart-title').textContent = data.instrument;
+    $('chart-source').textContent = 'Coinbase Exchange · provisional trade-derived candles';
+    $('chart-empty-detail').textContent = 'Waiting for a later trade to close the first candle.';
+    $('market-symbol').textContent = data.instrument;
+    $('market-mode').textContent = 'COINBASE';
+    $('last-price-label').textContent = 'Latest provisional close';
+  }
+  if (useExchangeHistory) {
+    $('chart-title').textContent = $('exchange-instrument').value;
+    $('chart-source').textContent = 'Coinbase Exchange · historical REST candles';
+    $('chart-empty-detail').textContent = historyStatus || 'Loading closed historical candles.';
+    $('market-symbol').textContent = $('exchange-instrument').value;
+    $('market-mode').textContent = 'COINBASE REST';
+    $('last-price-label').textContent = 'Historical candle close';
+  }
+  const candles = selectedHistory?.candles ?? (useExchangeHistory ? exchangeHistory?.candles ?? [] : data.candles);
+  const latest = candles.at(-1);
+  const showAnalysis = selectedHistory ? Boolean(data.broker?.technicalAnalysis) :
+    Boolean(data.market?.technicalAnalysis && chartSource === 'exchange');
+  $('technical-analysis').hidden = !showAnalysis;
+  const analysisKey = showAnalysis && latest
+    ? selectedHistory
+      ? `etoro/${selectedHistory.instrument.id}/${$('broker-interval').value}/${selectedHistory.candleRevision}`
+      : useExchangeHistory
+        ? `coinbase-history/${exchangeHistory.instrument}/${exchangeHistory.interval_seconds}/${exchangeHistory.contentHash}`
+        : `coinbase/${data.instrument}/${data.interval_seconds}/${latest.start_ts}/${latest.revision}`
+    : null;
+  const selectedPattern = $('technical-pattern-filter').value;
+  chart.technical = analysisKey && analysisIdentity === analysisKey && analysisResult
+    ? { ...analysisResult, patterns: selectedPattern ? analysisResult.patterns.filter(pattern => pattern.key === selectedPattern) : analysisResult.patterns }
+    : null;
+  if ($('technical-analysis').open && analysisKey && analysisIdentity !== analysisKey) void loadTechnicalAnalysis(analysisKey);
+  if (selectedHistory) {
+    $('chart-title').textContent = selectedHistory.instrument.name;
+    $('chart-source').textContent = `eToro · ${$('broker-interval').value} · bid candles`;
+    $('market-symbol').textContent = selectedHistory.instrument.symbol;
+    $('market-mode').textContent = 'ETORO BID';
+    $('last-price-label').textContent = 'Closed broker bid candle';
+  }
+  $('last-price').textContent = latest ? (selectedHistory ? latest.close.toLocaleString('en-US') : money(latest.close)) : '—';
+  $('active-count').textContent = data.counts.active;
+  $('pending-count').textContent = data.counts.pending;
+  $('threshold-label').textContent = data.detector.structural ? 'Range / displacement' : `|move| > ${data.detector.threshold_pct.toFixed(2)}%`;
+  $('detector-description').textContent = data.detector.structural
+    ? 'Volume-supported range breaks or >2% adjacent-minute displacement'
+    : `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
+  $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
+  $('chart-empty').hidden = candles.length > 0;
+  chart.setData(candles, useExchangeHistory ? [] : data.episodes.filter(episode => {
+    if (!episode.rights_tag.display) return false;
+    const broker = episode.source_id === 'etoro-private-quotes';
+    return selectedHistory ? broker && episode.instrument === selectedHistory.instrument.marketInstrument
+      : !broker && episode.instrument === data.instrument;
+  }),
+    selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' }
+      : data.market ? { interval: useExchangeHistory ? Number($('exchange-interval').value) : data.interval_seconds,
+        symbol: useExchangeHistory ? $('exchange-instrument').value : data.instrument,
+        volumeUnit: $('exchange-instrument').value.split('-')[0] } : undefined);
+  for (const [range, label] of [['60', '1H'], ['180', '3H']]) {
+    const button = $('range-controls').querySelector(`[data-range="${range}"]`);
+    button.textContent = chart.interval === 60 ? label : `${range} BARS`;
+  }
+  updateWindowChange();
+  const sentinel = data.sentinel.at(-1);
+  $('sentinel-evidence').textContent = sentinel
+    ? `Sentinel · ${sentinel.body.direction} · ${sentinel.body.state} · revision ${sentinel.body.revision} · provisional`
+    : 'Sentinel · no qualifying observation';
+  const advisory = data.advisory.at(-1)?.body;
+  $('verity-review').textContent = advisory
+    ? `Verity advisory · ${advisory.recommendation} · account costs ${advisory.accountCosts} · authority ${advisory.executionAuthority}`
+    : 'Verity advisory · unavailable';
+  const frames = $('timeframe-context');
+  frames.replaceChildren();
+  for (const frame of data.timeframeContext?.timeframes ?? []) {
+    const seconds = frame.timeframeSeconds;
+    const label = seconds < 60 ? `${seconds}s` : seconds < 3600 ? `${seconds / 60}m` : `${seconds / 3600}h`;
+    const result = frame.status === 'PROVISIONAL'
+      ? `${frame.status} · ${frame.direction} ${pct(frame.movePct)}`
+      : `${frame.status} · ${frame.reason.replaceAll('_', ' ').toLowerCase()}`;
+    frames.append(node('li', '', `${label} · ${result}`));
+  }
+  for (const frame of data.market?.technicalByFrame ?? []) {
+    const label = frame.timeframe < 60 ? `${frame.timeframe}s` : `${frame.timeframe / 60}m`;
+    frames.append(node('li', '', `${label} · ${frame.state.replaceAll('_', ' ').toLowerCase()} · volatility ${frame.volatility.replaceAll('_', ' ').toLowerCase()} · provisional · ${utc(frame.barEndMs)}`));
+  }
+  $('economic-calendar').hidden = !data.economicCalendar;
+  if (data.economicCalendar) {
+    const calendar = data.economicCalendar;
+    $('calendar-source').href = calendar.sourceUrl;
+    $('calendar-source').textContent = calendar.publisher;
+    const upcoming = calendar.events.filter(event => event.status === 'SCHEDULED');
+    $('upcoming-releases').replaceChildren(...upcoming.slice(0, 10).map(event => node('li', '', `${utc(event.scheduledAt)} · ${event.title}`)));
+    if (!upcoming.length) $('upcoming-releases').append(node('li', '', 'No upcoming entries in the available schedule.'));
+  }
+  $('company-fundamentals').hidden = !data.fundamentals?.length;
+  const fundamentals = $('fundamental-metrics');
+  fundamentals.replaceChildren();
+  for (const company of data.fundamentals ?? []) {
+    const entry = node('li', '', `${company.instrument} · received ${utc(company.receivedAt)}`);
+    const metrics = node('ul');
+    for (const [label, item, percent] of [['Current ratio', company.currentRatio, false], ['Annual net margin', company.annualNetMargin, true]]) {
+      const metric = node('li', '', item
+        ? `${label} · ${percent ? pct(item.ratio * 100) : item.ratio.toFixed(2)} · ${item.numerator.periodEnd}`
+        : `${label} · unavailable`);
+      if (item) {
+        const link = node('a', '', ` · Form ${item.numerator.form}`);
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        metric.append(link);
+      }
+      metrics.append(metric);
+    }
+    entry.append(metrics);
+    fundamentals.append(entry);
+  }
+  const investigations = $('investigations');
+  investigations.replaceChildren();
+  for (const claim of data.claims) {
+    investigations.append(node('li', '', `${claim.body.family} · ${claim.body.summary}`));
+  }
+  for (const item of data.investigations) {
+    const evidence = item.body;
+    if (data.mode === 'SYNTHETIC' && evidence.state === 'OBSERVATION_WINDOW_OPEN') continue;
+    const state = evidence.state.replaceAll('_', ' ').toLowerCase();
+    const response = typeof evidence.observed === 'number' ? ` · ${pct(evidence.observed)}` : '';
+    const venue = evidence.basis === 'ETORO_BID' ? ' · eToro bid' : evidence.basis === 'COINBASE_TRADE_LAST' ? ' · Coinbase trade' : '';
+    const entry = node('li', '', `${item.instrument} · ${evidence.direction.replaceAll('_', ' ').toLowerCase()} · ${state}${response}${venue} · causation unestablished`);
+    if (data.mode === 'LIVE_INTELLIGENCE') for (const source of evidence.supporting ?? []) {
+      const link = node('a', '', ` · ${source.title}`);
+      link.href = source.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      entry.append(link);
+    }
+    investigations.append(entry);
+  }
+  for (const review of data.investigationReviews) {
+    investigations.append(node('li', '', `Advisory review · ${review.body.decision}`));
+  }
+  const genesis = data.genesisReviews.at(-1)?.body;
+  investigations.append(node('li', '', genesis
+    ? `Genesis evidence review · ${genesis.action} · ${genesis.candlesReviewed} synthetic candles`
+    : 'Genesis evidence review · unavailable'));
+  renderEvents(); renderEpisodes(); renderSources();
+  if (useExchangeHistory) {
+    $('market-health').textContent = exchangeHistory ? 'HISTORICAL · REST' : historyStatus ? 'HISTORY UNAVAILABLE' : 'LOADING HISTORY';
+    $('market-health').className = `status-pill ${exchangeHistory ? 'ok' : 'warning'}`;
+    $('chart-updated').textContent = exchangeHistory ? `Observed ${utc(exchangeHistory.receivedAt)}` : 'Waiting for history';
+  }
+  if (selectedHistory) {
+    const quote = data.broker?.instruments.find(item => item.id === selectedHistory.instrument.id)?.quote;
+    $('market-health').textContent = quote && !quote.stale ? 'BROKER QUOTE FRESH' : 'BROKER QUOTE UNAVAILABLE OR STALE';
+    $('market-health').className = `status-pill ${quote && !quote.stale ? 'ok' : 'warning'}`;
+    $('chart-updated').textContent = latest ? `Latest close ${utc((latest.start_ts + chart.interval) * 1000)}` : 'No closed candles';
+  }
+}
+
+function updateWindowChange() {
+  const latest = chart.bars.at(-1);
+  const first = latest && chart.bars.find(bar => bar.start_ts > latest.start_ts - chart.range * chart.interval);
+  const change = latest && first ? (latest.close - first.open) / first.open * 100 : null;
+  $('window-change').textContent = change === null ? '—' : `${pct(change)} window`;
+  $('window-change').className = `metric-change ${change >= 0 ? 'up' : 'down'}`;
+}
+
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  $('refresh').disabled = true;
+  try {
+    const params = new URLSearchParams({ instrument: $('exchange-instrument').value, seconds: $('exchange-interval').value });
+    const response = await fetch(`/api/radar?${params}`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error(`API HTTP ${response.status}`);
+    data = await response.json();
+    if (officialQuery) await loadOfficialEvents();
+    $('connection-error').hidden = true;
+    render();
+    if (inspectedEpisode) void loadEpisodeInspection();
+    if (browserNotifications) void deliverBrowserNotifications();
+    if (data.broker?.instruments.length && (!data.market || chartSource === 'broker') && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
+  } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }
+  finally { refreshing = false; $('refresh').disabled = false; }
+}
+
+async function deliverBrowserNotifications() {
+  if (pollingNotifications || !browserNotifications || Notification.permission !== 'granted') return;
+  pollingNotifications = true;
+  const send = (path, body) => fetch(`/api/notifications/${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'browser-notification' },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(5000),
+  });
+  try {
+    const response = await send('claim', {});
+    if (!response.ok) throw new Error();
+    for (const { id, token, title, body } of await response.json()) {
+      if (!browserNotifications) return;
+      new Notification(title, { body, tag: id, renotify: false });
+      if (!(await send('dispatched', { id, token })).ok) throw new Error();
+    }
+    $('notification-status').textContent = 'Browser alerts active in this session.';
+  } catch {
+    $('notification-status').textContent = 'Browser alert dispatch interrupted. The alert inbox remains available.';
+  } finally {
+    pollingNotifications = false;
+  }
+}
+
+$('toggle-notifications').addEventListener('click', async () => {
+  if (browserNotifications) browserNotifications = false;
+  else {
+    try { browserNotifications = await Notification.requestPermission() === 'granted'; }
+    catch { browserNotifications = false; }
+  }
+  $('toggle-notifications').setAttribute('aria-pressed', String(browserNotifications));
+  $('toggle-notifications').textContent = browserNotifications ? 'Pause browser alerts' : 'Enable browser alerts';
+  $('notification-status').textContent = browserNotifications ? 'Browser alerts active in this session.' : 'In-app alerts available.';
+  if (browserNotifications) void deliverBrowserNotifications();
+});
+
+async function updateWatchlist(asset, action) {
+  try {
+    const response = await fetch('/api/intelligence/watchlist', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'intelligence-review' },
+      body: JSON.stringify({ asset, action }), signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw new Error();
+    data.watchlist = (await response.json()).watchlist;
+    if (officialQuery) await loadOfficialEvents();
+    render();
+  } catch {
+    showError('Watchlist update failed. Enter an asset symbol, MACRO or CRYPTO.');
+  }
+}
+
+$('follow-asset').addEventListener('click', () => void updateWatchlist($('official-asset').value, 'FOLLOW'));
+
+async function loadOfficialEvents() {
+  const seq = ++officialRequest;
+  const response = await fetch(`/api/intelligence?${officialQuery}`, { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error('Intelligence search is unavailable');
+  const entries = await response.json();
+  if (seq === officialRequest) officialResults = entries;
+}
+
+$('official-search').addEventListener('submit', async event => {
+  event.preventDefault();
+  officialQuery = new URLSearchParams({
+    query: $('official-keyword').value, asset: $('official-asset').value, view: $('official-view').value,
+  });
+  try {
+    await loadOfficialEvents();
+    renderEvents();
+  } catch {
+    showError('Intelligence search is unavailable.');
+  }
+});
+
+const formatTechnical = value => value == null ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: 4 });
+
+function renderTechnicalPatterns(result) {
+  const selected = $('technical-pattern-filter').value;
+  const matches = selected ? result.patterns.filter(pattern => pattern.key === selected) : result.patterns.slice(0, 20);
+  $('technical-patterns').replaceChildren(...matches.map(pattern => {
+    const context = pattern.context;
+    const details = [utc(pattern.time * 1000), pattern.name, pattern.engine];
+    if (context?.precedingTrend) details.push(`prior trend ${context.precedingTrend.toLowerCase()}`);
+    if (context?.priorVolumeRatio) details.push(`${formatTechnical(context.priorVolumeRatio)}× prior volume`);
+    if (context?.emaPeriods) details.push(context.emaPeriods.map(period => `EMA${period}`).join(', '));
+    return node('li', '', details.join(' · '));
+  }));
+  if (!matches.length) $('technical-patterns').append(node('li', '', 'No recognized patterns in the available window.'));
+}
+
+async function loadTechnicalAnalysis(key) {
+  if (pendingAnalysis === key) return;
+  pendingAnalysis = key;
+  $('technical-status').textContent = 'Calculating from closed candles…';
+  $('technical-output').replaceChildren();
+  $('technical-patterns').replaceChildren();
+  const filter = $('technical-pattern-filter');
+  filter.hidden = true;
+  const [venue, instrument, interval, history] = key.split('/');
+  try {
+    const broker = venue === 'etoro';
+    const params = new URLSearchParams(broker ? { id: instrument, interval } : { instrument, seconds: interval });
+    if (venue === 'coinbase-history') params.set('history', history);
+    const receiver = broker ? '/api/broker/analysis' : '/api/market/analysis';
+    const response = await fetch(`${receiver}?${params}`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (pendingAnalysis !== key) return;
+    analysisResult = result;
+    analysisIdentity = key;
+    const basis = { ETORO_BID: 'eToro bid · ', EXCHANGE_REST_OHLC: 'Coinbase REST candles · ' };
+    $('technical-status').textContent = result
+      ? `${basis[result.basis] ?? ''}${result.candlesUsed} contiguous candles · TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`
+      : 'Waiting for a closed candle.';
+    if (!result) return;
+    const values = Object.entries(result.indicators).flatMap(([name, outputs]) =>
+      Object.entries(outputs).map(([field, value]) => node('li', '', `${name} ${field} · ${formatTechnical(value)}`)));
+    $('technical-output').replaceChildren(...[
+      node('li', '', `talipp SMA5 (violet) · ${formatTechnical(result.incremental.at(-1)?.SMA5)} · EMA5 (amber) · ${formatTechnical(result.incremental.at(-1)?.EMA5)}`),
+      node('li', '', `Prior range · ${formatTechnical(result.structure.priorLow)} to ${formatTechnical(result.structure.priorHigh)}`),
+      ...values,
+    ]);
+    const previous = filter.value;
+    const available = [...new Map(result.patterns.map(pattern => [pattern.key, pattern.name]))]
+      .sort((a, b) => a[1].localeCompare(b[1]));
+    filter.replaceChildren(new Option('All observed patterns', ''), ...available.map(([id, name]) => new Option(name, id)));
+    if (available.some(([id]) => id === previous)) filter.value = previous;
+    filter.hidden = !available.length;
+    renderTechnicalPatterns(result);
+    render();
+  } catch {
+    if (pendingAnalysis === key) $('technical-status').textContent = 'Technical analysis unavailable. Reopen to retry.';
+  } finally {
+    if (pendingAnalysis === key) pendingAnalysis = null;
+  }
+}
+
+$('technical-analysis').addEventListener('toggle', () => {
+  if (data && $('technical-analysis').open) render();
+});
+$('technical-pattern-filter').addEventListener('change', () => {
+  if (!analysisResult) return;
+  renderTechnicalPatterns(analysisResult);
+  render();
+});
+
+async function refreshBrokerChart() {
+  const id = $('broker-instrument').value;
+  if (!id) return;
+  const interval = $('broker-interval').value;
+  const sequence = ++historySequence;
+  lastHistoryRequest = Date.now();
+  try {
+    const query = new URLSearchParams({ id, interval });
+    const response = await fetch(`/api/broker/candles?${query}`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error('Broker chart history is unavailable');
+    const result = await response.json();
+    if (sequence !== historySequence) return;
+    brokerHistory = result;
+  } catch {
+    if (sequence !== historySequence) return;
+    brokerHistory = null;
+    showError('eToro chart history is unavailable for this instrument and interval.');
+  }
+  render();
+}
+
+for (const id of ['broker-instrument', 'broker-interval']) $(id).addEventListener('change', () => {
+  brokerHistory = null;
+  chartSource = 'broker';
+  render();
+  void refreshBrokerChart();
+});
+
+async function refreshExchangeHistory() {
+  const sequence = ++exchangeRequest;
+  exchangeHistory = null;
+  historyStatus = '';
+  render();
+  try {
+    const query = new URLSearchParams({ instrument: $('exchange-instrument').value, seconds: $('exchange-interval').value });
+    const response = await fetch(`/api/market/history?${query}`, { signal: AbortSignal.timeout(12_000) });
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (sequence !== exchangeRequest) return;
+    exchangeHistory = result;
+    if (!result.candles.length) historyStatus = 'Coinbase returned no closed candles in this window.';
+  } catch {
+    if (sequence !== exchangeRequest) return;
+    historyStatus = 'Coinbase historical candles are unavailable. Change the timeframe or click Refresh to retry.';
+  }
+  render();
+}
+
+$('exchange-series').addEventListener('change', () => {
+  chartSource = 'exchange';
+  const select = $('exchange-interval');
+  const previous = Number(select.value);
+  const history = $('exchange-series').value === 'history';
+  const choices = history ? data.market.historicalFrames : data.market.frames;
+  select.replaceChildren(...choices.map(seconds => new Option(frameLabels[seconds], seconds)));
+  select.value = String(choices.includes(previous) ? previous : 60);
+  if (history) void refreshExchangeHistory();
+  else {
+    exchangeRequest++;
+    void refresh();
+  }
+});
+for (const id of ['exchange-instrument', 'exchange-interval']) $(id).addEventListener('change', () => {
+  chartSource = 'exchange';
+  if ($('exchange-series').value === 'history') void refreshExchangeHistory();
+  else void refresh();
+});
+
+function segmented(id, attribute, onChange) {
+  for (const button of $(id).querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.classList.contains('active')));
+    button.addEventListener('click', () => {
+      for (const sibling of button.parentElement.children) {
+        sibling.classList.toggle('active', sibling === button);
+        sibling.setAttribute('aria-pressed', String(sibling === button));
+      }
+      onChange(button.dataset[attribute]);
+    });
+  }
+}
+segmented('range-controls', 'range', value => { chart.range = Number(value); chart.draw(); updateWindowChange(); });
+segmented('style-controls', 'style', value => { chart.style = value; chart.draw(); });
+segmented('event-controls', 'filter', value => { eventFilter = value; if (data) renderEvents(); });
+$('overlay-toggle').addEventListener('change', event => { chart.overlays = event.target.checked; chart.draw(); });
+$('episode-filter').addEventListener('change', () => { if (data) renderEpisodes(); });
+$('refresh').addEventListener('click', () => {
+  if (data?.market && chartSource === 'exchange' && $('exchange-series').value === 'history') void refreshExchangeHistory();
+  void refresh();
+});
+function updateClock() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false }) + ' UTC'; }
+updateClock(); setInterval(updateClock, 1000);
+refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 15_000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

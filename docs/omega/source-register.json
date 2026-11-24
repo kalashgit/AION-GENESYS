@@ -1,0 +1,267 @@
+{
+  "schema": "OracleMarketSourceRegister/1",
+  "default": "DISABLED_UNTIL_QUOTA_COVERAGE_AND_OPERATION_RIGHTS_ARE_REVIEWED",
+  "reviewed": [
+    {
+      "id": "coinbase-exchange",
+      "status": "FOUNDER_APPROVED_OBSERVE_ONLY",
+      "endpoints": [
+        "GET https://api.exchange.coinbase.com/products/BTC-USD/candles"
+      ],
+      "coverage": "BTC-USD, closed 60-second exchange bars; gaps possible; up to 300 per request",
+      "auth": "Public REST, no key",
+      "delay": "No observed SLA; historical candles can be incomplete or cached",
+      "quota": "One request per manual observation, zero retries",
+      "cost": "No new spend",
+      "permitted": [
+        "observe"
+      ],
+      "blocked": [
+        "retain",
+        "derive",
+        "private_display",
+        "ai_inference",
+        "external_model_transfer",
+        "model_training",
+        "redistribute"
+      ],
+      "evidence": [
+        "https://github.com/kalashgit/AION-GENESYS/issues/90",
+        "https://www.coinbase.com/legal/market_data",
+        "https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles"
+      ],
+      "fallback": "Return unavailable; no substitute feed, no stored market data"
+    },
+    {
+      "id": "coinbase-exchange-private",
+      "status": "CONNECTED_PROVISIONAL",
+      "endpoints": [
+        "wss://ws-feed.exchange.coinbase.com matches and heartbeat",
+        "GET https://api.exchange.coinbase.com/products/{product}/trades?limit=100"
+      ],
+      "coverage": "BTC-USD, ETH-USD, SOL-USD trades and heartbeats. Correctable trade-derived bars with observed ID spans.",
+      "auth": "Public Exchange API, founder-authorized private deterministic usage under Issue #90.",
+      "delay": "Separate provider event, receipt and recorded times. No SLA or outage recovery benchmark.",
+      "quota": "One multiplexed socket, bounded sample REST reconciliation and retry backoff.",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "blocked": [
+        "ai_inference",
+        "external_model_transfer",
+        "model_training",
+        "redistribute",
+        "broker_write"
+      ],
+      "evidence": [
+        "https://github.com/kalashgit/AION-GENESYS/issues/90",
+        "https://www.coinbase.com/legal/market_data",
+        "https://docs.cdp.coinbase.com/exchange/websocket-feed/channels"
+      ],
+      "fallback": "Show provisional bars and stale/disconnected source status; no substitute broker quote."
+    },
+    {
+      "id": "etoro",
+      "status": "CONNECTOR_VERIFIED_TERMINAL_STAGED",
+      "endpoints": [
+        "GET /api/v1/me",
+        "GET /api/v1/balances",
+        "GET /api/v1/trading/info/portfolio",
+        "GET /api/v1/trading/info/aggregate-portfolio",
+        "GET /api/v1/market-data/instruments",
+        "GET /api/v1/market-data/instrument-types",
+        "GET /api/v1/market-data/instruments/rates",
+        "GET /api/v1/data/instruments/{instrumentId}/candles",
+        "GET /api/v2/market-data/instruments/search",
+        "GET /api/v2/trading/info/instrument-breakdown",
+        "POST /api/v2/trading/info/eligibility (read-only lookup)",
+        "POST /api/v2/trading/info/costs (read-only estimate)"
+      ],
+      "coverage": "Eight default instruments and a twelve-entry additional Terminal watchlist. The connector verified GOLD, GLD and WGLD.L search, metadata and rates. Owned upstreams verified additional instrument quotes and charts. Quote bid/ask and spread, broker bid candles, real trading balances, portfolio and direct positions. Aggregate portfolio returned HTTP 415 on a raw connector call and worked through its dedicated connector tool. Server attachment pending. The connector verified discovery and position breakdown, including the real direct account with zero current instruments in its detailed breakdown. The read-only eligibility endpoint returned verified account flags for five products. Its permitted flags do not establish session status. An authorized cost estimate returned transaction fee, markup and overnight financing. The Terminal supports this read-only scenario with an owned provider. Public API catalog v1.419.0 exposed no market session schedule route. Streaming and sampled custody passed with an owned provider. The real WebSocket transport opened without an authentication or subscription request.",
+      "auth": "Connector OAuth read scopes observed. Terminal accepts its own read-only bearer or key pair and checks scope before requests. The documented WebSocket requires the read-only key pair.",
+      "delay": "Provider source timestamps for all eight market quotes observed; no server-side latency evaluation.",
+      "quota": "15-second batched quote polling, available-funds and portfolio refresh every 60 seconds, bounded cached history, Retry-After enforced.",
+      "cost": "No plan or credentials activated",
+      "evidence": [
+        "https://api-portal.etoro.com/api-reference/openapi.json",
+        "https://api-portal.etoro.com/core/guides/get-instrument-id",
+        "https://api-portal.etoro.com/core/websocket/authentication",
+        "https://api-portal.etoro.com/core/websocket/topics"
+      ],
+      "fallback": "Display-only market and account projection when a read-only server credential is bound. Enable private quote custody only for the permitted uses. Keep broker bid observations distinct from exchange trades."
+    },
+    {
+      "id": "federal-reserve",
+      "status": "CONNECTED_OFFICIAL_METADATA_ONLY",
+      "endpoints": [
+        "GET https://www.federalreserve.gov/feeds/press_all.xml"
+      ],
+      "coverage": "Official Board press-release title, publication time and canonical URL",
+      "auth": "Public",
+      "delay": "Feed HTTP 200 in 113 ms on initial endpoint probe, then 20 entries delivered through live Terminal; no delivery SLA or prospective latency sample",
+      "quota": "One scheduled poll per 120 seconds per database, coordinated by a worker lease",
+      "cost": "No new spend",
+      "evidence": [
+        "https://www.federalreserve.gov/feeds/feeds.htm",
+        "https://www.federalreserve.gov/disclaimer.htm"
+      ],
+      "fallback": "Last successful receipt retained and health reports poll failure or staleness",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ]
+    },
+    {
+      "id": "sec-edgar",
+      "status": "OPTIONAL_RUNTIME_CONTACT_REQUIRED",
+      "endpoints": [
+        "GET https://data.sec.gov/submissions/CIK##########.json",
+        "GET https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json"
+      ],
+      "coverage": "Public EDGAR acceptance metadata for AAPL, NVDA and TSLA including 8-K, 10-Q, 10-K and amendments. Company Facts maps same-filing USD observations to current ratio and annual net margin.",
+      "auth": "SEC fair-access contact required via GENESIS_SEC_CONTACT",
+      "delay": "SEC NVDA submissions HEAD returned HTTP 200. Owned receipt test validates acceptance rather than report-date chronology. The NVDA Company Facts HEAD probe returned HTTP 403 from this workspace. Owned filings verified the adapter and dossier.",
+      "quota": "One poll per issuer every two minutes with lease coordination, bounded recent filing metadata only.",
+      "cost": "No new spend",
+      "evidence": [
+        "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+        "https://www.sec.gov/about/developer-resources"
+      ],
+      "fallback": "Keep source disabled until fair-access contact is present. Display outage/staleness if a configured request fails.",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ]
+    },
+    {
+      "id": "bls-calendar",
+      "status": "CONNECTED_OFFICIAL_SCHEDULE",
+      "endpoints": [
+        "https://www.bls.gov/schedule/news_release/bls.ics"
+      ],
+      "coverage": "BLS scheduled economic releases, observed separately from actual publication times.",
+      "auth": "Public, no key",
+      "delay": "Calendar receipt is recorded at ingestion.",
+      "quota": "One request per 15 minutes",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.bls.gov/schedule/news_release/bls.ics",
+        "https://www.bls.gov/bls/linksite.htm"
+      ],
+      "fallback": "Keep the last known schedule with source health. Never infer a release occurred."
+    },
+    {
+      "id": "sec-press",
+      "status": "CONNECTED_OFFICIAL_METADATA_ONLY",
+      "endpoints": [
+        "https://www.sec.gov/news/pressreleases.rss"
+      ],
+      "coverage": "Official regulatory and financial press-release title, publication time and canonical URL, including crypto releases.",
+      "auth": "Public RSS, named project client",
+      "delay": "Official publication and host receipt time retained separately. No prospective latency SLA measured.",
+      "quota": "One request per three minutes",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.sec.gov/news/pressreleases.rss",
+        "https://www.sec.gov/about/developer-resources"
+      ],
+      "fallback": "Retain observed metadata and report stale or failed source health."
+    },
+    {
+      "id": "bea-releases",
+      "status": "CONNECTED_OFFICIAL_RELEASE_FACTS",
+      "endpoints": ["GET https://apps.bea.gov/rss/rss.xml"],
+      "coverage": "National GDP, Personal Income and Outlays, and International Trade in Goods and Services. Retains title, publication and receipt times, canonical link and typed official values with units and reference periods.",
+      "auth": "Public RSS with Accept text/xml. The generic application/rss+xml header returned HTTP 406.",
+      "delay": "HTTP 200 in 254 ms on the initial corrected-header probe. The live metadata worker ingested ten eligible releases, and the C40 parser extracted 27 typed values from the real feed. The scheduled live poll on 2026-11-24 showed the official GDP value and provenance in the API and both Chromium layouts. Prospective publication and alert latency remain open.",
+      "quota": "One request per 17 minutes per database, matching the official RSS TTL and coordinated by the source lease.",
+      "cost": "No additional spend",
+      "permitted": ["observe", "retain", "derive", "private_display"],
+      "evidence": [
+        "https://apps.bea.gov/rss/rss.xml",
+        "https://www.bea.gov/news/schedule",
+        "https://www.copyright.gov/title17/92chap1.html#105"
+      ],
+      "fallback": "Keep prior release metadata across failures. The BLS calendar retains explicitly scheduled context."
+    },
+    {
+      "id": "ecb-releases",
+      "status": "CONNECTED_INSTITUTIONAL_RELEASE_METADATA",
+      "endpoints": ["GET https://www.ecb.europa.eu/rss/press.html"],
+      "coverage": "Central bank institutional press and monetary policy decision metadata with ECB attribution. Named-author material is excluded. Policy decisions can open market observation windows.",
+      "auth": "Public ECB RSS with a named project client",
+      "delay": "On 2026-11-24 a real private runtime ingested three institution releases and rendered the DLT collateral announcement at both Chromium widths.",
+      "quota": "One request every three minutes per canonical store with a durable source lease. No endpoint-specific quota asserted.",
+      "cost": "No additional spend",
+      "permitted": ["observe", "retain", "derive", "private_display"],
+      "evidence": [
+        "https://www.ecb.europa.eu/home/html/rss.en.html",
+        "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
+        "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261123~76b6f57b74.en.html",
+        "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261029~9a493adf17.en.html"
+      ],
+      "fallback": "Retain observed institutional releases and show the last successful poll when offline."
+    },
+    {
+      "id": "bls-indicators",
+      "status": "CONNECTED_OFFICIAL_INDICATOR_SNAPSHOTS",
+      "endpoints": ["GET https://www.bls.gov/feed/bls_latest.rss"],
+      "coverage": "Nine official labor, inflation and trade-price indicators with periods, units, preliminary status and source series. Digest time is separate from individual release calendars.",
+      "auth": "Public government RSS with an identified client",
+      "delay": "Actual scheduled poll on 2026-11-24 passed the local API and both Chromium layouts. Individual release latency is unverified through this digest.",
+      "quota": "One request every ten minutes with the shared durable source lease. No endpoint-specific quota asserted.",
+      "cost": "No additional spend",
+      "permitted": ["observe", "retain", "derive", "private_display"],
+      "evidence": ["https://www.bls.gov/feed/bls_latest.rss", "https://www.bls.gov/bls/linksite.htm"],
+      "fallback": "Keep the previous version on unavailable, partial or regressed snapshots. Use the BLS calendar for scheduled releases."
+    }
+  ],
+  "unverified_candidates": [
+    "Binance public feeds",
+    "Finnhub",
+    "SiftingIO",
+    "CoinGecko",
+    "GeckoTerminal",
+    "FRED and official economic release calendars",
+    "Marketaux",
+    "NewsData.io",
+    "StockGeist",
+    "Utradea",
+    "StockTwits",
+    "Reddit",
+    "X",
+    "FXStreet",
+    "FlashAlpha",
+    "QVeris",
+    "Gloom",
+    "Tradier",
+    "ShowMyTrades and Forex Factory",
+    "Whale Alert",
+    "Bitquery",
+    "Dune",
+    "BLS",
+    "GDELT",
+    "OpenAlex"
+  ],
+  "unknown_restrictions": "Unknown attribution, retention, AI processing and redistribution rights deny the operation. Candidate discovery is not subscription or legal approval."
+}

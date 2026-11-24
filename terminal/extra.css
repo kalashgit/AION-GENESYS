@@ -1,0 +1,24 @@
+.range-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.range-buttons,.chart-tools{display:flex;gap:7px;align-items:center}
+.range-buttons button,.chart-tools button{background:#111a29;border:1px solid #27364c;color:#afbed2;border-radius:9px;padding:10px 14px;cursor:pointer;font-size:12px}
+.range-buttons button.active{background:#1c3c78;border-color:#416ece;color:#f4f7ff}
+.range-buttons small{display:block;font-size:9px;color:#8caddf;margin-top:4px}
+.chart-tools button{min-width:35px;padding:10px;font-size:16px}
+#fitAll{font-size:11px;min-width:66px;font-weight:700;letter-spacing:.04em}
+#fitAll.active{background:#244a82;border-color:#5588db;color:#f0f6ff}
+#chart{touch-action:pan-y;cursor:grab}
+#chart:active{cursor:grabbing}
+.chart-footer>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart-footer>span:last-child{flex:none;white-space:nowrap}
+@media(max-width:760px){.range-toolbar{flex-wrap:wrap}.range-buttons{flex:1}.range-buttons button{padding:10px 9px}.chart-tools{margin-left:auto}}
+
+/* I01: read-only synthetic evidence console, only visible after local report import. */
+#paperComparison .lab-evidence{border:1px solid #273a50;border-radius:10px;background:#101c2c;margin:12px 0;padding:12px;min-width:0;overflow-wrap:anywhere}
+#paperComparison .lab-evidence h3{font-size:12px;letter-spacing:.04em;color:#93cbff;margin:0 0 8px}
+#paperComparison .lab-evidence p{font-size:11px;line-height:1.5;margin:6px 0;padding:4px 0}
+#paperComparison .lab-evidence .lab-warning{color:#e9c17b}
+#paperComparison .lab-trial{border-top:1px solid #2a4153;margin-top:9px;padding-top:8px}
+#paperComparison .lab-trial-heading{color:#9ae5d5;font-weight:700}
+#paperComparison .lab-chain{border:1px solid #273a50;border-radius:10px;padding:10px;margin-top:10px;overflow-wrap:anywhere}
+#paperComparison .lab-chain summary{cursor:pointer;min-height:32px;color:#b7d4f6;font-weight:600;font-size:11px;outline-offset:3px}
+#paperComparison .lab-chain p{font-size:10px;overflow-wrap:anywhere;margin:4px 0}

@@ -1,0 +1,39 @@
+name: Genesis BTC market-geometry research
+on:
+  push:
+    branches: [research/genesis-btc-geometry-market-20261123]
+    paths: ['research_math/**','tests/research_math/**','docs/GENESIS-BTC-MARKET-GEOMETRY.md','.github/workflows/genesis-btc-market-geometry.yml']
+  pull_request:
+    paths: ['research_math/**','tests/research_math/**','docs/GENESIS-BTC-MARKET-GEOMETRY.md','.github/workflows/genesis-btc-market-geometry.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genesis-btc-geometry-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Compile geometry and metric truth engine
+        run: python -m compileall -q research_math
+      - name: Run all research math, original synthetic feasibility and geometry regression
+        run: python -m unittest discover -s tests/research_math -v
+      - name: Preserve screenshot geometry math and restrictions as a research artifact
+        run: python -m research_math.market_geometry_report --output artifacts/btc-six-screenshots-geometry-audit.json
+      - name: Retain research artifact (numeric annotations only, not images or vendor bars)
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-screenshot-geometry-research-only
+          path: artifacts/btc-six-screenshots-geometry-audit.json
+          if-no-files-found: error
+          retention-days: 30

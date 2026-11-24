@@ -1,0 +1,245 @@
+{
+  "schema": "OracleSourceRecovery/1",
+  "base": "fc57c9613e6d1caee5c144cb123ee231a7213b47",
+  "branch": "integration/oracle-unified-terminal",
+  "entries": [
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "campaign/custody-dependencies.json",
+      "blob": "8cb567f27be5969ae3d261f6a45eb3347f5e8a04",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "campaign/receipts/I04-environment-fixture-failure.log",
+      "blob": "b3026210e056816bdd4d454c27b2674fbae7f002",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "campaign/receipts/I04-preimplementation-failures.log",
+      "blob": "9d7e6db6b0d3abd0acdbe78a38ba8358e5d8f2b7",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "campaign/receipts/I04-recovery-path-failure.log",
+      "blob": "7e47e09c3e9fdcf8ebeac312367a00788a0e02ac",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "campaign/receipts/I04-skill-use.json",
+      "blob": "b0be7b40675b0e9a5df219c5db6ae07ce97e928e",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "docs/I04-EVIDENCE-STORE-ACCEPTANCE.md",
+      "blob": "dc47e5d2204be8c8cf4911a12d5e92c8a829b0ca",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "requirements/custody.lock",
+      "blob": "709b7aecee1bda7b40231b5bc0c2e2fd2cdc6241",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "research_store/__init__.py",
+      "blob": "93f9119b27a243ac826d4f8d0f7e5d33088b48f8",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "research_store/custody.py",
+      "blob": "03b3603c992bbb371d8e9db3a1a21b069ab6b865",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "research_store/migrations/001.sql",
+      "blob": "0eedac257925392fbe0c725dcef2b811a585a28f",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "research_store/recovery.py",
+      "blob": "b42414cd033a99969757a545b3b8a68929fc8947",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "research_store/store.py",
+      "blob": "23aade90c97e0c8d0f064e1e2a9397a97a339f5c",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "scripts/verify_evidence_store.py",
+      "blob": "ca3486a24350df36104106b21bcbf842702bc1ac",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "tests/store/crash_worker.py",
+      "blob": "bd3c46747451f6f03d8379af978962adc45f49e0",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 72,
+      "commit": "34e5ac54552c2e9ba5fff7c305b70a1b15b168c7",
+      "path": "tests/store/test_store.py",
+      "blob": "33c1bf073a91982f1c6ee709776cb72b32a4af32",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 87,
+      "commit": "008a148e03e6da30ba68cac2e1aeffb8e4136b87",
+      "path": "docs/BACKTRADER-MCP-CODEX-SETUP.md",
+      "blob": "d3fd64362d963ba4f2dd18b0036b198086590109",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 87,
+      "commit": "008a148e03e6da30ba68cac2e1aeffb8e4136b87",
+      "path": "scripts/setup_backtrader_mcp.py",
+      "blob": "0a23bb7d9277624fdf44f08968e6656b2e34a12f",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 93,
+      "commit": "09272d39c389729b8b2c111af864a412b06ad1b0",
+      "path": "docs/ORACLE-LATTICE-LIQUIDITY-INTELLIGENCE.md",
+      "blob": "d8812fa7058151456088d8a6c2bdcbdf1e6e0048",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 93,
+      "commit": "09272d39c389729b8b2c111af864a412b06ad1b0",
+      "path": "terminal/oracle-lattice.js",
+      "blob": "c0a6fbbdde0b7b9ec379352161b0500362f5b8da",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 93,
+      "commit": "09272d39c389729b8b2c111af864a412b06ad1b0",
+      "path": "terminal/tests/oracle-lattice.test.js",
+      "blob": "0231a61cb2260b2de2e9db005d768af42e99e9aa",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 94,
+      "commit": "a1baf32e462ee79ce6b0b209d6eab947bba3c1b7",
+      "path": "docs/ORACLE-CASCADE-01.md",
+      "blob": "e0648759fb6f0e47e8bde40e52ad182d0ed29c91",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 94,
+      "commit": "a1baf32e462ee79ce6b0b209d6eab947bba3c1b7",
+      "path": "terminal/oracle-cascade.js",
+      "blob": "79c4357ec59fa2f66a6264b2ffbe351ee3781c27",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 94,
+      "commit": "a1baf32e462ee79ce6b0b209d6eab947bba3c1b7",
+      "path": "terminal/tests/oracle-cascade.test.js",
+      "blob": "12e4b43008d78f5e2eb9401e4d9b088925a24e68",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 95,
+      "commit": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "path": "docs/ORACLE-VERITY-SPOT-COST-SCANNER.md",
+      "blob": "6012838e690e5236fad0aa724d27cf29a860cfb2",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 95,
+      "commit": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "path": "docs/ORACLE-VERITY-V2-ECONOMIC-TRUTH.md",
+      "blob": "6b55200df4e9bd64aa8dce1d5dccd6749f4588b5",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 95,
+      "commit": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "path": "terminal/oracle-verity-v2.js",
+      "blob": "e5a007f1186447026beeffd013e762c32bab3779",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 95,
+      "commit": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "path": "terminal/oracle-verity.js",
+      "blob": "8b6fc8302d2efb16d304354af9804697bd2fc763",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 95,
+      "commit": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "path": "terminal/tests/oracle-verity-v2.test.js",
+      "blob": "8c2070fbe5055e99a722b08420313d54cfb8af0c",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 95,
+      "commit": "bfdfdbf5680fd3c06f0fbab32bb96f3a14e4806d",
+      "path": "terminal/tests/oracle-verity.test.js",
+      "blob": "b89574a99cd4615aff2044f636abe350e3713dc9",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 97,
+      "commit": "73f274035cf76296f1555c00843ba53506007191",
+      "path": "projects/oracle-firstlight/ADVERSARIAL_AUDIT.md",
+      "blob": "d88c475e7e4eef6225498a7eb6c55b2338a5db92",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 97,
+      "commit": "73f274035cf76296f1555c00843ba53506007191",
+      "path": "projects/oracle-firstlight/README.md",
+      "blob": "a5d86556462008eac747859f57e684fede7a797d",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 97,
+      "commit": "73f274035cf76296f1555c00843ba53506007191",
+      "path": "projects/oracle-firstlight/SYSTEM_SPEC.md",
+      "blob": "714349a7347a6fdc870087308f19fbd1938a27eb",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "pr": 97,
+      "commit": "73f274035cf76296f1555c00843ba53506007191",
+      "path": "projects/oracle-firstlight/VALIDATION_PLAN.md",
+      "blob": "8efd3c986a28e58a0e5afa94153271b15fc6b6a0",
+      "status": "SOURCE_RECOVERED_RUNTIME_NOT_VERIFIED"
+    }
+  ],
+  "limitations": [
+    "Original branches remain unchanged",
+    "No sibling workflow, environment policy or custody promotion gate overwritten",
+    "Research store and Backtrader remain isolated research components",
+    "No new live feed, model training or trading capability established",
+    "Source recovery is not runtime integration or test evidence"
+  ]
+}

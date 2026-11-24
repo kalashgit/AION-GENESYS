@@ -1,0 +1,5 @@
+{
+  "fixture_id": "ANALOGOUS_TALEBLOU_LEAKAGE_NOT_IMPORTED_CODE",
+  "full_sample_scaler": {"fit_end_ms": 5000, "evaluation_start_ms": 4000, "feature_end_ms": 3000, "decision_ms": 3000, "prediction_input_role": "AS_OF_FEATURES"},
+  "predict_y_test": {"fit_end_ms": 2000, "evaluation_start_ms": 4000, "feature_end_ms": 3000, "decision_ms": 3000, "prediction_input_role": "TARGET_Y_TEST"}
+}

@@ -1,0 +1,2 @@
+# orchestration: no third-party packages are admitted by this profile.
+# Core and native Ollama transport use stdlib. Model checkpoint/training remain unavailable.

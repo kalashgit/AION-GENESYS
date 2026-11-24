@@ -1,0 +1,350 @@
+{
+  "schema": "IntegrationLock/1",
+  "created_utc": "2026-11-22",
+  "mode": "DEVELOPMENT_REVIEW_NO_MERGE",
+  "repo": "kalashgit/AION-GENESYS",
+  "base_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+  "head_sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+  "tree_sha": "2c60b5ec77d12d9a07bd37f85c86904b7d75aa18",
+  "observed_sources": [
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/oracle-genesys-extraction",
+      "pr": 1,
+      "sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "base_ref": "main",
+      "base_sha": "849b80191d747607ac26490161e9c0328dca4daf",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/oracle-market-foundation",
+      "pr": 2,
+      "sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "base_ref": "feature/oracle-genesys-extraction",
+      "base_sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/genesis-universal-knowledge",
+      "pr": 3,
+      "sha": "06a075f3f789846d75736b68e949e75f57daf147",
+      "base_ref": "feature/oracle-market-foundation",
+      "base_sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/genesis-research-intake",
+      "pr": 4,
+      "sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "base_ref": "feature/genesis-universal-knowledge",
+      "base_sha": "06a075f3f789846d75736b68e949e75f57daf147",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/grd1-ingestion-evaluation",
+      "pr": 5,
+      "sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "base_ref": "feature/genesis-research-intake",
+      "base_sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/grd1-outcome-grounded-replay",
+      "pr": 6,
+      "sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "base_ref": "feature/grd1-ingestion-evaluation",
+      "base_sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/pr7-real-market-paper-terminal",
+      "pr": 7,
+      "sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "base_ref": "feature/grd1-outcome-grounded-replay",
+      "base_sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/pr8-authorized-btc-strategy-eval",
+      "pr": 8,
+      "sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "base_ref": "feature/pr7-real-market-paper-terminal",
+      "base_sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/pr9-binance-vision-personal-backtest",
+      "pr": 9,
+      "sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "base_ref": "feature/pr8-authorized-btc-strategy-eval",
+      "base_sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/pr10-genesis-evaluation-lab",
+      "pr": 10,
+      "sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "base_ref": "feature/pr9-binance-vision-personal-backtest",
+      "base_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/pr11-profit-efficiency-iteration",
+      "pr": 11,
+      "sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "base_ref": "feature/pr10-genesis-evaluation-lab",
+      "base_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "feature/pr12-controlled-bot-benchmark",
+      "pr": 12,
+      "sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "base_ref": "feature/pr11-profit-efficiency-iteration",
+      "base_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "integration/lab-campaign-diagnostics-v1",
+      "pr": 13,
+      "sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "base_ref": "feature/pr12-controlled-bot-benchmark",
+      "base_sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "ref": "integration/oracle-lab-codex-skills-v1-20261122",
+      "pr": 65,
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "base_ref": "integration/lab-campaign-diagnostics-v1",
+      "base_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-ORACLE-LAB",
+      "ref": "research/closed-loop-harness-v0",
+      "pr": 2,
+      "sha": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac",
+      "base_ref": "main",
+      "base_sha": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-ORACLE-LAB",
+      "ref": "research/research-evidence-bridge-v1",
+      "pr": 7,
+      "sha": "6eabd0ab46c52c31099a4a4867a912d064ffc079",
+      "base_ref": "research/closed-loop-harness-v0",
+      "base_sha": "b4bb5330f68683e7f063f1f8c44fef88b6c5e5ac",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-ORACLE-LAB",
+      "ref": "campaign/full-system-research-v1",
+      "pr": 10,
+      "sha": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+      "base_ref": "research/research-evidence-bridge-v1",
+      "base_sha": "6eabd0ab46c52c31099a4a4867a912d064ffc079",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-ORACLE-LAB",
+      "ref": "campaign/persistent-evidence-v1",
+      "pr": 19,
+      "sha": "6aca909f06b21f846957a0a30d454208492c1974",
+      "base_ref": "campaign/full-system-research-v1",
+      "base_sha": "1a504471faf0fb92e3ffd71cb96fdf0baef7d50b",
+      "relation": "BRANCH_DIVERGED_FROM_LATEST_PR10"
+    },
+    {
+      "repo": "kalashgit/AION-ORACLE-LAB",
+      "ref": "engineering/complete-ml4t-skill-dependencies",
+      "pr": 18,
+      "sha": "85802def4eda4cd531dc8e7721fd37d332aa7ff5",
+      "base_ref": "main",
+      "base_sha": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    },
+    {
+      "repo": "kalashgit/AION-ORACLE-LAB",
+      "ref": "docs/founder-agent-directive-2026-11",
+      "pr": 9,
+      "sha": "68081b083f8a5e27f7e8d8187958a6527b0a5405",
+      "base_ref": "main",
+      "base_sha": "3cddc2cb402030f4b0f8dc92ca034c97e0c5cb7a",
+      "relation": "VERIFIED_AHEAD_BEHIND_0_GITHUB_COMPARE"
+    }
+  ],
+  "parent_edges": [
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "849b80191d747607ac26490161e9c0328dca4daf",
+      "child_sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "61d7247c5eeb094d1d4a711bd29417b3378aa151",
+      "child_sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "29a5758a4a3bdc43297b8574d2283b195f7a21aa",
+      "child_sha": "06a075f3f789846d75736b68e949e75f57daf147",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "06a075f3f789846d75736b68e949e75f57daf147",
+      "child_sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "bff69020df7139b3e67130c7879cd9d1c0a0738f",
+      "child_sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "a7b35e023539eca8cd7cbca3670ca1e0997c8485",
+      "child_sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "9bb99194e77edc74e43628b5a71a15299f2ee963",
+      "child_sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "968a5202e65ee72e1d00f330bbdce58741fcc558",
+      "child_sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "bca0077cfdfec0fcfe385e0c30de251b6307f749",
+      "child_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "8319e2433b2049c9981f9fcb60eb78c638f1b0dd",
+      "child_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "c231c15bca83294d20a9833892a0e43fef8094c9",
+      "child_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "cca6b24b6df46066a90d23e1421fa48486f4d4a3",
+      "child_sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "341476174490ee4dfe9d8331d7315ab7f72dd6f3",
+      "child_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "relation": "ANCESTOR_CONFIRMED"
+    },
+    {
+      "repo": "kalashgit/AION-GENESYS",
+      "parent_sha": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+      "child_sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "relation": "ANCESTOR_CONFIRMED"
+    }
+  ],
+  "lab_source_pin": "6aca909f06b21f846957a0a30d454208492c1974",
+  "lab_source_tree": "43cb2b86fac2140bc6984bcd8ac24ecfe0c59065",
+  "skill_source_pin": "85802def4eda4cd531dc8e7721fd37d332aa7ff5",
+  "contracts": {
+    "research": "CampaignResearchCycle/1",
+    "research_journal": "OracleResearchJournal/1",
+    "terminal": "validateCampaignFeed",
+    "imported_skills": "16/55",
+    "i01_runner": "I01VerticalSlice/1"
+  },
+  "checks": [
+    {
+      "command": "python scripts/verify-extraction.py",
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "result": "PENDING_EXACT_HEAD_CI",
+      "artifact_hash": null
+    },
+    {
+      "command": "python -m unittest discover -s genesis_knowledge/tests -q",
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "result": "PENDING_EXACT_HEAD_CI",
+      "artifact_hash": null
+    },
+    {
+      "command": "python scripts/check_skill_dependencies.py && python scripts/verify_codex_skills.py",
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "result": "VERIFIED_PREVIOUS_HEAD_CI",
+      "artifact_hash": null
+    },
+    {
+      "command": "(lab) python -m unittest discover -s tests -q && python -m campaign.run",
+      "sha": "6aca909f06b21f846957a0a30d454208492c1974",
+      "result": "PENDING_EXACT_HEAD_CI",
+      "artifact_hash": null
+    },
+    {
+      "command": "node --test terminal/tests/*.test.js && npm run build",
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "result": "PENDING_EXACT_HEAD_CI",
+      "artifact_hash": null
+    },
+    {
+      "command": "playwright test tests/browser/i01-vertical.spec.js",
+      "sha": "de2c5bcf4f53035fcdce9c4bed316c899908af71",
+      "result": "PENDING_EXACT_HEAD_CI",
+      "artifact_hash": null
+    }
+  ],
+  "exceptions": [
+    {
+      "code": "LAB_PR10_PR19_DIVERGED",
+      "details": "Pinned PR10 head 1a504471... and PR19 head 6aca909... share parent 42588ff... but are not ancestor/descendant; never auto-merge. PR19 frozen as synthetic source for this slice only."
+    },
+    {
+      "code": "INDEPENDENT_CUSTODY_NOT_ESTABLISHED",
+      "details": "Synthetic same-account/hashes do not prove independent evaluator authorship; no model or broker calls."
+    },
+    {
+      "code": "NO_MODEL_AVAILABLE_IN_I01",
+      "details": "The slice tests real deterministic lab code -> JS adapter -> browser, not actual AI model inference or future returns."
+    },
+    {
+      "code": "NO_MAIN_MERGE",
+      "details": "Existing app main README-only, preserve draft PRs and vendor."
+    }
+  ],
+  "risk_and_data_rights": {
+    "market_data": "SYNTHETIC_ONLY",
+    "broker_orders": false,
+    "model_training": false,
+    "paid_services": false,
+    "source_rights": "NO_EXTERNAL_MARKET_DATA"
+  }
+}

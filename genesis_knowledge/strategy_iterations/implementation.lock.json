@@ -1,0 +1,17 @@
+{
+  "schema": "StrategyImplementationLock/1",
+  "protocol_sha256": "cfaed27eb79e7b9d86d6e78dc42e61922692b4ccf2953b9eadbcd334867c3097",
+  "previous_implementation_sha256": "d0d80f25df7a2d22bb64c404a09a5b6865596a91768d02ae5f2c5a99d108800c",
+  "correction_sha256": "cb62ef9d68f3d9625adf6282dc7332338f1a01042d383c292ea2a8c8549d7f5d",
+  "source_hashes": {
+    "genesis_knowledge/strategy_iterations/__init__.py": "e22a924748e2a0eafa1241f8552662defc455953d2618c4d92fbc2256bbfcdbe",
+    "genesis_knowledge/strategy_iterations/archives.py": "0b23a8448a2abe254538ef89099378d5e8ecedfb7f63cfcecaa79f062a0bde7d",
+    "genesis_knowledge/strategy_iterations/profiling.py": "0d36880f83ec8e6e6331bf26056f6bc8f7ff48bafd5923b7fed291822723ca8f",
+    "genesis_knowledge/strategy_iterations/metrics.py": "1b858f1d21a31a2fc47253b49b264e6497a1cd18d14f895cff915edc7ee66ef9",
+    "genesis_knowledge/strategy_iterations/__main__.py": "7ea982e2d83c27f601d478e395551bd8076138f2a0259b6db1034e97bbb67927",
+    "genesis_knowledge/strategy_iterations/engine.py": "dd1cfedd5e8d2d69f0e7cb73277ee4831972f8e6fde040c4e2291ab376435b0e",
+    "genesis_knowledge/strategy_iterations/reprofile.py": "c637a1d183542bd2d7a5b7d86e6c279cdc42adae5a9cef284212186fc0c59d1c",
+    "genesis_knowledge/strategy_iterations/replay.py": "4b38ec2a88610f0960bfa84c4de40e92ac892b6b4c3fee28663ecf7b3249d903",
+    "genesis_knowledge/strategy_iterations/signals.py": "24970855feb35587c10118d8369c9db309d4efe392f891f9ec9c5dd2603cf6b9"
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "source_repository": "kalashgit/AION-ORACLE-LAB",
+  "source_commit": "85802def4eda4cd531dc8e7721fd37d332aa7ff5",
+  "target_repository": "kalashgit/AION-GENESYS",
+  "application_base_commit": "20b37fc73d315659b56a0f281bdc8e7dd752e564",
+  "skill_count": 16,
+  "source_file_count": 55,
+  "skills": [
+    "agent-architecture",
+    "autoresearch",
+    "eval-driven-dev",
+    "harness-engineering",
+    "ml4t-agent-state-memory",
+    "ml4t-agent-tool-contracts",
+    "ml4t-backtest-overfitting",
+    "ml4t-kill-switch",
+    "ml4t-lookahead-bias",
+    "ml4t-purging-embargo",
+    "ml4t-regime-awareness",
+    "ml4t-registry-system",
+    "ml4t-research-operator",
+    "ml4t-risk-metrics",
+    "ml4t-transaction-costs",
+    "ml4t-walk-forward-cv"
+  ],
+  "files": [
+    {
+      "path": ".agents/skills/agent-architecture/agents/openai.yaml",
+      "git_blob_sha1": "5dad08baf9c9e5b10e988b44d9ef909256931d85",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/LICENSE.txt",
+      "git_blob_sha1": "8dd821341442fbe021d2dfab7b0d9777a3153f27",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/architecture-contract.md",
+      "git_blob_sha1": "78fc9cfa514fa4f27baee73770248e3ec788b9f7",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/architecture-selection.md",
+      "git_blob_sha1": "c85674f87b27117f405f98ddb5cad2224de13b24",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/audit.md",
+      "git_blob_sha1": "6ef0652a98c7e2afe254fd46e6981046cfe07417",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/capability-design.md",
+      "git_blob_sha1": "4e3c38621586d1099d9567877a6bb90910e29788",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/design.md",
+      "git_blob_sha1": "bd8fad8c9c117fa16d3c96f79d1736dc72c6cf65",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/diagnostic-review.md",
+      "git_blob_sha1": "415de18e034082e5faa97ff12ae6fd6aa2513002",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/discovery-protocol.md",
+      "git_blob_sha1": "277d798fd521d9a21b55bd508f1a44dcac9e3e78",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/evaluation-design.md",
+      "git_blob_sha1": "cd165c372ce4ccfe3cf1b9eab743d262baad1443",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/execution-continuity.md",
+      "git_blob_sha1": "018e908a879f2b0db1c785d547ac288d55207a42",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/result-delivery.md",
+      "git_blob_sha1": "d3b3d9988f89fca3511bfef59eb1ac23c537532c",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/scenarios.md",
+      "git_blob_sha1": "7327d5f1e554423ea819f0fa62aa0859dd283e66",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/source-map.md",
+      "git_blob_sha1": "3bcb5d05787081c126e8e69fad94e6d0431b1ba7",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/references/validation-loop.md",
+      "git_blob_sha1": "c0cc869e0fe2c9ea8281e352961819b302c0ff19",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/agent-architecture/SKILL.md",
+      "git_blob_sha1": "dbe4798c8fb0dec57208491c26ef95d35cfd7eb2",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/autoresearch/SKILL.md",
+      "git_blob_sha1": "ad54af302bb47c0c3ac7848271d610bf268c9661",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/1-a-project-analysis.md",
+      "git_blob_sha1": "92a7d68f72b317b997cb221762334ce5d014e6da",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/1-b-entry-point.md",
+      "git_blob_sha1": "c70adc752d9ca7871fb54fa945876dee75ac7a4f",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/1-c-eval-criteria.md",
+      "git_blob_sha1": "9f932f1753f60ea3fe8d98e93e2d0569ccf10f2f",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/2a-instrumentation.md",
+      "git_blob_sha1": "f8b9389fdd336ba05e727a5e7224bc1aeee7be59",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/2b-implement-runnable.md",
+      "git_blob_sha1": "cb443d33e88ff570914a7c1dc6cf9f8f3431dd4b",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/2c-capture-and-verify-trace.md",
+      "git_blob_sha1": "acb4b33fff4488452895e4edf710ed6b2f76764f",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/3-define-evaluators.md",
+      "git_blob_sha1": "697949110f90f282a70c2890e421d7d255062992",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/4-build-dataset.md",
+      "git_blob_sha1": "c1a65660419386e4f4b2e86dde08cf4cdaa7ac2e",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/5-run-tests.md",
+      "git_blob_sha1": "8124a83a672a98839615122903919ff3aee29e6d",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/6-analyze-outcomes.md",
+      "git_blob_sha1": "3576d76cad17c2bec56552c71ff097d51a86a673",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/evaluators.md",
+      "git_blob_sha1": "b7a409d2d9d51e907108f39d11a58a339c8c4268",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/runnable-examples/cli-app.md",
+      "git_blob_sha1": "df2a666821ee7a404aa1ac78230fb019eed51c2e",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/runnable-examples/fastapi-web-server.md",
+      "git_blob_sha1": "2dba0801e8ac1ec832ad9613962ecf083a8f32f8",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/runnable-examples/standalone-function.md",
+      "git_blob_sha1": "a9061656faa44499c2cdd80223672df5c40e8a89",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/testing-api.md",
+      "git_blob_sha1": "d6ac5e3922caac50d5b5a5f5c4b1e3f149ce32a6",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/references/wrap-api.md",
+      "git_blob_sha1": "bda76d79b154d445282f27b3195bce008c40a6ea",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/resources/setup.sh",
+      "git_blob_sha1": "fd92ff1bc255f0eb614f714ecb4619b2527ebde0",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/resources/verify_step6_completion.py",
+      "git_blob_sha1": "4bf2e5f2d1450f9c8829cd79dd7c7c120187d285",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/eval-driven-dev/SKILL.md",
+      "git_blob_sha1": "53b80589bab58082caf4985ebd477104963bb28c",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/harness-engineering/SKILL.md",
+      "git_blob_sha1": "7dcaad853e624c8d418dd975118e757e2a30dfdc",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-agent-state-memory/SKILL.md",
+      "git_blob_sha1": "8156a9a000031d56304f106d1b96d2806941d58a",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-agent-tool-contracts/SKILL.md",
+      "git_blob_sha1": "75d6bd2727bd572808c84d2d3dd2b5485db4dbfa",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-backtest-overfitting/SKILL.md",
+      "git_blob_sha1": "cb5e18a9bcfeedc4263561681817aa9d0847ec31",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-kill-switch/SKILL.md",
+      "git_blob_sha1": "8eb98f99f6fe4ff360c46cff52506bbd06f13676",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-lookahead-bias/SKILL.md",
+      "git_blob_sha1": "101c446f4a9591f96653a9646665436b9c3b319d",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-purging-embargo/SKILL.md",
+      "git_blob_sha1": "2361ffd6aad375841d3d13d38b6b72539365cfa3",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-regime-awareness/SKILL.md",
+      "git_blob_sha1": "63bef309d974bd07ebf394fd7a8a1f35fb49b244",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-registry-system/SKILL.md",
+      "git_blob_sha1": "e163d5e696135d42613c8edc3d51b1c6aafbf2a5",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-research-operator/SKILL.md",
+      "git_blob_sha1": "5db965fd8175d89a21e65640a5478c65ed61ab1d",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-risk-metrics/SKILL.md",
+      "git_blob_sha1": "92eea4c42f8c71827890920e96e5022b98f590e4",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-transaction-costs/SKILL.md",
+      "git_blob_sha1": "f9496c87b34a815854d3865a035de86bc2807081",
+      "mode": "100644"
+    },
+    {
+      "path": ".agents/skills/ml4t-walk-forward-cv/SKILL.md",
+      "git_blob_sha1": "7b114105cffefa19ce38e671a1a225d5476f93e2",
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/skills-integrity.yml",
+      "git_blob_sha1": "6c5e0bfaa56cdd18fd2cddce5315c0bc8c0524e3",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/SKILLS-COMPATIBILITY.md",
+      "git_blob_sha1": "bbc4edc1e6b0f96070cf2a3ea4b0487df20bf52c",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/check_skill_dependencies.py",
+      "git_blob_sha1": "3b2e3f01ac6fbfcf0bbb2c9170992b4b548db613",
+      "mode": "100644"
+    },
+    {
+      "path": "third_party_licenses/awesome-copilot-MIT.txt",
+      "git_blob_sha1": "89bc5e962c9944cdb050887062afdaaf89be504a",
+      "mode": "100644"
+    },
+    {
+      "path": "third_party_licenses/ml4t-Apache-2.0.txt",
+      "git_blob_sha1": "80dc5380448a59b2157f971affd4ee2df14abbe5",
+      "mode": "100644"
+    },
+    {
+      "path": "third_party_licenses/ml4t-NOTICE.txt",
+      "git_blob_sha1": "9665daf6de67cbb7311434d2a1b5967396d13706",
+      "mode": "100644"
+    }
+  ],
+  "note": "Third-party instruction assets only; no authorization for source data, broker commands, network installs or new paid services."
+}

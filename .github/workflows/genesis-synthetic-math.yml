@@ -1,0 +1,42 @@
+name: Genesis synthetic 5pct mathematical guards
+on:
+  push:
+    branches: [research/genesis-synthetic-5pct-math-gates-20261123]
+    paths: ['research_math/**', 'tests/research_math/**', 'docs/SYNTHETIC-5PCT-MATH-LEDGER.md', '.github/workflows/genesis-synthetic-math.yml']
+  pull_request:
+    paths: ['research_math/**', 'tests/research_math/**', 'docs/SYNTHETIC-5PCT-MATH-LEDGER.md', '.github/workflows/genesis-synthetic-math.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genesis-synthetic-math-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  math:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Compile independent math
+        run: python -m compileall -q research_math
+      - name: Execute all adversarial tests
+        run: python -m unittest discover -s tests/research_math -v
+      - name: Independent arithmetic diagnostic
+        run: |
+          python - <<'PY'
+          from research_math.synthetic_5pct import Protocol, gross_break_even, required_price_move, one_sided_binomial_lower
+          p = Protocol()
+          print('source=OWNED_SYNTHETIC; mode=DIAGNOSTIC; model_inference=NOT_MEASURED')
+          print('exact break even', [str(gross_break_even(p,f)) for f in (1,2,5)])
+          print('144 full-size trades gross move necessary', required_price_move(p,144))
+          print('10-of-15 IID assumption lower95', one_sided_binomial_lower(10,15))
+          print('14-of-15 IID assumption lower95', one_sided_binomial_lower(14,15))
+          print('trading_return=NOT_MEASURED; holdout=NOT_EVALUATED; can_promote=false')
+          PY

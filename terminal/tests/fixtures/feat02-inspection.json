@@ -1,0 +1,571 @@
+{
+  "backtrader_mcp": "BLOCKED_MCP_UNAVAILABLE",
+  "benchmark": [
+    {
+      "backend": "stdlib",
+      "events": 10000,
+      "frames": {
+        "300000": 2040,
+        "3600000": 170,
+        "60000": 10200
+      },
+      "p50_ms": 0.016605,
+      "p95_ms": 0.036795,
+      "p99_ms": 0.097687,
+      "process_cpu_ms": 256.191129,
+      "process_peak_rss_kib": 13952,
+      "scope": "FEATURE_UPDATE_PLUS_5M_PAPER_DECISION_CPU_NOT_DEVICE_OR_NETWORK",
+      "warmup_events": 200
+    },
+    {
+      "backend": "talipp",
+      "events": 10000,
+      "frames": {
+        "300000": 2040,
+        "3600000": 170,
+        "60000": 10200
+      },
+      "p50_ms": 0.023646,
+      "p95_ms": 0.072209,
+      "p99_ms": 0.142866,
+      "process_cpu_ms": 398.760572,
+      "process_peak_rss_kib": 24832,
+      "scope": "FEATURE_UPDATE_PLUS_5M_PAPER_DECISION_CPU_NOT_DEVICE_OR_NETWORK",
+      "warmup_events": 200
+    }
+  ],
+  "can_promote": false,
+  "decision_accuracy": "NOT_ESTIMATED_NO_REGISTERED_FORECAST_LABELS",
+  "experiment_id": "FEAT02-RECOVERY-20261123-v1",
+  "fixture_note": "Derived from genuine local 630-trial execution at source_commit; complete ledgers are Actions artifacts. No invented outcomes.",
+  "full_report_sha256": "c3daf196f8bfffb6830655005e7e09a9a2108024d2e36c66952f87efeb19abef",
+  "holdout_access": false,
+  "langfuse": "NOT_CONNECTED",
+  "limitations": [
+    "New development seeds are not independently protected confirmation.",
+    "OHLCV cannot identify L2/L3 queues or actual exchange fill latency.",
+    "Local reviewer is independent code, not independent custody or Backtrader.",
+    "No calibrated forecast, genuine model inference or learned improvement.",
+    "Native remains default. Talipp retains upstream history; no speed implies alpha."
+  ],
+  "live_orders": 0,
+  "model_calls": 0,
+  "registry_sha256": "058dfa38f87fccb49e621ca12521609e0e9ddc03e0689570a2d9e13d9567768b",
+  "schema": "GenesisFEAT02Campaign/1",
+  "source_commit": "541c5bf4234cdba9f2641f0b03cd2b4482aefd6d",
+  "summary": [
+    {
+      "beat_passive_worlds": 2,
+      "completed_round_trips": 287,
+      "cost_multiplier": 1,
+      "mean_drawdown_pct": "0.87376195433737080910473738717548594161",
+      "mean_net_pct": "-0.8054624067447040973968109822672196138627",
+      "positive_worlds": 0,
+      "strategy": "genesis_ema",
+      "target_5pct_worlds": 0,
+      "total_fees": "57.27911709874438142415729298830556528055",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 2,
+      "completed_round_trips": 242,
+      "cost_multiplier": 1,
+      "mean_drawdown_pct": "0.7301024053149570741983360180325141464107",
+      "mean_net_pct": "-0.620130133265803500784995784965650044670",
+      "positive_worlds": 0,
+      "strategy": "rsi_filter",
+      "target_5pct_worlds": 0,
+      "total_fees": "48.30693576742590703026416314705055469638",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 9,
+      "completed_round_trips": 0,
+      "cost_multiplier": 1,
+      "mean_drawdown_pct": "0",
+      "mean_net_pct": "0",
+      "positive_worlds": 0,
+      "strategy": "atr_cost_filter",
+      "target_5pct_worlds": 0,
+      "total_fees": "0",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 3,
+      "completed_round_trips": 174,
+      "cost_multiplier": 1,
+      "mean_drawdown_pct": "0.6285892766953482785872380911696257511661",
+      "mean_net_pct": "-0.5525269664937707125484917340348775510207",
+      "positive_worlds": 0,
+      "strategy": "donchian_retest",
+      "target_5pct_worlds": 0,
+      "total_fees": "34.71707279305375338126422523035989349561",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 2,
+      "completed_round_trips": 288,
+      "cost_multiplier": 1,
+      "mean_drawdown_pct": "0.8949834294020806664110839274567307261413",
+      "mean_net_pct": "-0.8174543625302866650119822904378279753627",
+      "positive_worlds": 0,
+      "strategy": "atr_exit",
+      "target_5pct_worlds": 0,
+      "total_fees": "57.47731670478278224003069088978164991116",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 9,
+      "completed_round_trips": 0,
+      "cost_multiplier": 1,
+      "mean_drawdown_pct": "0",
+      "mean_net_pct": "0",
+      "positive_worlds": 0,
+      "strategy": "cash",
+      "target_5pct_worlds": 0,
+      "total_fees": "0",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 0,
+      "completed_round_trips": 15,
+      "cost_multiplier": 1,
+      "mean_drawdown_pct": "0.9814616171828097893986096800223540910967",
+      "mean_net_pct": "-0.09511351995271906604334756084538270426333",
+      "positive_worlds": 6,
+      "strategy": "capped_passive",
+      "target_5pct_worlds": 0,
+      "total_fees": "2.985721690700789933023524387263453050407",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 1,
+      "completed_round_trips": 287,
+      "cost_multiplier": 2,
+      "mean_drawdown_pct": "1.596324061695614599671890050331908191185",
+      "mean_net_pct": "-1.566053468916256495929177432912702567526",
+      "positive_worlds": 0,
+      "strategy": "genesis_ema",
+      "target_5pct_worlds": 0,
+      "total_fees": "114.3297016460503574987536842784035552224",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 2,
+      "completed_round_trips": 242,
+      "cost_multiplier": 2,
+      "mean_drawdown_pct": "1.303796801100457317488131032861679460331",
+      "mean_net_pct": "-1.261700447007620584570931028898882959501",
+      "positive_worlds": 0,
+      "strategy": "rsi_filter",
+      "target_5pct_worlds": 0,
+      "total_fees": "96.42111853010362966679664531929427295947",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 9,
+      "completed_round_trips": 0,
+      "cost_multiplier": 2,
+      "mean_drawdown_pct": "0",
+      "mean_net_pct": "0",
+      "positive_worlds": 0,
+      "strategy": "atr_cost_filter",
+      "target_5pct_worlds": 0,
+      "total_fees": "0",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 1,
+      "completed_round_trips": 174,
+      "cost_multiplier": 2,
+      "mean_drawdown_pct": "1.053994969385502615386036736706668868006",
+      "mean_net_pct": "-1.013395582263949303619727858866043629269",
+      "positive_worlds": 0,
+      "strategy": "donchian_retest",
+      "target_5pct_worlds": 0,
+      "total_fees": "69.29565047057333913268844055938710483349",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 1,
+      "completed_round_trips": 288,
+      "cost_multiplier": 2,
+      "mean_drawdown_pct": "1.610103367691842117203046799659363236447",
+      "mean_net_pct": "-1.58065889920981672563456650294739988504",
+      "positive_worlds": 0,
+      "strategy": "atr_exit",
+      "target_5pct_worlds": 0,
+      "total_fees": "114.7253128361488736877690003852155524568",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 9,
+      "completed_round_trips": 0,
+      "cost_multiplier": 2,
+      "mean_drawdown_pct": "0",
+      "mean_net_pct": "0",
+      "positive_worlds": 0,
+      "strategy": "cash",
+      "target_5pct_worlds": 0,
+      "total_fees": "0",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 0,
+      "completed_round_trips": 15,
+      "cost_multiplier": 2,
+      "mean_drawdown_pct": "0.980567995773408332740748717848096428084",
+      "mean_net_pct": "-0.134654024404430138178909426157458658316",
+      "positive_worlds": 6,
+      "strategy": "capped_passive",
+      "target_5pct_worlds": 0,
+      "total_fees": "5.959546838451382105991843793872243416283",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 0,
+      "completed_round_trips": 287,
+      "cost_multiplier": 5,
+      "mean_drawdown_pct": "3.852559747195379500682937892924619712237",
+      "mean_net_pct": "-3.829681323585372844795515612952441076696",
+      "positive_worlds": 0,
+      "strategy": "genesis_ema",
+      "target_5pct_worlds": 0,
+      "total_fees": "284.1204807143653843528442012117673917229",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 0,
+      "completed_round_trips": 242,
+      "cost_multiplier": 5,
+      "mean_drawdown_pct": "3.199606469859190436234238684850718716951",
+      "mean_net_pct": "-3.171105520436183016436993823762542785497",
+      "positive_worlds": 0,
+      "strategy": "rsi_filter",
+      "target_5pct_worlds": 0,
+      "total_fees": "239.6157696082114323371690451314672700568",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 12,
+      "completed_round_trips": 0,
+      "cost_multiplier": 5,
+      "mean_drawdown_pct": "0",
+      "mean_net_pct": "0",
+      "positive_worlds": 0,
+      "strategy": "atr_cost_filter",
+      "target_5pct_worlds": 0,
+      "total_fees": "0",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 1,
+      "completed_round_trips": 174,
+      "cost_multiplier": 5,
+      "mean_drawdown_pct": "2.416471547321679616270997417233873839756",
+      "mean_net_pct": "-2.385006541011807291159525166485519852958",
+      "positive_worlds": 0,
+      "strategy": "donchian_retest",
+      "target_5pct_worlds": 0,
+      "total_fees": "172.2066064848744721160914101910163148185",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 0,
+      "completed_round_trips": 288,
+      "cost_multiplier": 5,
+      "mean_drawdown_pct": "3.873675806812209200076610776889409796928",
+      "mean_net_pct": "-3.852064828047771456614607700035120785199",
+      "positive_worlds": 0,
+      "strategy": "atr_exit",
+      "target_5pct_worlds": 0,
+      "total_fees": "285.1036337267021598185722037511923075156",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 12,
+      "completed_round_trips": 0,
+      "cost_multiplier": 5,
+      "mean_drawdown_pct": "0",
+      "mean_net_pct": "0",
+      "positive_worlds": 0,
+      "strategy": "cash",
+      "target_5pct_worlds": 0,
+      "total_fees": "0",
+      "world_count": 15
+    },
+    {
+      "beat_passive_worlds": 0,
+      "completed_round_trips": 15,
+      "cost_multiplier": 5,
+      "mean_drawdown_pct": "0.985889916556310854199248744377920477354",
+      "mean_net_pct": "-0.252332224578143724787623344716414428886",
+      "positive_worlds": 3,
+      "strategy": "capped_passive",
+      "target_5pct_worlds": 0,
+      "total_fees": "14.81017484009522654810503152970824533036",
+      "world_count": 15
+    }
+  ],
+  "system2_proposal": {
+    "actual": "NO",
+    "after_correction_result": "NOT_RUN_REQUIRES_NEW_REGISTRATION_AND_REVIEW",
+    "analysis_kind": "DETERMINISTIC_AFTER_OUTCOME_REVIEW_NOT_INFERENCE",
+    "applied": false,
+    "decision_ms": 1800010800000,
+    "evidence_hash": "634694c5c2bd03ea4a58a246aadffe6f5d58e3547eb220dfaf23c4e8704821a9",
+    "experiment_id": "FEAT02-RECOVERY-20261123-v1",
+    "feature_cutoff_ms": 1800010800000,
+    "holdout_label_access": false,
+    "hypothesis": "RSI selection reduces fee drag but remains below cash; test one stricter RSI ceiling on NEW development seeds, retaining missed winners.",
+    "memory_write_approved": false,
+    "model_calls": 0,
+    "model_checkpoint": null,
+    "model_sha": "NO_MODEL_DETERMINISTIC_REVIEW_V1",
+    "model_weights_updated": false,
+    "next_action": "NO_AUTOMATIC_UPDATE",
+    "observed_failure": {
+      "canonical_truth": {
+        "depends_on": [
+          "trade_net_pnl",
+          "N_trades"
+        ],
+        "polarity": "HIGHER",
+        "reason": "mean net closed trade PnL >0; insufficient if no closed trades",
+        "value": "NO"
+      },
+      "entry_bar": 35,
+      "net_trade_pnl": "-0.62305163974722807740961624594488888004"
+    },
+    "outcome": "ABSTAINED",
+    "outcome_observed_ms": 1800012900000,
+    "paired_outcomes": [
+      {
+        "net_pct": "-0.6738210536600916672432418756170190341800",
+        "strategy": "genesis_ema",
+        "trades": 26
+      },
+      {
+        "net_pct": "-0.5413781950164283720802649169990044249800",
+        "strategy": "rsi_filter",
+        "trades": 20
+      },
+      {
+        "net_pct": "0",
+        "strategy": "atr_cost_filter",
+        "trades": 0
+      },
+      {
+        "net_pct": "-0.4292381404103756242835396485268216010400",
+        "strategy": "donchian_retest",
+        "trades": 15
+      },
+      {
+        "net_pct": "-0.7026684208060699327929527742859061560500",
+        "strategy": "atr_exit",
+        "trades": 26
+      },
+      {
+        "net_pct": "0",
+        "strategy": "cash",
+        "trades": 0
+      },
+      {
+        "net_pct": "1.052298608299959304621339213639029898600",
+        "strategy": "capped_passive",
+        "trades": 1
+      }
+    ],
+    "partition": "train",
+    "predicted": "ABSTAIN",
+    "prompt_version": null,
+    "proposal_sha256": "08f2b7bbf2c2994c648ddbab6b0ebe7fc5ef72d4f77287c99271ce0c79db19bf",
+    "proposed_change": {
+      "bounds": [
+        "65",
+        "70"
+      ],
+      "from": "70",
+      "parameter": "rsi_upper_bound",
+      "to": "65"
+    },
+    "registry_sha256": "058dfa38f87fccb49e621ca12521609e0e9ddc03e0689570a2d9e13d9567768b",
+    "review_receipt": null,
+    "review_status": "PENDING_HUMAN_REVIEW",
+    "schema": "GenesisTruthCorrectionProposal/1",
+    "tokens": null,
+    "trading_authority": false,
+    "truth_id": "T03_expectancy_positive",
+    "world_id": "feat02-trend_up-211",
+    "world_source_sha256": "d8e9fbe8daff075ea290d9a0d0a92220c7927490b0303b5ae2f024dc6b595c54"
+  },
+  "training_runs": 0,
+  "trial_count": 630,
+  "worlds": [
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 5.258016244624741e-13,
+      "regime": "trend_up",
+      "source_sha256": "d8e9fbe8daff075ea290d9a0d0a92220c7927490b0303b5ae2f024dc6b595c54",
+      "world_id": "feat02-trend_up-211"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 4.263256414560601e-13,
+      "regime": "trend_up",
+      "source_sha256": "9161fd0b2ed3edb739f112d13a093081197301449d4f28309886b198372339e0",
+      "world_id": "feat02-trend_up-307"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 6.821210263296962e-13,
+      "regime": "trend_up",
+      "source_sha256": "91011e4162348905c20f903ff8196a85b0142217ff9235e07e9fbd3bd176e28a",
+      "world_id": "feat02-trend_up-401"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 2.984279490192421e-13,
+      "regime": "trend_down",
+      "source_sha256": "9bb0de8c55388223a914dfb95955e9cbdb39ed1c0a95377ce819b3b1992e8f27",
+      "world_id": "feat02-trend_down-211"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 5.400124791776761e-13,
+      "regime": "trend_down",
+      "source_sha256": "76c3333264bd744e577bb28cab021c33b054dca2476f672f61daf9666f8bd01a",
+      "world_id": "feat02-trend_down-307"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 4.263256414560601e-13,
+      "regime": "trend_down",
+      "source_sha256": "be2840d939a6ccd7dca6ddd78cf0fca8f822a6caf77e936b61aeaed081d9665e",
+      "world_id": "feat02-trend_down-401"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 4.831690603168681e-13,
+      "regime": "mean_revert",
+      "source_sha256": "125608f82a085e2ef0d4a84b8f841c25215f93358f6547439804bfb869395b70",
+      "world_id": "feat02-mean_revert-211"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 2.5579538487363607e-13,
+      "regime": "mean_revert",
+      "source_sha256": "cc8c061d161843d4c5854e7bc03e26d3495483e25ea8e83af1488877bec768ab",
+      "world_id": "feat02-mean_revert-307"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 5.258016244624741e-13,
+      "regime": "mean_revert",
+      "source_sha256": "f61413e200d85409efd4e0e5b9459228b8f132c3b3f1dd5a5fcbf8ab918061cb",
+      "world_id": "feat02-mean_revert-401"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 2.5579538487363607e-13,
+      "regime": "high_vol",
+      "source_sha256": "f52953e3710a3bdced6177224bea730e797e1285b89cb3ed26c83079a33d610a",
+      "world_id": "feat02-high_vol-211"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 4.405364961712621e-13,
+      "regime": "high_vol",
+      "source_sha256": "7ef45d58141109ff5e5c5a5f8ad8246d1506862017a28adf89adc6cbf2d7d36f",
+      "world_id": "feat02-high_vol-307"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 2.7000623958883807e-13,
+      "regime": "high_vol",
+      "source_sha256": "7cbb86c936c0855f640dac32948ba04b0cb2d7da4be4890ee5a5699af152d319",
+      "world_id": "feat02-high_vol-401"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 2.4158453015843406e-13,
+      "regime": "regime_shift",
+      "source_sha256": "71e9b132e66d2f4c1869879a6a9d73814382831f24486f184c37e5bf3ca33f77",
+      "world_id": "feat02-regime_shift-211"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 7.105427357601002e-13,
+      "regime": "regime_shift",
+      "source_sha256": "a022a93ce0562934c0a1388adde773d72ea42987c17247189e2dc669b0739f81",
+      "world_id": "feat02-regime_shift-307"
+    },
+    {
+      "feature_count_by_frame": {
+        "300000": 864,
+        "3600000": 72,
+        "60000": 4320
+      },
+      "parity_max_abs_error": 2.2737367544323206e-13,
+      "regime": "regime_shift",
+      "source_sha256": "fdf997424f55969a644ff7f0e766678ff14fe1f0c8328dfc9119ddc6e5fae109",
+      "world_id": "feat02-regime_shift-401"
+    }
+  ]
+}

@@ -1,0 +1,1137 @@
+# MASTER ORACLE Ω⁶ checkpoint
+
+C53 is the current runnable checkpoint. Its exact SHA and hosted checks
+are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
+The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
+The implementation commit named
+`feat(omega): restore one persistent synthetic Genesis Terminal` is the first
+runnable commit. The exact SHA is in the draft consolidation PR and Git history.
+
+From the repository root on Node 24.5 or newer:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:8787 from the same host. `GENESIS_PORT` changes the
+loopback port. `GENESIS_DB` selects a dedicated synthetic SQLite file.
+The default is `data/genesis-synthetic.sqlite`. The app rejects existing
+unmarked databases before migration. Use a private SSH forward if the app is
+running on a machine you control. Phone and TV verification used Chromium
+viewports, so physical devices remain unverified.
+
+`npm run build && npm start` separates build and launch. SIGTERM or Ctrl+C
+closes the listener and the SQLite connection. `GET /api/health` reports
+the synthetic runtime. Live providers and broker actions are disabled.
+
+## Verification
+
+- Clean `npm ci` and `npm ci --prefix terminal` succeeded.
+- `npm run check` passed 19 Radar tests and ESLint.
+- `npm --prefix terminal test` passed 160 inherited Node tests.
+- `CHROMIUM_PATH=/usr/bin/chromium GENESIS_SCREENSHOTS=docs/omega npm run test:browser`
+  passed two tests using the production build. See [phone](phone.png) and
+  [TV](TV.png).
+- `python scripts/check_skill_dependencies.py` and
+  `python scripts/verify_codex_skills.py` verified 16 local skills.
+- `python -m unittest discover -s tests` passed 11 tests.
+- `python -m unittest discover -s genesis_knowledge/tests` passed 246 tests.
+- Initial recovered build failed because the HTML entry was missing.
+  After restoring it a repository-relative Rollup entry also failed.
+  The final build uses an absolute source entry resolved from its config.
+- GitHub billing and Actions administration endpoints returned 403 for
+  the integration token. Do not dispatch additional hosted work if the
+  included allowance cannot be checked. Local and GitHub receipts are separate.
+
+## Source lineage and next work
+
+The new branch fast-forwarded Sentinel #92 to recovered checkpoint
+`f58fb0b1f8d83b2513a3165feec52dc05688c1d8`. #68 and #83 are already
+ancestors. PR #101 retained its independent history. The integration
+selectively restores `terminal/index.html` as `terminal/radar.html`
+and `terminal/app.js` as `terminal/radar-app.js` from #101
+`8bef8c092bbf9c5af9808666af166c95215e0d32`. It reuses the recovered
+Canvas and styles. The inherited unapproved live chart and legacy
+research routes remain source-only at the canonical entry point.
+
+Read [consolidation.json](consolidation.json) for refs, issues and original
+receipts. The required exact-title capability register and two new guides
+were not located. The consulted Drive references were Architecture &
+Integration Contracts, Market Data & Technical Stack, Reference
+Architecture, and MARKETFLOW Candlesticks. The controlling Notion
+documents were Genesis Terminal Math Proofing 2 and AION Genesis Control
+Group. Those references inform boundaries and do not supply missing
+provider rights.
+
+C03 next: connect the trusted owned trade receipt seam to the actual
+Sentinel core and persist its event lineage, revisions and notification
+intents. Exercise same-host backup and restore. Preserve the simple
+Radar detector as a comparison baseline. Then integrate fixture-backed
+investigations, rights and broker identity validation before any live
+activation. FEAT02 and historical negatives stay frozen.
+
+Rollback: stop the runtime and open a separate detached worktree at a
+prior runnable SHA. Use a separate database path or an intact offline
+snapshot verified against that SHA. Never downgrade a migrated file or
+overwrite the current database. The canonical branch advances only
+through normal fast-forward pushes.
+
+## C03 evidence checkpoint
+
+The runtime now calls the inherited Sentinel detector with a versioned,
+owned trade fixture. The same SQLite file holds the raw receipts,
+rights decision, validated market observations, trade-ID gap and
+transport integrity events, late bar corrections, episode revisions,
+and one transactional local notification intent. The 2% Radar rule
+remains a separate baseline. Sentinel keeps its detector version and
+provisional status. Duplicate fixture startup preserves the same
+receipt lineage and notification count.
+
+`npm run check` passed 20 tests. The updated production UI passed both
+browser sizes and displayed the persisted Sentinel revision. The
+same-host recovery test copied a running WAL database, rejected an
+existing destination, restored into a new path, and reopened it with
+equivalent Sentinel evidence. The inherited vendor Python suite ran
+393 tests with three optional skips.
+
+```sh
+node radar/recovery.js backup data/genesis-synthetic.sqlite data/backup.sqlite
+node radar/recovery.js restore data/backup.sqlite data/restored.sqlite
+GENESIS_DB=data/restored.sqlite npm start
+```
+
+A same-host snapshot does not establish independent disaster recovery.
+This store is bounded for one local process and owned fixtures.
+The I04 Python custody store is preserved for its separate research
+authority, and does not start or open a database from the Terminal.
+
+Opening the draft triggered inherited CI at `1983e1d`. The FEAT02
+run [45309338369](https://github.com/kalashgit/AION-GENESYS/actions/runs/45309338369)
+was cancelled and GitHub reports the 630-case step skipped. The
+paired economics and reachability workflow runs were also cancelled.
+Canonical PR and branch events skip these frozen experiment jobs
+going forward. Their historical workflows and results are retained.
+
+## C04 provider checkpoint and C05 source register
+
+`npm run observe:coinbase` performed one founder-approved BTC-USD
+observation. The receipt reported 299 closed rows, with retention and
+display both false. No prices or timestamps from that request were
+written to the worktree, SQLite, PR, or UI. No continuous live poller is
+enabled. The provider policy makes every other purpose a separate
+decision and currently denies all of them for live Coinbase data.
+See [source-register.json](source-register.json) and issue #90.
+
+The eToro adapter uses the documented `LiveRatesResponse` shape and a
+separate synthetic instrument mapping. Its fixtures exercise provider
+identity, price basis, crossed prices, source clocks and age. Verified
+read-only credentials, account mapping and account fees remain
+unavailable. The adapter does not fill those values from Coinbase.
+
+C05 records authoritative endpoint evidence for the four priority
+providers and every named candidate. Remaining candidates are
+unverified and disabled. The specified exact source guide was not
+located. The observed Coinbase request had no API key, one network
+call and no retries. Multi-provider quotas, caching and backoff remain
+gated on activating a reviewed continuous provider.
+
+`npm run check` passed 22 tests and lint. The production build and two
+browser widths passed again. GitHub returned thirteen successful and
+three skipped inherited checks for C03 SHA
+`163fcbac492df0c485850c542166ea60f82ad3df`. This is inherited CI
+coverage, not a hosted run of the new integrated browser suite.
+
+## C06 market context checkpoint
+
+The Terminal exposes source-labeled 15s, 1m, 5m, 15m, 1h, 4h, 1d and
+1w coverage from the Sentinel synthetic trade stream. A numeric move
+requires two adjacent buckets closed by later observed trades. It
+remains provisional until reconciliation. Missing volume stays unknown
+and no sentiment score is inferred from prices.
+
+The pinned native and talipp implementations remain inherited.
+The 100-pattern MARKETFLOW reference corpus at
+`genesis_knowledge/seeds/marketflow-patterns.json` stays descriptive.
+The supplied exact-title 100+ guide was not located. A production
+taxonomy, definitions, warmup validation and a pinned TA-Lib comparison
+remain deferred. TA-Lib is separate from talipp and was not installed.
+
+`npm run check` passed 23 tests and lint. Both production browser
+viewports passed. Next connect the recovered Verity advisory boundary
+and a bounded, source-linked OIB fixture investigation.
+
+## C07 advisory checkpoint
+
+The Terminal now runs the recovered Verity V2 contract against
+Sentinel evidence, journals the advisory verdict and displays its
+abstention. The separately validated synthetic broker bid/ask has
+no account entitlement or fee profile and does not enter Verity as
+a verified quote. Lattice and Cascade remain source-only, with
+inherited unit coverage and no authorized venue or depth transport.
+Firstlight FL-001 is a research specification and falsification plan
+in `projects/oracle-firstlight/`, not a runtime. A separate Guardian
+implementation was not established. No external telemetry is enabled.
+The 23-test suite includes assertions on Verity's persisted abstention.
+
+## C08 investigation checkpoint
+
+Owned Fed RSS and SEC submissions-shaped inputs produce claims in the
+same evidence store. The BTC market-to-news path considers only a
+same-instrument release already known by detection. The news-to-market
+path records a five-minute observation window and returns the actual
+synthetic displacement when samples exist. Both paths share the release
+case ID. The unmatched synthetic NVDA filing records insufficient
+market coverage, with no invented return. The advisory review links
+back to the stored investigation. All case paths abstain on causation.
+
+The 24-test Radar suite and two production Chromium widths passed.
+This is a bounded owned-fixture implementation of the issue #102
+contract. Full OIB v2 source, retractions and multi-publisher
+syndication, unknown alternatives, live market responses, and
+independent validation of real catalysts remain open.
+
+## C09 Genesis checkpoint
+
+Canonical startup invokes the existing Python Genesis review worker
+through its versioned and hash-validated request interface. The worker
+receives only eligible owned OHLC candles from SQLite. It returns
+`NO_TRADE` and an unverified evidence assessment using the inherited
+EvidenceGate. Its validated receipt links to the OIB advisory review
+and the exact candle receipts. On restart it reuses the stored review.
+An invalid result or unavailable worker leaves the chart operational
+and the review status unavailable. No claim text reaches the worker
+and model inference, training, promotion and broker writes remain false.
+
+For the full review path install Python 3.12 on PATH. No Python package
+install is required for this worker. Existing worker tests and the
+synthetic source identity test passed. `npm run check` passed 25 tests
+and lint, `npm --prefix terminal test` passed 160 tests, and the Oracle
+Python suite passed 11. The two production Chromium viewports rendered
+Genesis evidence review and the OIB results.
+
+Corrective memory, the fast/deep model routing and evaluator promotion
+work remain inherited or research-only. The enabled path performs a
+deterministic evidence review and creates no training or research runs.
+
+## C10–C12 integrated acceptance checkpoint
+
+Consolidated software readiness is verified for the owned synthetic
+core. Separately, the Coinbase observation command has a bounded live
+receipt. Continuous live readiness is blocked by operation-specific
+rights and broker entitlement. Scientific predictive validity and
+financial performance have not been measured in this campaign.
+
+The UI's one verified watchlist instrument is synthetic BTC-USD.
+The SEC-shaped NVDA fixture demonstrates an unmatched event with zero
+eligible quotes. It does not establish an equity feed. Same-origin
+phone and TV-width browser tests show price, episode, evidence,
+investigation and advisory review. Physical devices and remote pairing
+are pending. There is no public listening address.
+
+The current economic research target from #98 is +5% realized net
+return on allocated capital of an individual qualifying closed trade,
+after applicable costs. The historical +5% portfolio return over a
+72-hour experiment remains separate. This campaign contributes observed
+synthetic displacement and advisory abstention only. It generates no
+prospective trade instruction, simulated return or realized return.
+FEAT02 code, frozen trial configurations and prior negative results
+have been retained.
+
+The local production restart test launches the actual server, verifies
+its Genesis health, acknowledges an event in Chromium, shuts down via
+SIGTERM, launches a new process and confirms the receipt and exact
+Sentinel, OIB and Genesis results. It verifies that the order route
+returns 404. The new browser suite passed all three checks.
+
+The inherited I04 suite ran 29 tests with one separate-UID test skipped
+because sudo was unavailable. The 16-skill checks passed. Inherited
+GitHub checks execute through the PR's existing workflows. Look up the
+head-specific receipts on PR #103. No additional hosted verification
+was dispatched because remaining included minutes could not be read.
+The canonical production browser suite's receipt is local.
+
+## Dependencies and continuation
+
+Runtime uses Node 24.5+, Python 3.12, the bundled Genesis worker,
+`node:sqlite`, `fast-xml-parser` and `entities`. Vite builds a single
+canonical page. Playwright and ESLint remain development dependencies.
+The root npm lockfile resolves the product build. The inherited
+`terminal/package-lock.json` supports separate regressions and historical
+tools. Research dependency lockfiles and vendored hashes stay pinned.
+
+The single draft PR is [#103](https://github.com/kalashgit/AION-GENESYS/pull/103).
+Continue on `integration/genesis-terminal-omega5`; do not recreate it.
+The last independently committed runnable implementation before this
+acceptance change was `daf0f3d516342248b5a3be1b707596d1259ecd55`.
+
+1. Confirm Coinbase retention duration, private display and derived
+   features under the applicable founder agreement. Then add continuous
+   rights-safe collection, revocation, expiry and retention enforcement.
+2. Verify eToro read-only account entitlements and instrument mapping
+   privately. Collect a separate admissible fee and quote receipt.
+3. Recover the exact C05 and C06 source documents and actual OIB v2
+   artifacts. Extend source-policy review, gap coverage, retraction and
+   independent publisher handling before adding live providers.
+4. Add multi-asset chart and source verification only for entitled
+   instruments. Verify physical iPhone and TV privately.
+5. Keep advanced evidence-backed evaluation and corrective research
+   within the existing laboratory protocols and the FEAT02 freeze.
+
+After founder-approved integration, branch future changes from main
+and apply required checks and founder review. Administrative branch
+protection has not been changed. Use a manual founder gate until the
+repository can verify the protection capabilities at zero additional cost.
+
+## C13 live official release metadata
+
+The production entry point supports `GENESIS_MODE=LIVE_INTELLIGENCE`. It uses
+the same application and schema with `data/genesis-live.sqlite` per default.
+The live database marker rejects owned fixture databases. Each run uses one
+authoritative SQLite database. Run `npm run build` and then
+`GENESIS_MODE=LIVE_INTELLIGENCE npm start`. In an environment that requires
+its HTTPS proxy, start with `node --use-env-proxy scripts/unified-radar.js`.
+
+Board press-release titles, URLs and publication/receipt times reach the
+Terminal with attribution. The initial live run returned 20 entries. The
+two Chromium viewports displayed the real source links and an unavailable
+market chart. A source lease fences expired workers, and publication metadata
+corrections append to the same stable event ID. The timeline uses the receipt
+and processing cutoff. Metadata verification attests to official publication.
+No market response or causal attribution was established.
+
+`npm run check` passed 27 tests and lint. The inherited suite passed 160
+tests. The production build and all three Chromium regression tests passed.
+The C13 implementation is the commit named
+`feat(omega): ingest and display live Federal Reserve release evidence`.
+The earlier fixture release remains runnable at `1167c1f` with its own store.
+See [requirements](MVP-REQUIREMENTS.md) for the recovered sources and gates.
+
+## C14 eToro read-only runtime
+
+The Terminal can poll eToro on the server when `GENESIS_MODE=LIVE_INTELLIGENCE`
+and `GENESIS_ETORO_CREDENTIAL_FILE` point to a provisioned read-only credential
+file owned by the service user and readable only by that user. Use a JSON
+object with either `accessToken` or the two fields `userKey` and `apiKey`.
+Provision credentials through the server's private secret channel. The
+runtime validates the scopes returned by `/api/v1/me` and accepts only
+read scopes. The existing eToro connector's authentication is scoped to
+that connector.
+
+Connector checks returned HTTP 200 for profile, balance, portfolio,
+positions, instrument metadata, batched quotes, and both candle endpoints.
+The requested symbols resolved to BTC, ETH, SOL, NVDA, AAPL, TSLA, SPY,
+and the broker's SPX500 product. The direct portfolio had zero open
+positions. The dedicated portfolio summary tool returned 200. The raw
+aggregate-portfolio request returned 415, so the application's aggregate
+route remains unverified with a real server credential.
+
+The Terminal was tested with an owned broker upstream at both Chromium
+viewport sizes. Quotes, account fields, provider health, bid candle chart
+and timeframe selection reached genuine application routes. The full
+regression run passed 29 Radar tests and lint, the production build and
+three Chromium tests. The runtime keeps broker data in memory at this
+checkpoint. Persistent receipts and live Sentinel/OIB consumers require
+the applicable eToro data-use permission and a live runtime test.
+
+## C15 live Coinbase and OIB investigation paths
+
+Run `GENESIS_MODE=LIVE_INTELLIGENCE GENESIS_COINBASE_LIVE=1 npm start` after
+building. In the proxy-enabled environment use
+`node --use-env-proxy scripts/unified-radar.js` with the same environment.
+The opt-in is for the founder's private deterministic research. Issue #90
+asserts rights for this scanner, including its custody workstream. Coinbase's
+market-data terms permit internal personal/research use and restrict external
+display, redistribution and AI. The Terminal uses loopback, a private SQLite
+journal, and explicit purpose gates. Its existing Genesis AI path receives
+owned fixtures only.
+
+From 03:13:53 to 03:17:53 UTC, the accepted live journal contained 12,067
+BTC-USD trades, 1,228 ETH-USD trades and 613 SOL-USD trades. BTC, ETH and SOL
+source heartbeats and the Federal Reserve feed were visible in the same app.
+SQLite quick check was clean and the live chart and releases rendered on both
+Chromium viewport sizes after a real process restart. There were zero Genesis
+research evaluations in the live store. Figures describe the private smoke
+window, with no prediction or trade evaluation.
+
+Market-to-news and news-to-market now use the live evidence journal and share
+the case identity for a matching development. Both pathways passed a controlled
+receipt test, including timestamp cutoff, deduplication, and abstention. A
+naturally occurring qualifying case was not captured during the smoke window.
+Bars are provisional; filtered transport sequence jumps and observed trade-ID
+coverage are recorded separately. The source's 72-hour stability, full failure
+injections, complete reconciliation, detector comparison, and notification
+delivery gates remain open. The original PR #89 detector and FEAT02 remain
+unchanged. The 33 Radar tests, lint, build and three browser regressions passed.
+
+## C16 technical analysis and technology verification
+
+With a dedicated Python 3.12 environment installed using
+`pip install --only-binary=:all: -r requirements/terminal-analysis.txt`,
+set `GENESIS_ANALYSIS_PYTHON` to its interpreter in the C15 live runtime.
+Expand **Indicators and candlestick patterns** in the asset chart. The
+bounded, network-free worker calls TA-Lib and the inherited talipp class
+on contiguous closed candles for the selected timeframe. The chart
+shows pattern markers and talipp moving averages. A broker bid chart
+keeps its separate price basis.
+
+A live BTC-USD 15-second sample used 33 contiguous candles, registered 61
+TA-Lib recognizers and six custom rules, returned 64 pattern matches,
+and computed talipp SMA5. The API and chart were verified on the phone
+and TV Chromium widths. The focused Python regression verified warm-up,
+gap handling, SMA parity and absent-volume behavior. The 33 Radar tests,
+lint, build and three browser regressions passed.
+
+Backtrader's pinned server and runtime installed into the existing
+gitignored research root. The local Codex CLI lists the registered
+stdio server, and an MCP client initialized that transport and invoked
+only doctor and catalog tools. Doctor passed and the catalog returned
+1,155 entries. No experiment ran. An active host needs to reload its
+tool list to pick up a new registration. The research server stays
+outside Terminal runtime authority.
+
+The 20-entry [technology register](TECHNOLOGY-REGISTER.md) records
+the current roles and outstanding verification.
+
+## C17 intelligence controls and storage recovery
+
+The live Terminal now supports official release keyword and asset filters,
+a five-item digest, immutable review actions and per-event mute/unmute.
+Search and the event timeline can reconstruct visibility as of a receipt
+cutoff. Digest, mute and unmute passed in Chromium against the live Board
+feed.
+
+The SEC EDGAR adapter projects submission metadata and amendment indicators
+for AAPL, NVDA and TSLA through the same registry and UI. Set a fair-access
+project contact in `GENESIS_SEC_CONTACT` to activate it. The official NVDA
+submissions endpoint returned HTTP 200 to a HEAD probe. The active filing
+pipeline was verified with owned receipts. Live SEC ingestion remains open
+until the contact is set.
+
+The Coinbase worker pauses at the local evidence capacity limit or when the
+filesystem has less than 128 MiB available. `GENESIS_EVIDENCE_MAX_MIB`
+sets the local observation limit (default 2048 MiB). The application reports
+storage pressure and continues exposing previously committed evidence.
+An injected SQLite full error rolled back the whole receipt batch while an
+independent WAL reader retained the prior view. A retry committed after
+raising the test limit. The evidence supports the single-host store
+decision. It leaves independent disaster recovery, multi-host writer
+requirements and a PostgreSQL production acceptance comparison open.
+
+The C16 hosted I01 run failed because its exact 11-case Oracle suite counted
+the new optional analysis test as a twelfth case. The test now lives under
+`tests/terminal_analysis`, preserving both suites. The original Oracle
+check passed locally with all 11 tests and zero skips. The 35 Radar tests,
+lint, build and three Chromium regression tests also passed.
+
+## C18 eToro instrument discovery and account detail
+
+Search uses the current eToro v2 read endpoint. The position table can
+display provider-reported exposure, liquidation value, P&L, fees and net
+overnight fees/dividends. Missing fields remain unavailable. The two v2
+routes returned HTTP 200 through the authorized connector. The detailed
+direct account response had zero open positions. The Terminal API and
+phone-width UI passed with owned responses including a nonempty position
+example and instrument search. The 35 Radar tests, lint, build and three
+browser regressions passed. The separate application credential binding,
+session/calendar coverage and streaming verification remain open.
+
+## C19 durable technical context
+
+The opted-in analytics worker now processes each enabled asset across 15s,
+1m, 5m, 15m and 1h. Each immutable technical observation references the
+closed bar revisions used in the calculation. Sentinel and OIB use eligible
+technical context only when it was available at the episode's first
+detection. The Terminal displays that evidence by timeframe. The worker
+computes structure, SMA/EMA, momentum, volatility change and available
+patterns, leaving warm-up fields empty. These are provisional observations.
+
+Live BTC-USD context reached the existing Terminal at 15s, 1m and 5m,
+including both Chromium viewport sizes. The lineage and point-in-time
+episode-to-OIB projection passed a regression using owned inputs. The full
+local suite passed 36 Radar tests, lint, build and three Chromium tests.
+The current detector, pattern taxonomy and live evaluation gates still
+have open requirements in the MVP matrix.
+
+## C20 local notification delivery
+
+The live Terminal can send browser-session alerts after the founder selects
+**Enable browser alerts** and grants permission. Existing transactional
+outbox markers remain the source of eligible episodes and fresh official
+releases. Delivery has a bounded lease, a stable browser tag per alert
+revision, an expiry retry and a durable dispatch receipt. Dispatch and
+inbox acknowledgement remain independent. Muted and expired releases
+stay out of browser delivery, while the in-app evidence remains accessible.
+
+A live-mode application populated with one owned release invoked Chromium's
+Notification API and recorded the dispatch receipt through the production
+routes. The controlled test verified expired-worker fencing, the same
+delivery identity on retry and duplicate suppression. The 37 Radar tests,
+lint, build and three browser regressions passed. The dispatch receipt
+records successful browser API submission. Device-level delivery and
+email/mobile push remain unverified.
+
+## C21 durable trade-ID reconciliation
+
+Coinbase trade-ID gap ranges are derived from the authoritative receipt
+journal and remain available after restart. Each subsequent trade
+acceptance atomically updates the range projection and records gap opens
+and repairs in immutable evidence. A bounded recent-gap REST request
+uses the provider's older-trades cursor, with a shared cooldown for
+provider throttling. The source panel shows three distinct diagnostics
+for each instrument: filtered WebSocket transport sequence, observed
+trade-ID coverage and REST repair attempts.
+
+Two real Coinbase REST pages verified older trade-ID cursor behavior.
+The previous live database migrated, initially showed WebSocket
+reconnect state, recovered heartbeats and returned active REST status for
+all three crypto instruments. Both Chromium viewports displayed the
+three independent diagnostics. The 38 Radar tests, lint, build and three
+browser regressions passed. Persistent open ranges indicate coverage
+gaps. Production confirmation remains gated on broader verification.
+
+## C22 episode and investigation corrections
+
+A late receipt that affects an episode's premise now appends a revision
+under the original episode ID and first-detection time. When the revised
+bars fail the original rule, the live projection closes the provisional
+episode. The same transaction retains the corrected bar lineage, updates
+the original OIB investigation case and queues a correction notice. The
+controlled regression verified a duplicate late receipt creates no second
+revision or correction notification. The 39 Radar tests, lint, build and
+three Chromium regression tests passed.
+
+The extended authorized smoke journal contained 59,811 accepted BTC-USD,
+8,089 ETH-USD and 5,201 SOL-USD trades over approximately 55 minutes,
+including deliberate application restarts. The live store's SQLite quick
+check returned OK. It used approximately 168 MiB at that checkpoint and
+recorded zero live qualifying episodes and zero Genesis research calls.
+Price observations and REST repairs do not establish detector recall or
+live causal evaluation. The source-defined 72-hour soak, a qualifying
+real case in each investigation direction, independent labels and
+matched-alert-burden comparison remain open. Local free storage and
+evidence retention must support the full soak on its chosen host.
+
+## C24 economic calendar and Coinbase historical candles
+
+The Terminal retrieves and records the official U.S. Bureau of Labor
+Statistics release calendar. Scheduled timestamps and calendar receipt
+time are distinct. The live run showed 14 upcoming entries and linked to
+the source at both Chromium viewport sizes. Tests cover Eastern daylight
+time conversion and cutoff behavior. An upcoming date does not enter the
+release or market-event investigation queue.
+
+The canonical chart now switches between the live trade-derived series and
+official historical REST candles. The historical window uses supported
+Coinbase granularities, excludes still-open candles and records known time,
+source basis and immutable revision lineage in the same authoritative store.
+The real BTC-USD 1h request returned 150 closed candles. Both Chromium widths
+switched between actual REST and live-trade series. Tests verify historical
+candles do not backdate Sentinel episodes. The 41 Radar tests, lint, build
+and three Chromium regressions passed.
+
+## C25 SEC regulatory and crypto release metadata
+
+The live OIB registry now ingests the public SEC press-release RSS after
+validating SEC publication links. The Terminal attributes the agency and
+includes eligible crypto publications in its filter. One live poll
+yielded 25 official SEC entries, including two tagged crypto. The links
+and filter passed in both Chromium viewport sizes. An owned regression
+proved acceptance-to-receipt cutoff and an asset-targeted observation
+request for an Ethereum announcement. Verification covers publication
+metadata. Cross-source claim corroboration and naturally occurring
+market-response cases remain open.
+
+The 42 Radar tests, lint, production build and three browser regressions
+passed. The separate EDGAR issuer-submissions worker still uses the
+deployment's `GENESIS_SEC_CONTACT`.
+
+## C27 guide formulas and technology compatibility
+
+The chart now executes the candlestick guide’s explicit geometry and volume
+rules as distinct registry entries. An authorized live BTC-USD 15s analysis
+used a 72-entry registry and returned guide matches with ATR-normalized
+geometry and preceding trend. The phone Chromium viewport displayed those
+contexts. Session-gap-dependent recognizers are ineligible for continuous
+crypto. The two dedicated Python tests, 42 Radar tests, lint, build and
+three Chromium regressions passed.
+
+The [technology register](TECHNOLOGY-REGISTER.md) records the isolated Polars
+1.44.2 and Lightweight Charts 5.1.0 compatibility results and exact-source
+licence readings for the listed reference projects. Measurements supported
+keeping a single, existing renderer and the SQLite-backed product queries.
+The original FEAT02 research remains frozen.
+
+## C29 structural market episodes and company fundamentals
+
+Sentinel can open a provisional volume-supported range breakout or
+breakdown after 20 contiguous prior observed one-minute bars. The signal
+requires volume at least 1.5 times the prior mean and a close at least
+0.25 times the prior mean true range outside the prior range. A continuing
+move retains a single episode and identity. Corrections to the historical
+reference window recompute the original decision with both lineage and
+local notification preserved. The original displacement rule remains
+available. The private live process enabled both rules and showed healthy
+market sources. This checkpoint did not observe a qualifying live episode.
+
+The contact-gated SEC Company Facts adapter attaches current ratio and
+annual net margin for AAPL, NVDA and TSLA using values from the same filing,
+currency and period. The Terminal shows source links and receipt time.
+Owned XBRL facts passed through the production dossier UI. The workspace’s
+NVDA Company Facts probe returned HTTP 403. Live activation and operational
+verification still require a working SEC fair-access deployment identity.
+The selected formula meanings match the reviewed FinanceToolkit reference.
+
+The 44 Radar tests, lint, build and three Chromium regressions passed.
+
+## C30 watchlist and release alerts
+
+The Terminal now records follow and unfollow as immutable local
+preferences. The same watchlist filters official evidence in the OIB
+watchlist view and eligible in-app browser notification dispatch.
+The live Board feed passed follow, reload, watchlist filtering and
+unfollow in Chromium. Owned receipts verify named asset matching, early
+as-of exclusion and notification filtering. The 45 Radar tests, lint,
+build and three browser regressions passed.
+
+## C31 eToro quote evidence path
+
+A server-side read-only eToro credential still enables the existing
+quote, chart and account views. The broker quote evidence path also
+accepts provider-timestamped bid/ask samples when the actual scope
+permits private retention and derivation and the host sets
+`GENESIS_ETORO_QUOTE_CUSTODY=ALLOW`. The store retains source identity
+and price basis. Account balances and credentials stay outside evidence
+custody. Missing or stale quotes do not become observed responses.
+
+Owned receipts exercised both broker investigation directions. A quoted
+NVDA move opened a provisional Sentinel episode and OIB case. The same
+case measured a subsequent sampled broker bid response. Browser verification
+displayed the broker basis in the episode ledger and OIB. The market API
+keeps Coinbase trade observations and eToro bid-based measurements distinct.
+The 46 Radar tests, lint, build and three browser regressions passed.
+
+Live acceptance remains pending a read-only credential file on the
+Genesis host and verification of any additional provider use rights
+for custody. The connected eToro tool’s real read responses verify the
+connector's entitlement. The host does not inherit its credential.
+
+## C32 observed live Sentinel-to-OIB cases
+
+The authorized live database recorded two naturally occurring provisional
+range-break cases, one for ETH-USD and one for BTC-USD, and hosted both in
+the Terminal. OIB found no contemporaneous official item for either case
+and abstained. A late ETH receipt also appended a structural correction to
+the same Sentinel episode and OIB case. Both Chromium viewport sizes
+displayed the real cases and correction.
+
+Measured bar-close-to-first-detection delay was 9.561 seconds for ETH and
+2.270 seconds for BTC. At inspection the database held 99,697 accepted live
+Coinbase trades, and SQLite quick check was OK. There were zero Genesis
+research invocations in that live database. These two samples leave
+matched-alert-burden recall and false-attention evaluation open.
+
+Live verification identified an OIB correction valid-time mismatch. New
+case corrections retain the original case observation time and price
+basis. Earlier smoke records remain immutable. The updated local suite
+passed 46 Radar tests, 160 inherited Terminal tests, two technical-analysis
+Python tests, lint, build and three Chromium regression tests.
+
+The live news-to-market acceptance run, the 72-hour soak, full claim
+verification, and additional eligible capabilities remain open. The
+separate eToro credential remains pending.
+
+## C33 national releases, evidence revisions and bounded real replay
+
+The existing OIB worker now reads the official BEA national release RSS at
+its 17-minute cache interval. The first deployment reported HTTP 406. A
+`text/xml` request returned HTTP 200 in 254 ms and parsed ten eligible
+release records. The corrected runtime header is deployed. Its next
+scheduled poll will verify Terminal projection. The adapter stores agency
+metadata and maps eligible GDP, income and trade releases to the monitored
+crypto assets for post-receipt observation. Older releases do not create
+backdated market response cases.
+
+A contemporaneously published official release that arrives late now adds
+evidence to the existing Coinbase case while preserving its prior as-of
+history. The same claim may start a forward observation under its official
+event ID. Both case paths retain explicit abstention. A controlled test
+verified a late release, repeat receipt and source metadata correction.
+
+The read-only replay command exercises the production detector twice in
+memory and compares the resulting core records with the retained live
+prefix. It emits only counts, cutoff times and digests.
+
+```sh
+node scripts/verify_sentinel_live_replay.mjs "$GENESIS_DB" ETH-USD 25000
+```
+
+The three runs covered 47,678 authorized Coinbase trade receipts and
+30,632 bar revisions. All runs matched both repeated execution and the
+recorded projections. The ETH run matched three episode revisions and
+two notification intents. Episode technical-context attachment and its
+lineage are outside this replay comparison. The 72-hour acceptance and
+matched-alert-burden baseline evaluation remain open.
+
+The same Terminal WAL path passed reader isolation, bounded writer
+contention and process kills before and after commit on owned data. Evidence
+and alert outbox survived together after commit. Separate receipt coverage
+verified sub-millisecond timestamp conflicts on a duplicate trade ID.
+This verifies the tested single-host invariants. Multi-host failover and
+the full production storage envelope remain open. At 260.6 MiB after
+roughly 95 minutes, the 72-hour linear projection is about 11.6 GiB at the
+observed mix. The default 2 GiB cap and about 6 GiB of workspace free space
+cannot sustain that projection.
+
+`npm run check` passed 50 Radar cases and lint. The 160 inherited Terminal
+tests, production build and three Chromium checks passed. The live runtime
+reopened the original evidence file after process interruptions. These
+interruptions disqualify the work session as an uninterrupted soak.
+
+## C34 evidence chain and episode inspection
+
+Each newly accepted Coinbase batch commits its ordered receipt hashes,
+predecessor digest and raw-receipt lineage in the same transaction as the
+bars, episodes and alert intents. The replay command verifies available
+chain links and their source clocks. A controlled test detected altered
+payloads even after deliberately removing an in-memory immutability
+trigger. The first live check verified 3,413 trade receipts across 159
+BTC, ETH and SOL batches. Older receipts precede the live chain.
+
+The live ledger's Evidence button opens the selected episode's revision
+history, first-detection time, recorded technical context and source-linked
+OIB investigation. The private API gates lookup on the enabled source and
+evidence rights profile. Chromium verified the recorded ETH range break,
+its correction and the OIB abstention at phone and TV widths. Owned
+receipts also verified a linked official source.
+
+On its next scheduled poll the live OIB worker ingested ten BEA national
+release records. The release search, source attribution and canonical link
+worked in both Chromium layouts. These historical publications retained
+their live receipt times and opened zero news-to-market windows.
+
+Terminal snapshot reads now share a consistent WAL view without claiming
+the write lock. The controlled process-crash test verified a Terminal
+snapshot succeeded while a separate writer held its transaction.
+`npm run check` passed 51 Radar cases and lint. The production build and
+three Chromium checks passed.
+
+## C35 eToro quote stream and REST fallback
+
+The canonical broker runtime uses eToro's documented market WebSocket when
+the server credential file contains a permitted read-only key pair.
+The existing account and history reads stay on REST. The fixed stream
+endpoint authenticates server-side, subscribes only to verified
+`instrument:<id>` topics, and validates acknowledgements, quote
+timestamps, bid and ask, instrument identity and duplicate rate IDs.
+It exposes stream freshness and backs off on disconnect or provider
+rejection. The REST quote worker remains available for fallback and for
+bearer-only credentials. Both transports feed the same display contract.
+
+Where authorized custody is enabled, the worker samples each instrument
+at most once every 15 seconds and prefers a fresh streaming quote. The
+sample retains its transport and provider rate identity and feeds the
+existing Sentinel and OIB pathways. Auth failures close the active market
+stream. Credentials, account balances and unselected broker messages stay
+outside the evidence journal.
+
+The official eToro WebSocket opened from the workspace without an
+authentication or subscription request. The documented message flow,
+deduplication, rejection of foreign or future observations, snapshot and
+REST fallback passed with an owned upstream. The owned quote reached the
+canonical Terminal in both Chromium layouts. Local checks passed 52
+Radar tests, lint, build and three production browser regressions. The
+founder's authenticated Terminal check still requires its private
+credential file. For live streaming use the eToro read-only key pair
+documented by the provider. Public market schedules remain unavailable
+in the reviewed API catalog.
+
+## C36 technical guide variants
+
+The existing analyzer exposes 82 registry entries. It adds five explicit
+guide variants derived from pinned TA-Lib functions and five geometry
+rules. Reflected rules restore the original price direction. Both Mat
+Hold directions require a session-verified contract. Exact high/low
+tweezers avoid an unverified venue-equivalence tolerance. The three-bar
+Fakey and prior-20-bar sweep use closed extremes and preserve their
+observation semantics. Analysis evidence has a new producer version.
+The actual Coinbase BTC 15-minute API returned the 82-entry registry.
+Owned analysis tests verified selected novel rules. All three Python
+analysis tests, 52 Radar tests, lint, build and three Chromium
+regressions passed.
+
+## C37 durable developing bars and compact closed evidence
+
+Developing candles now keep a restart-safe projection in the same SQLite
+transaction and store as the accepted raw trade batch. The Terminal chart
+and detector consume closed candle revisions. Every closure and late
+correction still appends immutable bar evidence. The compact records link
+their input batch, prior revision and opening and closing observations.
+Receipt-window boundaries and an ordered digest let the verifier recover
+the exact newer receipts without repeating their IDs across eight frames.
+The first write records a policy boundary for causal replay. Existing
+developing evidence is inherited when an occupied bucket crosses the
+migration. Previously committed journal entries are unchanged.
+
+On 42,320 authorized retained trades in 3,433 batches, the same in-memory
+SQLite workload used 55,918,592 bytes versus 127,787,008 bytes for the
+prior storage policy, a 56.2% reduction. It persisted 1,043 closed
+revisions versus 28,489 total prior bar writes. Closed OHLCV and quality,
+three episode revisions and two alert intents matched. Intake elapsed
+8.0 seconds versus 18.7 seconds in this single sample. These figures
+exclude independent intelligence, live WAL growth and traffic variability.
+The prior 11.6 GiB projection and current filesystem do not establish a
+72-hour capacity result.
+
+The private live database was backed up with SQLite and the backup passed
+quick check and foreign-key validation. The migrated live store resumed,
+served the SOL chart and created all 24 developing projections. A live
+SOL replay spanning the transition matched 15,951 receipts, 25,782 bar
+revisions, four episode revisions and two alert intents, including six
+verified compact windows. The replay had initially started the receipt
+chain before its historical activation. It now honors both cutover
+boundaries. The 53 Radar tests, lint, build and three Chromium regressions
+passed. Exact-head C36 ran 13 hosted checks with three frozen skips.
+
+## C38 Coinbase transport reconciliation
+
+Duplicate trade IDs now compare exact decimal amounts and full source
+timestamp precision. When REST and WebSocket differ only below the
+millisecond, Sentinel preserves that result separately from an amount or
+larger timestamp conflict. Canonical accepted observations stay immutable.
+The checked REST overlap records the compared IDs, exact matches, timestamp
+differences and conflicts. Those checks describe the sampled overlap.
+They do not promote a bar or episode to confirmed.
+
+The WebSocket now distinguishes the opening handshake and partial
+instrument loss. Fresh heartbeats must advance source time and keep
+sequence and trade-ID high-water marks monotonic. A stale product can
+trigger a reconnect while the other products' last heartbeat status
+remains visible. Owned checks rejected a future heartbeat and verified
+same-sequence heartbeat renewal in a quiet market.
+
+Before the change, one live REST sample overlapped 93 canonical BTC
+WebSocket receipts with no amount or millisecond differences. Twenty-four
+differed below the millisecond. After the change, separate sample pages
+covered 100 receipts for each live Coinbase instrument. BTC, ETH and SOL
+had 53, 46 and 49 exact matches respectively. The remaining pairs had
+sub-millisecond timestamp differences, with zero harder conflicts in
+those pages. Both Chromium widths showed the three source rows.
+The 54 Radar tests, lint, build and three Chromium regressions passed.
+Exact-head C37 ran 13 hosted checks with three frozen skips.
+
+## C39 PostgreSQL comparison on owned storage fixtures
+
+The disposable, Unix-socket-only comparison used the signed Debian
+PostgreSQL 17.12 package at `17.12-0+deb13u1`. No market or account
+data entered the fixture server. With fsync, synchronous commit and
+full-page writes enabled, an overlapping reader saw only committed
+records. A second worker acquired a different queue row while the
+first row was locked. Immediate server shutdown rolled back an
+interrupted write and preserved a committed receipt and its outbox
+together. Eight concurrent retries produced exactly one new receipt
+and one outbox row. Two observed server restarts took 210 and 213 ms in
+this small owned workload.
+
+`scripts/verify_terminal_postgres.py` initializes and destroys its own
+local cluster and can reproduce these invariants on installed binaries.
+The canonical private Terminal continues to use the existing SQLite WAL
+store. Its tests cover the corresponding single-writer crash, concurrent
+reader and retry invariants, and C37 measured compact storage over
+retained trades. Production scale, backup from another host, failover and
+the 72-hour retention evidence remain open.
+
+## C40 typed economic release evidence
+
+OIB now extracts Real GDP, personal income, nominal consumption and the
+goods and services balance from the national BEA release RSS fields.
+Each value has a metric-period identity, explicit measurement unit and
+current or prior-period role. GDP claims identify the estimate vintage.
+The same official event ID preserves publication and receipt times across
+metadata, fact enrichment and corrections. A missing value does not
+retract an earlier official report. Historical metadata enrichment opens
+no market-response window and generates no new alert.
+
+The actual BEA response contained ten eligible releases and 27 valid
+values. The release pages agreed with the checked primary figures and
+units. The new Timeline UI exposes these facts with source attribution.
+Owned regressions verified as-of visibility, historical enrichment,
+preserved values during an incomplete update and an explicit correction
+alert. The 55 Radar tests, lint, build and three Chromium regressions
+passed. The restarted private Terminal keeps the 17-minute BEA poll
+interval. The first scheduled ingestion on this version is still pending.
+
+## C41 causal market-response dossiers
+
+The release Evidence history now shows its own linked OIB investigations
+and recorded market responses, with source, time window, sample count
+and explicit causal abstention. The case route reads the same existing
+timeline and basis permissions. It exposes only evidence known by its
+as-of cutoff. The original timeline endpoint remains compatible.
+
+Response settlement uses trades available to processing by the end of
+the response window. Coinbase endpoints are ordered by full source
+timestamp precision when several trades share a millisecond. Broker
+responses require edge coverage and a maximum gap between retained
+samples. The chosen broker gap limit is 90 seconds for the five-minute
+post-receipt window. The first and last sample times are preserved.
+
+Owned receipts verified the actual HTTP case route and rejected a
+backdated, late-processed trade. A production-build Chromium run in
+both viewport sizes displayed the owned, provisional response in its
+source release. The 56 Radar tests, lint, build and three browser
+regressions passed. A qualifying new release with a measured real market
+response still awaits live observation.
+
+## C42 active observation window and frozen detector diagnostic
+
+The prospective capture on the existing private Terminal opened
+`2026-11-24T10:47:38.000Z` with a target cutoff of
+`2026-11-27T10:47:38.000Z`. The process was running C41
+`8a3f7dddf60caf6c3d1ab714c523600c80fa9808`. This workspace uses a
+4,608 MiB evidence cap against the currently available disk. The
+72-hour run still needs a verified continuous host and sufficient
+capacity. A later host outage remains visible in the report.
+
+The read-only verifier reports source poll and healthy-poll gaps,
+market receipts and time bounds, fresh official intake and measured
+responses, research invocation count and current storage capacity.
+After 105.2 seconds it found 1,437 retained trades across BTC, ETH and
+SOL, seven healthy polls per asset, no error polls and a largest
+healthy-poll gap of 15.3 seconds. No research evaluations ran.
+
+```sh
+node scripts/verify_sentinel_soak.mjs "$GENESIS_DB" 2026-11-24T10:47:38.000Z
+```
+
+The frozen PR #89 implementation matched Git blob
+`fa7b2834695d0614e316842e5ccbd4af9004d6cb`. Its original tests passed.
+The diagnostic feeds causally visible, contiguous closed-bar prefixes
+from private Coinbase evidence to that exact observer and counts
+Sentinel's recorded first detections over the same period. In the
+162-minute comparison window it screened 150, 160 and 160 cutoffs for
+BTC, ETH and SOL. Baseline observations were zero in all three assets.
+Sentinel recorded four, three and two first detections with median
+bar-close delay of 1,395.5, 1,534 and 1,885.5 ms respectively.
+Independent event labels and a matched alert burden are still required
+to assess recall, attention or comparative detection delay.
+
+## C43 shared eToro technical analysis
+
+The existing, bounded TA-Lib and talipp worker now analyzes authorized
+closed eToro bid candles through the canonical Terminal chart. The app
+uses the existing permitted deterministic quote-custody setting before
+opening the broker analysis route. It preserves broker instrument
+identity and price basis. The analysis uses a session-unverified
+contract and excludes volume-dependent outputs while the meaning of the
+broker's reported volume is unverified. The cache fingerprints each
+retained response window and reloads bounded REST history periodically.
+
+Owned candles exercised the actual adapter API, shared Python worker,
+82-entry registry, native indicators and the phone and TV Chromium UI.
+The route regression verified scope gating and that a broker-only
+configuration does not expose Coinbase analysis. The 57 Radar tests,
+three applicable Python tests, lint, build and three browser regressions
+passed. The authorized live eToro host credential remains pending.
+
+The 12:54 Athens scheduled BEA poll also produced a live source-linked
+revision for 2026 Q3 advance GDP. The API and both Chromium layouts showed
+3.4% annualized, and that historical publication opened no market-response
+window. A newly published release remains the prospective acceptance gate.
+
+## C44 additional eToro instruments
+
+The founder can add or remove 12 additional eToro instruments beyond the
+eight default entries. The picker uses eToro search, validates the exact
+broker ID and symbol through its instrument endpoint and saves the local
+preference in the canonical SQLite evidence ledger. On startup and each
+metadata refresh the runtime verifies identities before subscribing.
+REST and WebSocket rates feed the same broker snapshot. Historical bid
+candles, technical analysis and enabled deterministic custody use the
+same verified ID. Additional broker products keep an explicit
+`ETORO-<id>` analytical identity, including instruments with dots in
+their symbols. The action sends only reads to the broker.
+
+The authorized connector returned HTTP 200 for the Gold search and for
+batch metadata and rates for GOLD, GLD and WGLD.L. Its instrument types
+catalog confirmed the provider’s category IDs. Owned provider and actual
+Terminal HTTP tests verified exact matching, wrong-identity rejection,
+repeat submissions, persistence across restart, quotes, candles and
+unfollow. The owned WebSocket test verified an additional GLD topic and
+the REST fallback. Both Chromium layouts passed the WGLD.L search to bid
+chart flow. The actual Genesis host credential is still pending.
+
+## C45 BLS major indicators in OIB
+
+The official BLS digest enters the existing intake worker and event registry.
+All nine values retain the reported period, unit, series, preliminary flag
+and official release link. OIB preserves digest publication and first
+receipt, assigns immutable revisions and rejects out-of-order or partial
+snapshots. The aggregate digest is context only. It raises zero release
+alerts and does not open market-response windows for earlier releases.
+
+The real public RSS returned HTTP 200. A private canonical-runtime smoke
+at 13:08 Athens acquired all nine numbers and showed their source-linked
+evidence in both Chromium layouts. The 59 Radar tests, ESLint, production
+build and three standard Chromium regressions passed. The separate ongoing
+market observation ran without a restart during this verification.
+
+## C46 retained historical chart analysis
+
+The canonical Coinbase historical chart now analyzes the exact retained
+closed-candle window it displays. The route validates the instrument,
+native timeframe, basis and content hash against the evidence store and
+does no extra provider fetch. The 250-candle request enables native daily
+EMA200 when coverage is contiguous. Historical OHLCV stays explicitly
+labeled and does not seed live Sentinel episodes or trades.
+
+The private smoke read 250 real contiguous Coinbase BTC-USD daily
+candles, calculated EMA200 and volume-sensitive indicators through the
+pinned worker, and displayed them in both Chromium layouts. It produced
+zero episodes. Tests also verified wrong-instrument hash rejection and
+no repeated fetch. The 59 Radar tests, ESLint, three standard Chromium
+regressions and three pinned Python tests passed.
+
+## C47 contextual candle rules and chart pattern filtering
+
+The registry includes 85 entries. Heikin-Ashi continuation marks the
+third same-direction transformed candle without an opposing wick.
+Volume climax requires pin-shaped rejection and at least twice the mean
+genuine volume of the prior 20 candles. Bullish daily EMA confluence
+requires a qualifying bullish formation intersecting a rising daily
+EMA50 or EMA200. The one-time Heikin-Ashi and volume rules use bounded
+contiguous candles. The durable technical worker records new outputs
+under producer version 4.
+
+The chart can filter any observed pattern, including matches older than
+the short unfiltered list, and highlights its candles. Five real Coinbase
+windows of 250 candles each yielded ten Heikin-Ashi transitions and one
+BTC daily EMA match. Both selected pattern views passed in phone and
+TV Chromium. The volume rule passed the owned threshold and missing-data
+regressions and had no qualifying match in those sampled real windows.
+These are rule observations without performance calibration.
+
+Local verification passed 59 Radar and 160 inherited Terminal tests,
+three standard Chromium regressions, six pinned analysis tests, 11
+other Python tests, 246 Genesis knowledge tests and 16 skill integrity
+checks. GitHub reported a billing or spending-limit startup block for
+the earlier C44 through C46 hosted jobs. The last fully green hosted
+head was C43. Account spending settings were untouched.
+
+## C48 read-only eToro account eligibility
+
+The account view shows broker-reported eligibility flags and their
+source health. The client calls the documented read-only eligibility
+endpoint with up to 20 verified instrument IDs. The POST body is built
+within the client for that single operation. Missing scope, wrong
+returned identity and stale observations withhold the flags. Eligibility
+is separate from exchange session status.
+
+The authorized connector returned HTTP 200 with five matching product
+identities. The owned adapter regression verified the request and
+behavior on obsolete flags. The actual account view displayed the flags
+at phone and TV Chromium sizes using an owned provider. The 59 Radar
+tests, lint, production build and three standard browser tests passed.
+Authenticated verification on the Genesis host is pending.
+
+## C49 eToro fee and financing estimates
+
+The broker panel submits a private read-only cost estimate for a
+verified instrument, size, currency, side and leverage. The adapter
+builds the exact eToro cost request, validates response identity and
+freshness, and keeps scenario results out of the persistent ledger.
+The estimate lists only reported components and preserves zero values.
+
+The authorized connector returned a real read-only BTC estimate with
+three components. Owned tests exercised the fixed provider request,
+read-only host API, stale observations, throttling and both Chromium
+layouts. The 59 Radar tests, lint, production build and three standard
+Chromium regressions passed. Actual host credentials are pending.
+
+The private Terminal runs from an isolated checkout of exact C48
+(`3ac199947e05b4e1e72db005d0e10f11599a6d29`). Its prospective market
+acceptance window started 24 November at 13:21:44 Athens and is due
+27 November at 13:21:44 Athens. The prior 35,489 trade sample remains
+engineering evidence. Its process could reload Python analysis from
+the mutable checkout while retaining the old producer label, so that
+sample was excluded from the exact-version acceptance window.
+
+## C50 prospective OIB acceptance reporting
+
+Run the read-only report against the private live file with
+`node scripts/verify_sentinel_soak.mjs "$GENESIS_DB" 2026-11-24T11:21:44.000Z`.
+It separates fresh release latency from digest context and secondary
+revisions, reports provenance field completeness, distinguishes queueing
+from recorded browser delivery, and reconciles the reverse investigation
+windows against the inspection cutoff. A window can be awaiting
+settlement, unavailable, insufficient, or measured on a named price
+basis. Coverage, alert precision and verification accuracy still
+require independently reviewed labels.
+
+Owned receipts verified ordering, browser delivery latency and no
+look-ahead across the report cutoff. The real pinned C48 sample reached
+4,444 trades and 57 healthy polls at almost five minutes, with zero
+failed polls, qualifying new releases or Genesis review invocations.
+The 60 Radar tests, ESLint and upstream integrity check passed.
+
+## C51 release-to-episode evidence navigation
+
+When private broker quote custody is enabled, a contemporaneous official
+release can append source-linked context to an existing eToro bid episode.
+The evidence keeps the broker price basis and original knowledge cutoff.
+The release and market episode dossiers expose the same link, with a
+direct Terminal control to inspect the episode. An as-of episode
+inspection selects the latest revision known at that cutoff.
+
+Owned ordered receipts verified that the link appears after official
+intake, is withheld outside permitted broker custody, and never rewrites
+the earlier episode. The paired release and episode controls passed in
+both Chromium layouts. The 61 Radar tests, ESLint, build and three
+standard Chromium regressions passed locally. Real broker eligibility for
+this path still requires the host credential and permitted quote custody.
+
+The isolated C48 prospective run had 6,160 real trades and 90 healthy
+polls with zero failures at the C51 check. There was no qualifying fresh
+official release in that sample.
+
+## C52 European Central Bank institutional releases
+
+OIB polls the ECB's official press feed on the shared leased worker.
+Canonical institutional release URLs retain ECB attribution, publication
+time and first receipt. The intake covers official title and link
+metadata and excludes speeches and named-author documents. Monetary
+policy decision URLs can open prospective windows for the monitored
+crypto assets and the verified eToro EURUSD spot market if available.
+General announcements and collateral-policy context do not imply an
+affected trading instrument. Controlled tests verified exact URL
+identity, causal timing and the absence of an external model grant.
+
+The real feed returned three eligible institutional releases at the
+private smoke. Both Chromium layouts displayed the DLT collateral
+release with ECB attribution and its canonical link. The historical
+release opened zero observation windows. The authorized eToro connector
+verified spot EURUSD ID 1 separately from a dated EURUSD contract.
+The 62 Radar tests, lint, build and three Chromium regressions passed.
+
+The workspace stopped the exact C48 live soak at about 13:35 Athens
+after 11,116 BTC, ETH and SOL trades. The authoritative database retained
+the sample. A new isolated C51 window opened 24 November at 14:06:26
+Athens, with a provisional cutoff of 27 November at 14:06:26 Athens.
+The previous run does not count toward the new window. The host's
+observed suspension remains a continuous-acceptance blocker.
+
+## C53 explicit market continuity in the prospective report
+
+The read-only report now displays each product's longest interval
+between healthy source-poll receipts, including the leading and trailing
+edges of the inspection window. It uses the existing 60-second Terminal
+health limit. A later recovery cannot erase an earlier health gap from
+the report. Elapsed wall time remains separate from the gap status
+and from acceptance review.
+
+The interrupted C48 sample reported a 31-minute interval on all three
+products even after C51 restored the feed. The separate C51 sample
+included 5,905 real trades and a longest healthy interval of 15.667
+seconds at the comparison. The controlled regression verified the
+freshness boundary, as-of cutoff and resumed polling. All 63 Radar
+tests, ESLint, build and three Chromium regressions passed.

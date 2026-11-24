@@ -1,0 +1,1040 @@
+{
+  "schema": "GenesisMetricDependencyGraph/1",
+  "source": "https://app.notion.com/p/420f639e2373807f91d0e3a9b7b83fd2",
+  "source_title": "AION GENESIS TRACKING METRICS EQUATIONS FOR CHATGPT",
+  "source_as_of": "2026-11-22",
+  "scope": "SYNTHETIC_DEVELOPMENT_ONLY",
+  "objective": "NOTION exact metrics, recursively decomposed into primitive observations and tri-state operational checks",
+  "evidence_warning": "This DAG does not prove a causal relationship or real model learning; polarity is local/conditional, never an optimization guarantee.",
+  "reporting_policy": {
+    "NA": "Unknown/undefined is never zero, infinity, or YES",
+    "risk_sampling": "Daily simple portfolio returns; 365 synthetic-crypto annualization; proposed minimum 30 daily returns",
+    "ratios": "Profit factor without losing trades undefined; Calmar with MDD=0 undefined; early 72h CAGR descriptive only",
+    "cost": "Separate 10bps per-side fee, 5bps slippage, and 10bps full spread; fill-reference price difference may include spread",
+    "capital": "$1000 initial; $100 maximum new long/flat position; 864 complete five-minute bars",
+    "learning": "No memory/weights updates from labels without approved development outcome and independent evaluator custody"
+  },
+  "node_count": 88,
+  "nodes": [
+    {
+      "id": "V_start",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Starting portfolio cash/equity",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:initial",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "V_end",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Final liquidation-adjusted equity",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:equity",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "V_t",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Timestamped liquidation equity curve including peak/trough",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:equity_curve[*].equity",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "trade_net_pnl",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Realized net closed entry-to-exit round trip PnL",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/evaluation_lab/engine.py:audit_strategy().trades[*].net_pnl",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "completed_round_trips",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Number of completed entry→exit trades, never legs",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/evaluation_lab/engine.py:stats.closed_trades",
+      "unit": "count"
+    },
+    {
+      "id": "open_positions",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Final still-open holding count",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:units",
+      "unit": "count"
+    },
+    {
+      "id": "P_fill",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Simulated fill price, NOT real venue execution",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:journal[*].modeled_price",
+      "unit": "quote/base"
+    },
+    {
+      "id": "P_ref",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Decision-aligned price reference",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:journal[*].reference_price",
+      "unit": "quote/base"
+    },
+    {
+      "id": "fill_side",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "BUY or SELL",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:journal[*].event",
+      "unit": "side"
+    },
+    {
+      "id": "fill_quantity",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Executed simulated base quantity q_i",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:journal[*].units",
+      "unit": "base"
+    },
+    {
+      "id": "fill_time",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "UTC fill timestamp",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:journal[*].execution_utc",
+      "unit": "ms"
+    },
+    {
+      "id": "fee_bps_side",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Commission fee assumption per side",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:cost_assumptions",
+      "unit": "bps"
+    },
+    {
+      "id": "slippage_bps_side",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Slippage model per side, distinct from spread",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:cost_assumptions",
+      "unit": "bps"
+    },
+    {
+      "id": "full_spread_bps",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Full modeled market spread",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:cost_assumptions",
+      "unit": "bps"
+    },
+    {
+      "id": "R_f",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Risk-free periodic return declared DAILY; Notion default 0",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOTION_DECLARED_INPUT",
+      "unit": "daily fraction"
+    },
+    {
+      "id": "R_target",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Daily downside target return (or MAR)",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOTION_DECLARED_INPUT",
+      "unit": "daily fraction"
+    },
+    {
+      "id": "N_days",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Measured elapsed calendar duration",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "experiment spec",
+      "unit": "days"
+    },
+    {
+      "id": "daily_equity",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Consecutive daily equity snapshots (>=30 for reliability filter)",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/evaluation_lab/engine.py:daily() can derive daily; 72h only n≈3",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "M_pre",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Comparable metric before a genuine Genesis iteration",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_YET_AUTHENTIC_MARKET_MODEL",
+      "unit": "metric unit"
+    },
+    {
+      "id": "M_post",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Same metric after an attributable Genesis iteration",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_YET_AUTHENTIC_MARKET_MODEL",
+      "unit": "metric unit"
+    },
+    {
+      "id": "delta_iterations",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Count real, logged independent model/memory updates",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_MEASURED",
+      "unit": "iterations"
+    },
+    {
+      "id": "Loss_early",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Comparable earlier nonnegative economic loss",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "FounderMetricSummary/1:LOSS=max(0,start-end)",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "Loss_late",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Comparable later nonnegative economic loss",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "FounderMetricSummary/1:LOSS=max(0,start-end)",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "feature_cutoff_ms",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Last price/evidence event time available to candidate",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/signals.py:completed-bar prefix control",
+      "unit": "ms UTC"
+    },
+    {
+      "id": "fit_cutoff_ms",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Last fit or normalization input time",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NO_AUTHENTIC_MARKET_MODEL_FIT_PROVEN",
+      "unit": "ms UTC"
+    },
+    {
+      "id": "decision_ms",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Decision time",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:journal[*].decision_utc",
+      "unit": "ms UTC"
+    },
+    {
+      "id": "outcome_observed_ms",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "First legal observed-outcome timestamp",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_YET_REGISTERED_LEARNING_RECEIPT",
+      "unit": "ms UTC"
+    },
+    {
+      "id": "predicted_YN",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Pre-outcome Genesis prediction YES/NO/ABSTAIN",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_YET_AUTHENTIC_MARKET_MODEL",
+      "unit": "boolean/abstain"
+    },
+    {
+      "id": "observed_YN",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Independent, outcome-grounded test truth",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_YET_INDEPENDENT",
+      "unit": "boolean/unknown"
+    },
+    {
+      "id": "model_sha",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Actual model/checkpoint content identity",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_APPROVED_RUNTIME",
+      "unit": "hash"
+    },
+    {
+      "id": "model_call_receipt",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Evidence that real model was called",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_MEASURED",
+      "unit": "receipt"
+    },
+    {
+      "id": "memory_revision",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Approved correction version",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_APPROVED",
+      "unit": "hash"
+    },
+    {
+      "id": "change_receipt",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Causally logged change vs unchanged control",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_APPROVED",
+      "unit": "receipt"
+    },
+    {
+      "id": "strategy_hash",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Frozen candidate strategy+parameter identity",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "genesis_knowledge/strategy_iterations/replay.py:rule_hash",
+      "unit": "hash"
+    },
+    {
+      "id": "generator_hash",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Frozen synthetic world generator identity",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "research_math/reachability.py:generator_version",
+      "unit": "hash"
+    },
+    {
+      "id": "evaluator_signature",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Reviewer-owned independent signature",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "I04_EXTERNAL_CUSTODY_BLOCKED",
+      "unit": "signature"
+    },
+    {
+      "id": "rights_grant",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Approved purpose rights for training/evaluation",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "I05_RIGHTS_GATE",
+      "unit": "grant"
+    },
+    {
+      "id": "drawdown_limit",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Founder preregistered drawdown budget (Notion example <=10%, not final)",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOTION_EXAMPLE_NONFINAL",
+      "unit": "percent"
+    },
+    {
+      "id": "turnover_limit",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Explicit cost-capacity turnover threshold, if any",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_YET_PREREGISTERED",
+      "unit": "ratio"
+    },
+    {
+      "id": "execution_deviation_limit",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Fill-reference deviation assumption incl spread when mid",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "NOT_YET_PREREGISTERED",
+      "unit": "bps"
+    },
+    {
+      "id": "position_cap",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Max new notional $100, one long/flat",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "research_math/synthetic_5pct.py:Protocol",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "bar_coverage",
+      "kind": "primitive",
+      "depends_on": [],
+      "formula": "Exact 864 contiguous complete 5m bars",
+      "polarity": "OBSERVE",
+      "source": "NOTION_OR_CAMPAIGN",
+      "genesis_read": "research_math/synthetic_5pct.py:validate_bars",
+      "unit": "bool"
+    },
+    {
+      "id": "net_profit",
+      "kind": "derived",
+      "depends_on": [
+        "V_start",
+        "V_end"
+      ],
+      "formula": "V_end - V_start",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "derived",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "R_pct",
+      "kind": "metric",
+      "depends_on": [
+        "net_profit",
+        "V_start"
+      ],
+      "formula": "100 * (V_end-V_start) / V_start",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:R_pct",
+      "unit": "percent"
+    },
+    {
+      "id": "N_trades",
+      "kind": "metric",
+      "depends_on": [
+        "completed_round_trips"
+      ],
+      "formula": "count(only closed entry→exit round trips)",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:N_trades_completed_round_trips",
+      "unit": "count"
+    },
+    {
+      "id": "win_pnl_total",
+      "kind": "derived",
+      "depends_on": [
+        "trade_net_pnl"
+      ],
+      "formula": "sum(max(trade_net_pnl_i,0))",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Profit_Factor numerator",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "loss_pnl_abs",
+      "kind": "derived",
+      "depends_on": [
+        "trade_net_pnl"
+      ],
+      "formula": "abs(sum(min(trade_net_pnl_i,0)))",
+      "polarity": "LOWER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Profit_Factor denominator",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "n_win",
+      "kind": "derived",
+      "depends_on": [
+        "trade_net_pnl"
+      ],
+      "formula": "count(trade_net_pnl_i>0)",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:p_win numerator",
+      "unit": "count"
+    },
+    {
+      "id": "n_loss",
+      "kind": "derived",
+      "depends_on": [
+        "trade_net_pnl"
+      ],
+      "formula": "count(trade_net_pnl_i<0)",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:p_loss numerator",
+      "unit": "count"
+    },
+    {
+      "id": "p_win",
+      "kind": "derived",
+      "depends_on": [
+        "n_win",
+        "N_trades"
+      ],
+      "formula": "n_win / N_trades; N_trades>0",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:p_win",
+      "unit": "fraction"
+    },
+    {
+      "id": "p_loss",
+      "kind": "derived",
+      "depends_on": [
+        "n_loss",
+        "N_trades"
+      ],
+      "formula": "n_loss / N_trades; N_trades>0",
+      "polarity": "LOWER_CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:p_loss",
+      "unit": "fraction"
+    },
+    {
+      "id": "avg_win",
+      "kind": "derived",
+      "depends_on": [
+        "win_pnl_total",
+        "n_win"
+      ],
+      "formula": "sum(winning net PnL) / n_win; n_win>0",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:avg_win_quote",
+      "unit": "quote_currency/trade"
+    },
+    {
+      "id": "avg_loss",
+      "kind": "derived",
+      "depends_on": [
+        "loss_pnl_abs",
+        "n_loss"
+      ],
+      "formula": "abs(sum(losing net PnL)) / n_loss; n_loss>0",
+      "polarity": "LOWER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:avg_loss_quote",
+      "unit": "quote_currency/trade"
+    },
+    {
+      "id": "PF",
+      "kind": "metric",
+      "depends_on": [
+        "win_pnl_total",
+        "loss_pnl_abs"
+      ],
+      "formula": "sum(winning PnL)/abs(sum(losing PnL)); no losses => undefined, not infinity",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Profit_Factor",
+      "unit": "ratio"
+    },
+    {
+      "id": "E",
+      "kind": "metric",
+      "depends_on": [
+        "p_win",
+        "p_loss",
+        "avg_win",
+        "avg_loss"
+      ],
+      "formula": "p_win*avg_win - p_loss*avg_loss; zero-net trades contribute 0 through full denominator",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Expectancy_quote_per_closed_trade",
+      "unit": "quote_currency/trade"
+    },
+    {
+      "id": "peak_value",
+      "kind": "derived",
+      "depends_on": [
+        "V_t"
+      ],
+      "formula": "running_max(initial_equity, V_t)",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:peak_value_at_max_drawdown",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "trough_value",
+      "kind": "derived",
+      "depends_on": [
+        "V_t",
+        "peak_value"
+      ],
+      "formula": "minimum V_t relative to preceding running peak",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:trough_value_at_max_drawdown",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "MDD",
+      "kind": "metric",
+      "depends_on": [
+        "peak_value",
+        "trough_value",
+        "V_t"
+      ],
+      "formula": "max_{t1<=t2}((V(t1)-V(t2))/V(t1))",
+      "polarity": "LOWER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:MDD_pct",
+      "unit": "fraction"
+    },
+    {
+      "id": "CAGR",
+      "kind": "derived",
+      "depends_on": [
+        "V_start",
+        "V_end",
+        "N_days"
+      ],
+      "formula": "(V_end/V_start)^(365/N_days)-1; descriptive annualization only for 72h",
+      "polarity": "CONTEXT",
+      "source": "EXPLICIT_OPERATIONALIZATION",
+      "genesis_read": "research_math/metric_truths.py:CAGR_pct_descriptive",
+      "unit": "fraction/year"
+    },
+    {
+      "id": "R_ann",
+      "kind": "derived",
+      "depends_on": [
+        "CAGR"
+      ],
+      "formula": "CAGR with same declared 365-day convention",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:CAGR_pct_descriptive",
+      "unit": "fraction/year"
+    },
+    {
+      "id": "Calmar",
+      "kind": "metric",
+      "depends_on": [
+        "R_ann",
+        "MDD"
+      ],
+      "formula": "annualized return / max drawdown (same dimensionless units); MDD>0; short horizon unreliable",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Calmar",
+      "unit": "ratio"
+    },
+    {
+      "id": "R_p",
+      "kind": "derived",
+      "depends_on": [
+        "daily_equity"
+      ],
+      "formula": "daily_equity[t]/daily_equity[t-1]-1; 365-day crypto convention",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:daily_returns",
+      "unit": "daily fraction"
+    },
+    {
+      "id": "excess_daily_return",
+      "kind": "derived",
+      "depends_on": [
+        "R_p",
+        "R_f"
+      ],
+      "formula": "R_p-R_f",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:mean_excess_daily",
+      "unit": "daily fraction"
+    },
+    {
+      "id": "sigma_p",
+      "kind": "derived",
+      "depends_on": [
+        "excess_daily_return"
+      ],
+      "formula": "sample standard deviation of daily excess returns; n>=30 proposed reporting guard",
+      "polarity": "LOWER_CONDITIONAL",
+      "source": "NOTION_WITH_DEFINED_STD",
+      "genesis_read": "research_math/metric_truths.py:sigma_excess_daily",
+      "unit": "daily fraction"
+    },
+    {
+      "id": "Sharpe",
+      "kind": "metric",
+      "depends_on": [
+        "excess_daily_return",
+        "sigma_p"
+      ],
+      "formula": "sqrt(365)*mean(R_p-R_f)/stdev_sample(R_p-R_f); n>=30, sigma>0",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Sharpe",
+      "unit": "ratio"
+    },
+    {
+      "id": "target_excess",
+      "kind": "derived",
+      "depends_on": [
+        "R_p",
+        "R_target"
+      ],
+      "formula": "R_p-R_target",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:mean_target_excess_daily",
+      "unit": "daily fraction"
+    },
+    {
+      "id": "downside_dev",
+      "kind": "derived",
+      "depends_on": [
+        "target_excess"
+      ],
+      "formula": "sqrt(mean(min(R_p-R_target,0)^2))",
+      "polarity": "LOWER_CONDITIONAL",
+      "source": "NOTION_WITH_DEFINED_DENOM",
+      "genesis_read": "research_math/metric_truths.py:downside_dev_daily",
+      "unit": "daily fraction"
+    },
+    {
+      "id": "Sortino",
+      "kind": "metric",
+      "depends_on": [
+        "target_excess",
+        "downside_dev"
+      ],
+      "formula": "sqrt(365)*mean(R_p-R_target)/downside_dev; n>=30, downside_dev>0",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Sortino",
+      "unit": "ratio"
+    },
+    {
+      "id": "signed_slip",
+      "kind": "derived",
+      "depends_on": [
+        "P_fill",
+        "P_ref",
+        "fill_side"
+      ],
+      "formula": "s_i*(P_fill_i-P_ref_i) where s_i=+1 BUY/-1 SELL; may include spread",
+      "polarity": "LOWER",
+      "source": "NOTION_SIDE_CLARIFICATION",
+      "genesis_read": "research_math/metric_truths.py:per_fill_deviation",
+      "unit": "quote/base"
+    },
+    {
+      "id": "slippage",
+      "kind": "metric",
+      "depends_on": [
+        "signed_slip",
+        "fill_quantity"
+      ],
+      "formula": "sum(q_i*signed_slip_i), separately report bps; cannot identify pure slippage if P_ref is mid",
+      "polarity": "LOWER",
+      "source": "NOTION_WITH_SIDE_CLARIFICATION",
+      "genesis_read": "research_math/metric_truths.py:signed_adverse_fill_reference_quote",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "fill_notional",
+      "kind": "derived",
+      "depends_on": [
+        "P_fill",
+        "fill_quantity"
+      ],
+      "formula": "sum(abs(q_i)*P_fill_i) across ALL fill legs",
+      "polarity": "CONTEXT",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:total_fill_notional",
+      "unit": "quote_currency"
+    },
+    {
+      "id": "Turnover",
+      "kind": "metric",
+      "depends_on": [
+        "fill_notional",
+        "V_start",
+        "V_end"
+      ],
+      "formula": "sum(abs(q_i)*P_fill_i)/(0.5*(V_start+V_end))",
+      "polarity": "CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "research_math/metric_truths.py:Turnover_ratio",
+      "unit": "ratio"
+    },
+    {
+      "id": "LE_A",
+      "kind": "metric",
+      "depends_on": [
+        "M_post",
+        "M_pre",
+        "delta_iterations"
+      ],
+      "formula": "(M_post-M_pre)/delta_iterations; comparable real iterations only",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "NOTION",
+      "genesis_read": "NOT_MEASURED_AUTHENTIC_LEARNING",
+      "unit": "metric unit/iteration"
+    },
+    {
+      "id": "LE_B",
+      "kind": "metric",
+      "depends_on": [
+        "Loss_late",
+        "Loss_early"
+      ],
+      "formula": "1-Loss_late/Loss_early; Loss_early>0",
+      "polarity": "HIGHER",
+      "source": "NOTION",
+      "genesis_read": "NOT_MEASURED_AUTHENTIC_LEARNING",
+      "unit": "fraction"
+    },
+    {
+      "id": "target_5pct",
+      "kind": "goal",
+      "depends_on": [
+        "R_pct"
+      ],
+      "formula": "YES iff R_pct>=5% after cost on original $1000",
+      "polarity": "STRICT",
+      "source": "FOUNDER",
+      "genesis_read": "research_math/metric_truths.py:T01_equity_target",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_equity_reconcile",
+      "kind": "truth",
+      "depends_on": [
+        "net_profit",
+        "trade_net_pnl",
+        "open_positions"
+      ],
+      "formula": "if flat at horizon and no transfers: sum(closed_trade_net_pnl)=V_end-V_start",
+      "polarity": "STRICT",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T02_closed_pnl_reconciles",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_net_expectancy",
+      "kind": "truth",
+      "depends_on": [
+        "E"
+      ],
+      "formula": "E>0, else NO; N_trades=0 means UNKNOWN",
+      "polarity": "HIGHER",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T03_expectancy_positive",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_pf",
+      "kind": "truth",
+      "depends_on": [
+        "PF"
+      ],
+      "formula": "PF>1; undefined PF→UNKNOWN",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T04_profit_factor_above_one",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_drawdown",
+      "kind": "truth",
+      "depends_on": [
+        "MDD",
+        "drawdown_limit"
+      ],
+      "formula": "MDD<=pre-registered risk bound; missing bound→UNKNOWN",
+      "polarity": "LOWER",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T05_drawdown_within_budget",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_execution_deviation",
+      "kind": "truth",
+      "depends_on": [
+        "slippage",
+        "execution_deviation_limit"
+      ],
+      "formula": "signed fill-reference deviation<=declared budget, never identify spread as pure slippage",
+      "polarity": "LOWER",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T06_execution_deviation_within_budget",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_turnover",
+      "kind": "truth",
+      "depends_on": [
+        "Turnover",
+        "turnover_limit"
+      ],
+      "formula": "Turnover<=preregistered feasibility bound; no bound means UNKNOWN",
+      "polarity": "CONDITIONAL",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T07_turnover_within_budget",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_sharpe",
+      "kind": "truth",
+      "depends_on": [
+        "Sharpe"
+      ],
+      "formula": "Sharpe>0 when statistically reportable; otherwise UNKNOWN",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T08_sharpe_positive",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_sortino",
+      "kind": "truth",
+      "depends_on": [
+        "Sortino"
+      ],
+      "formula": "Sortino>0 when reportable; otherwise UNKNOWN",
+      "polarity": "HIGHER_CONDITIONAL",
+      "source": "ENGINEERING",
+      "genesis_read": "research_math/metric_truths.py:T09_sortino_positive",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_no_lookahead",
+      "kind": "truth",
+      "depends_on": [
+        "feature_cutoff_ms",
+        "fit_cutoff_ms",
+        "decision_ms"
+      ],
+      "formula": "feature_cutoff<=decision AND fit_cutoff<=decision with independent source timestamps",
+      "polarity": "STRICT",
+      "source": "CAMPAIGN",
+      "genesis_read": "NOT_YET_INDEPENDENTLY_VERIFIED",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_outcome_after_action",
+      "kind": "truth",
+      "depends_on": [
+        "decision_ms",
+        "outcome_observed_ms"
+      ],
+      "formula": "outcome_observed_ms>decision_ms AND complete source receipts",
+      "polarity": "STRICT",
+      "source": "CAMPAIGN",
+      "genesis_read": "research_math/metric_truths.py:proposed_correction admission",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_real_genesis_learning",
+      "kind": "truth",
+      "depends_on": [
+        "model_sha",
+        "model_call_receipt",
+        "memory_revision",
+        "change_receipt",
+        "M_pre",
+        "M_post"
+      ],
+      "formula": "actual inference + attributable approved update + paired unseen improvement; current status UNKNOWN",
+      "polarity": "STRICT",
+      "source": "CAMPAIGN",
+      "genesis_read": "NOT_MEASURED",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_sealed_worlds",
+      "kind": "truth",
+      "depends_on": [
+        "evaluator_signature",
+        "rights_grant",
+        "generator_hash",
+        "strategy_hash"
+      ],
+      "formula": "evaluator-owned sealed holdout and authenticated rights; no self-assigned claims",
+      "polarity": "STRICT",
+      "source": "CAMPAIGN",
+      "genesis_read": "I04_EXTERNAL_CUSTODY_BLOCKED",
+      "unit": "YES_NO_UNKNOWN"
+    },
+    {
+      "id": "T_horizon_integrity",
+      "kind": "truth",
+      "depends_on": [
+        "bar_coverage",
+        "position_cap",
+        "V_start",
+        "V_end"
+      ],
+      "formula": "all 864 completed bars and one $100 capped long/flat position",
+      "polarity": "STRICT",
+      "source": "CAMPAIGN",
+      "genesis_read": "research_math/synthetic_5pct.py:validate_bars/evaluate_world",
+      "unit": "YES_NO_UNKNOWN"
+    }
+  ]
+}

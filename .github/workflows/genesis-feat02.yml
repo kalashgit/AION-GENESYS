@@ -1,0 +1,60 @@
+name: Genesis FEAT02 complete paper research
+on:
+  push:
+    branches: ['feat02/recovery-20261123']
+  pull_request:
+    paths: ['research_math/feat02/**', 'genesis_knowledge/market_replay/indicator_families.py', 'tests/research_math/**', 'scripts/run_feat02.py', 'terminal/feat02*', 'terminal/tests/browser/feat02.spec.js', '.github/workflows/genesis-feat02.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: feat02-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  full-paper-campaign:
+    # Consolidation preserves the frozen campaign without rerunning experiments.
+    if: github.head_ref != 'integration/genesis-terminal-omega5' && github.ref_name != 'integration/genesis-terminal-omega5'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Native-only compatible regression suite
+        run: python -m unittest discover -s tests/research_math -v
+      - name: Install reviewed MIT talipp at exact source pin
+        run: python -m pip install --disable-pip-version-check --no-deps 'git+https://github.com/nardew/talipp.git@f65d5460d61e32ea3e3ae265d3b8fc4c664b06b5'
+      - name: Full research suite including required pinned parity
+        run: |
+          python -c 'import talipp'
+          python -m unittest discover -s tests/research_math -v
+      - name: Complete 630-case paired development execution and 10k event benchmarks
+        run: python -m scripts.run_feat02 --output-dir artifacts/feat02
+      - name: Hash all full results including losses, equity, fills and local trace
+        if: always()
+        run: sha256sum artifacts/feat02/*.json > artifacts/feat02/SHA256SUMS
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+        working-directory: terminal
+      - run: npx playwright install --with-deps chromium
+        working-directory: terminal
+      - name: Actual artifact phone and TV read-only inspection
+        working-directory: terminal
+        env:
+          FEAT02_INSPECTION: ${{ github.workspace }}/artifacts/feat02/inspection.json
+        run: npx playwright test tests/browser/feat02.spec.js --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: feat02-full-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            artifacts/feat02/
+            terminal/test-results/
+          if-no-files-found: error
+          retention-days: 45
