@@ -199,18 +199,22 @@ function confluence(setup, structure, atr) {
   ];
 }
 
-export function analyzeStructure(bars, patterns = []) {
-  if (!validBars(bars) || bars.length < M.atrPeriod + 2) return { model: M.version, status: 'INSUFFICIENT_BARS', bars: Array.isArray(bars) ? bars.length : 0 };
+export function analyzeStructure(input, patterns = []) {
+  if (!validBars(input)) return { model: M.version, status: 'INVALID_BARS', bars: Array.isArray(input) ? input.length : 0 };
+  // Only the contiguous tail is analysed: ATR, swings, zones and the profile never bridge a coverage gap.
+  let tail = input.length - 1;
+  while (tail > 0 && contiguous(input, tail - 1, tail)) tail -= 1;
+  const bars = input.slice(tail);
+  const excluded = input.length - bars.length;
+  if (bars.length < M.atrPeriod + 2) return { model: M.version, status: 'INSUFFICIENT_CONTIGUOUS_BARS', bars: bars.length, required: M.atrPeriod + 2, excludedBeforeGap: excluded };
   const atrs = atrSeries(bars);
   const atr = atrs.at(-1);
-  let tail = bars.length - 1;
-  while (tail > 0 && contiguous(bars, tail - 1, tail)) tail -= 1;
   const structure = { profile: volumeProfile(bars), levels: supportResistance(bars, atr), zones: supplyDemandZones(bars, atrs) };
   const setups = patterns.filter(p => p && finite(p.time) && finite(p.value)).map(pattern => {
     const setup = setupLifecycle(bars, atrs, pattern);
     return { ...setup, confluence: confluence(setup, structure, atr) };
   });
-  return { model: M.version, parameters: M, status: 'OK', asOfBar: bars.at(-1).start_ts, bars: bars.length, contiguousFrom: bars[tail].start_ts,
+  return { model: M.version, parameters: M, status: 'OK', asOfBar: bars.at(-1).start_ts, bars: bars.length, contiguousFrom: bars[0].start_ts, excludedBeforeGap: excluded,
     atr: round(atr), ...structure, setups,
-    note: 'Closed bars only. Setup states are rule outcomes, not probabilities; the volume profile spreads bar volume across each range.' };
+    note: 'Closed contiguous bars only. Setup states are rule outcomes, not probabilities; the volume profile spreads bar volume across each range.' };
 }

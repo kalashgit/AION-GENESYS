@@ -114,5 +114,17 @@ test('analyzeStructure reports confluence, rejects malformed bars and never emit
   assert.equal(result.setups[1].state, 'NOT_DIRECTIONAL');
   assert.ok(Array.isArray(result.setups[0].confluence));
   assert.doesNotMatch(JSON.stringify(result), /"(probability|confidence|winRate|expectedReturn)"/i);
-  assert.equal(analyzeStructure([{ ...bars[0], high: 1 }, ...bars.slice(1)]).status, 'INSUFFICIENT_BARS');
+  assert.equal(analyzeStructure([{ ...bars[0], high: 1 }, ...bars.slice(1)]).status, 'INVALID_BARS');
+});
+
+test('structure never bridges a coverage gap: bars before the last gap are excluded', () => {
+  const before = quiet(30).map(b => ({ ...b, start_ts: b.start_ts - 86_400, open: 50, high: 50.5, low: 49.5, close: 50 }));
+  const after = withSignal([100.5, 101, 100.4, 100.9, 20]);
+  const result = analyzeStructure([...before, ...after], [signal]);
+  assert.equal(result.excludedBeforeGap, 30);
+  assert.equal(result.contiguousFrom, after[0].start_ts);
+  assert.ok(result.profile.low >= 99, 'pre-gap prices never enter the profile');
+  const short = analyzeStructure([...before, ...after.slice(-5)]);
+  assert.equal(short.status, 'INSUFFICIENT_CONTIGUOUS_BARS');
+  assert.equal(short.bars, 5);
 });
