@@ -3,6 +3,7 @@ import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { ATTENTION_MODEL, rankAttention } from './opportunity-attention.js';
 import { solveNetHurdle } from './net-hurdle.js';
 import { PRESSURE_MODEL, buildPressureMatrix } from './pressure-matrix.js';
+import { attentionHistory } from './attention-history.js';
 import { coinbaseSourceId, sentinelMarketView } from './sentinel-live.js';
 import { liveInvestigations } from './live-investigations.js';
 import { providerRights } from './provider-rights.js';
@@ -41,7 +42,10 @@ export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
 
 export function opportunityBoard(db, config, nowMs = Date.now(), model = ATTENTION_MODEL) {
   const started = process.hrtime.bigint();
-  const board = rankAttention(opportunityInputs(db, config, nowMs, model), nowMs, model);
+  const ranked = rankAttention(opportunityInputs(db, config, nowMs, model), nowMs, model);
+  const asOf = new Date(nowMs).toISOString();
+  const withHistory = item => ({ ...item, history: attentionHistory(db, item.instrument, asOf, 6) });
+  const board = { ...ranked, ranked: ranked.ranked.map(withHistory), ineligible: ranked.ineligible.map(withHistory) };
   return { ...board, modelDefinition: model, computeMs: Number(process.hrtime.bigint() - started) / 1e6,
     universe: { scope: 'COINBASE_SENTINEL_PRODUCTS', instruments: SENTINEL_PRODUCTS, brokerUniverse: config.broker ? 'QUOTES_ONLY' : 'UNAVAILABLE' } };
 }

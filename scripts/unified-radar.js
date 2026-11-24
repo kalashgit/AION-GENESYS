@@ -16,6 +16,8 @@ import { marketStorageAvailable, runCoinbaseMarket } from '../radar/coinbase-str
 import { coinbaseSourceId } from '../radar/sentinel-live.js';
 import { runIntelligence } from '../radar/live-intelligence.js';
 import { brokerWatchlist, setBrokerWatch } from '../radar/watchlist.js';
+import { runAttentionRecorder } from '../radar/attention-history.js';
+import { opportunityBoard } from '../radar/opportunities.js';
 
 const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
 accessSync(fileURLToPath(new URL('../terminal/dist/genesis/radar.html', import.meta.url)));
@@ -90,6 +92,7 @@ try {
     if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources, config.brokerQuoteCustody));
     if (config.broker) workers.push(config.broker.run(controller.signal));
     if (config.coinbaseLive && config.technicalAnalysis) workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
+    if (config.coinbaseLive) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
   });
 } catch (error) {

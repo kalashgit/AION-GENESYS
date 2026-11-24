@@ -63,6 +63,12 @@ function renderDetail(item) {
     } else entry.append(catalyst.title || 'source');
     list.append(entry);
   }
+  const changeLabels = { FIRST_DETECTION: 'first detected', RE_DETECTION: 're-detected', DETERIORATION: 'deteriorated', INELIGIBLE_AFTER_DETECTION: 'became ineligible',
+    INITIAL_STATE: 'observed', UPGRADE: 'upgraded', INELIGIBLE: 'ineligible', STATE_CHANGE: 'changed' };
+  for (const entry of item.history ?? []) {
+    const extras = [entry.interrupt ? 'urgent interruption' : '', ...(entry.suppressed ?? [])].filter(Boolean).join(', ');
+    list.append(node('li', 'attention-history', `${entry.recordedAt.slice(11, 16)} UTC · r${entry.revision} ${changeLabels[entry.change] ?? entry.change} · ${entry.tier.toLowerCase()} · ${(phaseLabels[entry.phase] ?? entry.phase ?? '').toLowerCase()}${entry.firstDetectedAt ? ` · detection ${entry.firstDetectedAt.slice(11, 16)}` : ''}${extras ? ` · ${extras}` : ''}`));
+  }
   if (item.missing?.length) list.append(node('li', null, `Missing (scored zero): ${item.missing.join('; ')}`));
   const feasibility = item.feasibility;
   list.append(node('li', null, feasibility?.status === 'QUOTED'
