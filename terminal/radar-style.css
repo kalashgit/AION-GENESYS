@@ -9,3 +9,5 @@
 }
 .radar-details summary { cursor: pointer; color: var(--cyan); }
 .radar-details ul { margin: 8px 0; padding-inline-start: 1.5em; }
+
+#broker-overview, #broker-health { overflow-wrap: anywhere; }

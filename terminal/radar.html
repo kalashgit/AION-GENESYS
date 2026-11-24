@@ -24,12 +24,12 @@
       </header>
       <main id="overview">
         <div class="page-heading">
-          <div><p class="eyebrow">ORACLE SENTINEL / INTELLIGENCE BUREAU</p><h1>Market Intelligence Radar<span class="title-dot">.</span></h1><p class="subtitle">Closed-candle evidence. Release fixtures. One view.</p></div>
-          <div class="heading-actions"><span class="cost-label">OWNED FIXTURES <b>$0 spend</b></span><button id="refresh" class="button" aria-label="Refresh"><span aria-hidden="true">↻</span> <span>Refresh</span></button></div>
+          <div><p class="eyebrow">ORACLE SENTINEL / INTELLIGENCE BUREAU</p><h1>Market Intelligence Radar<span class="title-dot">.</span></h1><p class="subtitle" id="radar-subtitle">Closed-candle evidence and release fixtures</p></div>
+          <div class="heading-actions"><span class="cost-label"><b>$0 additional spend</b></span><button id="refresh" class="button" aria-label="Refresh"><span aria-hidden="true">↻</span> <span>Refresh</span></button></div>
         </div>
         <div id="connection-error" class="error-banner" role="status" hidden></div>
         <section class="metrics" aria-label="Radar overview">
-          <article class="metric"><p>BTC / USD <span id="market-mode">SYNTHETIC</span></p><div><strong id="last-price">—</strong><span id="window-change" class="metric-change">—</span></div><small>Latest closed 1-minute candle</small></article>
+          <article class="metric"><p><b id="market-symbol">BTC / USD</b> <span id="market-mode">SYNTHETIC</span></p><div><strong id="last-price">—</strong><span id="window-change" class="metric-change">—</span></div><small id="last-price-label">Latest closed 1-minute candle</small></article>
           <article class="metric"><p>ACTIVE EPISODES <span class="cyan">SENTINEL</span></p><div><strong id="active-count">0</strong><span class="metric-note" id="threshold-label">|move| &gt; 2.00%</span></div><small>Observed price moves · no forecasts</small></article>
           <article class="metric"><p>NEW ALERTS <span class="violet">OUTBOX</span></p><div><strong id="pending-count">0</strong><span class="metric-note">awaiting review</span></div><small>Episodes + release fixtures</small></article>
           <article class="metric mandate"><p>FOUNDER METRIC <span>TARGET ONLY</span></p><div><strong>+5%</strong><span class="metric-note">per trade</span></div><small>Not evaluated · trading disabled</small></article>
@@ -38,8 +38,8 @@
           <section class="panel chart-panel" aria-labelledby="chart-title">
             <div class="panel-header"><div class="panel-title"><span class="bitcoin">₿</span><div><h2 id="chart-title">Bitcoin <span>BTC / USD</span></h2><p id="chart-source">Owned synthetic fixture · 1-minute OHLCV</p></div></div><span id="market-health" class="status-pill">WAITING</span></div>
             <div class="chart-toolbar"><div class="segmented" id="range-controls" aria-label="Chart time range"><button data-range="60">1H</button><button data-range="180" class="active" aria-pressed="true">3H</button><button data-range="350">ALL</button></div><div class="chart-options"><label><input id="overlay-toggle" type="checkbox" checked /> Episode overlay</label><div class="segmented" id="style-controls" aria-label="Chart style"><button data-style="candles" class="active" aria-pressed="true">Candles</button><button data-style="line">Line</button></div></div></div>
-            <div class="chart-readout" id="chart-readout">Waiting for closed candles…</div>
-            <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="BTC USD closed one-minute candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for market evidence</b><p>Owned candles are loaded from the local evidence store.</p></div></div>
+            <div class="chart-toolbar" id="broker-chart-controls" hidden><select id="broker-instrument" aria-label="eToro instrument"></select><select id="broker-interval" aria-label="Candle interval"><option>1m</option><option>5m</option><option>15m</option><option>1h</option><option>4h</option><option>1d</option></select></div><div class="chart-readout" id="chart-readout">Waiting for closed candles…</div>
+            <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="BTC USD closed one-minute candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for market evidence</b><p id="chart-empty-detail">Owned candles are loaded from the local evidence store.</p></div></div>
             <div class="chart-footer"><div><span class="legend-dot cyan-bg"></span> Up candle <span class="legend-dot violet-bg"></span> Down candle <span class="legend-region"></span> Active episode</div><span id="chart-updated">Updated —</span></div>
           </section>
           <section class="panel events-panel" id="events" aria-labelledby="events-title">
@@ -57,6 +57,14 @@
             <div id="verity-review" class="radar-details" aria-label="Advisory review"></div>
             <div id="episode-empty" class="empty-state"><span>◎</span><b>No episodes in this view</b><p>Only observed moves above the threshold enter the ledger.</p></div>
             <div class="panel-footer"><span id="detector-description">Trigger &gt; 2% · recovery ≤ 1%</span><span>APPEND-ONLY</span></div>
+          </section>
+          <section class="panel" id="broker-panel" aria-labelledby="broker-title" hidden>
+            <div class="panel-header"><h2 id="broker-title">eToro</h2><span class="status-pill" id="broker-status">WAITING</span></div>
+            <div id="broker-overview" class="radar-details"></div>
+            <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Bid</th><th>Ask</th><th>Spread</th><th>Source time</th></tr></thead><tbody id="broker-quotes"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Position</th><th>Units</th><th>Entry</th><th>Reported fees</th></tr></thead><tbody id="broker-positions"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Net exposure</th><th>Liquidation value</th><th>Return</th><th>Reported fees</th></tr></thead><tbody id="broker-exposures"></tbody></table></div>
+            <div id="broker-health" class="radar-details"></div>
           </section>
           <section class="panel sources-panel" id="sources" aria-labelledby="sources-title">
             <div class="panel-header"><div><p class="eyebrow">DATA PROVENANCE</p><h2 id="sources-title">Source health</h2></div><span id="source-coverage" class="count-tag">0 / 2</span></div>

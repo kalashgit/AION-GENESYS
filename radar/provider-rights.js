@@ -29,8 +29,8 @@ const providers = {
     reason: 'Fair-access identity and retained content policy require review.',
   },
   etoro: {
-    name: 'eToro read-only quotes', status: 'UNAVAILABLE', evidence: ['https://api-portal.etoro.com/'],
-    reason: 'Read-only credentials, broker instrument mapping and account costs are unverified.',
+    name: 'eToro read-only quotes', status: 'SERVER_BINDING_REQUIRED', evidence: ['https://api-portal.etoro.com/'],
+    reason: 'Read entitlement and target instruments verified on the connector. The Terminal uses a separate server-side read-only credential.',
   },
 };
 

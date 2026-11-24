@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { acknowledge, snapshot } from './api.js';
+import { BrokerUnavailable } from './etoro-client.js';
 import { officialTimeline } from './official-intelligence.js';
 import { localRequestAllowed } from '../terminal/local-access.js';
 
@@ -36,6 +37,16 @@ export function createApp(db, config) {
           return json(200, rows);
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/broker/candles' && request.method === 'GET' && config.broker) {
+        try {
+          const result = await config.broker.candles(Number(url.searchParams.get('id')), url.searchParams.get('interval'));
+          return json(200, result);
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
           throw error;
         }
       }

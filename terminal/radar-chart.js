@@ -7,6 +7,9 @@ export class PriceChart {
     this.canvas = canvas;
     this.readout = readout;
     this.bars = [];
+    this.interval = 60;
+    this.symbol = 'BTC USD';
+    this.volumeUnit = 'BTC';
     this.episodes = [];
     this.range = 180;
     this.style = 'candles';
@@ -21,10 +24,14 @@ export class PriceChart {
     canvas.addEventListener('pointerleave', () => { this.pointer = null; this.draw(); });
   }
 
-  setData(bars, episodes) { this.bars = bars; this.episodes = episodes; this.draw(); }
+  setData(bars, episodes, { interval = 60, symbol = 'BTC USD', volumeUnit = 'BTC' } = {}) {
+    this.bars = bars; this.episodes = episodes; this.interval = interval; this.symbol = symbol; this.volumeUnit = volumeUnit;
+    this.draw();
+  }
 
   draw() {
-    const { canvas } = this;
+    const { canvas, interval } = this;
+    const labelTime = interval >= 3600 ? seconds => new Date(seconds * 1000).toISOString().slice(5, 16).replace('T', ' ') : time;
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     const ratio = window.devicePixelRatio || 1;
@@ -36,7 +43,7 @@ export class PriceChart {
     const left = 12, right = width - 77, top = 20, bottom = height - 87, axisBottom = height - 25;
     const plotWidth = right - left;
     const latestTime = this.bars.at(-1)?.start_ts ?? 0;
-    const bars = this.bars.filter(bar => bar.start_ts > latestTime - this.range * 60);
+    const bars = this.bars.filter(bar => bar.start_ts > latestTime - this.range * interval);
     for (let i = 0; i <= 5; i++) {
       const y = top + (bottom - top) * i / 5;
       ctx.strokeStyle = colors.grid;
@@ -47,12 +54,12 @@ export class PriceChart {
     const max = Math.max(...bars.map(b => b.high));
     const padding = Math.max((max - min) * .13, max * .0001);
     const floor = min - padding, ceiling = max + padding;
-    const firstTime = bars[0].start_ts + 60;
-    const lastTime = bars.at(-1).start_ts + 60;
-    const span = Math.max(60, lastTime - firstTime + 60);
-    const xAt = seconds => left + ((seconds - firstTime + 30) / span) * plotWidth;
+    const firstTime = bars[0].start_ts + interval;
+    const lastTime = bars.at(-1).start_ts + interval;
+    const span = Math.max(interval, lastTime - firstTime + interval);
+    const xAt = seconds => left + ((seconds - firstTime + interval / 2) / span) * plotWidth;
     const yAt = value => top + (ceiling - value) / (ceiling - floor) * (bottom - top);
-    const candleWidth = Math.max(1, Math.min(9, plotWidth * 40 / span));
+    const candleWidth = Math.max(1, Math.min(9, plotWidth * interval * 2 / (3 * span)));
     for (let i = 0; i <= 5; i++) {
       const y = top + (bottom - top) * i / 5;
       ctx.fillStyle = colors.muted;
@@ -64,7 +71,7 @@ export class PriceChart {
       ctx.strokeStyle = colors.grid;
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, axisBottom); ctx.stroke();
       ctx.fillStyle = colors.muted;
-      ctx.fillText(time(firstTime + (lastTime - firstTime) * i / ticks), Math.min(x, right - 30), height - 8);
+      ctx.fillText(labelTime(firstTime + (lastTime - firstTime) * i / ticks), Math.min(x, right - 30), height - 8);
     }
     if (this.overlays) for (const episode of this.episodes.filter(e => e.status === 'active')) {
       const start = Math.max(left, xAt(Date.parse(episode.observed_at) / 1000));
@@ -79,17 +86,17 @@ export class PriceChart {
     const maxVolume = Math.max(...bars.map(b => b.volume), 1);
     let previous;
     for (const bar of bars) {
-      const x = xAt(bar.start_ts + 60);
+      const x = xAt(bar.start_ts + interval);
       const color = bar.close >= bar.open ? colors.up : colors.down;
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       if (this.style === 'candles') {
         ctx.beginPath(); ctx.moveTo(x, yAt(bar.high)); ctx.lineTo(x, yAt(bar.low)); ctx.stroke();
         ctx.fillRect(x - candleWidth / 2, Math.min(yAt(bar.open), yAt(bar.close)), candleWidth, Math.max(1, Math.abs(yAt(bar.open) - yAt(bar.close))));
-      } else if (previous && bar.start_ts - previous.start_ts === 60) {
+      } else if (previous && bar.start_ts - previous.start_ts === interval) {
         ctx.strokeStyle = colors.up;
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(xAt(previous.start_ts + 60), yAt(previous.close)); ctx.lineTo(x, yAt(bar.close)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xAt(previous.start_ts + interval), yAt(previous.close)); ctx.lineTo(x, yAt(bar.close)); ctx.stroke();
         ctx.lineWidth = 1;
       }
       ctx.globalAlpha = .25;
@@ -99,7 +106,7 @@ export class PriceChart {
       previous = bar;
     }
     ctx.fillStyle = colors.muted;
-    ctx.fillText('VOL · BTC', left + 3, bottom + 19);
+    ctx.fillText(this.volumeUnit ? `VOL · ${this.volumeUnit}` : 'VOL · PROVIDER', left + 3, bottom + 19);
     ctx.fillText('UTC', right + 9, height - 8);
     const latest = bars.at(-1);
     const latestY = yAt(latest.close);
@@ -109,12 +116,12 @@ export class PriceChart {
     ctx.fillStyle = '#b2eee6'; ctx.fillText(price(latest.close), right + 8, latestY + 3);
     let focused = latest;
     if (this.pointer && this.pointer.x >= left && this.pointer.x <= right && this.pointer.y >= top && this.pointer.y <= axisBottom) {
-      focused = bars.reduce((best, bar) => Math.abs(xAt(bar.start_ts + 60) - this.pointer.x) < Math.abs(xAt(best.start_ts + 60) - this.pointer.x) ? bar : best);
-      const x = xAt(focused.start_ts + 60);
+      focused = bars.reduce((best, bar) => Math.abs(xAt(bar.start_ts + interval) - this.pointer.x) < Math.abs(xAt(best.start_ts + interval) - this.pointer.x) ? bar : best);
+      const x = xAt(focused.start_ts + interval);
       ctx.strokeStyle = '#a5b5cb66'; ctx.setLineDash([3, 4]);
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, axisBottom); ctx.moveTo(left, this.pointer.y); ctx.lineTo(right, this.pointer.y); ctx.stroke(); ctx.setLineDash([]);
     }
-    this.readout.textContent = `${time(focused.start_ts)} UTC   O ${price(focused.open)}   H ${price(focused.high)}   L ${price(focused.low)}   C ${price(focused.close)}   VOL ${focused.volume.toFixed(3)} BTC`;
-    canvas.setAttribute('aria-label', `BTC USD: ${bars.length} closed candles. Latest close $${price(latest.close)} at ${time(latest.start_ts + 60)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'}`);
+    this.readout.textContent = `${labelTime(focused.start_ts)} UTC   O ${price(focused.open)}   H ${price(focused.high)}   L ${price(focused.low)}   C ${price(focused.close)}   VOL ${focused.volume == null ? '—' : focused.volume.toFixed(3)} ${this.volumeUnit}`;
+    canvas.setAttribute('aria-label', `${this.symbol}: ${bars.length} closed candles. Latest close ${price(latest.close)} at ${labelTime(latest.start_ts + interval)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'}`);
   }
 }

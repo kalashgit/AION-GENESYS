@@ -303,3 +303,30 @@ The C13 implementation is the commit named
 `feat(omega): ingest and display live Federal Reserve release evidence`.
 The earlier fixture release remains runnable at `1167c1f` with its own store.
 See [requirements](MVP-REQUIREMENTS.md) for the recovered sources and gates.
+
+## C14 eToro read-only runtime
+
+The Terminal can poll eToro on the server when `GENESIS_MODE=LIVE_INTELLIGENCE`
+and `GENESIS_ETORO_CREDENTIAL_FILE` point to a provisioned read-only credential
+file owned by the service user and readable only by that user. Use a JSON
+object with either `accessToken` or the two fields `userKey` and `apiKey`.
+Provision credentials through the server's private secret channel. The
+runtime validates the scopes returned by `/api/v1/me` and accepts only
+read scopes. The existing eToro connector's authentication is scoped to
+that connector.
+
+Connector checks returned HTTP 200 for profile, balance, portfolio,
+positions, instrument metadata, batched quotes, and both candle endpoints.
+The requested symbols resolved to BTC, ETH, SOL, NVDA, AAPL, TSLA, SPY,
+and the broker's SPX500 product. The direct portfolio had zero open
+positions. The dedicated portfolio summary tool returned 200. The raw
+aggregate-portfolio request returned 415, so the application's aggregate
+route remains unverified with a real server credential.
+
+The Terminal was tested with an owned broker upstream at both Chromium
+viewport sizes. Quotes, account fields, provider health, bid candle chart
+and timeframe selection reached genuine application routes. The full
+regression run passed 29 Radar tests and lint, the production build and
+three Chromium tests. The runtime keeps broker data in memory at this
+checkpoint. Persistent receipts and live Sentinel/OIB consumers require
+the applicable eToro data-use permission and a live runtime test.

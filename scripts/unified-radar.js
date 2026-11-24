@@ -5,6 +5,7 @@ import { persistGenesisFixtureReview } from '../radar/genesis-review.js';
 import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
 import { fedSource } from '../radar/official-intelligence.js';
+import { createBrokerRuntime } from '../radar/etoro-runtime.js';
 import { runIntelligence } from '../radar/live-intelligence.js';
 
 const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
@@ -18,6 +19,8 @@ if (mode === 'LIVE_INTELLIGENCE') {
     database: resolve(process.env.GENESIS_DB ?? 'data/genesis-live.sqlite'),
     sources: [{ ...config.sources[0], name: 'Market data · no authorized continuous feed' }, fedSource],
     newsSource: fedSource.id,
+    broker: process.env.GENESIS_ETORO_CREDENTIAL_FILE
+      ? createBrokerRuntime(process.env.GENESIS_ETORO_CREDENTIAL_FILE) : null,
   });
 }
 const db = openGenesisDatabase(config.database, config.fixtureMode);
@@ -28,13 +31,13 @@ try {
   }
   const server = createApp(db, config);
   const controller = new AbortController();
-  let intelligence;
+  const workers = [];
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
       if (controller.signal.aborted) return;
       controller.abort();
       server.close(async () => {
-        await intelligence;
+        await Promise.allSettled(workers);
         db.close();
       });
     });
@@ -46,7 +49,8 @@ try {
   });
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
-    if (!config.fixtureMode) intelligence = runIntelligence(db, controller.signal);
+    if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal));
+    if (config.broker) workers.push(config.broker.run(controller.signal));
   });
 } catch (error) {
   db.close();

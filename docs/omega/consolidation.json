@@ -1939,11 +1939,11 @@
     "eToro OAuth read scopes and connector responses verified. Genesis server runtime credential provisioning and applicable storage/display/derivation permissions remain open.",
     "Sentinel authorized real-market observation and both operational investigation directions remain incomplete."
   ],
-  "checkpoint": "C13_LIVE_FED_METADATA",
+  "checkpoint": "C14_ETORO_READ_ONLY_STAGED",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 27,
+    "radar_tests": 29,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1959,9 +1959,12 @@
     "history_and_acknowledgement_recovery": true,
     "other_rights_cleared_live_instruments": [],
     "live_fed_metadata_rows": 20,
-    "live_fed_chromium_viewports": 2
+    "live_fed_chromium_viewports": 2,
+    "etoro_oauth_connector": "VERIFIED",
+    "etoro_runtime_chromium_viewports": 2,
+    "etoro_runtime_upstream": "OWNED_FIXTURE"
   },
-  "last_prior_runnable_commit": "1167c1fc45efe9b72831e8506ca4fcb2f22ca367",
+  "last_prior_runnable_commit": "7e7a47e9db89393d988e9b61b26957237610a6b5",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",
@@ -1975,7 +1978,8 @@
     "c08_oib_v2_full_recovery": "IN_PROGRESS",
     "mature_market_retention_policy": "DEFERRED",
     "independent_guardian": "NOT_LOCATED",
-    "corrective_learning": "RESEARCH_ONLY"
+    "corrective_learning": "RESEARCH_ONLY",
+    "etoro": "STAGED_SERVER_CREDENTIAL_BINDING_REQUIRED"
   },
   "next_action": "Connect authorized market observations and broker output to the existing runtime; complete investigation orchestration and eligible technologies.",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push."

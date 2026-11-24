@@ -1,4 +1,5 @@
 import './radar-style.css';
+import { renderBroker } from './radar-broker.js';
 import { PriceChart } from './radar-chart.js';
 
 const $ = id => document.getElementById(id);
@@ -9,6 +10,9 @@ const pct = value => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
 let data;
 let eventFilter = 'all';
 let refreshing = false;
+let brokerHistory;
+let lastHistoryRequest = 0;
+let historySequence = 0;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -151,20 +155,42 @@ function render() {
   if (data.mode === 'LIVE_INTELLIGENCE') {
     $('runtime-mode').textContent = 'READ-ONLY · LIVE INTELLIGENCE';
     $('market-mode').textContent = 'UNAVAILABLE';
+    $('market-symbol').textContent = 'Market';
+    $('last-price-label').textContent = 'Latest closed candle';
+    $('chart-title').textContent = 'Market chart';
     $('chart-source').textContent = 'No authorized continuous market feed is configured';
     $('release-title').textContent = 'Official releases';
     $('release-mode').textContent = 'BOARD RSS';
     $('release-source').textContent = 'Source: Board of Governors of the Federal Reserve System';
   }
-  const latest = data.candles.at(-1);
-  $('last-price').textContent = latest ? money(latest.close) : '—';
+  if (data.mode === 'LIVE_INTELLIGENCE') {
+    $('chart-empty-detail').textContent = 'Waiting for authorized broker market data.';
+    $('radar-subtitle').textContent = 'Market observations and official releases';
+  }
+  renderBroker(data.broker);
+  const selectedHistory = brokerHistory?.instrument.id === Number($('broker-instrument').value) ? brokerHistory : null;
+  const candles = selectedHistory?.candles ?? data.candles;
+  const latest = candles.at(-1);
+  if (selectedHistory) {
+    $('chart-title').textContent = selectedHistory.instrument.name;
+    $('chart-source').textContent = `eToro · ${$('broker-interval').value} · bid candles`;
+    $('market-symbol').textContent = selectedHistory.instrument.symbol;
+    $('market-mode').textContent = 'ETORO BID';
+    $('last-price-label').textContent = 'Closed broker bid candle';
+  }
+  $('last-price').textContent = latest ? (selectedHistory ? latest.close.toLocaleString('en-US') : money(latest.close)) : '—';
   $('active-count').textContent = data.counts.active;
   $('pending-count').textContent = data.counts.pending;
   $('threshold-label').textContent = `|move| > ${data.detector.threshold_pct.toFixed(2)}%`;
   $('detector-description').textContent = `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
   $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
-  $('chart-empty').hidden = data.candles.length > 0;
-  chart.setData(data.candles, data.episodes.filter(episode => episode.rights_tag.display));
+  $('chart-empty').hidden = candles.length > 0;
+  chart.setData(candles, selectedHistory ? [] : data.episodes.filter(episode => episode.rights_tag.display),
+    selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' } : undefined);
+  for (const [range, label] of [['60', '1H'], ['180', '3H']]) {
+    const button = $('range-controls').querySelector(`[data-range="${range}"]`);
+    button.textContent = chart.interval === 60 ? label : `${range} BARS`;
+  }
   updateWindowChange();
   const sentinel = data.sentinel.at(-1);
   $('sentinel-evidence').textContent = sentinel
@@ -203,11 +229,17 @@ function render() {
     ? `Genesis evidence review · ${genesis.action} · ${genesis.candlesReviewed} synthetic candles`
     : 'Genesis evidence review · unavailable'));
   renderEvents(); renderEpisodes(); renderSources();
+  if (selectedHistory) {
+    const quote = data.broker?.instruments.find(item => item.id === selectedHistory.instrument.id)?.quote;
+    $('market-health').textContent = quote && !quote.stale ? 'BROKER QUOTE FRESH' : 'BROKER QUOTE UNAVAILABLE OR STALE';
+    $('market-health').className = `status-pill ${quote && !quote.stale ? 'ok' : 'warning'}`;
+    $('chart-updated').textContent = latest ? `Latest close ${utc((latest.start_ts + chart.interval) * 1000)}` : 'No closed candles';
+  }
 }
 
 function updateWindowChange() {
-  const latest = data?.candles.at(-1);
-  const first = latest && data.candles.find(bar => bar.start_ts > latest.start_ts - chart.range * 60);
+  const latest = chart.bars.at(-1);
+  const first = latest && chart.bars.find(bar => bar.start_ts > latest.start_ts - chart.range * chart.interval);
   const change = latest && first ? (latest.close - first.open) / first.open * 100 : null;
   $('window-change').textContent = change === null ? '—' : `${pct(change)} window`;
   $('window-change').className = `metric-change ${change >= 0 ? 'up' : 'down'}`;
@@ -223,9 +255,37 @@ async function refresh() {
     data = await response.json();
     $('connection-error').hidden = true;
     render();
+    if (data.broker?.instruments.length && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
   } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }
   finally { refreshing = false; $('refresh').disabled = false; }
 }
+
+async function refreshBrokerChart() {
+  const id = $('broker-instrument').value;
+  if (!id) return;
+  const interval = $('broker-interval').value;
+  const sequence = ++historySequence;
+  lastHistoryRequest = Date.now();
+  try {
+    const query = new URLSearchParams({ id, interval });
+    const response = await fetch(`/api/broker/candles?${query}`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error('Broker chart history is unavailable');
+    const result = await response.json();
+    if (sequence !== historySequence) return;
+    brokerHistory = result;
+  } catch {
+    if (sequence !== historySequence) return;
+    brokerHistory = null;
+    showError('eToro chart history is unavailable for this instrument and interval.');
+  }
+  render();
+}
+
+for (const id of ['broker-instrument', 'broker-interval']) $(id).addEventListener('change', () => {
+  brokerHistory = null;
+  render();
+  void refreshBrokerChart();
+});
 
 function segmented(id, attribute, onChange) {
   for (const button of $(id).querySelectorAll('button')) {
