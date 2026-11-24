@@ -8,8 +8,8 @@ const iso = time => new Date(time).toISOString();
 export function claimNotifications(db, { marketSource, intelligenceSources }, now = Date.now()) {
   return transaction(db, () => {
     const since = iso(now - retentionMs);
-    const market = db.prepare(`SELECT row_id,instrument,price_change_pct FROM current_episodes
-      WHERE source_id = ? AND status = 'active' AND pending_outbox=1 AND recorded_at >= ? AND recorded_at <= ?
+    const market = db.prepare(`SELECT row_id,instrument,price_change_pct,revision FROM current_episodes
+      WHERE source_id = ? AND pending_outbox=1 AND recorded_at >= ? AND recorded_at <= ?
         AND NOT EXISTS (SELECT 1 FROM notification_deliveries d WHERE d.kind='episode' AND d.row_id=current_episodes.row_id
           AND (d.dispatched_at IS NOT NULL OR d.lease_until > ?))
       ORDER BY recorded_at DESC LIMIT 5`).all(marketSource, since, iso(now), now);
@@ -22,7 +22,8 @@ export function claimNotifications(db, { marketSource, intelligenceSources }, no
       ORDER BY recorded_at DESC LIMIT 5`).all(...intelligenceSources, since, iso(now), since, now);
     const candidates = [
       ...market.map(row => ({ rowId: row.row_id, kind: 'episode', title: `${row.instrument} · Sentinel`,
-        body: `Provisional ${row.price_change_pct >= 0 ? 'upward' : 'downward'} market episode` })),
+        body: row.revision > 1 ? 'Updated evidence for a provisional market episode'
+          : `Provisional ${row.price_change_pct >= 0 ? 'upward' : 'downward'} market episode` })),
       ...releases.map(row => ({ rowId: row.row_id, kind: 'event', title: row.revision > 1 ? 'OIB · release metadata correction' : 'OIB · official release',
         body: row.summary.slice(0, 160) })),
     ];

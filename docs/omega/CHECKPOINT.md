@@ -486,3 +486,25 @@ all three crypto instruments. Both Chromium viewports displayed the
 three independent diagnostics. The 38 Radar tests, lint, build and three
 browser regressions passed. Persistent open ranges indicate coverage
 gaps. Production confirmation remains gated on broader verification.
+
+## C22 episode and investigation corrections
+
+A late receipt that affects an episode's premise now appends a revision
+under the original episode ID and first-detection time. When the revised
+bars fail the original rule, the live projection closes the provisional
+episode. The same transaction retains the corrected bar lineage, updates
+the original OIB investigation case and queues a correction notice. The
+controlled regression verified a duplicate late receipt creates no second
+revision or correction notification. The 39 Radar tests, lint, build and
+three Chromium regression tests passed.
+
+The extended authorized smoke journal contained 59,811 accepted BTC-USD,
+8,089 ETH-USD and 5,201 SOL-USD trades over approximately 55 minutes,
+including deliberate application restarts. The live store's SQLite quick
+check returned OK. It used approximately 168 MiB at that checkpoint and
+recorded zero live qualifying episodes and zero Genesis research calls.
+Price observations and REST repairs do not establish detector recall or
+live causal evaluation. The source-defined 72-hour soak, a qualifying
+real case in each investigation direction, independent labels and
+matched-alert-burden comparison remain open. Local free storage and
+evidence retention must support the full soak on its chosen host.

@@ -193,3 +193,31 @@ test('the durable trade-ID ledger retains gap boundaries and partial repairs ind
     assert.deepEqual(actions.map(row => row.action), ['GAP_OPENED', 'TRADE_ID_REPAIRED']);
   } finally { db.close(); }
 });
+
+test('late market corrections preserve the original episode and notify the linked OIB case', async () => {
+  const { liveInvestigations } = await import('../live-investigations.js');
+  const { claimNotifications } = await import('../notification-delivery.js');
+  const db = openDatabase(':memory:');
+  try {
+    for (const item of [trade(1, 25_000, '100', 25_001), trade(2, 65_000, '103', 65_001), trade(3, 125_000, '103', 125_001)]) {
+      persistSentinelTrades(db, product, [item], item.receivedMs);
+    }
+    const original = db.prepare('SELECT id,observed_at FROM current_episodes').get();
+    const late = trade(4, 85_000, '100', 130_001, 'REST_TRADES');
+    persistSentinelTrades(db, product, [late], epoch + 130_001);
+    persistSentinelTrades(db, product, [late], epoch + 130_002);
+    const latest = db.prepare('SELECT id,observed_at,revision,status,pending_outbox FROM current_episodes').get();
+    assert.equal(latest.id, original.id);
+    assert.equal(latest.observed_at, original.observed_at);
+    assert.equal(latest.revision, 2);
+    assert.equal(latest.status, 'resolved');
+    assert.equal(latest.pending_outbox, 1);
+    const investigations = liveInvestigations(db, true, new Date(epoch + 130_002).toISOString());
+    assert.equal(investigations[0].body.state, 'MARKET_EVIDENCE_CORRECTED_CLOSED');
+    assert.equal(investigations[0].body.caseId, investigations[1].body.caseId);
+    const notifications = claimNotifications(db, { marketSource: coinbaseSourceId, intelligenceSources: ['federal-reserve'] }, epoch + 130_002);
+    assert.equal(notifications.length, 1);
+    assert.match(notifications[0].body, /Updated evidence/);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='NOTIFICATION_INTENT'").get().n, 2);
+  } finally { db.close(); }
+});

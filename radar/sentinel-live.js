@@ -1,7 +1,7 @@
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash, transaction } from './store.js';
 import { trackTradeIds } from './trade-continuity.js';
-import { linkMarketEpisode } from './live-investigations.js';
+import { linkMarketEpisode, recordMarketEvidenceCorrection } from './live-investigations.js';
 import { providerRights } from './provider-rights.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 
@@ -74,7 +74,48 @@ function reviseBar(db, product, seconds, startMs, processedMs, watermark, previo
       reason: prior?.closed ? 'LATE_TRADE_CORRECTION' : closed ? 'LATER_TRADE_OBSERVED' : 'DEVELOPING' } });
   db.prepare(`INSERT INTO sentinel_bar_heads VALUES (?,?,?,?,?) ON CONFLICT(instrument,timeframe,start_ms)
     DO UPDATE SET revision=excluded.revision,evidence_id=excluded.evidence_id`).run(product, seconds, startMs, revision, id);
-  return id;
+  return { id, previouslyClosed: Boolean(prior?.closed) };
+}
+
+function correctEpisodes(db, product, revisedMinutes, receiptAt) {
+  if (!revisedMinutes.size) return;
+  const episodes = new Map();
+  const find = db.prepare(`SELECT * FROM current_episodes WHERE source_id=? AND instrument=? AND start_at IN (?,?)`);
+  for (const start of revisedMinutes) {
+    for (const episode of find.all(coinbaseSourceId, product, iso(start), iso(start + 60_000))) episodes.set(episode.id, episode);
+  }
+  const getBar = db.prepare(`SELECT e.id,e.body FROM sentinel_bar_heads b JOIN evidence e ON e.id=b.evidence_id
+    WHERE b.instrument=? AND b.timeframe=60 AND b.start_ms=?`);
+  for (const entry of episodes.values()) {
+    const currentStart = Date.parse(entry.start_at);
+    const beforeBar = getBar.get(product, currentStart - 60_000), currentBar = getBar.get(product, currentStart);
+    if (!beforeBar || !currentBar) continue;
+    const before = JSON.parse(beforeBar.body), current = JSON.parse(currentBar.body);
+    const change = 100 * (current.close / before.close - 1);
+    const stillSupported = Math.abs(change) > entry.threshold_pct &&
+      Math.sign(change) === Math.sign(entry.price_change_pct) &&
+      before.quality === 'PROVISIONAL_CONTIGUOUS_IDS' && current.quality === 'PROVISIONAL_CONTIGUOUS_IDS' &&
+      before.lastId + 1 === current.firstId;
+    const revision = entry.revision + 1;
+    const endAt = entry.end_at ?? (stillSupported ? null : receiptAt);
+    const revised = { ...entry, row_id: `${entry.id}:${revision}`, revision, end_at: endAt,
+      status: endAt ? 'resolved' : 'active', recorded_at: receiptAt, price_change_pct: change, start_price: before.close,
+      end_price: current.close, outbox: 1 };
+    appendRecord(db, 'episodes', revised);
+    const revisionId = appendEvidence(db, {
+      kind: 'EPISODE_REVISION', source: coinbaseSourceId, key: [entry.id, revision], instrument: product,
+      eventAt: iso(currentStart + 60_000), receivedAt: receiptAt, processedAt: receiptAt, rightsProfile, producerVersion: version,
+      lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [entry.id, entry.revision]), beforeBar.id, currentBar.id],
+      body: { episodeId: entry.id, revision, firstDetectedAtMs: Date.parse(entry.observed_at),
+        direction: Math.sign(entry.price_change_pct) > 0 ? 'UP' : 'DOWN', change,
+        state: endAt ? 'CORRECTED_CLOSED' : 'CORRECTED_DEVELOPING',
+        reason: 'BAR_EVIDENCE_CORRECTION', confirmed: false, mode: 'LIVE_RECONSTRUCTED' },
+    });
+    appendEvidence(db, { kind: 'NOTIFICATION_INTENT', source: coinbaseSourceId, key: [entry.id, revision], instrument: product,
+      receivedAt: receiptAt, processedAt: receiptAt, rightsProfile, producerVersion: version, lineage: [revisionId],
+      body: { episodeId: entry.id, revision, status: 'LOCAL_ONLY', reason: 'BAR_EVIDENCE_CORRECTION' } });
+    recordMarketEvidenceCorrection(db, revised, revisionId, receiptAt);
+  }
 }
 
 function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
@@ -179,13 +220,18 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
     const lookup = db.prepare(`SELECT b.revision, b.evidence_id, e.body
       FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
       WHERE b.instrument = ? AND b.timeframe = ? AND b.start_ms = ?`);
+    const revisedMinutes = new Set();
     for (const [seconds, starts] of affected) {
       const oldStart = previousWatermark === null ? null : bucketStart(previousWatermark, seconds);
       if (oldStart !== null && oldStart + seconds * 1000 <= watermark && !starts.has(oldStart)) starts.set(oldStart, []);
       const ordered = [...starts.keys()].sort((a, b) => a - b);
-      for (const start of ordered) reviseBar(db, product, seconds, start, processedMs,
-        watermark, lookup.get(product, seconds, start), starts.get(start));
+      for (const start of ordered) {
+        const revision = reviseBar(db, product, seconds, start, processedMs, watermark,
+          lookup.get(product, seconds, start), starts.get(start));
+        if (seconds === 60 && revision?.previouslyClosed) revisedMinutes.add(start);
+      }
     }
+    correctEpisodes(db, product, revisedMinutes, processedAt);
     if (triggerId && previousWatermark !== null && bucketStart(previousWatermark, 60) !== bucketStart(watermark, 60) && forward.some(t => t.channel === 'WS_MATCHES')) {
       // Backfills can repair evidence. Only an observed live transition can open an alert.
       const liveOpen = bucketStart(watermark, 60) - 60_000;

@@ -1939,11 +1939,11 @@
     "eToro connector authorization exists. A separate application read-only credential binding and the actual Terminal receipt remain outstanding.",
     "Additional production intelligence coverage, source triangulation and a naturally occurring qualifying event for paired live verification remain outstanding."
   ],
-  "checkpoint": "C21_DURABLE_TRADE_ID_RECONCILIATION",
+  "checkpoint": "C22_CORRECTIONS_AND_PROSPECTIVE_SMOKE",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 38,
+    "radar_tests": 39,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1989,9 +1989,19 @@
     "notification_lease_fencing": "VERIFIED",
     "coinbase_paginated_trades": "TWO_REAL_REST_PAGES_HTTP_200",
     "trade_continuity": "DURABLE_MIGRATION_AND_PARTIAL_REPAIR_VERIFIED",
-    "market_health_chromium_live": "TRADE_TRANSPORT_REST_DISTINGUISHED"
+    "market_health_chromium_live": "TRADE_TRANSPORT_REST_DISTINGUISHED",
+    "late_episode_correction": "VERIFIED_EPISODE_OIB_OUTBOX_REVISIONS",
+    "coinbase_extended_smoke": {
+      "BTC-USD": 59811,
+      "ETH-USD": 8089,
+      "SOL-USD": 5201,
+      "window_seconds": 3298,
+      "size_mib": 168,
+      "live_episode_revisions": 0,
+      "genesis_research_calls": 0
+    }
   },
-  "last_prior_runnable_commit": "94b910c96c20215bc8d6e1b3f124e8c13a954d0b",
+  "last_prior_runnable_commit": "33d3165336c0a6703fa68f922f6986278d13b822",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",

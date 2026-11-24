@@ -104,3 +104,19 @@ export function liveInvestigations(db, marketEnabled, cutoff) {
     ORDER BY first_known_at DESC, rowid DESC LIMIT 100`).all(source, cutoff, cutoff, publicMetadataProfile, Number(marketEnabled))
     .map(row => ({ ...row, body: JSON.parse(row.body) }));
 }
+
+export function recordMarketEvidenceCorrection(db, episode, revisionEvidenceId, receiptAt) {
+  const previous = db.prepare(`SELECT id,body FROM evidence WHERE source_id=? AND kind='INVESTIGATION'
+    AND json_extract(body,'$.direction')='MARKET_TO_NEWS' AND json_extract(body,'$.episodeId')=?
+    AND first_known_at<=? ORDER BY rowid DESC LIMIT 1`).get(source, episode.id, receiptAt);
+  if (!previous) return;
+  const original = JSON.parse(previous.body);
+  appendEvidence(db, {
+    kind: 'INVESTIGATION', source, key: ['MARKET_TO_NEWS_CORRECTION', episode.id, episode.revision],
+    instrument: episode.instrument, eventAt: episode.start_at, receivedAt: receiptAt, processedAt: receiptAt,
+    producerVersion: version, rightsProfile: privateMarketProfile, lineage: [previous.id, revisionEvidenceId],
+    body: { caseId: original.caseId, episodeId: episode.id, direction: 'MARKET_TO_NEWS',
+      state: episode.status === 'resolved' ? 'MARKET_EVIDENCE_CORRECTED_CLOSED' : 'MARKET_EVIDENCE_CORRECTED',
+      revision: episode.revision, attribution: 'ABSTAIN' },
+  });
+}
