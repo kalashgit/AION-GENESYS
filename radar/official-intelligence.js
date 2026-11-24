@@ -58,6 +58,35 @@ export const secPressSource = {
   }),
 };
 
+const ecbPressLink = /^https:\/\/www\.ecb\.europa\.eu\/{1,2}(press\/pr\/date\/\d{4}\/html\/ecb\.(pr|mp)\d{6}~[0-9a-f]+\.en\.html)$/;
+const eurUsdBrokerInstrument = 'ETORO-1';
+
+export const ecbSource = {
+  id: 'ecb-releases',
+  kind: 'news',
+  name: 'European Central Bank · press releases',
+  url: 'https://www.ecb.europa.eu/rss/press.html',
+  interval_ms: 180_000,
+  maxBytes: 128_000,
+  userAgent: 'Genesis Terminal institutional release metadata reader',
+  publisher: 'European Central Bank',
+  license: 'https://www.ecb.europa.eu/services/disclaimer/html/index.en.html',
+  rightsProfile: 'ecb-institutional-release-metadata/1',
+  parse: xml => parseNews(xml, 'www.ecb.europa.eu', link => {
+    const match = ecbPressLink.exec(link);
+    return match ? `https://www.ecb.europa.eu/${match[1]}` : null;
+  }).map(item => {
+    const monetaryDecision = ecbPressLink.exec(item.url)[2] === 'mp';
+    const tags = ['macro', 'euro area'];
+    if (/\b(DLT|distributed ledger|tokenis(?:ed|ation)|tokeniz(?:ed|ation)|digital euro)\b/i.test(item.title)) tags.push('digital finance');
+    if (monetaryDecision) tags.push('monetary policy', 'EURUSD');
+    return {
+      key: item.url, url: item.url, title: item.title.slice(0, 400), publishedAt: item.publishedAt, tags,
+      instruments: monetaryDecision ? [eurUsdBrokerInstrument, ...eligibleAssets('monetary policy')] : [],
+    };
+  }),
+};
+
 const beaRights = 'https://www.copyright.gov/title17/92chap1.html#105';
 const beaRelease = /^(?:https:\/\/)?(?:www\.)?bea\.gov(\/news\/\d{4}\/[a-z0-9-]+)$/;
 const nationalBeaRelease = /^(?:GDP \(|Gross Domestic Product,|Personal Income and Outlays,|U\.S\. International Trade in Goods and Services,)/i;

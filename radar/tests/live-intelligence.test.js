@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../migrate.js';
 import { appendEvidence } from '../evidence.js';
-import { beaSource, blsIndicatorSource, fedSource, officialTimeline } from '../official-intelligence.js';
+import { beaSource, blsIndicatorSource, ecbSource, fedSource, officialTimeline } from '../official-intelligence.js';
 import { pollIntelligence } from '../live-intelligence.js';
 import { linkMarketEpisode } from '../live-investigations.js';
 import { providerRights } from '../provider-rights.js';
@@ -163,6 +163,41 @@ test('SEC regulatory releases enter the same OIB registry with agency metadata a
     assert.equal(revision.body.publisher, 'U.S. Securities and Exchange Commission');
     const requests = db.prepare("SELECT instrument FROM evidence WHERE kind='INVESTIGATION'").all();
     assert.deepEqual(requests.map(row => row.instrument), ['ETH-USD']);
+  } finally { db.close(); }
+});
+
+test('ECB institutional announcements preserve attribution and scope to the applicable market instruments', async () => {
+  const db = openDatabase(':memory:');
+  const canonical = 'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261123~abcdef.en.html';
+  const item = (title, url) => `<item><title>${title}</title><link>${url}</link>
+    <description>Do not retain external document content</description><pubDate>${publishedAt}</pubDate></item>`;
+  const rss = doubleSlash => `<rss><channel>
+    ${item('Monetary policy decisions', doubleSlash ? canonical.replace('/press', '//press') : canonical)}
+    ${item('ECB updates DLT collateral eligibility', 'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261123~0123.en.html')}
+    ${item('Named author: research paper', 'https://www.ecb.europa.eu/press/key/date/2026/html/ecb.sp261123~1234.en.html')}
+    ${item('Offsite impersonation', canonical.replace('www.ecb.europa.eu', 'example.org'))}
+    </channel></rss>`;
+  try {
+    let pollTime = Date.parse(initial);
+    const poll = doubleSlash => pollIntelligence(db, ecbSource, {
+      clock: () => pollTime, fetchImpl: async () => new Response(rss(doubleSlash)),
+    });
+    assert.equal((await poll(true)).inserted, 2);
+    const event = db.prepare('SELECT id,url FROM current_events WHERE summary=?').get('Monetary policy decisions');
+    assert.equal(event.url, canonical);
+    assert.equal(officialTimeline(db, ecbSource.id, { eventId: event.id, cutoff: publishedAt }).length, 0);
+    const [evidence] = officialTimeline(db, ecbSource.id, { eventId: event.id, cutoff: initial });
+    assert.equal(evidence.body.publisher, 'European Central Bank');
+    assert.equal(evidence.body.verificationScope, 'OFFICIAL_PUBLICATION_METADATA');
+    assert.equal(evidence.body.attribution, 'ABSTAIN');
+    assert(!JSON.stringify(evidence).includes('external document'));
+    const requests = db.prepare("SELECT instrument FROM evidence WHERE kind='INVESTIGATION' ORDER BY instrument").all();
+    assert.deepEqual(requests.map(row => row.instrument), ['BTC-USD', 'ETH-USD', 'ETORO-1', 'SOL-USD']);
+    const dltTags = db.prepare("SELECT instrument_tags FROM current_events WHERE summary LIKE '%DLT%'").get().instrument_tags;
+    assert.deepEqual(JSON.parse(dltTags), ['macro', 'euro area', 'digital finance']);
+    pollTime += ecbSource.interval_ms;
+    assert.equal((await poll(false)).inserted, 0);
+    assert.equal(providerRights(ecbSource.id, 'external_model_transfer').allowed, false);
   } finally { db.close(); }
 });
 

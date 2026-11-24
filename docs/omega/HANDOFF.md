@@ -62,7 +62,7 @@ node --use-env-proxy scripts/unified-radar.js
 ## Remaining release gates, in dependency order
 
 1. **Sentinel and OIB live acceptance.** The runtime has real Coinbase
-   BTC, ETH and SOL receipts and actual Fed, SEC, BLS and BEA inputs.
+   BTC, ETH and SOL receipts and actual Fed, SEC, BLS, BEA and ECB inputs.
    Natural Coinbase market episodes reached OIB and the Terminal. The
    ETH case received a live correction, and the Terminal's Evidence
    button exposes the retained revisions and linked findings. The C33
@@ -76,10 +76,11 @@ node --use-env-proxy scripts/unified-radar.js
    bounded venue-qualified confirmation. Compare against frozen PR #89
    with independently labeled, identical time-visible inputs. Measure
    delay, recall, false attention, duplicates, recovery and resources.
-   The exact C48 runtime started the fresh prospective test at
-   `2026-11-24T11:21:44.000Z`. Verify the elapsed window and capacity after
-   `2026-11-27T11:21:44.000Z`. The isolated worktree avoids analysis code
-   being reloaded from a changing implementation checkout. The pre-C37 workload projected about 11.6 GiB. C37 reduced a
+   The workspace interrupted the exact C48 window. The new isolated C51
+   runtime began its prospective window at `2026-11-24T12:06:26.000Z`.
+   Verify duration and actual capacity after `2026-11-27T12:06:26.000Z`
+   only if the window stayed continuous. The isolated worktree avoids
+   analysis code being reloaded from a changing implementation checkout. The pre-C37 workload projected about 11.6 GiB. C37 reduced a
    bounded replay by 56.2%, and the production storage envelope still
    needs measurement. The app defaults to a 2 GiB evidence cap. Set `GENESIS_EVIDENCE_MAX_MIB` only against verified
    available capacity. Evaluate SQLite single-host durability against

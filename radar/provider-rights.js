@@ -51,6 +51,14 @@ const providers = {
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
     reason: 'Official SEC publication title, time and canonical link only.',
   },
+  'ecb-releases': {
+    name: 'European Central Bank institutional press releases', status: 'ATTRIBUTED_METADATA_RIGHTS_VERIFIED',
+    approval: 'ECB_ATTRIBUTED_INSTITUTIONAL_METADATA',
+    evidence: ['https://www.ecb.europa.eu/home/html/rss.en.html',
+      'https://www.ecb.europa.eu/services/disclaimer/html/index.en.html'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Direct institutional release titles, times and links with ECB credit. Named-author documents are outside this use.',
+  },
   'bea-releases': {
     name: 'Bureau of Economic Analysis national releases', status: 'PUBLIC_AGENCY_FACTS_RIGHTS_VERIFIED',
     approval: 'US_GOVERNMENT_PUBLIC_DOMAIN',

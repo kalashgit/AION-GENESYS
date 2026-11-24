@@ -6,7 +6,7 @@ import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
 import { companyFactSources } from '../radar/company-fundamentals.js';
 import { blsCalendarSource } from '../radar/economic-calendar.js';
-import { beaSource, blsIndicatorSource, fedSource, secPressSource, secSources } from '../radar/official-intelligence.js';
+import { beaSource, blsIndicatorSource, ecbSource, fedSource, secPressSource, secSources } from '../radar/official-intelligence.js';
 import { createTechnicalAnalysis, runTechnicalObservations } from '../radar/technical-analysis.js';
 import { persistBrokerQuotes } from '../radar/broker-evidence.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
@@ -24,7 +24,7 @@ if (!['SYNTHETIC', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsuppo
 const config = { ...fixtureConfig(), staticRoot, mode };
 if (mode === 'LIVE_INTELLIGENCE') {
   process.umask(0o077);
-  const officialSources = [fedSource, secPressSource, beaSource, blsCalendarSource, blsIndicatorSource,
+  const officialSources = [fedSource, secPressSource, ecbSource, beaSource, blsCalendarSource, blsIndicatorSource,
     ...secSources(process.env.GENESIS_SEC_CONTACT), ...companyFactSources(process.env.GENESIS_SEC_CONTACT)];
   Object.assign(config, {
     officialSources,

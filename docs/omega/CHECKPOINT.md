@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C51 is the current runnable checkpoint. Its exact SHA and hosted checks
+C52 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -1093,3 +1093,29 @@ this path still requires the host credential and permitted quote custody.
 The isolated C48 prospective run had 6,160 real trades and 90 healthy
 polls with zero failures at the C51 check. There was no qualifying fresh
 official release in that sample.
+
+## C52 European Central Bank institutional releases
+
+OIB polls the ECB's official press feed on the shared leased worker.
+Canonical institutional release URLs retain ECB attribution, publication
+time and first receipt. The intake covers official title and link
+metadata and excludes speeches and named-author documents. Monetary
+policy decision URLs can open prospective windows for the monitored
+crypto assets and the verified eToro EURUSD spot market if available.
+General announcements and collateral-policy context do not imply an
+affected trading instrument. Controlled tests verified exact URL
+identity, causal timing and the absence of an external model grant.
+
+The real feed returned three eligible institutional releases at the
+private smoke. Both Chromium layouts displayed the DLT collateral
+release with ECB attribution and its canonical link. The historical
+release opened zero observation windows. The authorized eToro connector
+verified spot EURUSD ID 1 separately from a dated EURUSD contract.
+The 62 Radar tests, lint, build and three Chromium regressions passed.
+
+The workspace stopped the exact C48 live soak at about 13:35 Athens
+after 11,116 BTC, ETH and SOL trades. The authoritative database retained
+the sample. A new isolated C51 window opened 24 November at 14:06:26
+Athens, with a provisional cutoff of 27 November at 14:06:26 Athens.
+The previous run does not count toward the new window. The host's
+observed suspension remains a continuous-acceptance blocker.

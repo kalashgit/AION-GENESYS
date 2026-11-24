@@ -205,6 +205,24 @@
       "fallback": "Keep prior release metadata across failures. The BLS calendar retains explicitly scheduled context."
     },
     {
+      "id": "ecb-releases",
+      "status": "CONNECTED_INSTITUTIONAL_RELEASE_METADATA",
+      "endpoints": ["GET https://www.ecb.europa.eu/rss/press.html"],
+      "coverage": "Central bank institutional press and monetary policy decision metadata with ECB attribution. Named-author material is excluded. Policy decisions can open market observation windows.",
+      "auth": "Public ECB RSS with a named project client",
+      "delay": "On 2026-11-24 a real private runtime ingested three institution releases and rendered the DLT collateral announcement at both Chromium widths.",
+      "quota": "One request every three minutes per canonical store with a durable source lease. No endpoint-specific quota asserted.",
+      "cost": "No additional spend",
+      "permitted": ["observe", "retain", "derive", "private_display"],
+      "evidence": [
+        "https://www.ecb.europa.eu/home/html/rss.en.html",
+        "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
+        "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261123~76b6f57b74.en.html",
+        "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261029~9a493adf17.en.html"
+      ],
+      "fallback": "Retain observed institutional releases and show the last successful poll when offline."
+    },
+    {
       "id": "bls-indicators",
       "status": "CONNECTED_OFFICIAL_INDICATOR_SNAPSHOTS",
       "endpoints": ["GET https://www.bls.gov/feed/bls_latest.rss"],

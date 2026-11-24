@@ -1940,11 +1940,11 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C51_RELEASE_TO_MARKET_EPISODE_NAVIGATION",
+  "checkpoint": "C52_ECB_INSTITUTIONAL_RELEASES",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 61,
+    "radar_tests": 62,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1976,6 +1976,19 @@
       "persisted_scenarios": 0,
       "host_credentials": "PENDING"
     },
+    "ecb_releases": {
+      "feed": "HTTP_200",
+      "eligible_real_releases": 3,
+      "chromium_viewports": 2,
+      "retrospective_observation_windows": 0,
+      "verified_eurusd_spot_etoro_id": 1
+    },
+    "pinned_prospective_run_c51": {
+      "runtime_sha": "f29713844014af315c1eb2cc27c27b3bd224ffd5",
+      "started_at": "2026-11-24T12:06:26.000Z",
+      "due_at": "2026-11-27T12:06:26.000Z",
+      "status": "IN_PROGRESS"
+    },
     "pinned_prospective_run": {
       "runtime_sha": "3ac199947e05b4e1e72db005d0e10f11599a6d29",
       "started_at": "2026-11-24T11:21:44.000Z",
@@ -1986,7 +1999,8 @@
       "checkpoint_healthy_polls": 90,
       "checkpoint_fresh_oib_releases": 0,
       "checkpoint_oib_report": "OWNED_ORDERED_LATENCY_AND_ACTUAL_ZERO_QUALIFYING_RELEASES",
-      "status": "IN_PROGRESS"
+      "status": "INTERRUPTED_BY_WORKSPACE",
+      "receipts_before_interruption": 11116
     },
     "etoro_account_eligibility": {
       "real_connector_matching_products": 5,
