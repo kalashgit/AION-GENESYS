@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { claimNotifications, recordNotificationDispatch } from './notification-delivery.js';
-import { acknowledge, snapshot } from './api.js';
+import { acknowledge, inspectEpisode, snapshot } from './api.js';
 import { brokerEvidenceSource } from './broker-evidence.js';
 import { setWatchlist } from './watchlist.js';
 import { findOfficialEvents, setEventMute } from './intelligence-controls.js';
@@ -62,6 +62,15 @@ export function createApp(db, config) {
       if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence' && request.method === 'GET') {
         try {
           return json(200, findOfficialEvents(db, intelligenceSources, url.searchParams));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/market/episode' && request.method === 'GET') {
+        try {
+          const result = inspectEpisode(db, config, url.searchParams.get('id'));
+          return result ? json(200, result) : json(404, { error: 'Episode unavailable' });
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           throw error;

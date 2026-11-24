@@ -17,8 +17,8 @@ export function appendRecord(db, table, record) {
     .run(...fields.map(field => row[field])).changes);
 }
 
-export function transaction(db, work) {
-  db.exec('BEGIN IMMEDIATE');
+export function transaction(db, work, { deferred = false } = {}) {
+  db.exec(deferred ? 'BEGIN' : 'BEGIN IMMEDIATE');
   try {
     const result = work();
     db.exec('COMMIT');

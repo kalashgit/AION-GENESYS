@@ -26,6 +26,8 @@ let officialResults;
 let officialRequest = 0;
 let browserNotifications = false;
 let pollingNotifications = false;
+let inspectedEpisode;
+let inspectionRequest = 0;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -146,11 +148,72 @@ function renderEpisodes() {
     status.append(node('span', `status-pill${episode.status === 'active' ? ' ok' : ''}`, episode.status.toUpperCase()));
     status.title = episode.end_at ? `Resolved ${utc(episode.end_at)}` : `Detected ${utc(episode.observed_at)}; anchored to ${money(episode.start_price)}`;
     const revision = node('td', '', `r${episode.revision}`);
+    if (data.mode === 'LIVE_INTELLIGENCE') {
+      const inspect = node('button', 'button', 'Evidence');
+      inspect.type = 'button';
+      inspect.dataset.episodeId = episode.id;
+      inspect.setAttribute('aria-label', `Inspect ${episode.instrument} episode evidence`);
+      inspect.addEventListener('click', () => {
+        inspectedEpisode = episode.id;
+        $('episode-inspection').hidden = false;
+        $('episode-inspection-title').focus();
+        $('episode-inspection-status').textContent = 'Loading episode evidence…';
+        $('episode-revisions').replaceChildren();
+        $('episode-investigations').replaceChildren();
+        void loadEpisodeInspection();
+      });
+      revision.append(node('br'), inspect);
+    }
     const alert = node('td'); alert.append(alertControls('episode', episode));
     row.append(instrument, move, status, revision, alert);
     list.append(row);
   }
 }
+
+async function loadEpisodeInspection() {
+  const request = ++inspectionRequest;
+  try {
+    const response = await fetch(`/api/market/episode?id=${encodeURIComponent(inspectedEpisode)}`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error('Episode unavailable');
+    const { episode, timeline, investigations } = await response.json();
+    if (request !== inspectionRequest) return;
+    const label = value => value.replaceAll('_', ' ').toLowerCase();
+    $('episode-inspection-title').textContent = `${episode.instrument} episode evidence`;
+    $('episode-inspection-status').textContent = `First detected ${utc(episode.observed_at)}`;
+    $('episode-revisions').replaceChildren(...timeline.map(({ body, first_known_at: at }) => {
+      const row = node('li', '', `r${body.revision} · ${label(body.state)} · known ${utc(at)}`);
+      if (body.detector) row.append(` · ${label(body.detector)}`);
+      const structure = body.structure;
+      if (structure) row.append(` · prior range ${structure.priorLow}–${structure.priorHigh} · ${structure.relativeVolume.toFixed(2)}× volume`);
+      const technical = body.technicalContext;
+      if (technical) row.append(` · ${label(technical.state)} · ${label(technical.volatility)} volatility`);
+      return row;
+    }));
+    const cases = $('episode-investigations');
+    cases.replaceChildren(...investigations.map(({ body }) => {
+      const row = node('li', '', `OIB · ${label(body.state)} · causation unestablished`);
+      for (const source of body.supporting ?? []) {
+        const link = node('a', '', ` · ${source.title}`);
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        row.append(link);
+      }
+      return row;
+    }));
+    if (!investigations.length) cases.append(node('li', '', 'No linked OIB investigation.'));
+  } catch {
+    if (request === inspectionRequest) $('episode-inspection-status').textContent = 'Episode evidence unavailable. Select the episode to retry.';
+  }
+}
+
+$('close-episode-inspection').addEventListener('click', () => {
+  const previous = inspectedEpisode;
+  inspectedEpisode = null;
+  inspectionRequest++;
+  $('episode-inspection').hidden = true;
+  document.querySelector(`[data-episode-id="${CSS.escape(previous)}"]`)?.focus();
+});
 
 function renderSources() {
   const list = $('source-list'); list.replaceChildren();
@@ -401,6 +464,7 @@ async function refresh() {
     if (officialQuery) await loadOfficialEvents();
     $('connection-error').hidden = true;
     render();
+    if (inspectedEpisode) void loadEpisodeInspection();
     if (browserNotifications) void deliverBrowserNotifications();
     if (data.broker?.instruments.length && (!data.market || chartSource === 'broker') && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
   } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }

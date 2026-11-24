@@ -184,11 +184,11 @@
     },
     {
       "id": "bea-releases",
-      "status": "ENDPOINT_VERIFIED_RUNTIME_POLL_PENDING",
+      "status": "CONNECTED_OFFICIAL_METADATA_ONLY",
       "endpoints": ["GET https://apps.bea.gov/rss/rss.xml"],
       "coverage": "National GDP, Personal Income and Outlays, and International Trade in Goods and Services. Retains agency title, official publication time and canonical link.",
       "auth": "Public RSS with Accept text/xml. The generic application/rss+xml header returned HTTP 406.",
-      "delay": "HTTP 200 in 254 ms on a corrected-header probe. Ten eligible historical release entries parsed. Prospective receipt and alert latency remain open.",
+      "delay": "HTTP 200 in 254 ms on a corrected-header probe. The next live poll ingested ten eligible release entries and Terminal search passed at two viewport sizes. Prospective receipt and alert latency remain open.",
       "quota": "One request per 17 minutes per database, matching the official RSS TTL and coordinated by the source lease.",
       "cost": "No additional spend",
       "permitted": ["observe", "retain", "derive", "private_display"],

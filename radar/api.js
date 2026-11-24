@@ -6,8 +6,8 @@ import { historicalFrames } from './coinbase-history.js';
 import { projectBlsCalendar } from './economic-calendar.js';
 import { findOfficialEvents } from './intelligence-controls.js';
 import { liveInvestigations } from './live-investigations.js';
-import { evidenceByKind } from './evidence.js';
-import { providerStatuses } from './provider-rights.js';
+import { evidenceByKind, evidenceId } from './evidence.js';
+import { providerRights, providerStatuses } from './provider-rights.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { coinbaseSourceId, sentinelFrames, sentinelMarketView } from './sentinel-live.js';
 import { tradeContinuity } from './trade-continuity.js';
@@ -25,6 +25,7 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
   const interval = coinbase && sentinelFrames.includes(selection.seconds) ? selection.seconds : 60;
   const newsSource = config.newsSource ?? NEWS_SOURCE;
   const newsSources = config.officialSources?.filter(source => source.kind === 'news').map(source => source.id) ?? [newsSource];
+  const configuredSources = config.sources ?? SOURCES;
   const newsPlaceholders = newsSources.map(() => '?').join(',');
   return transaction(db, () => {
     const candles = coinbase ? sentinelMarketView(db, instrument, interval) : db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
@@ -33,7 +34,7 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const liveIntelligence = config.mode === 'LIVE_INTELLIGENCE';
     const events = liveIntelligence ? findOfficialEvents(db, newsSources, new URLSearchParams({ as_of: new Date(nowMs).toISOString() }))
       : db.prepare(`SELECT * FROM current_events WHERE source_id IN (${newsPlaceholders}) ORDER BY published_at DESC LIMIT 50`).all(...newsSources).map(decodeRecord);
-    const sources = (config.sources ?? SOURCES).map(source => {
+    const sources = configuredSources.map(source => {
       const pressure = source.kind === 'market' && config.marketRuntime?.storagePressure;
       const asset = coinbase && source.id.startsWith(coinbaseSourceId + ':') ? source.id.split(':')[1] : null;
       const tradeSpan = asset ? tradeContinuity(db, asset) : null;
@@ -75,15 +76,44 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
     const fundamentals = config.officialSources?.filter(item => item.kind === 'fundamentals').map(item => item.id) ?? [];
     return { watchlist: liveIntelligence ? watchlistAt(db, new Date(nowMs).toISOString()) : [], fundamentals: projectCompanyFundamentals(db, fundamentals, new Date(nowMs).toISOString()), economicCalendar: liveIntelligence ? projectBlsCalendar(db, new Date(nowMs).toISOString()) : null, market: coinbase ? { technicalByFrame, provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
-      basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', historicalFrames: config.marketHistory ? historicalFrames : [], technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
+      basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', historicalFrames: config.marketHistory ? historicalFrames : [], technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !configuredSources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve, structural: coinbase },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,
       counts: { active: activeCount, pending: pendingEpisodes + pendingEvents }, candles, episodes, events, sources: fixture ? sources.map(s => ({ ...s, status: 'synthetic', stale: false })) : sources };
-  });
+  }, { deferred: true });
 }
 
 export function acknowledge(db, input) {
   if (!input || typeof input !== 'object' || typeof input.row_id !== 'string' || input.row_id.length > 200) throw new TypeError('Invalid alert receipt');
   return clearAlert(db, input.kind, input.row_id, input.action, nowISO());
+}
+
+export function inspectEpisode(db, config, id, cutoff = nowISO()) {
+  if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) throw new TypeError('Invalid episode identity');
+  const sources = [
+    ...(config.coinbaseLive ? [coinbaseSourceId] : []),
+    ...(config.brokerQuoteCustody ? [brokerEvidenceSource] : []),
+  ];
+  const episode = db.prepare('SELECT * FROM current_episodes WHERE id=? AND recorded_at<=?').get(id, cutoff);
+  if (!episode || !sources.includes(episode.source_id) || !JSON.parse(episode.rights_tag).display) return null;
+  const marketSource = episode.source_id;
+  const broker = marketSource === brokerEvidenceSource;
+  if (!broker && !providerRights(marketSource, 'private_display', episode.instrument).allowed) return null;
+  const rightsProfile = broker ? 'etoro-private-deterministic-quotes/1' : 'coinbase-founder-private-deterministic/1';
+  const revisions = db.prepare(`SELECT revision FROM episodes WHERE id=? AND recorded_at<=?
+    ORDER BY revision DESC LIMIT 20`).all(id, cutoff).map(row => row.revision);
+  if (!revisions.includes(1)) revisions.push(1);
+  const findRevision = db.prepare(`SELECT id,first_known_at,body,lineage FROM evidence WHERE id=? AND rights_profile=?
+    AND first_known_at<=? AND processed_at<=?`);
+  const decode = ({ body, lineage, ...row }) => ({ ...row, body: JSON.parse(body), lineage: JSON.parse(lineage) });
+  const timeline = revisions.map(revision => findRevision.get(
+    evidenceId('EPISODE_REVISION', marketSource, [id, revision]), rightsProfile, cutoff, cutoff,
+  )).filter(Boolean).map(decode);
+  const investigations = db.prepare(`SELECT id,first_known_at,body,lineage FROM evidence
+    WHERE source_id='oracle-intelligence-bureau' AND kind='INVESTIGATION' AND instrument=? AND rights_profile=?
+      AND json_extract(body,'$.episodeId')=? AND first_known_at<=? AND processed_at<=?
+    ORDER BY first_known_at DESC,rowid DESC LIMIT 20`)
+    .all(episode.instrument, rightsProfile, id, cutoff, cutoff).map(decode);
+  return { episode: decodeRecord(episode), timeline, investigations };
 }

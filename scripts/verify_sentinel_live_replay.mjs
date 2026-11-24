@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { resolve } from 'node:path';
 import { evidenceId } from '../radar/evidence.js';
 import { openDatabase } from '../radar/migrate.js';
+import { verifyMarketReceiptChain } from '../radar/market-receipt-chain.js';
 import { providerRights } from '../radar/provider-rights.js';
 import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades } from '../radar/sentinel-live.js';
 
@@ -82,6 +83,7 @@ try {
   if (receipts < 100) throw new Error('Insufficient retained receipts');
   const cutoff = [...batches.keys()].at(-1);
   const recorded = project(db, cutoff);
+  const recordedReceiptChain = verifyMarketReceiptChain(db, coinbaseSourceId, instrument, cutoff);
   // Release the live WAL read snapshot before running the isolated in-memory passes.
   db.exec('COMMIT');
   const first = replay(batches, cutoff);
@@ -90,6 +92,7 @@ try {
   const matchesLive = first.digest === recorded.digest;
   console.log(JSON.stringify({
     instrument, receipts, completeBatches: batches.size, cutoff, repeated, matchesLive, first, second, recorded,
+    recordedReceiptChain,
   }));
   if (!repeated || !matchesLive) process.exitCode = 1;
 } finally { db.close(); }

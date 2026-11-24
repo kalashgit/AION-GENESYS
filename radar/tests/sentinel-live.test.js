@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../migrate.js';
 import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades, sentinelMarketView } from '../sentinel-live.js';
+import { verifyMarketReceiptChain } from '../market-receipt-chain.js';
 import { providerRights } from '../provider-rights.js';
 import { openCoinbaseStream } from '../coinbase-stream.js';
 
@@ -54,6 +55,23 @@ test('closed observed move writes a provisional episode and idempotent local not
   } finally { db.close(); }
 });
 
+test('Coinbase receipt batches chain every accepted trade and detect changed payloads', () => {
+  const db = openDatabase(':memory:');
+  try {
+    run(db);
+    const verify = () => verifyMarketReceiptChain(db, coinbaseSourceId, product, new Date(epoch + 150_000).toISOString());
+    const result = verify();
+    assert.equal(result.batchCount, 5);
+    assert.equal(result.receiptCount, 5);
+    assert.match(result.digest, /^[a-f0-9]{64}$/);
+    assert.throws(() => db.exec(`UPDATE evidence SET body='{}' WHERE kind='MARKET_OBSERVATION'`), /append-only/);
+    db.exec('DROP TRIGGER evidence_no_update');
+    db.exec(`UPDATE evidence SET body=json_set(body,'$.price','1') WHERE kind='MARKET_OBSERVATION'
+      AND json_extract(body,'$.id')=2`);
+    assert.throws(verify, /MARKET_RECEIPT_CHAIN_DIGEST_MISMATCH/);
+  } finally { db.close(); }
+});
+
 test('identical trade IDs flag sub-millisecond timestamp conflicts and deduplicate equivalent representations', () => {
   const db = openDatabase(':memory:');
   try {
@@ -99,6 +117,7 @@ test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and li
 });
 
 test('the same persistent case connects contemporaneous official metadata to an episode and a subsequent market response', async () => {
+  const { inspectEpisode } = await import('../api.js');
   const { ingestOfficialItems, fedSource } = await import('../official-intelligence.js');
   const { settleMarketObservations, liveInvestigations } = await import('../live-investigations.js');
   const { transaction } = await import('../store.js');
@@ -126,6 +145,11 @@ test('the same persistent case connects contemporaneous official metadata to an 
     assert.ok(Math.abs(response.body.observed - 2) < 1e-9);
     assert.equal(response.body.attribution, 'ABSTAIN');
     assert.equal(liveInvestigations(db, false, stamp(324_000)).length, 1);
+    assert.equal(inspectEpisode(db, { coinbaseLive: false }, context.body.episodeId, stamp(324_000)), null);
+    const inspection = inspectEpisode(db, { coinbaseLive: true }, context.body.episodeId, stamp(324_000));
+    assert.equal(inspection.episode.id, context.body.episodeId);
+    assert.equal(inspection.timeline.at(-1).body.revision, 1);
+    assert.deepEqual(inspection.investigations.map(item => item.body.supporting), [context.body.supporting]);
   } finally { db.close(); }
 });
 

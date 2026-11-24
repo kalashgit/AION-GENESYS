@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { snapshot } from '../api.js';
 import { openGenesisDatabase } from '../fixture.js';
 
 const fixtureModule = new URL('../fixture.js', import.meta.url).href;
@@ -60,6 +61,7 @@ test('crash recovery preserves committed evidence and outbox while a concurrent 
     children.push(interrupted);
     assert.equal(await receive(interrupted), 'prepared');
     assert.deepEqual(counts(reader), [0, 0]);
+    assert.equal(snapshot(contender, { mode: 'LIVE_INTELLIGENCE' }).events.length, 0);
     assert.throws(() => contender.exec('BEGIN IMMEDIATE'), /database is locked/);
     await stop(interrupted);
     assert.deepEqual(counts(reader), [0, 0]);

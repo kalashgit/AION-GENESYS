@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C33 is the current runnable checkpoint. Its exact SHA and hosted checks
+C34 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The implementation commit named
 `feat(omega): restore one persistent synthetic Genesis Terminal` is the first
@@ -686,3 +686,31 @@ cannot sustain that projection.
 tests, production build and three Chromium checks passed. The live runtime
 reopened the original evidence file after process interruptions. These
 interruptions disqualify the work session as an uninterrupted soak.
+
+## C34 evidence chain and episode inspection
+
+Each newly accepted Coinbase batch commits its ordered receipt hashes,
+predecessor digest and raw-receipt lineage in the same transaction as the
+bars, episodes and alert intents. The replay command verifies available
+chain links and their source clocks. A controlled test detected altered
+payloads even after deliberately removing an in-memory immutability
+trigger. The first live check verified 3,413 trade receipts across 159
+BTC, ETH and SOL batches. Older receipts precede the live chain.
+
+The live ledger's Evidence button opens the selected episode's revision
+history, first-detection time, recorded technical context and source-linked
+OIB investigation. The private API gates lookup on the enabled source and
+evidence rights profile. Chromium verified the recorded ETH range break,
+its correction and the OIB abstention at phone and TV widths. Owned
+receipts also verified a linked official source.
+
+On its next scheduled poll the live OIB worker ingested ten BEA national
+release records. The release search, source attribution and canonical link
+worked in both Chromium layouts. These historical publications retained
+their live receipt times and opened zero news-to-market windows.
+
+Terminal snapshot reads now share a consistent WAL view without claiming
+the write lock. The controlled process-crash test verified a Terminal
+snapshot succeeded while a separate writer held its transaction.
+`npm run check` passed 51 Radar cases and lint. The production build and
+three Chromium checks passed.

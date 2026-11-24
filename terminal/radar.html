@@ -76,6 +76,13 @@
             <div id="sentinel-evidence" class="chart-readout" aria-label="Sentinel evidence"></div>
             <details class="radar-details"><summary>Sentinel timeframe coverage</summary><ul id="timeframe-context"></ul></details>
             <div class="table-wrap"><table><thead><tr><th>Instrument / detected</th><th>Move at revision</th><th>Status</th><th>Revision</th><th>Alert</th></tr></thead><tbody id="episode-list"></tbody></table></div>
+            <section id="episode-inspection" class="radar-details" aria-labelledby="episode-inspection-title" hidden>
+              <h3 id="episode-inspection-title" tabindex="-1">Episode evidence</h3>
+              <button id="close-episode-inspection" class="button" type="button">Close evidence</button>
+              <p id="episode-inspection-status" role="status"></p>
+              <ul id="episode-revisions"></ul>
+              <ul id="episode-investigations"></ul>
+            </section>
             <div id="verity-review" class="radar-details" aria-label="Advisory review"></div>
             <div id="episode-empty" class="empty-state"><span>◎</span><b>No episodes in this view</b><p>Only observed moves above the threshold enter the ledger.</p></div>
             <div class="panel-footer"><span id="detector-description">Trigger &gt; 2% · recovery ≤ 1%</span><span>APPEND-ONLY</span></div>

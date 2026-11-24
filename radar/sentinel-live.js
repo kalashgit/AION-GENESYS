@@ -1,6 +1,7 @@
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash, transaction } from './store.js';
 import { trackTradeIds } from './trade-continuity.js';
+import { appendMarketReceiptBatch } from './market-receipt-chain.js';
 import { linkMarketEpisode, recordMarketEvidenceCorrection } from './live-investigations.js';
 import { providerRights } from './provider-rights.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
@@ -278,6 +279,7 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
       acceptedTrades.push({ id: rawId, trade });
     }
     if (!acceptedTrades.length) return 0;
+    appendMarketReceiptBatch(db, coinbaseSourceId, product, rightsProfile, processedAt, acceptedTrades);
     trackTradeIds(db, product, acceptedTrades, processedAt);
     const lookup = db.prepare(`SELECT b.revision, b.evidence_id, e.body
       FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
