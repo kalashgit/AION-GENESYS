@@ -22,7 +22,7 @@ export function createApp(db, config) {
       const url = new URL(request.url, `http://${request.headers.host}`);
       if (url.pathname === '/api/health' && request.method === 'GET' && config.fixtureMode) {
         db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
-        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: 'SYNTHETIC', live: false, trading: false });
+        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: 'SYNTHETIC', live: false, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
       }
       if (url.pathname === '/api/radar' && request.method === 'GET') return json(200, snapshot(db, config));
       if (url.pathname === '/api/alerts/receipt' && request.method === 'POST') {

@@ -32,7 +32,8 @@ export function snapshot(db, config, nowMs = Date.now()) {
     const investigations = cutoff ? evidenceByKind(db, 'INVESTIGATION', cutoff) : [];
     const investigationReviews = cutoff ? evidenceByKind(db, 'INVESTIGATION_REVIEW', cutoff) : [];
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
-    return { sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, providers: fixture ? providerStatuses() : [], schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
+    const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
+    return { sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: fixture ? providerStatuses() : [], schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,

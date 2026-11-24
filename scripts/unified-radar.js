@@ -1,5 +1,6 @@
 import { accessSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { persistGenesisFixtureReview } from '../radar/genesis-review.js';
 import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openFixtureDatabase } from '../radar/fixture.js';
 
@@ -9,7 +10,8 @@ const config = { ...fixtureConfig(), staticRoot };
 const db = openFixtureDatabase(config.database);
 try {
   loadOwnedFixtures(db, config);
-  const server = createApp(db, config);
+  const genesisReviewStatus = await persistGenesisFixtureReview(db, config);
+  const server = createApp(db, { ...config, genesisReviewStatus });
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => server.close(() => db.close()));
   }

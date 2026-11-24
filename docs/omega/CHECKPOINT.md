@@ -187,3 +187,26 @@ This is a bounded owned-fixture implementation of the issue #102
 contract. Full OIB v2 source, retractions and multi-publisher
 syndication, unknown alternatives, live market responses, and
 independent validation of real catalysts remain open.
+
+## C09 Genesis checkpoint
+
+Canonical startup invokes the existing Python Genesis review worker
+through its versioned and hash-validated request interface. The worker
+receives only eligible owned OHLC candles from SQLite. It returns
+`NO_TRADE` and an unverified evidence assessment using the inherited
+EvidenceGate. Its validated receipt links to the OIB advisory review
+and the exact candle receipts. On restart it reuses the stored review.
+An invalid result or unavailable worker leaves the chart operational
+and the review status unavailable. No claim text reaches the worker
+and model inference, training, promotion and broker writes remain false.
+
+For the full review path install Python 3.12 on PATH. No Python package
+install is required for this worker. Existing worker tests and the
+synthetic source identity test passed. `npm run check` passed 25 tests
+and lint, `npm --prefix terminal test` passed 160 tests, and the Oracle
+Python suite passed 11. The two production Chromium viewports rendered
+Genesis evidence review and the OIB results.
+
+Corrective memory, the fast/deep model routing and evaluator promotion
+work remain inherited or research-only. The enabled path performs a
+deterministic evidence review and creates no training or research runs.

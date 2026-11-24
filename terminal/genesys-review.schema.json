@@ -51,11 +51,11 @@
     },
     "provider": {
       "type": "string",
-      "const": "COINBASE_EXCHANGE"
+      "enum": ["COINBASE_EXCHANGE", "OWNED_SYNTHETIC"]
     },
     "basis": {
       "type": "string",
-      "const": "TRADE_LAST"
+      "enum": ["TRADE_LAST", "SYNTHETIC_OHLC"]
     },
     "evidence_state": {
       "type": "string",
@@ -154,7 +154,8 @@
       "type": "string",
       "enum": [
         "BROWSER_REFERENCE",
-        "REPLAY"
+        "REPLAY",
+        "SYNTHETIC"
       ]
     },
     "source_refs": {

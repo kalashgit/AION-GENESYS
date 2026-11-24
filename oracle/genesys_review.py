@@ -50,10 +50,16 @@ def _integer(value, name, minimum=0):
 def _review_snapshot(snapshot):
     if not isinstance(snapshot, dict) or set(snapshot) != FIELDS:
         raise ValueError("Unexpected snapshot fields")
-    if snapshot["provider"] != "COINBASE_EXCHANGE" or snapshot["basis"] != "TRADE_LAST":
-        raise ValueError("Unsupported provider or price basis")
-    if snapshot["symbol"] not in SYMBOLS or snapshot["data_class"] not in {"BROWSER_REFERENCE", "REPLAY"}:
-        raise ValueError("Unsupported symbol or data class")
+    source_contract = (snapshot["provider"], snapshot["basis"], snapshot["data_class"])
+    permitted_contracts = {
+        ("COINBASE_EXCHANGE", "TRADE_LAST", "BROWSER_REFERENCE"),
+        ("COINBASE_EXCHANGE", "TRADE_LAST", "REPLAY"),
+        ("OWNED_SYNTHETIC", "SYNTHETIC_OHLC", "SYNTHETIC"),
+    }
+    if any(type(field) is not str for field in source_contract) or source_contract not in permitted_contracts:
+        raise ValueError("Unsupported provider, price basis or data class")
+    if not isinstance(snapshot["symbol"], str) or snapshot["symbol"] not in SYMBOLS:
+        raise ValueError("Unsupported symbol")
     seconds = _integer(snapshot["timeframe_seconds"], "timeframe", 1)
     if seconds not in {15, 30, 60, 300, 900, 3600}:
         raise ValueError("Unsupported timeframe")
@@ -97,6 +103,8 @@ def _review_snapshot(snapshot):
             "source_refs": list(assessment.source_refs), "action": "NO_TRADE",
             "training_eligible": False, "promotion": False,
             "reasons": ["Research evidence review only; no strategy or cost evaluation.",
+                        "Owned fixture evidence does not establish market provenance."
+                        if snapshot["data_class"] == "SYNTHETIC" else
                         "Browser-reported data has no verified receipt/first-observed history.",
                         "Model inference and broker execution are disabled."]}
 

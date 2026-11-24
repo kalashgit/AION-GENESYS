@@ -170,6 +170,10 @@ function render() {
   for (const review of data.investigationReviews) {
     investigations.append(node('li', '', `Advisory review · ${review.body.decision}`));
   }
+  const genesis = data.genesisReviews.at(-1)?.body;
+  investigations.append(node('li', '', genesis
+    ? `Genesis evidence review · ${genesis.action} · ${genesis.candlesReviewed} synthetic candles`
+    : 'Genesis evidence review · unavailable'));
   renderEvents(); renderEpisodes(); renderSources();
 }
 

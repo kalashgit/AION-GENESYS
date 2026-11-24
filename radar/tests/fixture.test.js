@@ -109,3 +109,27 @@ test('release and Sentinel evidence share a bounded case with an advisory review
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test('existing Python Genesis validates only owned evidence and persists a stable review', async () => {
+  const { persistGenesisFixtureReview } = await import('../genesis-review.js');
+  const folder = mkdtempSync(join(tmpdir(), 'genesis-worker-'));
+  const config = fixtureConfig({ GENESIS_DB: join(folder, 'evidence.sqlite') });
+  const db = openFixtureDatabase(config.database);
+  try {
+    loadOwnedFixtures(db, config);
+    assert.equal(await persistGenesisFixtureReview(db, config, async () => ({ action: 'BROKER_ORDER' })), 'UNAVAILABLE');
+    assert.equal(snapshot(db, config).genesisReviews.length, 0);
+    assert.equal(await persistGenesisFixtureReview(db, config), 'READY');
+    const data = snapshot(db, config);
+    assert.equal(data.genesisReviews[0].body.action, 'NO_TRADE');
+    assert.equal(data.genesisReviews[0].body.mode, 'SYNTHETIC');
+    assert.equal(data.genesisReviews[0].body.modelInference, false);
+    assert.equal(data.genesisReviews[0].lineage[0], data.investigationReviews[0].id);
+    assert.equal(data.genesisReviews[0].body.candlesReviewed, 4);
+    assert.equal(await persistGenesisFixtureReview(db, config, async () => assert.fail('existing review should be reused')), 'READY');
+    await assert.rejects(persistGenesisFixtureReview(db, { ...config, marketSource: 'coinbase-btc-usd' }), /FIXTURE_SCOPE_REQUIRED/);
+  } finally {
+    db.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
+});

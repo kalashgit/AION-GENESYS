@@ -26,6 +26,7 @@ for (const [name, viewport] of [
     await page.getByText('OIB investigation evidence', { exact: true }).click();
     await expect(page.locator('#investigations')).toContainText('BTC-USD · market to news');
     await expect(page.locator('#investigations')).toContainText('NVDA · news to market · insufficient coverage');
+    await expect(page.locator('#investigations')).toContainText('Genesis evidence review · NO_TRADE');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(foreign).toEqual([]);
     expect(errors).toEqual([]);

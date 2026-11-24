@@ -1507,15 +1507,15 @@
           }
         ]
       },
-      "status": "INHERITED_UNVERIFIED",
-      "runtime_connection": "SOURCE_ONLY_OR_UNVERIFIED",
+      "status": "INTEGRATED_VERIFIED",
+      "runtime_connection": "OWNED_FIXTURE_PYTHON_EVIDENCE_REVIEW",
       "rights_requirements": "Owned fixtures only during integration. Review source and purpose before live activation.",
       "known_defects": [],
       "acceptance_criteria": [
         "Exact source lineage and applicable regression receipt",
         "Prove runtime contract before promotion"
       ],
-      "next_action": "Check the source-specific runtime interface and preserve existing evidence."
+      "next_action": "Retain offline evaluator and corrective-memory contracts. Reconnect only through separately validated evidence scopes."
     },
     {
       "branch": "integration/lab-campaign-diagnostics-v1",
@@ -1939,11 +1939,11 @@
     "Coinbase observation approval verified in issue #90, public provider terms reviewed. Retention, derived features and private display scope remain pending.",
     "Issue #102 describes OIB and Sentinel plus read-only venue boundaries but exposes no authenticated account, verified instrument mapping or credential entitlement."
   ],
-  "checkpoint": "C08_PARTIAL",
+  "checkpoint": "C09_PARTIAL",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 24,
+    "radar_tests": 25,
     "browser_tests": 2,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1952,8 +1952,10 @@
     "etoro_fixture_schema": true,
     "provisional_timeframe_context": true,
     "bidirectional_fixture_investigation": true,
-    "verity_advisory_abstention": true
+    "verity_advisory_abstention": true,
+    "actual_python_genesis_review": true,
+    "local_release_ready": "SYNTHETIC_CORE_ONLY"
   },
-  "last_prior_runnable_commit": "1ada39c25a2659b51ffeb0a97d3afe8333a2c25f",
+  "last_prior_runnable_commit": "7d84d37617d44632f1002112538cd6bb06f1363b",
   "source_register": "docs/omega/source-register.json"
 }
