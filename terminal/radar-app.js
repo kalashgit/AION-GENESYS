@@ -418,7 +418,8 @@ function render() {
   chart.technical = analysisKey && analysisIdentity === analysisKey && analysisResult
     ? { ...analysisResult, patterns: selectedPattern ? analysisResult.patterns.filter(pattern => pattern.key === selectedPattern) : analysisResult.patterns }
     : null;
-  if ($('technical-analysis').open && analysisKey && analysisIdentity !== analysisKey) void loadTechnicalAnalysis(analysisKey);
+  const structureWanted = ['levels', 'profile', 'zones', 'scenarios'].some(name => chart.show[name]);
+  if (($('technical-analysis').open || structureWanted) && analysisKey && analysisIdentity !== analysisKey) void loadTechnicalAnalysis(analysisKey);
   if (selectedHistory) {
     $('chart-title').textContent = selectedHistory.instrument.name;
     $('chart-source').textContent = `eToro · ${$('broker-interval').value} · bid candles`;
@@ -674,6 +675,41 @@ function renderTechnicalPatterns(result) {
   if (!matches.length) $('technical-patterns').append(node('li', '', 'No recognized patterns in the available window.'));
 }
 
+const SETUP_WORDS = { PENDING: 'pending follow-through', CONFIRMED: 'confirmed (close beyond signal extreme, relative volume ≥ 1.5)',
+  CONFIRMED_THEN_INVALIDATED: 'confirmed, then invalidated', INVALIDATED: 'invalidated', EXPIRED: 'expired without follow-through',
+  TRIGGERED_VOLUME_UNAVAILABLE: 'triggered; volume unavailable, not confirmed', COVERAGE_GAP: 'stopped at a coverage gap',
+  INSUFFICIENT_WARMUP: 'ATR warming up', NOT_DIRECTIONAL: 'no directional implication', OUTSIDE_WINDOW: 'outside the bar window' };
+
+function renderStructure(result) {
+  const structure = result.structureAnalysis, scenarios = result.scenarios;
+  const setups = (structure?.setups ?? []).filter(setup => setup.direction).slice(0, 12);
+  $('technical-setups').replaceChildren(...setups.map(setup => {
+    const parts = [utc(setup.time * 1000), setup.name, setup.direction.toLowerCase(), SETUP_WORDS[setup.state] ?? setup.state.toLowerCase()];
+    if (setup.triggerLevel != null) parts.push(`trigger ${formatTechnical(setup.triggerLevel)}`, `invalidation ${formatTechnical(setup.invalidationLevel)}`);
+    if (setup.relativeVolume != null) parts.push(`${formatTechnical(setup.relativeVolume)}× volume`);
+    if (setup.reason) parts.push(setup.reason.toLowerCase().replaceAll('_', ' '));
+    if (setup.confluence?.length) parts.push(`confluence: ${setup.confluence.map(item => item.kind.toLowerCase().replaceAll('_', ' ')).join(', ')}`);
+    return node('li', '', parts.join(' · '));
+  }));
+  if (!setups.length) $('technical-setups').append(node('li', '', 'No directional setups in the available window.'));
+  const rows = [];
+  if (structure?.status !== 'OK') rows.push(`Structure unavailable: ${(structure?.status ?? 'NOT_COMPUTED').toLowerCase().replaceAll('_', ' ')}.`);
+  else {
+    const profile = structure.profile;
+    rows.push(profile.status === 'OK'
+      ? `Volume profile (${profile.bars} bars, bar volume spread across each range) · POC ${formatTechnical(profile.poc)} · value area ${formatTechnical(profile.valueAreaLow)}–${formatTechnical(profile.valueAreaHigh)} · last close ${profile.lastCloseLocation.toLowerCase().replaceAll('_', ' ')}`
+      : `Volume profile unavailable: ${profile.status.toLowerCase().replaceAll('_', ' ')}`);
+    rows.push(...(structure.levels.levels ?? []).slice(0, 4).map(level => `${level.role.toLowerCase()} ${formatTechnical(level.price)} · ${level.touches} confirmed swings · ${formatTechnical(level.distanceAtr)} ATR from close`));
+    rows.push(...structure.zones.filter(zone => zone.status !== 'BROKEN').slice(-3).map(zone => `${zone.kind.toLowerCase()} zone ${formatTechnical(zone.low)}–${formatTechnical(zone.high)} · ${zone.status.toLowerCase()} · impulse ${formatTechnical(zone.impulseAtr)} ATR`));
+  }
+  const envelope = scenarios?.envelope;
+  rows.push(envelope?.status === 'OK'
+    ? `${envelope.points.length}-bar past dispersion: ${formatTechnical(envelope.points.at(-1)?.p10Pct)}% to ${formatTechnical(envelope.points.at(-1)?.p90Pct)}% (10th–90th percentile of ${envelope.points.at(-1)?.windows} overlapping past windows; descriptive, not a forecast)`
+    : `Scenario envelope unavailable: ${(envelope?.status ?? 'NOT_COMPUTED').toLowerCase().replaceAll('_', ' ')}`);
+  rows.push(...(scenarios?.scenarios ?? []).map(item => `If: ${item.condition} (${formatTechnical(item.distancePct)}%, ${formatTechnical(item.distanceAtr)} ATR)`));
+  $('technical-structure').replaceChildren(...rows.map(text => node('li', '', text)));
+}
+
 async function loadTechnicalAnalysis(key) {
   if (pendingAnalysis === key) return;
   pendingAnalysis = key;
@@ -713,6 +749,7 @@ async function loadTechnicalAnalysis(key) {
     if (available.some(([id]) => id === previous)) filter.value = previous;
     filter.hidden = !available.length;
     renderTechnicalPatterns(result);
+    renderStructure(result);
     render();
   } catch {
     if (pendingAnalysis === key) $('technical-status').textContent = 'Technical analysis unavailable. Reopen to retry.';

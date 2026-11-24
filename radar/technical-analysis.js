@@ -7,6 +7,8 @@ import { providerRights } from './provider-rights.js';
 import { coinbaseSourceId, sentinelMarketView, sentinelFrames } from './sentinel-live.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { historicalFrames } from './coinbase-history.js';
+import { analyzeStructure } from './market-structure.js';
+import { priceScenarios } from './price-scenarios.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const program = 'scripts.terminal_market_analysis';
@@ -54,7 +56,9 @@ export function createTechnicalAnalysis(python) {
           })),
         }));
       });
-      const scoped = { ...result, basis };
+      // Structure, setup lifecycle and conditional scenarios use the same closed bars the worker saw.
+      const structureAnalysis = analyzeStructure(bars, result?.patterns ?? []);
+      const scoped = result ? { ...result, basis, structureAnalysis, scenarios: priceScenarios(bars, structureAnalysis) } : result;
       cache.set(key, { identity, result: scoped });
       return scoped;
     } finally {
