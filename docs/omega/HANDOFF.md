@@ -4,7 +4,7 @@
 
 ## Latest session: C54–C58 (24 November 2026)
 
-Latest tested application checkpoint: C58 `fc12c29` on
+Latest tested application checkpoint: C59 `a0a2595` on
 `claude/oracle-genesis-terminal-resume-baoojd`. The branch started from PR #103
 head `5e2d20a` and merged the founder's later docs-only head `0e20204`
 (`fb09793`), so it fast-forwards from the current integration head. The integration branch was not pushed by this
@@ -12,10 +12,10 @@ session; fast-forward it after founder review (`git merge --ff-only
 origin/claude/oracle-genesis-terminal-resume-baoojd`). Details are in
 [CHECKPOINT.md](CHECKPOINT.md) under C54–C58.
 
-New in C54–C58: the S07 cross-asset attention leaderboard, the U04 exact
+New in C54–C59: the S07 cross-asset attention leaderboard, the U04 exact
 +5% net hurdle solver, chart zoom/pan and persisted S/R and Fibonacci
 drawings, the live multi-timeframe pressure matrix with selected-asset
-context, the audited [requirement crosswalk](MVP-CROSSWALK.json)
+context, official release markers on the chart, the audited [requirement crosswalk](MVP-CROSSWALK.json)
 (`node scripts/mvp-crosswalk.mjs`) and the full
 [pattern-guide map](PATTERN-GUIDE-MAP.json).
 
@@ -52,7 +52,7 @@ Next dependency-critical slices, in order:
    existing outbox; add follow-through confirmation, ATR-buffer
    invalidation and time decay from guide Part VIII (S05.04); implement
    the OIB V2 claim lifecycle and two-source confirmation (I02.02, I03.05);
-   add OIB release markers to the chart (I06.11).
+   free-form trendline drawings (U01.05).
 3. Scientific: freeze independent labels and the matched-burden protocol
    before any PR #89 comparison (S07.08, S09.05).
 
