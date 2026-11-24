@@ -1,0 +1,24 @@
+{
+  "name": "aion-market-intelligence-radar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.5.0"
+  },
+  "scripts": {
+    "test": "node --test radar/tests/*.test.js",
+    "lint": "eslint radar"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "entities": "^6.0.1",
+    "fast-xml-parser": "^5.12.1"
+  }
+}

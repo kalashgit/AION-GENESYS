@@ -1,0 +1,121 @@
+{
+  "source": "8bef8c092bbf9c5af9808666af166c95215e0d32",
+  "copied": [
+    {
+      "from": "radar/api.js",
+      "to": "radar/api.js",
+      "sha": "b1f93ba8c57bc2e1153bc1fe3deeb6b72a9c741d"
+    },
+    {
+      "from": "radar/config.js",
+      "to": "radar/config.js",
+      "sha": "406e240986a0ccfb6545b0dddad0e435efb4185c"
+    },
+    {
+      "from": "radar/market.js",
+      "to": "radar/market.js",
+      "sha": "55274678a70cdc72e7b53e1b174c3a92795e84e7"
+    },
+    {
+      "from": "radar/migrate.js",
+      "to": "radar/migrate.js",
+      "sha": "50115584594f1d8bc86b507202aa699e612352a9"
+    },
+    {
+      "from": "radar/migrations/001-foundation.sql",
+      "to": "radar/migrations/001-foundation.sql",
+      "sha": "49cb40d24a74d700e2104978602a901d770aab42"
+    },
+    {
+      "from": "radar/migrations/002-ingestion.sql",
+      "to": "radar/migrations/002-ingestion.sql",
+      "sha": "20e3476c70d1666348e1ef973d680d40daf7610c"
+    },
+    {
+      "from": "radar/migrations/003-immutability.sql",
+      "to": "radar/migrations/003-immutability.sql",
+      "sha": "f0d74c8f4d8ee14b12e27f4739e8d13b47c54528"
+    },
+    {
+      "from": "radar/news.js",
+      "to": "radar/news.js",
+      "sha": "c5d2c9754721d4bd4a5f090f4853538f581946c3"
+    },
+    {
+      "from": "radar/seed.js",
+      "to": "radar/seed.js",
+      "sha": "d90dc154af771b72a165a8561f0da4b4d703ee84"
+    },
+    {
+      "from": "radar/store.js",
+      "to": "radar/store.js",
+      "sha": "9c749e20acd208e6364c7da9c9c03e9ec8029028"
+    },
+    {
+      "from": "radar/tests/api.test.js",
+      "to": "radar/tests/api.test.js",
+      "sha": "9db36ede41d348df5bb9e9a122de033e1d19f8c3"
+    },
+    {
+      "from": "radar/tests/fixtures/coinbase.json",
+      "to": "radar/tests/fixtures/coinbase.json",
+      "sha": "95bcf4db51ffcdeab1c98e0ad09785a96ecf86b8"
+    },
+    {
+      "from": "radar/tests/fixtures/fed.xml",
+      "to": "radar/tests/fixtures/fed.xml",
+      "sha": "4885208174b2dfbd62858923e24de088b941efba"
+    },
+    {
+      "from": "radar/tests/foundation.test.js",
+      "to": "radar/tests/foundation.test.js",
+      "sha": "66f26b33f0888a91779651391512731352408006"
+    },
+    {
+      "from": "radar/tests/market.test.js",
+      "to": "radar/tests/market.test.js",
+      "sha": "f0d2872edb99247a912891be0a79b392c76ff0eb"
+    },
+    {
+      "from": "radar/tests/migration.test.js",
+      "to": "radar/tests/migration.test.js",
+      "sha": "16c7caca9f3c8f19da38d59d6739ecacaf15bb10"
+    },
+    {
+      "from": "radar/tests/news.test.js",
+      "to": "radar/tests/news.test.js",
+      "sha": "8a7b110acc33f7e742529368fd763d0475a4689f"
+    },
+    {
+      "from": "radar/tests/poller.test.js",
+      "to": "radar/tests/poller.test.js",
+      "sha": "31f4a511860ede4a0153724ceb2440b2063ef031"
+    },
+    {
+      "from": "package-lock.json",
+      "to": "package-lock.json",
+      "sha": "8c55c2ecffd25a035f78db83fccfaec39863fb3d"
+    },
+    {
+      "from": "eslint.config.js",
+      "to": "eslint.config.js",
+      "sha": "c1cc4980dec6d3ca5e2bde4707f004e1949e3e35"
+    },
+    {
+      "from": "terminal/chart.js",
+      "to": "terminal/radar-chart.js",
+      "sha": "eefdb958b9ef8c42bcefe1e0f1e0fc4a656e85ca"
+    },
+    {
+      "from": "terminal/style.css",
+      "to": "terminal/radar-style.css",
+      "sha": "5e22db1118b2ae29a78ff6be2cb97cac9f2c4abe"
+    }
+  ],
+  "adapted": [
+    "radar/poller.js",
+    "radar/server.js",
+    "package.json"
+  ],
+  "status": "STAGED_NOT_RUNTIME_VERIFIED"
+}
