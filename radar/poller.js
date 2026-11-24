@@ -40,7 +40,12 @@ export async function readFeed(url, fetchImpl, signal, headers = {}) {
   const response = await fetchImpl(url, { redirect: 'error',
     headers: { 'User-Agent': 'AION-Market-Intelligence-Radar/0.1', Accept: 'application/json, application/rss+xml, application/xml', ...headers },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`Feed HTTP ${response.status}`);
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw Object.assign(new Error(`Feed HTTP ${response.status}`), {
+      status: response.status, retryAfter: response.headers.get('Retry-After'),
+    });
+  }
   const reader = response.body.getReader();
   const chunks = [];
   let size = 0;

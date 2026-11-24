@@ -168,3 +168,28 @@ test('Sentinel and the linked OIB case consume only technical observations known
     assert.deepEqual(context, JSON.parse(investigation.body).technicalContext);
   } finally { db.close(); }
 });
+
+test('the durable trade-ID ledger retains gap boundaries and partial repairs independently of transport', async () => {
+  const { tradeContinuity } = await import('../trade-continuity.js');
+  const { coinbaseBackfill } = await import('../coinbase-stream.js');
+  const db = openDatabase(':memory:');
+  try {
+    persistSentinelTrades(db, product, [trade(1, 10_000, '100', 10_001), trade(6, 20_000, '100', 20_001)], epoch + 20_001);
+    const before = tradeContinuity(db, product);
+    assert.equal(before.gaps, 1);
+    assert.equal(before.missingIds, 4);
+    assert.equal(before.contiguousThrough, 1);
+    const repair = await coinbaseBackfill(product, { after: 6, clock: () => epoch + 25_000, fetchImpl: async url => {
+      assert.equal(new URL(url).searchParams.get('after'), '6');
+      return Response.json([raw(3, 14_000, '100')]);
+    } });
+    persistSentinelTrades(db, product, repair, epoch + 25_001);
+    const after = tradeContinuity(db, product);
+    assert.equal(after.gaps, 2);
+    assert.equal(after.missingIds, 3);
+    assert.equal(after.highestObservedId, 6);
+    assert.equal(after.contiguousThrough, 1);
+    const actions = db.prepare("SELECT json_extract(body,'$.action') AS action FROM evidence WHERE kind='TRADE_CONTINUITY' ORDER BY rowid").all();
+    assert.deepEqual(actions.map(row => row.action), ['GAP_OPENED', 'TRADE_ID_REPAIRED']);
+  } finally { db.close(); }
+});

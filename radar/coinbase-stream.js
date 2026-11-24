@@ -7,6 +7,7 @@ import { readFeed } from './poller.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades } from './sentinel-live.js';
 import { providerRights } from './provider-rights.js';
+import { tradeContinuity } from './trade-continuity.js';
 import { transaction } from './store.js';
 
 const restOrigin = 'https://api.exchange.coinbase.com';
@@ -73,9 +74,11 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
   };
 }
 
-export async function coinbaseBackfill(product, { signal, fetchImpl = fetch, clock = Date.now } = {}) {
+export async function coinbaseBackfill(product, { signal, fetchImpl = fetch, clock = Date.now, after } = {}) {
   if (!providerRights(coinbaseSourceId, 'observe', product).allowed) return [];
-  const data = JSON.parse(await readFeed(`${restOrigin}/products/${product}/trades?limit=100`, fetchImpl, signal));
+  const url = new URL(`${restOrigin}/products/${product}/trades?limit=100`);
+  if (Number.isSafeInteger(after) && after > 0) url.searchParams.set('after', String(after));
+  const data = JSON.parse(await readFeed(url.href, fetchImpl, signal));
   if (!Array.isArray(data) || data.length > 100) throw new Error('COINBASE_REST_SHAPE_INVALID');
   const received = clock();
   return data.map(row => normalizeCoinbaseTrade(row, product, received, 'REST_TRADES')).filter(Boolean);
@@ -95,6 +98,7 @@ function persistHeartbeat(db, product, heartbeat, transport, processedMs) {
     receivedAt: iso(heartbeat.time), processedAt: iso(processedMs), producerVersion: 'CoinbaseExchangeFeed/1',
     rightsProfile: 'coinbase-founder-private-deterministic/1',
     body: { ...heartbeat, transportFiltered: { ...transport }, tradeCoverage: { ...span, missingTradeIds, windowSeconds: 60 },
+      durableTradeSpan: tradeContinuity(db, product),
       confirmedMarketCoverage: false },
   });
 }
@@ -117,6 +121,7 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
   let stream;
   const lastBackfill = new Map();
   const lastPoll = new Map();
+  let restCooldownUntil = 0;
   try {
     while (!signal.aborted) {
       try {
@@ -156,19 +161,37 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
             if (healthy) failures = 0;
           }
         }
-        if (status === 'OPEN') {
+        if (status === 'OPEN' && Date.now() >= restCooldownUntil) {
           const candidates = SENTINEL_PRODUCTS.filter(product => Date.now() - (lastBackfill.get(product) ?? 0) >= 30_000);
           if (candidates.length) {
             const product = candidates.sort((a, b) => (lastBackfill.get(a) ?? 0) - (lastBackfill.get(b) ?? 0))[0];
             lastBackfill.set(product, Date.now());
             try {
-              const sample = await coinbaseBackfill(product, { signal });
-              if (!signal.aborted) persistSentinelTrades(db, product, sample, Date.now(), ownsLease);
-            } catch {
-              if (!signal.aborted) console.error('Coinbase REST reconciliation unavailable');
+              const observation = db.prepare('SELECT highest_id FROM sentinel_trade_heads WHERE instrument=?').get(product);
+              const gap = observation && db.prepare(`SELECT last_id FROM sentinel_trade_gaps WHERE instrument=?
+                AND first_id >= ? ORDER BY first_id DESC LIMIT 1`).get(product, observation.highest_id - 15_000);
+              const sample = await coinbaseBackfill(product, { signal, after: gap ? gap.last_id + 1 : undefined });
+              if (!signal.aborted && ownsLease()) {
+                const processed = Date.now();
+                const inserted = persistSentinelTrades(db, product, sample, processed, ownsLease);
+                db.prepare('INSERT INTO source_polls(source_id,recorded_at,status,data_at,inserted_count,error) VALUES (?,?,?,?,?,?)')
+                  .run(`${coinbaseSourceId}:rest:${product}`, iso(processed), 'ok',
+                    sample.length ? iso(Math.max(...sample.map(item => item.eventMs))) : null, inserted, null);
+              }
+            } catch (error) {
+              if (signal.aborted) break;
+              if (error.status === 429 || error.status === 503) {
+                const now = Date.now();
+                const value = error.retryAfter;
+                const delaySec = value && /^\d+$/.test(value) ? Number(value) : (Date.parse(value) - now) / 1000;
+                restCooldownUntil = now + (delaySec > 0 && Number.isFinite(delaySec) ? delaySec : 60) * 1000;
+              }
+              if (ownsLease()) db.prepare('INSERT INTO source_polls(source_id,recorded_at,status,inserted_count,error) VALUES (?,?,?,?,?)')
+                .run(`${coinbaseSourceId}:rest:${product}`, iso(Date.now()), 'error', 0,
+                  error.status ? `HTTP_${error.status}` : 'REST_UNAVAILABLE');
             }
           }
-        } else {
+        } else if (status !== 'OPEN') {
           stream.close();
           stream = undefined;
           failures++;

@@ -5,6 +5,7 @@ import { evidenceByKind } from './evidence.js';
 import { providerStatuses } from './provider-rights.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { coinbaseSourceId, sentinelFrames, sentinelMarketView } from './sentinel-live.js';
+import { tradeContinuity } from './trade-continuity.js';
 import { sentinelEvidence } from './sentinel-fixture.js';
 import { buildFixtureIntelligence } from './unified-analysis.js';
 import { clearAlert, decodeRecord, nowISO, transaction } from './store.js';
@@ -26,12 +27,19 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
       : db.prepare(`SELECT * FROM current_events WHERE source_id IN (${newsPlaceholders}) ORDER BY published_at DESC LIMIT 50`).all(...newsSources).map(decodeRecord);
     const sources = (config.sources ?? SOURCES).map(source => {
       const pressure = source.kind === 'market' && config.marketRuntime?.storagePressure;
+      const asset = coinbase && source.id.startsWith(coinbaseSourceId + ':') ? source.id.split(':')[1] : null;
+      const tradeSpan = asset ? tradeContinuity(db, asset) : null;
+      const heartbeat = asset ? db.prepare(`SELECT body FROM evidence WHERE kind='SOURCE_HEARTBEAT' AND source_id=?
+        AND instrument=? ORDER BY first_known_at DESC LIMIT 1`).get(coinbaseSourceId, asset) : null;
+      const transport = heartbeat ? JSON.parse(heartbeat.body).transportFiltered : null;
+      const reconciliation = asset ? db.prepare(`SELECT status,recorded_at,inserted_count,error FROM source_polls
+        WHERE source_id=? ORDER BY id DESC LIMIT 1`).get(`${coinbaseSourceId}:rest:${asset}`) : null;
       const last = db.prepare('SELECT * FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(source.id);
       const success = db.prepare("SELECT * FROM source_polls WHERE source_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 1").get(source.id);
       const stale = !success || nowMs - Date.parse(success.recorded_at) > source.interval_ms * 2 + 60_000 ||
         (source.id === marketSource && (!success.data_at || nowMs - Date.parse(success.data_at) > 180_000));
       return { id: source.id, name: source.name, kind: source.kind, url: source.url, interval_ms: source.interval_ms,
-        status: pressure ? 'error' : last?.status ?? 'waiting', stale: Boolean(pressure || stale), updated_at: success?.recorded_at ?? null,
+        trade_span: tradeSpan, transport, reconciliation, status: pressure ? 'error' : last?.status ?? 'waiting', stale: Boolean(pressure || stale), updated_at: success?.recorded_at ?? null,
         data_at: success?.data_at ?? null, attempted_at: last?.recorded_at ?? null, error: pressure ? 'STORAGE_PRESSURE' : last?.error ?? null };
     });
     const activeCount = db.prepare("SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND status = 'active'").get(marketSource).n;

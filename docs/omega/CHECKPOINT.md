@@ -467,3 +467,22 @@ delivery identity on retry and duplicate suppression. The 37 Radar tests,
 lint, build and three browser regressions passed. The dispatch receipt
 records successful browser API submission. Device-level delivery and
 email/mobile push remain unverified.
+
+## C21 durable trade-ID reconciliation
+
+Coinbase trade-ID gap ranges are derived from the authoritative receipt
+journal and remain available after restart. Each subsequent trade
+acceptance atomically updates the range projection and records gap opens
+and repairs in immutable evidence. A bounded recent-gap REST request
+uses the provider's older-trades cursor, with a shared cooldown for
+provider throttling. The source panel shows three distinct diagnostics
+for each instrument: filtered WebSocket transport sequence, observed
+trade-ID coverage and REST repair attempts.
+
+Two real Coinbase REST pages verified older trade-ID cursor behavior.
+The previous live database migrated, initially showed WebSocket
+reconnect state, recovered heartbeats and returned active REST status for
+all three crypto instruments. Both Chromium viewports displayed the
+three independent diagnostics. The 38 Radar tests, lint, build and three
+browser regressions passed. Persistent open ranges indicate coverage
+gaps. Production confirmation remains gated on broader verification.

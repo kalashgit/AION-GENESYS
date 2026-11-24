@@ -157,7 +157,21 @@ function renderSources() {
     top.append(node('strong', '', source.name),
       node('span', `status-pill${isFresh ? ' ok' : ' warning'}`, source.status === 'synthetic' ? 'SYNTHETIC' : source.status === 'error' ? 'ERROR' : isFresh ? 'FRESH' : source.status === 'waiting' ? 'WAITING' : 'STALE'));
     const details = node('div', 'source-details');
-    for (const [label, value] of [['Updated at', utc(source.updated_at)], ['Latest data', utc(source.data_at)], ['Origin', source.status === 'synthetic' ? 'Offline fixture' : source.url ? new URL(source.url).hostname : 'Unavailable']]) {
+    const fields = [['Updated at', utc(source.updated_at)], ['Latest data', utc(source.data_at)],
+      ['Origin', source.status === 'synthetic' ? 'Offline fixture' : source.url ? new URL(source.url).hostname : source.trade_span ? 'Coinbase Exchange' : 'Unavailable']];
+    if (source.trade_span) {
+      fields.push(['Observed trade IDs', `${source.trade_span.gaps} gaps · ${source.trade_span.missingIds.toLocaleString('en-US')} IDs missing`]);
+    }
+    if (source.transport) {
+      fields.push(['Filtered transport sequence', `${source.transport.jumps ?? 0} jumps · ${source.transport.reordered ?? 0} reordered`]);
+    }
+    if (source.reconciliation) {
+      const reconciliation = source.reconciliation;
+      fields.push(['REST reconciliation', reconciliation.status === 'ok'
+        ? `${reconciliation.inserted_count} inserted · ${utc(reconciliation.recorded_at)}`
+        : `${reconciliation.error} · ${utc(reconciliation.recorded_at)}`]);
+    }
+    for (const [label, value] of fields) {
       const pair = node('div'); pair.append(node('span', '', label), node('b', '', value)); details.append(pair);
     }
     row.append(top, details);

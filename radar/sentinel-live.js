@@ -1,5 +1,6 @@
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash, transaction } from './store.js';
+import { trackTradeIds } from './trade-continuity.js';
 import { linkMarketEpisode } from './live-investigations.js';
 import { providerRights } from './provider-rights.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
@@ -142,7 +143,7 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
     const forward = trades.filter(trade => trade.product === product && trade.receivedMs <= processedMs);
     const affected = new Map(sentinelFrames.map(frame => [frame, new Map()]));
     let triggerId;
-    let inserted = 0;
+    const acceptedTrades = [];
     for (const trade of forward) {
       const id = evidenceId('MARKET_OBSERVATION', coinbaseSourceId, [product, trade.id]);
       const existing = db.prepare('SELECT body FROM evidence WHERE id = ?').get(id);
@@ -171,9 +172,10 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
         watermark = trade.eventMs;
         triggerId = rawId;
       }
-      inserted++;
+      acceptedTrades.push({ id: rawId, trade });
     }
-    if (!inserted) return 0;
+    if (!acceptedTrades.length) return 0;
+    trackTradeIds(db, product, acceptedTrades, processedAt);
     const lookup = db.prepare(`SELECT b.revision, b.evidence_id, e.body
       FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
       WHERE b.instrument = ? AND b.timeframe = ? AND b.start_ms = ?`);
@@ -189,7 +191,7 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
       const liveOpen = bucketStart(watermark, 60) - 60_000;
       evaluateClosedMinute(db, product, liveOpen, triggerId, processedAt);
     }
-    return inserted;
+    return acceptedTrades.length;
   });
 }
 
