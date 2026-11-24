@@ -296,3 +296,43 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
   .chart-rail { flex-direction: row; }
   .button, .segmented button, .link-button { min-height: 2.75rem; }
 }
+
+/* Intelligence master: header workflow; asset / direction / plan / pulse; summary / drivers / risks / context; opportunities + scenarios. */
+.intel-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas: "head head head head head head head head head head head head"
+    "asset asset asset dir dir dir dir plan plan plan pulse pulse"
+    "sum sum sum drv drv drv risk risk risk ctx ctx ctx"
+    "opps opps opps opps opps opps opps scen scen scen scen scen"; }
+.intel-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1.2rem; flex-wrap: wrap; }
+.intel-head h2 { font-size: 1.35rem; letter-spacing: 0.04em; }
+.intel-head h2 small { display: block; font-size: 0.8rem; font-weight: 450; letter-spacing: 0; color: var(--text-2); margin-top: 0.2rem; }
+.workflow { display: flex; gap: 1.2rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.workflow .step { display: grid; gap: 0.1rem; padding-left: 1.6rem; position: relative; }
+.workflow .step::before { content: "○"; position: absolute; left: 0; top: 0; font-size: 1.1rem; color: var(--unknown); }
+.workflow .step.done::before { content: "✓"; color: var(--positive); }
+.workflow .step.partial::before { content: "◐"; color: var(--caution); }
+.workflow .step.withheld::before { content: "—"; }
+.workflow small { color: var(--text-2); font-size: 0.75rem; }
+.intel-asset { grid-area: asset; } .intel-direction { grid-area: dir; } .intel-plan { grid-area: plan; } .intel-pulse { grid-area: pulse; }
+.intel-summary { grid-area: sum; } .intel-drivers { grid-area: drv; } .intel-risks { grid-area: risk; } .intel-context { grid-area: ctx; }
+.intel-opps { grid-area: opps; } .intel-scenarios { grid-area: scen; }
+.intel-price { margin: 0 1rem; font: 650 1.6rem var(--mono); }
+.direction-call { margin: 0.2rem 1rem 0.6rem; font-size: 1.7rem; font-weight: 700; padding: 0.6rem 0.9rem; border-radius: 0.7rem; background: var(--raised); }
+.direction-call.up { background: var(--pos-tint); color: var(--positive); } .direction-call.down { background: var(--neg-tint); color: var(--negative); }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.45rem 1rem; margin: 0 1rem 0.8rem; font-size: 0.88rem; }
+.kv dt { color: var(--text-2); } .kv dd { margin: 0; font-weight: 600; text-align: right; }
+.kv.three { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+.kv.three dt { grid-row: 1; } .kv.three dd { grid-row: 2; text-align: center; color: var(--text-2); }
+.plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0 1rem; }
+.plan-grid label { display: grid; gap: 0.2rem; font-size: 0.78rem; color: var(--text-2); }
+.plan-grid input { width: 100%; }
+.plan-out, .plain-list { margin: 0.5rem 1rem 0.8rem; padding-left: 1.1rem; font-size: 0.85rem; display: grid; gap: 0.3rem; }
+.summary-text { margin: 0 1rem 0.6rem; line-height: 1.55; border-left: 3px solid var(--positive); padding-left: 0.8rem; }
+.scenarios { list-style: none; margin: 0 1rem 0.6rem; padding: 0; display: grid; gap: 0.5rem; }
+.scenario { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 0.1rem 0.8rem; align-items: center; border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.5rem 0.8rem; font-size: 0.85rem; }
+.scenario b { grid-row: span 2; } .scenario strong { font-family: var(--mono); text-align: right; } .scenario small { grid-column: 2 / 4; color: var(--text-2); }
+.scenario.up { background: var(--pos-tint); } .scenario.down { background: var(--neg-tint); }
+.scenario.unavailable { display: block; color: var(--text-2); }
+@media (max-width: 1100px) {
+  .intel-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "asset" "dir" "plan" "pulse" "sum" "drv" "risk" "ctx" "opps" "scen"; }
+}

@@ -1,0 +1,174 @@
+// Intelligence page: deterministic investigation view over the shared attention and pressure results.
+// No model calls, probabilities, targets or recommendations without a disclosed validated method.
+const $ = id => document.getElementById(id);
+const PHASES = { INITIAL_MOMENTUM: 'Initial momentum', CONTINUATION: 'Continuation', PULLBACK: 'Pullback', POTENTIAL_REVERSAL: 'Potential reversal', QUIET: 'Quiet', UNASSESSED: 'Warming up' };
+const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana', NVDA: 'NVIDIA', AAPL: 'Apple', TSLA: 'Tesla', SPX500: 'S&P 500' };
+let attention;
+let pressure;
+let selected = 'BTC-USD';
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+const fmt = value => value === null || value === undefined || !Number.isFinite(value) ? '—'
+  : value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: value < 10 ? 4 : 2 });
+const pct = value => `${value >= 0 ? '+' : ''}${(value * 100).toFixed(2)}%`;
+const storage = {
+  get(key) { try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* session only */ } },
+};
+
+function item() { return [...(attention?.ranked ?? []), ...(attention?.ineligible ?? [])].find(entry => entry.instrument === selected); }
+function ticker() { return pressure?.tickers?.find(entry => entry.instrument === selected); }
+function pressureRow() { return pressure?.rows?.find(entry => entry.instrument === selected); }
+
+function list(id, entries) {
+  $(id).replaceChildren(...(entries.length ? entries : ['None recorded.']).map(text => node('li', '', text)));
+}
+
+function kv(target, rows) {
+  target.replaceChildren(...rows.flatMap(([label, value, tone]) => [node('dt', '', label), node('dd', tone ?? '', value)]));
+}
+
+function renderWorkflow(entry, tick) {
+  const steps = [
+    ['Observe', tick?.state === 'LIVE' ? 'done' : tick ? 'partial' : 'open', tick?.state === 'LIVE' ? 'Live closed bars' : tick ? tick.state.toLowerCase().replaceAll('_', ' ') : 'No data'],
+    ['Investigate', entry?.eligible ? 'done' : entry ? 'partial' : 'open', entry?.eligible ? 'Attention record' : entry ? 'Warming up' : 'No record'],
+    ['Synthesize', entry ? 'done' : 'open', entry ? 'Deterministic summary' : 'Waiting'],
+    ['Propose', 'withheld', 'Not evaluated'],
+  ];
+  $('intel-workflow').replaceChildren(...steps.map(([label, state, note]) => {
+    const li = node('li', `step ${state}`);
+    li.append(node('b', '', label), node('small', '', note));
+    li.setAttribute('aria-label', `${label}: ${note}`);
+    return li;
+  }));
+}
+
+function renderPlan(entry) {
+  const form = $('intel-plan');
+  const key = `genesis-plan:${selected}`;
+  if (form.dataset.asset !== selected) {
+    const saved = storage.get(key) ?? {};
+    for (const name of ['entry', 't1', 't2', 'stop']) form.elements[name].value = saved[name] ?? '';
+    form.dataset.asset = selected;
+  }
+  const value = name => { const parsed = Number(form.elements[name].value); return form.elements[name].value && Number.isFinite(parsed) && parsed > 0 ? parsed : null; };
+  const entryPrice = value('entry'), t1 = value('t1'), t2 = value('t2'), stop = value('stop');
+  const out = [];
+  if (entryPrice) {
+    if (t1) out.push(`T1 ${fmt(t1)}: gross ${pct(t1 / entryPrice - 1)} from entry`);
+    if (t2) out.push(`T2 ${fmt(t2)}: gross ${pct(t2 / entryPrice - 1)} from entry`);
+    if (stop) out.push(`Invalidation ${fmt(stop)}: gross ${pct(stop / entryPrice - 1)} from entry`);
+    const last = ticker()?.last;
+    if (last) out.push(`Entry is ${pct(entryPrice / last - 1)} from the last close ${fmt(last)}`);
+    if (entry?.features?.atr14) out.push(`Entry to invalidation spans ${stop ? (Math.abs(entryPrice - stop) / entry.features.atr14).toFixed(2) : '—'} × ATR14 (1m)`);
+  } else out.push('Enter your entry, targets and invalidation to see gross moves.');
+  $('intel-plan-out').replaceChildren(...out.map(text => node('li', '', text)));
+  const long = entryPrice && t1 && stop && t1 > entryPrice && stop < entryPrice;
+  const short = entryPrice && t1 && stop && t1 < entryPrice && stop > entryPrice;
+  $('intel-rr').textContent = long || short ? `${(Math.abs(t1 - entryPrice) / Math.abs(entryPrice - stop)).toFixed(2)} : 1 (your plan)` : 'From your plan only';
+}
+
+function renderPulse(entry, row) {
+  const higher = (row?.cells ?? []).filter(cell => cell.frame >= 900 && cell.z !== undefined);
+  const up = higher.filter(cell => cell.state.endsWith('UP')).length, down = higher.filter(cell => cell.state.endsWith('DOWN')).length;
+  const trend = !higher.length ? ['Unavailable', 'muted'] : up > down ? ['Up', 'up'] : down > up ? ['Down', 'down'] : ['Mixed', 'muted'];
+  const z = entry?.features?.zShort;
+  const momentum = z === null || z === undefined ? ['Unavailable', 'muted'] : Math.abs(z) >= 2 ? [`Strong ${z > 0 ? 'up' : 'down'} (z ${z.toFixed(2)})`, z > 0 ? 'up' : 'down'] : [`Moderate (z ${z.toFixed(2)})`, 'muted'];
+  const ratio = entry?.features?.atrExpansion;
+  const volatility = !ratio ? 'Unavailable' : ratio > 1.3 ? `Expanding (${ratio.toFixed(2)}× mean range)` : ratio < 0.8 ? `Contracting (${ratio.toFixed(2)}×)` : `Normal (${ratio.toFixed(2)}×)`;
+  kv($('intel-pulse'), [['Trend (15m+)', `${trend[0]}${higher.length ? ` · ${up}↑ ${down}↓ of ${higher.length}` : ''}`, trend[1]], ['Momentum (5×1m)', momentum[0], momentum[1]],
+    ['Volatility', volatility], ['Market state', entry?.eligible ? PHASES[entry.phase] ?? entry.phase : 'Ineligible'], ['Risk level', 'Not evaluated', 'muted']]);
+}
+
+function renderScenarios(entry) {
+  const close = entry?.close, atr = entry?.features?.atr14;
+  if (!entry?.eligible || !close || !atr) {
+    $('intel-scenario-basis').textContent = '';
+    $('intel-scenarios').replaceChildren(node('li', 'scenario unavailable', 'Unavailable until the attention model has a full 61-bar window for this asset.'));
+    return;
+  }
+  const high = entry.swings?.confirmed?.high?.price, low = entry.swings?.confirmed?.low?.price;
+  $('intel-scenario-basis').textContent = `— ${selected} · as of ${entry.lastClosedBarAt.slice(11, 16)} UTC · next ~14 closed 1m bars`;
+  const rows = [
+    ['up', 'Upside path', `If 1m closes above ${fmt(high ?? close + atr)}`, `${fmt(close + atr)} – ${fmt(close + 2 * atr)}`],
+    ['base', 'Base range', 'Inside ±1 ATR14 of the last close', `${fmt(close - atr)} – ${fmt(close + atr)}`],
+    ['down', 'Downside path', `If 1m closes below ${fmt(low ?? close - atr)}`, `${fmt(close - 2 * atr)} – ${fmt(close - atr)}`],
+  ];
+  $('intel-scenarios').replaceChildren(...rows.map(([tone, label, condition, range]) => {
+    const li = node('li', `scenario ${tone}`);
+    li.append(node('b', '', label), node('span', '', condition), node('strong', '', range), node('small', '', 'Probability: not evaluated'));
+    return li;
+  }));
+}
+
+function render() {
+  const entry = item(), tick = ticker(), row = pressureRow();
+  renderWorkflow(entry, tick);
+  $('intel-asset-name').textContent = `${selected} · ${NAMES[selected] ?? ''}`;
+  $('intel-asset-state').textContent = tick?.state?.toLowerCase().replaceAll('_', ' ') ?? 'no data';
+  $('intel-price').textContent = tick?.last ? `${fmt(tick.last)} ${tick.change !== null && tick.change !== undefined ? pct(tick.change) : ''}` : '—';
+  $('intel-price-note').textContent = tick?.last ? `Last closed bar ${tick.lastClosedAt?.slice(11, 16)} UTC · ${tick.basis}${tick.changeSince ? ` · change since ${tick.changeSince.slice(11, 16)} UTC` : ''}` : 'No live price for this instrument.';
+  const direction = entry?.eligible && entry.direction !== 'NONE' ? `${PHASES[entry.phase] ?? entry.phase} · ${entry.direction === 'UP' ? 'Up ↑' : 'Down ↓'}` : entry?.eligible ? 'No directional structure' : 'No qualified direction';
+  $('intel-direction').textContent = direction;
+  $('intel-direction').className = `direction-call ${entry?.direction === 'UP' && entry.eligible ? 'up' : entry?.direction === 'DOWN' && entry.eligible ? 'down' : ''}`;
+  renderPlan(entry);
+  renderPulse(entry, row);
+  const summary = pressure?.context?.[selected]?.marketPressure;
+  const swingLow = entry?.swings?.confirmed?.low, swingHigh = entry?.swings?.confirmed?.high;
+  $('intel-summary').textContent = !entry ? `No attention record for ${selected}.` : [
+    `${selected} is ${entry.eligible ? `in a ${(PHASES[entry.phase] ?? entry.phase).toLowerCase()} phase${entry.direction !== 'NONE' ? ` (${entry.direction.toLowerCase()})` : ''}` : 'not yet eligible for attention ranking'}.`,
+    summary ? `Pressure: ${summary.up} up, ${summary.down} down and ${summary.mixed} mixed of ${summary.available} available timeframes.` : '',
+    swingLow ? `Confirmed swing low ${fmt(swingLow.price)}.` : '', swingHigh ? `Confirmed swing high ${fmt(swingHigh.price)}.` : '',
+    entry.catalysts?.length ? `${entry.catalysts.length} linked official release(s); attribution abstains.` : 'No linked official release.',
+  ].filter(Boolean).join(' ');
+  list('intel-drivers', [
+    ...(entry?.catalysts ?? []).map(catalyst => `Official: ${catalyst.title || 'release'} (attribution abstains)`),
+    ...(row?.cells ?? []).filter(cell => cell.state === 'STRONG_UP' || cell.state === 'STRONG_DOWN').map(cell => `Strong ${cell.state.endsWith('UP') ? 'up' : 'down'} pressure on ${cell.frame >= 3600 ? `${cell.frame / 3600}h` : cell.frame >= 60 ? `${cell.frame / 60}m` : `${cell.frame}s`} (z ${cell.z})`),
+    ...(entry?.episode ? [`Sentinel episode ${entry.episode.status}, revision ${entry.episode.revision}`] : []),
+  ]);
+  const correlated = (pressure?.crossAsset?.pairs ?? []).filter(pair => (pair.a === selected || pair.b === selected) && pair.rho !== null && Math.abs(pair.rho) >= 0.8);
+  list('intel-risks', [
+    ...(entry && !entry.eligible ? [`Ineligible: ${entry.reasons.join(', ').toLowerCase().replaceAll('_', ' ')}`] : []),
+    ...(entry?.invalidation && entry.features?.atr14 && entry.close ? [`Invalidation ${fmt(entry.invalidation.price)} is ${(Math.abs(entry.close - entry.invalidation.price) / entry.features.atr14).toFixed(2)} × ATR14 away`] : []),
+    ...correlated.map(pair => `Moves with ${pair.a === selected ? pair.b : pair.a} (ρ ${pair.rho.toFixed(2)}): not independent evidence`),
+    ...(entry?.feasibility?.status !== 'QUOTED' ? ['No executable eToro quote: costs and hurdle unknown'] : []),
+    'Macro calendar impact not assessed',
+  ]);
+  list('intel-context', [
+    ...(pressure?.crossAsset?.pairs ?? []).filter(pair => pair.a === selected || pair.b === selected)
+      .map(pair => `${pair.a === selected ? pair.b : pair.a}: ${pair.rho === null ? `n/a (${(pair.reason ?? '').toLowerCase().replaceAll('_', ' ')})` : `ρ ${pair.rho.toFixed(2)} over ${pair.samples} × 1m`}`),
+    'NVIDIA, Apple, Tesla, S&P 500: unavailable until the eToro credential is bound',
+  ]);
+  const rows = [...(attention?.ranked ?? []), ...(attention?.ineligible ?? [])];
+  $('intel-opps').replaceChildren(...rows.map(entryRow => {
+    const tr = node('tr', entryRow.instrument === selected ? 'selected-row' : '');
+    const name = node('button', 'link-button', entryRow.instrument);
+    name.type = 'button';
+    name.addEventListener('click', () => { selected = entryRow.instrument; document.dispatchEvent(new CustomEvent('genesis:select', { detail: selected })); render(); });
+    const cell = node('td'); cell.append(name);
+    tr.append(node('td', '', entryRow.rank ? String(entryRow.rank) : '—'), cell, node('td', '', entryRow.eligible ? PHASES[entryRow.phase] ?? entryRow.phase : 'Warming up'),
+      node('td', entryRow.direction === 'UP' ? 'up' : entryRow.direction === 'DOWN' ? 'down' : '', entryRow.eligible && entryRow.direction !== 'NONE' ? entryRow.direction.toLowerCase() : '—'),
+      node('td', 'muted', 'Not evaluated'), node('td', '', entryRow.score === null || entryRow.score === undefined ? '—' : entryRow.score.toFixed(3)),
+      node('td', '', entryRow.tier === 'INELIGIBLE' ? 'Ineligible' : entryRow.urgentCandidate ? 'Urgent candidate' : entryRow.tier === 'ATTENTION' ? 'Attention' : 'Observe'));
+    return tr;
+  }));
+  renderScenarios(entry);
+}
+
+export function initIntelligence() {
+  document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
+  document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
+  document.addEventListener('genesis:select', event => { selected = event.detail; render(); });
+  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
+  $('intel-plan').addEventListener('input', () => {
+    const form = $('intel-plan');
+    storage.set(`genesis-plan:${selected}`, Object.fromEntries(['entry', 't1', 't2', 'stop'].map(name => [name, form.elements[name].value])));
+    renderPlan(item());
+  });
+  render();
+}

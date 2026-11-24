@@ -5,11 +5,13 @@ import { refreshOpportunities } from './radar-opportunities.js';
 import { attachDrawings, syncDrawingKey } from './radar-drawings.js';
 import { refreshPressure } from './radar-pressure.js';
 import { initShell, updateShell } from './radar-shell.js';
+import { initIntelligence } from './radar-intelligence.js';
 
 const $ = id => document.getElementById(id);
 const chart = new PriceChart($('btc-chart'), $('chart-readout'));
 attachDrawings(chart);
 initShell(chart);
+initIntelligence();
 chart.onViewChange = () => updateWindowChange();
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 const utc = value => value ? new Date(value).toLocaleString('en-GB', { timeZone: 'UTC', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC' : '—';

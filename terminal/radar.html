@@ -171,7 +171,35 @@
           <div class="charts-workspace"><div class="chart-rail" id="chart-rail" aria-label="Chart tools"></div><div class="slot-chart" id="chart-slot-charts"></div></div>
         </section>
         <section class="page page-intelligence" data-page="intelligence" aria-label="Intelligence" hidden>
-          <div class="page-placeholder panel"><h2>Genesis Intelligence</h2><p class="panel-note">Investigation workspace arrives in the next slice. Use the Radar dossier meanwhile.</p></div>
+          <div class="intel-grid">
+            <section class="panel intel-head" aria-labelledby="intel-title">
+              <h2 id="intel-title">GENESIS INTELLIGENCE <small>Observe · investigate · synthesize · propose — deterministic, read-only</small></h2>
+              <ol class="workflow" id="intel-workflow" aria-label="Investigation workflow"></ol>
+            </section>
+            <section class="panel intel-asset" aria-labelledby="intel-asset-name"><div class="panel-header"><h2 id="intel-asset-name">—</h2><span class="count-tag" id="intel-asset-state">—</span></div><p class="intel-price" id="intel-price">—</p><p class="panel-note" id="intel-price-note"></p></section>
+            <section class="panel intel-direction" aria-labelledby="intel-direction-title"><div class="panel-header"><h2 id="intel-direction-title">Genesis direction</h2></div>
+              <p class="direction-call" id="intel-direction">—</p>
+              <dl class="kv three"><dt>Probability</dt><dd id="intel-probability">Not evaluated</dd><dt>Target</dt><dd id="intel-target">Not evaluated</dd><dt>Risk / reward</dt><dd id="intel-rr">From your plan only</dd></dl>
+              <p class="panel-note">Attention direction from observed structure, not a forecast or instruction.</p></section>
+            <section class="panel intel-plan" aria-labelledby="intel-plan-title"><div class="panel-header"><h2 id="intel-plan-title">Execution plan <span class="muted">(founder, local)</span></h2></div>
+              <form id="intel-plan" class="plan-grid">
+                <label>Entry <input name="entry" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                <label>Target T1 <input name="t1" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                <label>Target T2 <input name="t2" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                <label>Invalidation <input name="stop" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+              </form>
+              <ul class="plan-out" id="intel-plan-out"></ul>
+              <p class="panel-note">Your own analysis, kept in this browser. Gross moves only; costs via the Radar net hurdle. A stop is not a guaranteed fill. No order is ever sent.</p></section>
+            <section class="panel intel-pulse" aria-labelledby="intel-pulse-title"><div class="panel-header"><h2 id="intel-pulse-title">Market pulse</h2></div><dl class="kv" id="intel-pulse"></dl></section>
+            <section class="panel intel-summary" aria-labelledby="intel-summary-title"><div class="panel-header"><h2 id="intel-summary-title">Genesis summary</h2></div><p class="summary-text" id="intel-summary">—</p><p class="panel-note">Deterministic summary of recorded evidence; no AI model was invoked.</p></section>
+            <section class="panel intel-drivers" aria-labelledby="intel-drivers-title"><div class="panel-header"><h2 id="intel-drivers-title">Key drivers</h2></div><ul class="plain-list" id="intel-drivers"></ul></section>
+            <section class="panel intel-risks" aria-labelledby="intel-risks-title"><div class="panel-header"><h2 id="intel-risks-title">Current risks</h2></div><ul class="plain-list" id="intel-risks"></ul></section>
+            <section class="panel intel-context" aria-labelledby="intel-context-title"><div class="panel-header"><h2 id="intel-context-title">Market context</h2></div><ul class="plain-list" id="intel-context"></ul></section>
+            <section class="panel intel-opps" aria-labelledby="intel-opps-title"><div class="panel-header"><h2 id="intel-opps-title">Live opportunities <span class="muted">— attention priority</span></h2></div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Asset</th><th>Setup / phase</th><th>Direction</th><th>Probability</th><th>Attention</th><th>Status</th></tr></thead><tbody id="intel-opps"></tbody></table></div></section>
+            <section class="panel intel-scenarios" aria-labelledby="intel-scenarios-title"><div class="panel-header"><h2 id="intel-scenarios-title">Genesis scenarios <span class="muted" id="intel-scenario-basis"></span></h2></div><ul class="scenarios" id="intel-scenarios"></ul>
+              <p class="panel-note">Conditional ATR14 envelopes from the latest closed 1m bar: arithmetic reference ranges, not forecasts. No probabilities without calibration.</p></section>
+          </div>
         </section>
         <section class="page page-portfolio" data-page="portfolio" aria-label="Portfolio" hidden>
           <section class="panel" id="broker-disconnected"><div class="panel-header"><h2>Portfolio <span class="muted">— eToro read-only</span></h2><span class="status-pill warning">DISCONNECTED</span></div>
