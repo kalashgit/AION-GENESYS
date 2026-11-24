@@ -452,7 +452,8 @@ async function loadTechnicalAnalysis(key) {
       ...values,
     ]);
     $('technical-patterns').replaceChildren(...result.patterns.slice(0, 20).map(pattern =>
-      node('li', '', `${utc(pattern.time * 1000)} · ${pattern.name} · ${pattern.engine}`)));
+      node('li', '', `${utc(pattern.time * 1000)} · ${pattern.name} · ${pattern.engine}${pattern.context?.precedingTrend
+        ? ` · prior trend ${pattern.context.precedingTrend.toLowerCase()}` : ''}`)));
     if (!result.patterns.length) $('technical-patterns').append(node('li', '', 'No recognized patterns in the available window.'));
     render();
   } catch {

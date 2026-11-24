@@ -1939,7 +1939,7 @@
     "eToro connector authorization exists. A separate application read-only credential binding and the actual Terminal receipt remain outstanding.",
     "Additional production intelligence coverage, source triangulation and a naturally occurring qualifying event for paired live verification remain outstanding."
   ],
-  "checkpoint": "C25_LIVE_SEC_REGULATORY_RELEASES",
+  "checkpoint": "C27_GUIDE_FORMULAS_AND_TECHNOLOGY_COMPATIBILITY",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -1975,7 +1975,7 @@
     "ta_lib_native": "0.6.4",
     "talipp": "2.7.0",
     "technical_chart_live_chromium_viewports": 2,
-    "technical_pattern_registry_count": 67,
+    "technical_pattern_registry_count": 72,
     "backtrader_stdio": "DOCTOR_PASSED_CATALOG_1155",
     "sec_edgar": "ENDPOINT_HEAD_200_AND_OWNED_RECEIPT_VERIFIED",
     "live_oib_search_and_mute": "VERIFIED_CHROMIUM",
@@ -2020,9 +2020,12 @@
       "entries": 25,
       "crypto_tagged": 2,
       "chromium_viewports": 2
-    }
+    },
+    "guide_formula_regression": "PASSED_2_PYTHON_TESTS_AND_LIVE_CHART",
+    "polars_compatibility": "MATCHED_1667_BARS_EXTRACTION_PATH_SLOWER",
+    "lightweight_charts": "V5_1_0_VIEWPORT_BENCHMARK_NO_MIGRATION"
   },
-  "last_prior_runnable_commit": "7ec4656526b64a643afe249e93a72495123b21f9",
+  "last_prior_runnable_commit": "3edcc5fbe7c21176da8766305562f7424581a51c",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",

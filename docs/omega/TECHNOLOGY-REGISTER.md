@@ -15,11 +15,11 @@ review before adoption. The campaign engineering owner maintains this table.
 | [talipp](https://github.com/nardew/talipp) | Recover incremental indicators, 2.7.0 and source `f65d5460d61e32ea3e3ae265d3b8fc4c664b06b5` | MIT. Uses the inherited incremental class on each selected timeframe's contiguous bar stream. | SMA5 and EMA5 projections reach chart overlays. Bounded rebuilds on corrected inputs use the new chart revision. A bounded runtime worker refreshes durable context for active frames. It rebuilds from the contiguous window after changes. | CONNECTED |
 | [Langfuse](https://github.com/langfuse/langfuse) | Evaluate redacted investigation tracing and lineage; no adopted pin | Platform licence varies by portion. No instance or permitted live trace export verified. | Existing OIB evidence lineage stays local. Verify local or existing zero-cost trace project and permitted payload before connecting. | BLOCKED |
 | [FinanceToolkit](https://github.com/JerBouma/FinanceToolkit) | Evaluate fundamental ratios and earnings context; no adopted pin | MIT per scout. Data licensing is separate. | For OIB, compare ratio definitions and publication-aware EDGAR inputs with independent calculations. | DISCOVERED |
-| [Polars](https://github.com/pola-rs/polars) | Evaluate aggregation and point-in-time preparation; no adopted pin | MIT per scout. | SQLite indexed projection currently serves live reads. Measure a real throughput or as-of bottleneck before adoption. | DEFERRED |
+| [Polars](https://github.com/pola-rs/polars) | Aggregation and point-in-time preparation, evaluated at 1.44.2 | MIT package licence and Python 3.12 wheel verified. | Produced exactly 1,667 matching bars. Extracting from the authoritative SQLite store made the Polars path slower in the measured workload. | TESTED |
 | [CCXT](https://github.com/ccxt/ccxt) | Optional secondary exchange adapter; no adopted pin | MIT per scout. Provider rights are separate. | The primary broker adapter and native Coinbase adapter serve distinct price bases. Review another source only against a coverage need and verified rights. | DEFERRED |
-| [Lightweight Charts](https://github.com/tradingview/lightweight-charts) | Evaluate chart performance and overlays; no adopted pin | Apache-2.0 per scout. Check attribution at adoption. | Canonical Canvas renders provisional candle data and overlays. A comparative phone and TV benchmark is outstanding. | DISCOVERED |
+| [Lightweight Charts](https://github.com/tradingview/lightweight-charts) | Chart performance and overlays, evaluated at 5.1.0 | Apache-2.0 package licence verified. Attribution review remains relevant if adopted. | Faster synchronous updates in isolation. Frame timings were similar across engines, while Canvas has verified Genesis controls and overlays. | TESTED |
 | [Pydantic AI](https://github.com/pydantic/pydantic-ai) | Evaluate typed investigation contracts; no adopted pin | MIT per scout. Model costs and rights are separate. | Current OIB uses deterministic local evidence contracts. Identify and test any validation gap before adding an inference dependency. | DEFERRED |
-| [Backtrader MCP](https://github.com/cloudQuant/backtrader-mcp) | Isolated research. Server `ad6312a11c2fe7ff9a4c3fcfcfab5037a951b58c`, runtime `3c967ed61be184c0099ba5bef55d4bed09ad0b4a` | Server MIT per scout. The pinned Backtrader runtime is research-isolated. | `scripts/setup_backtrader_mcp.py`. Local Codex configuration enables stdio. The configured transport passed initialize, tools/list, doctor and catalog retrieval (1,155 entries). FEAT02 remains frozen. | TESTED |
+| [Backtrader MCP](https://github.com/cloudQuant/backtrader-mcp) | Isolated research. Server `ad6312a11c2fe7ff9a4c3fcfcfab5037a951b58c`, runtime `3c967ed61be184c0099ba5bef55d4bed09ad0b4a` | Server MIT and pinned runtime GPL-3.0 verified. The runtime stays isolated. | `scripts/setup_backtrader_mcp.py`. Local Codex configuration enables stdio. The configured transport passed initialize, tools/list, doctor and catalog retrieval (1,155 entries). FEAT02 remains frozen. | TESTED |
 | [LangGraph](https://github.com/langchain-ai/langgraph) | Evaluate persistent workflows; no adopted pin | MIT per scout. | SQLite OIB cases already preserve and resume bounded windows. Test a concrete workflow gap before adopting an orchestrator. | DEFERRED |
 | [hftbacktest](https://github.com/nkaz001/hftbacktest) | L2/L3 latency and fill research; no adopted pin | MIT per scout. | Requires eligible depth, exchange timing and research authorization. Trade or candle samples cannot validate queue behavior. | DEFERRED |
 | [Wickra](https://github.com/wickra-lib/wickra) | Experimental streaming parity and performance; no adopted pin | Apache-2.0 per scout. Rust/WASM supply-chain review pending. | Compare numeric and runtime envelope against selected indicator path before adoption. | DEFERRED |
@@ -34,20 +34,24 @@ review before adoption. The campaign engineering owner maintains this table.
 
 ## Technical pattern registry
 
-The analysis response enumerates all 61 pinned TA-Lib functions, their engine
-IDs, names, canonical aliases and actual lookbacks. Each function's nonzero
+The analysis response enumerates all 61 pinned TA-Lib functions with engine
+IDs, names, aliases, actual lookbacks and eligibility. Seven session-gap
+formations are gated on the continuous crypto contract. Each function's nonzero
 detections can mark the corresponding closed candle in the chart. The
 original signed library output is preserved as a pattern code. Direction,
 context and reliability are uncalibrated.
 
 Genesis implements Inside Bar, Outside Bar, Four-Price Doji, NR4, NR7 and
 three-candle Fair Value Gap. The detector uses strict containment, equal
-OHLC for Four-Price Doji, and strict range comparison for NR4 and NR7.
+OHLC for Four-Price Doji, and strict range comparison for NR4 and NR7. The
+guide’s five explicit formulas add hammer/pin-bar geometry, bullish
+engulfing, marubozu, doji and genuine-volume confirmation. Pattern results
+carry preceding trend, ATR-normalized geometry and volume ratio when
+available. EMA50 and EMA200 appear after their warm-up.
 Implementation and function guards are in `scripts/terminal_market_analysis.py`.
 
 Pending guide variants include Tweezer Top and Bottom (a venue-aware
-equality tolerance), opening-only marubozu and pin-bar variants (body/wick
-ratios and trend context), matching high, descending hawk, tower and ladder
+equality tolerance), opening-only marubozu and additional pin-bar variants, matching high, descending hawk, tower and ladder
 top, dumpling and fry pan, squeeze and multi-line Sakata variants,
 fakey and liquidity sweep, volume climax and Heikin-Ashi. Structural and
 harmonic families require frozen swing identification and ratio tolerances.
@@ -60,3 +64,37 @@ environment and provide its interpreter with `GENESIS_ANALYSIS_PYTHON`.
 Removing that setting disables the analysis worker while the canonical
 chart continues to display its source data. Roll back the application
 using a checkout at the prior verified SHA and a separate compatible store.
+
+
+## Compatibility receipts
+
+The local Chromium comparison used 350 owned closed OHLCV bars, five
+warm-up updates and 15 measured updates per engine and viewport. The
+observed p95 elapsed time from update to the next browser frame was
+18.7/17.3 ms for Canvas at phone/TV widths and 18.0/18.4 ms for Lightweight
+Charts 5.1.0. Synchronous p95 was 4.4/5.6 ms for Canvas and 1.6/1.6 ms
+for Lightweight Charts. This probe covered candle and volume rendering.
+It leaves interaction and overlay parity open. The existing Canvas remains
+the canonical renderer.
+
+The Polars 1.44.2 compatibility probe aggregated 100,000 ordered owned
+observations into 1,667 one-minute OHLCV bars. SQLite and Polars matched
+exactly. Over 15 iterations, median elapsed time was 28.07 ms for the
+SQLite query, 1.16 ms for an existing Polars DataFrame, and 60.90 ms when
+the Polars path also extracted rows from SQLite. The runtime keeps its
+indexed SQLite path for the measured store-backed workflow.
+
+| Held or reference source | Exact version reviewed | Observed licence |
+| --- | --- | --- |
+| NautilusTrader | `76ba9f0be2289449c3813f27849115815890821d` | LGPL-3.0 |
+| Freqtrade | `77ec0c3bacfb41c8ec0e38d705df70007f47f88f` | GPL-3.0 |
+| Backtesting.py | `ca2e2611621e472542ba90f7243a1fa06a7d7108` | AGPL-3.0 |
+| VectorBT | `9ac1b697166b00911def494cf95937274218aa54` | Apache 2.0 with Commons Clause |
+| QuantConnect LEAN | `f696c556828e9b3ea6695cb4ac41ff233ba5f430` | Apache-2.0 |
+| Repo Radar | `9b16aca01e7e1d7876e922b5106bc18f38fdfa45` | MIT |
+| TraderWAI Charts | `fd1ce1dbf8d7b65a674d5b2f1848497bc3db1be1` | CC-BY-4.0 documentation |
+| Wickra | `306682227863d4af961116bb11f5c2d6c886f0d1` | Apache 2.0 text, upstream API reports NOASSERTION |
+
+The reference and held projects above remain outside the product runtime.
+Hosted terms, research permission, distribution obligations and exact
+compatibility remain subject to their respective roles in the register.

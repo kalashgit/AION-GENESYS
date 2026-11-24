@@ -48,7 +48,61 @@ CUSTOM = {
     "NR7": "Narrow Range (NR7)",
     "FVG": "Fair Value Gap",
     "FOUR_PRICE_DOJI": "Four-Price Doji",
+    "GUIDE_HAMMER_PIN": "Guide hammer/pin-bar geometry",
+    "GUIDE_BULLISH_ENGULFING": "Guide bullish engulfing",
+    "GUIDE_MARUBOZU": "Guide marubozu",
+    "GUIDE_DOJI": "Guide doji",
+    "GUIDE_VOLUME_CONFIRMATION": "Guide volume confirmation",
 }
+
+SESSION_GAP_PATTERNS = {
+    "CDLABANDONEDBABY", "CDLGAPSIDESIDEWHITE", "CDLKICKING", "CDLKICKINGBYLENGTH",
+    "CDLTASUKIGAP", "CDLUPSIDEGAP2CROWS", "CDLXSIDEGAP3METHODS",
+}
+
+
+def guide_patterns(ohlcv, index, volume_mean):
+    opn, high, low, close, volume = (ohlcv[key][index] for key in ("open", "high", "low", "close", "volume"))
+    span = high - low
+    body = abs(close - opn)
+    lower, upper = min(opn, close) - low, high - max(opn, close)
+    matches = []
+    if span > 0:
+        if body > 0 and lower >= 2 * body and upper <= 0.25 * body and close >= low + 0.70 * span:
+            matches.append(("GUIDE_HAMMER_PIN", 1))
+        if body >= 0.90 * span:
+            matches.append(("GUIDE_MARUBOZU", 1 if close > opn else -1))
+        if body <= 0.05 * span:
+            matches.append(("GUIDE_DOJI", 1))
+    if index:
+        prev_open, prev_close = ohlcv["open"][index - 1], ohlcv["close"][index - 1]
+        if prev_close < prev_open and close > opn and opn <= prev_close and close >= prev_open:
+            matches.append(("GUIDE_BULLISH_ENGULFING", 1))
+    if volume_mean is not None and volume_mean > 0 and volume >= 1.5 * volume_mean:
+        matches.append(("GUIDE_VOLUME_CONFIRMATION", 1))
+    return matches
+
+
+def context_for(ohlcv, index, atr, volume_mean):
+    close, opn, low, high = (ohlcv[key] for key in ("close", "open", "low", "high"))
+    prior_trend = None
+    if index >= 6:
+        change = close[index - 1] - close[index - 6]
+        prior_trend = "UP" if change > 0 else "DOWN" if change < 0 else "FLAT"
+    atr_normalized = None
+    if np.isfinite(atr[index]) and atr[index] > 0:
+        period_atr = atr[index]
+        atr_normalized = {
+            "body": float(abs(close[index] - opn[index]) / period_atr),
+            "upperWick": float((high[index] - max(opn[index], close[index])) / period_atr),
+            "lowerWick": float((min(opn[index], close[index]) - low[index]) / period_atr),
+            "range": float((high[index] - low[index]) / period_atr),
+        }
+    return {
+        "precedingTrend": prior_trend,
+        "atrNormalized": atr_normalized,
+        "volumeRatio": float(ohlcv["volume"][index] / volume_mean) if volume_mean is not None and volume_mean > 0 else None,
+    }
 
 
 def custom_patterns(ohlcv, index):
@@ -79,6 +133,9 @@ def analyze(payload):
     if talib.__version__ != "0.6.8" or version("talipp") != "2.7.0":
         raise ValueError("Unexpected analysis library version")
     interval, bars = payload["interval"], payload["bars"]
+    market_class = payload.get("marketClass", "CONTINUOUS_CRYPTO")
+    if market_class not in {"CONTINUOUS_CRYPTO", "SESSION_VERIFIED"}:
+        raise ValueError("Unsupported market session contract")
     if interval not in {15, 60, 300, 900, 3600, 14_400, 86_400, 604_800} or not 1 <= len(bars) <= 350:
         raise ValueError("Invalid analysis bounds")
     tail = []
@@ -114,6 +171,19 @@ def analyze(payload):
             if np.isfinite(values[-1])
         }
 
+    for period in (50, 200):
+        if len(tail) >= period:
+            indicators[f"EMA{period}"] = {"real": float(talib.EMA(ohlcv["close"], timeperiod=period)[-1])}
+
+    atr = talib.ATR(ohlcv["high"], ohlcv["low"], ohlcv["close"], timeperiod=14)
+    means = {}
+    contexts = {}
+    for index in range(max(0, len(tail) - 40), len(tail)):
+        volumes = ohlcv["volume"][max(0, index - 19):index + 1]
+        known_volume = len(volumes) == 20 and np.all(np.isfinite(volumes) & (volumes >= 0))
+        means[index] = float(np.mean(volumes)) if known_volume else None
+        contexts[index] = context_for(ohlcv, index, atr, means[index])
+
     incremental = IncrementalIndicators("talipp")
     stream = []
     for bar in tail:
@@ -126,19 +196,21 @@ def analyze(payload):
     for key in talib.get_function_groups()["Pattern Recognition"]:
         func = abstract.Function(key)
         name = func.info["display_name"]
+        enabled = market_class == "SESSION_VERIFIED" or key not in SESSION_GAP_PATTERNS
         registry.append({"key": key, "name": name, "guideAliases": ALIASES.get(key, ()),
-                         "engine": "TA-Lib", "lookback": func.lookback})
-        if len(tail) <= func.lookback:
+                         "engine": "TA-Lib", "lookback": func.lookback, "eligible": enabled})
+        if not enabled or len(tail) <= func.lookback:
             continue
         scores = func(ohlcv)
         for index in range(max(func.lookback, len(tail) - 40), len(tail)):
             if scores[index]:
                 patterns.append({"key": key, "name": name, "time": tail[index]["start_ts"],
-                                 "value": int(scores[index]), "engine": "TA-Lib"})
+                                 "value": int(scores[index]), "engine": "TA-Lib", "context": contexts[index]})
     for index in range(max(0, len(tail) - 40), len(tail)):
-        for key, value in custom_patterns(ohlcv, index):
+        matches = [*custom_patterns(ohlcv, index), *guide_patterns(ohlcv, index, means[index])]
+        for key, value in matches:
             patterns.append({"key": key, "name": CUSTOM[key], "time": tail[index]["start_ts"],
-                             "value": value, "engine": "Genesis"})
+                             "value": value, "engine": "Genesis", "context": contexts[index]})
     registry.extend({"key": key, "name": name, "guideAliases": (), "engine": "Genesis"} for key, name in CUSTOM.items())
     patterns.sort(key=lambda item: (-item["time"], item["key"]))
     prior = tail[-21:-1]
@@ -146,6 +218,7 @@ def analyze(payload):
                  "priorLow": min(bar["low"] for bar in prior) if len(prior) == 20 else None}
     return {"schema": "GenesisMarketAnalysis/1", "asOfBar": tail[-1]["start_ts"], "candlesUsed": len(tail),
             "taLibVersion": talib.__version__, "talippVersion": version("talipp"), "intervalSeconds": interval,
+            "marketClass": market_class,
             "volumeAvailable": has_volume, "indicators": indicators, "structure": structure,
             "incremental": stream[-80:], "patterns": patterns, "registry": registry}
 

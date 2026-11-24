@@ -17,7 +17,7 @@ class TerminalAnalysisTest(unittest.TestCase):
         ]
         bars[-1].update(open=159, high=160.5, low=158.7, close=160)
         result = analyze(dict(interval=60, bars=bars))
-        self.assertEqual(len(result["registry"]), 67)
+        self.assertEqual(len(result["registry"]), 72)
         self.assertFalse(result["volumeAvailable"])
         self.assertNotIn("OBV", result["indicators"])
         self.assertIn("RSI", result["indicators"])
@@ -28,3 +28,21 @@ class TerminalAnalysisTest(unittest.TestCase):
         self.assertEqual(result["candlesUsed"], 1)
         self.assertIsNone(result["incremental"][-1]["EMA5"])
         self.assertNotIn("RSI", result["indicators"])
+
+    def test_guide_pin_and_volume_threshold_use_closed_geometry_and_genuine_volume(self):
+        bars = [
+            dict(start_ts=i * 60, open=110 - i / 10, high=112 - i / 10,
+                 low=108 - i / 10, close=109 - i / 10, volume=10)
+            for i in range(22)
+        ]
+        bars[-1].update(open=100, high=102.25, low=95, close=102, volume=20)
+        result = analyze(dict(interval=60, bars=bars))
+        final = {item["key"]: item for item in result["patterns"] if item["time"] == bars[-1]["start_ts"]}
+        self.assertIn("GUIDE_HAMMER_PIN", final)
+        self.assertIn("GUIDE_VOLUME_CONFIRMATION", final)
+        self.assertEqual(final["GUIDE_HAMMER_PIN"]["context"]["precedingTrend"], "DOWN")
+        self.assertGreater(final["GUIDE_HAMMER_PIN"]["context"]["atrNormalized"]["lowerWick"], 0)
+        self.assertFalse(next(item["eligible"] for item in result["registry"] if item["key"] == "CDLTASUKIGAP"))
+        bars[-1]["volume"] = None
+        result = analyze(dict(interval=60, bars=bars))
+        self.assertFalse(any(item["key"] == "GUIDE_VOLUME_CONFIRMATION" for item in result["patterns"]))

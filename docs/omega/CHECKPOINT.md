@@ -542,3 +542,19 @@ market-response cases remain open.
 The 42 Radar tests, lint, production build and three browser regressions
 passed. The separate EDGAR issuer-submissions worker still uses the
 deployment's `GENESIS_SEC_CONTACT`.
+
+## C27 guide formulas and technology compatibility
+
+The chart now executes the candlestick guide’s explicit geometry and volume
+rules as distinct registry entries. An authorized live BTC-USD 15s analysis
+used a 72-entry registry and returned guide matches with ATR-normalized
+geometry and preceding trend. The phone Chromium viewport displayed those
+contexts. Session-gap-dependent recognizers are ineligible for continuous
+crypto. The two dedicated Python tests, 42 Radar tests, lint, build and
+three Chromium regressions passed.
+
+The [technology register](TECHNOLOGY-REGISTER.md) records the isolated Polars
+1.44.2 and Lightweight Charts 5.1.0 compatibility results and exact-source
+licence readings for the listed reference projects. Measurements supported
+keeping a single, existing renderer and the SQLite-backed product queries.
+The original FEAT02 research remains frozen.
