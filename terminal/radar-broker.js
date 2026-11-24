@@ -26,7 +26,7 @@ export function renderBroker(broker) {
   else if (broker.instruments.some(item => item.symbol === 'BTC')) select.value = String(broker.instruments.find(item => item.symbol === 'BTC').id);
   $('broker-status').textContent = broker.sources.rates.status;
   $('broker-health').textContent = Object.entries(broker.sources).map(([name, source]) =>
-    `${name}: ${source.status}${source.receivedAt ? ` (${timestamp(source.receivedAt)})` : ''}`).join(' · ');
+    `${name}: ${source.status}${source.receivedAt ? ` (${timestamp(source.receivedAt)})` : ''}`).join(' · ') + ` · Evidence ${broker.evidenceHealth ?? 'DISPLAY_ONLY'}`;
   const account = broker.balances?.[0];
   const currency = account?.currency ?? broker.aggregates?.currency ?? '';
   const overview = account || broker.aggregates ? [

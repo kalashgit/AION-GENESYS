@@ -590,3 +590,25 @@ The live Board feed passed follow, reload, watchlist filtering and
 unfollow in Chromium. Owned receipts verify named asset matching, early
 as-of exclusion and notification filtering. The 45 Radar tests, lint,
 build and three browser regressions passed.
+
+## C31 eToro quote evidence path
+
+A server-side read-only eToro credential still enables the existing
+quote, chart and account views. The broker quote evidence path also
+accepts provider-timestamped bid/ask samples when the actual scope
+permits private retention and derivation and the host sets
+`GENESIS_ETORO_QUOTE_CUSTODY=ALLOW`. The store retains source identity
+and price basis. Account balances and credentials stay outside evidence
+custody. Missing or stale quotes do not become observed responses.
+
+Owned receipts exercised both broker investigation directions. A quoted
+NVDA move opened a provisional Sentinel episode and OIB case. The same
+case measured a subsequent sampled broker bid response. Browser verification
+displayed the broker basis in the episode ledger and OIB. The market API
+keeps Coinbase trade observations and eToro bid-based measurements distinct.
+The 46 Radar tests, lint, build and three browser regressions passed.
+
+Live acceptance remains pending a read-only credential file on the
+Genesis host and verification of any additional provider use rights
+for custody. The connected eToro tool’s real read responses verify the
+connector's entitlement. The host does not inherit its credential.

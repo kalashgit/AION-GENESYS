@@ -1,4 +1,5 @@
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
+import { brokerEvidenceSource } from './broker-evidence.js';
 import { watchlistAt } from './watchlist.js';
 import { projectCompanyFundamentals } from './company-fundamentals.js';
 import { historicalFrames } from './coinbase-history.js';
@@ -17,6 +18,8 @@ import { clearAlert, decodeRecord, nowISO, transaction } from './store.js';
 export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
   const fixture = config.fixtureMode === true;
   const marketSource = config.marketSource ?? MARKET_SOURCE;
+  const episodeSources = [marketSource, ...(config.brokerQuoteCustody ? [brokerEvidenceSource] : [])];
+  const episodePlaceholders = episodeSources.map(() => '?').join(',');
   const coinbase = config.coinbaseLive === true;
   const instrument = coinbase && SENTINEL_PRODUCTS.includes(selection.instrument) ? selection.instrument : 'BTC-USD';
   const interval = coinbase && sentinelFrames.includes(selection.seconds) ? selection.seconds : 60;
@@ -25,7 +28,8 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
   const newsPlaceholders = newsSources.map(() => '?').join(',');
   return transaction(db, () => {
     const candles = coinbase ? sentinelMarketView(db, instrument, interval) : db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
-    const episodes = db.prepare("SELECT * FROM current_episodes WHERE source_id = ? ORDER BY (status = 'active') DESC, observed_at DESC LIMIT 100").all(marketSource).map(decodeRecord);
+    const episodes = db.prepare(`SELECT * FROM current_episodes WHERE source_id IN (${episodePlaceholders})
+      ORDER BY (status='active') DESC, observed_at DESC LIMIT 100`).all(...episodeSources).map(decodeRecord);
     const liveIntelligence = config.mode === 'LIVE_INTELLIGENCE';
     const events = liveIntelligence ? findOfficialEvents(db, newsSources, new URLSearchParams({ as_of: new Date(nowMs).toISOString() }))
       : db.prepare(`SELECT * FROM current_events WHERE source_id IN (${newsPlaceholders}) ORDER BY published_at DESC LIMIT 50`).all(...newsSources).map(decodeRecord);
@@ -46,8 +50,8 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
         trade_span: tradeSpan, transport, reconciliation, status: pressure ? 'error' : last?.status ?? 'waiting', stale: Boolean(pressure || stale), updated_at: success?.recorded_at ?? null,
         data_at: success?.data_at ?? null, attempted_at: last?.recorded_at ?? null, error: pressure ? 'STORAGE_PRESSURE' : last?.error ?? null };
     });
-    const activeCount = db.prepare("SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND status = 'active'").get(marketSource).n;
-    const pendingEpisodes = db.prepare('SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND pending_outbox = 1').get(marketSource).n;
+    const activeCount = db.prepare(`SELECT count(*) AS n FROM current_episodes WHERE source_id IN (${episodePlaceholders}) AND status='active'`).get(...episodeSources).n;
+    const pendingEpisodes = db.prepare(`SELECT count(*) AS n FROM current_episodes WHERE source_id IN (${episodePlaceholders}) AND pending_outbox=1`).get(...episodeSources).n;
     const pendingEvents = db.prepare(`SELECT count(*) AS n FROM current_events WHERE source_id IN (${newsPlaceholders}) AND pending_outbox = 1
       AND COALESCE((SELECT action FROM intelligence_controls WHERE event_id = current_events.id ORDER BY recorded_at DESC,id DESC LIMIT 1), '') != 'MUTE'`).get(...newsSources).n;
     const unified = fixture ? buildFixtureIntelligence({ candles, episodes, events, asOfMs: config.fixtureCutoffMs }) : null;
@@ -65,7 +69,7 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const advisory = fixture ? evidenceByKind(db, 'ADVISORY_REVIEW', new Date(config.fixtureCutoffMs).toISOString()) : [];
     const cutoff = fixture ? new Date(config.fixtureCutoffMs).toISOString() : null;
     const investigations = cutoff ? evidenceByKind(db, 'INVESTIGATION', cutoff)
-      : config.mode === 'LIVE_INTELLIGENCE' ? liveInvestigations(db, coinbase, new Date(nowMs).toISOString()) : [];
+      : config.mode === 'LIVE_INTELLIGENCE' ? liveInvestigations(db, coinbase, new Date(nowMs).toISOString(), config.brokerQuoteCustody) : [];
     const investigationReviews = cutoff ? evidenceByKind(db, 'INVESTIGATION_REVIEW', cutoff) : [];
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];

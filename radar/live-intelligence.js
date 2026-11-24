@@ -50,7 +50,7 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
   }
 }
 
-export async function runIntelligence(db, signal, marketEnabled = false, sources = [fedSource]) {
+export async function runIntelligence(db, signal, marketEnabled = false, sources = [fedSource], brokerEnabled = false) {
   while (!signal.aborted) {
     try {
       for (const source of sources) {
@@ -61,7 +61,7 @@ export async function runIntelligence(db, signal, marketEnabled = false, sources
         }
         if (signal.aborted) break;
       }
-      if (!signal.aborted) settleMarketObservations(db, Date.now(), marketEnabled);
+      if (!signal.aborted) settleMarketObservations(db, Date.now(), marketEnabled, brokerEnabled);
     } catch {
       console.error('Official intelligence could not persist its latest poll');
     }

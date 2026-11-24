@@ -97,3 +97,36 @@ test('runtime validates broker identity, projects only selected fields, preserve
     await assert.rejects(runtime.candles(100001, '1m'), TypeError);
   } finally { fixture.remove(); }
 });
+
+test('authorized broker quote receipts reach Sentinel and OIB with their separate bid basis', async () => {
+  const { openDatabase } = await import('../migrate.js');
+  const { persistBrokerQuotes } = await import('../broker-evidence.js');
+  const { ingestOfficialItems, fedSource } = await import('../official-intelligence.js');
+  const { liveInvestigations, settleMarketObservations } = await import('../live-investigations.js');
+  const { transaction } = await import('../store.js');
+  const stamp = offset => new Date(start + offset).toISOString();
+  const db = openDatabase(':memory:');
+  try {
+    transaction(db, () => ingestOfficialItems(db, fedSource, [{
+      key: 'nvidia-issuer-context', title: 'Board releases NVIDIA market information',
+      url: 'https://www.federalreserve.gov/newsevents/pressreleases/test.htm', publishedAt: stamp(1000), tags: ['macro'],
+    }], stamp(2000)));
+    const quote = (offset, bid) => ({ id: 1137, symbol: 'NVDA', type: 'EQUITY', bid, ask: bid + 0.2, sourceAt: stamp(offset) });
+    assert.equal(persistBrokerQuotes(db, [quote(5000, 100)], { enabled: false, receivedAt: stamp(5001) }), 0);
+    for (const [ms, bid] of [[5000, 100], [45_000, 103], [95_000, 103], [155_000, 104], [210_000, 104], [270_000, 104], [291_000, 104]]) {
+      persistBrokerQuotes(db, [quote(ms, bid)], { enabled: true, receivedAt: stamp(ms + 1) });
+    }
+    assert.equal(persistBrokerQuotes(db, [quote(291_000, 104)], { enabled: true, receivedAt: stamp(291_002) }), 0);
+    assert.equal(settleMarketObservations(db, start + 304_000, false, true), 1);
+    const cases = liveInvestigations(db, false, stamp(305_000), true);
+    assert.equal(new Set(cases.map(item => item.body.caseId)).size, 1);
+    const reverse = cases.find(item => item.body.state === 'OBSERVED_SAMPLED_BID_RESPONSE');
+    assert.equal(reverse.body.basis, 'ETORO_BID');
+    assert.ok(Math.abs(reverse.body.observed - 4) < 1e-9);
+    assert.equal(cases.find(item => item.body.direction === 'MARKET_TO_NEWS').body.state, 'CONTEXT_ONLY');
+    assert.equal(liveInvestigations(db, false, stamp(305_000), false).length, 1);
+    const episode = db.prepare("SELECT body FROM evidence WHERE kind='EPISODE_REVISION' ORDER BY rowid LIMIT 1").get();
+    assert.equal(JSON.parse(episode.body).confirmed, false);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='MARKET_OBSERVATION'").get().n, 0);
+  } finally { db.close(); }
+});

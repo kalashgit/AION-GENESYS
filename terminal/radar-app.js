@@ -139,7 +139,8 @@ function renderEpisodes() {
   for (const episode of episodes) {
     const row = node('tr');
     const instrument = node('td');
-    instrument.append(node('strong', '', episode.instrument), node('small', '', utc(episode.observed_at)));
+    const broker = episode.source_id === 'etoro-private-quotes';
+    instrument.append(node('strong', '', episode.instrument), node('small', '', (broker ? 'eToro bid · ' : '') + utc(episode.observed_at)));
     const move = node('td', episode.price_change_pct >= 0 ? 'up' : 'down', pct(episode.price_change_pct));
     const status = node('td');
     status.append(node('span', `status-pill${episode.status === 'active' ? ' ok' : ''}`, episode.status.toUpperCase()));
@@ -270,7 +271,13 @@ function render() {
     : `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
   $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
   $('chart-empty').hidden = candles.length > 0;
-  chart.setData(candles, selectedHistory || useExchangeHistory ? [] : data.episodes.filter(episode => episode.rights_tag.display),
+  chart.setData(candles, useExchangeHistory ? [] : data.episodes.filter(episode => {
+    if (!episode.rights_tag.display) return false;
+    const broker = episode.source_id === 'etoro-private-quotes';
+    const symbol = selectedHistory?.instrument.symbol;
+    return selectedHistory ? broker && (episode.instrument === symbol || episode.instrument === symbol + '-USD')
+      : !broker && episode.instrument === data.instrument;
+  }),
     selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' }
       : data.market ? { interval: useExchangeHistory ? Number($('exchange-interval').value) : data.interval_seconds,
         symbol: useExchangeHistory ? $('exchange-instrument').value : data.instrument,
@@ -343,7 +350,8 @@ function render() {
     if (data.mode === 'SYNTHETIC' && evidence.state === 'OBSERVATION_WINDOW_OPEN') continue;
     const state = evidence.state.replaceAll('_', ' ').toLowerCase();
     const response = typeof evidence.observed === 'number' ? ` · ${pct(evidence.observed)}` : '';
-    const entry = node('li', '', `${item.instrument} · ${evidence.direction.replaceAll('_', ' ').toLowerCase()} · ${state}${response} · causation unestablished`);
+    const venue = evidence.basis === 'ETORO_BID' ? ' · eToro bid' : evidence.basis === 'COINBASE_TRADE_LAST' ? ' · Coinbase trade' : '';
+    const entry = node('li', '', `${item.instrument} · ${evidence.direction.replaceAll('_', ' ').toLowerCase()} · ${state}${response}${venue} · causation unestablished`);
     if (data.mode === 'LIVE_INTELLIGENCE') for (const source of evidence.supporting ?? []) {
       const link = node('a', '', ` · ${source.title}`);
       link.href = source.url;

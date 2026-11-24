@@ -6,18 +6,18 @@ const retentionMs = 30 * 60_000;
 const leaseMs = 45_000;
 const iso = time => new Date(time).toISOString();
 
-export function claimNotifications(db, { marketSource, intelligenceSources }, now = Date.now()) {
+export function claimNotifications(db, { marketSource, episodeSources = [marketSource], intelligenceSources }, now = Date.now()) {
   return transaction(db, () => {
     const since = iso(now - retentionMs);
     const watchlist = watchlistAt(db, iso(now));
     const watched = JSON.stringify(watchlistTags(watchlist));
     const restrict = Number(watchlist.length > 0);
     const market = db.prepare(`SELECT row_id,instrument,price_change_pct,revision FROM current_episodes
-      WHERE source_id = ? AND pending_outbox=1 AND recorded_at >= ? AND recorded_at <= ?
+      WHERE source_id IN (${episodeSources.map(() => '?').join(',')}) AND pending_outbox=1 AND recorded_at >= ? AND recorded_at <= ?
         AND (?=0 OR EXISTS (SELECT 1 FROM json_each(?) watched WHERE watched.value=current_episodes.instrument))
         AND NOT EXISTS (SELECT 1 FROM notification_deliveries d WHERE d.kind='episode' AND d.row_id=current_episodes.row_id
           AND (d.dispatched_at IS NOT NULL OR d.lease_until > ?))
-      ORDER BY recorded_at DESC LIMIT 5`).all(marketSource, since, iso(now), restrict, watched, now);
+      ORDER BY recorded_at DESC LIMIT 5`).all(...episodeSources, since, iso(now), restrict, watched, now);
     const releases = db.prepare(`SELECT row_id,summary,revision FROM current_events
       WHERE source_id IN (${intelligenceSources.map(() => '?').join(',')}) AND pending_outbox=1 AND recorded_at >= ? AND recorded_at <= ?
         AND (published_at >= ? OR revision > 1)

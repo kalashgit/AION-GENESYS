@@ -7,6 +7,8 @@ const source = 'oracle-intelligence-bureau';
 const version = 'OracleOIB/2.0';
 const publicMetadataProfile = 'oib-official-metadata/1';
 const privateMarketProfile = 'coinbase-founder-private-deterministic/1';
+const brokerMarketProfile = 'etoro-private-deterministic-quotes/1';
+const brokerSource = 'etoro-private-quotes';
 const responseMs = 5 * 60_000;
 const relevanceMs = 30 * 60_000;
 const tracked = Object.freeze(['BTC-USD', 'ETH-USD', 'SOL-USD']);
@@ -15,32 +17,34 @@ const asISO = ms => new Date(ms).toISOString();
 export function eligibleAssets(title) {
   const specific = [
     ['BTC-USD', /\b(bitcoin|btc)\b/i], ['ETH-USD', /\b(ethereum|eth)\b/i], ['SOL-USD', /\b(solana|sol)\b/i],
+    ['NVDA', /\b(nvidia|nvda)\b/i], ['AAPL', /\b(apple inc|aapl)\b/i], ['TSLA', /\b(tesla|tsla)\b/i],
   ].filter(([, term]) => term.test(title)).map(([instrument]) => instrument);
   if (specific.length) return specific;
   return /\b(fomc|monetary policy|federal funds rate|digital assets?|crypto(?:currenc(?:y|ies))?|stablecoins?)\b/i.test(title) ? tracked : [];
 }
 
-export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marketAt, receiptAt, technicalContext = null }) {
-  if (!providerRights(marketSource, 'derive', instrument).allowed) return;
+export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marketAt, receiptAt, technicalContext = null, brokerProfile = null }) {
+  if (!brokerProfile && !providerRights(marketSource, 'derive', instrument).allowed) return;
+  if (brokerProfile && brokerProfile !== brokerMarketProfile) return;
   const marketMs = Date.parse(marketAt);
-  const claims = db.prepare(`SELECT id, body FROM evidence WHERE kind = 'INTELLIGENCE_CLAIM' AND published_at BETWEEN ? AND ?
+  const claims = db.prepare(`SELECT id, body, instrument FROM evidence WHERE kind = 'INTELLIGENCE_CLAIM' AND published_at BETWEEN ? AND ?
     AND first_known_at <= ? AND processed_at <= ? AND rights_profile != 'owned-synthetic/1'
     ORDER BY first_known_at DESC, rowid DESC LIMIT 40`)
     .all(asISO(marketMs - relevanceMs), marketAt, receiptAt, receiptAt)
-    .map(row => ({ id: row.id, ...JSON.parse(row.body) }));
+    .map(row => ({ id: row.id, instrument: row.instrument, ...JSON.parse(row.body) }));
   const relevant = new Map();
   for (const claim of claims) {
-    if (relevant.has(claim.eventId) || !eligibleAssets(claim.summary).includes(instrument)) continue;
+    if (relevant.has(claim.eventId) || (claim.instrument !== instrument && !eligibleAssets(claim.summary).includes(instrument))) continue;
     relevant.set(claim.eventId, claim);
   }
   const context = [...relevant.values()].slice(0, 5);
   appendEvidence(db, {
     kind: 'INVESTIGATION', source, key: ['MARKET_TO_NEWS', episodeId], instrument, eventAt: marketAt,
-    receivedAt: receiptAt, processedAt: receiptAt, producerVersion: version, rightsProfile: privateMarketProfile,
+    receivedAt: receiptAt, processedAt: receiptAt, producerVersion: version, rightsProfile: brokerProfile ?? privateMarketProfile,
     lineage: [revisionId, ...context.map(claim => claim.id)],
     body: { caseId: context[0]?.eventId ?? episodeId, episodeId, direction: 'MARKET_TO_NEWS',
       state: context.length ? 'CONTEXT_ONLY' : 'NO_MATCH', supporting: context.map(claim => ({ title: claim.summary, url: claim.url })),
-      technicalContext,
+      technicalContext, basis: brokerProfile ? 'ETORO_BID' : 'COINBASE_TRADE_LAST',
       competingHypotheses: ['Market-specific order flow', 'Other contemporaneous developments'],
       attribution: 'ABSTAIN' },
   });
@@ -61,47 +65,67 @@ export function requestMarketObservation(db, { caseId, claimId, title, published
   }
 }
 
-export function settleMarketObservations(db, cutoffMs, marketEnabled) {
+function measureMarketResponse(db, row, basis, deadline) {
+  const coinbase = basis === 'COINBASE_TRADE_LAST';
+  const args = [coinbase ? marketSource : brokerSource, row.instrument, coinbase ? 'MARKET_OBSERVATION' : 'BROKER_QUOTE',
+    row.first_known_at, deadline, deadline];
+  const where = `FROM evidence WHERE source_id=? AND instrument=? AND kind=?
+    AND event_at>=? AND event_at<=? AND first_known_at<=?${coinbase ? " AND json_extract(body,'$.channel')='WS_MATCHES'" : ''}`;
+  const edge = order => db.prepare(`SELECT id,event_at,body ${where}
+    ORDER BY event_at ${order},first_known_at DESC,rowid DESC LIMIT 1`).get(...args);
+  const first = edge('ASC'), last = edge('DESC');
+  const sample = db.prepare(`SELECT COUNT(DISTINCT ${coinbase ? 'id' : 'event_at'}) AS count,
+    MIN(json_extract(body,'$.id')) AS lo, MAX(json_extract(body,'$.id')) AS hi ${where}`).get(...args);
+  const spanValid = first && last && first.event_at !== last.event_at &&
+    Date.parse(first.event_at) - Date.parse(row.first_known_at) <= 30_000 && Date.parse(deadline) - Date.parse(last.event_at) <= 30_000;
+  const enough = coinbase ? sample.count === sample.hi - sample.lo + 1 : sample.count >= 4;
+  if (!spanValid || !enough) return { state: 'INSUFFICIENT_COVERAGE', observed: null, count: sample.count, lineage: [] };
+  const field = coinbase ? 'price' : 'bid';
+  const measured = 100 * (Number(JSON.parse(last.body)[field]) / Number(JSON.parse(first.body)[field]) - 1);
+  return {
+    state: coinbase ? 'OBSERVED_PROVISIONAL_RESPONSE' : 'OBSERVED_SAMPLED_BID_RESPONSE',
+    observed: measured, count: sample.count, lineage: [first.id, last.id],
+  };
+}
+
+export function settleMarketObservations(db, cutoffMs, marketEnabled, brokerEnabled = false) {
   const cutoff = asISO(cutoffMs);
   return transaction(db, () => {
-    const open = db.prepare(`SELECT request.id, request.instrument, request.body, request.first_known_at, request.published_at
-      FROM evidence request WHERE request.kind = 'INVESTIGATION' AND request.source_id = ?
-        AND json_extract(request.body, '$.state') = 'OBSERVATION_WINDOW_OPEN'
-        AND json_extract(request.body, '$.deadline') <= ?
-        AND NOT EXISTS (SELECT 1 FROM evidence settled WHERE settled.kind = 'MARKET_RESPONSE'
-          AND settled.source_id = ? AND json_extract(settled.body, '$.requestId') = request.id)
+    const open = db.prepare(`SELECT request.id,request.instrument,request.body,request.first_known_at,request.published_at
+      FROM evidence request WHERE request.kind='INVESTIGATION' AND request.source_id=?
+        AND json_extract(request.body,'$.state')='OBSERVATION_WINDOW_OPEN'
+        AND json_extract(request.body,'$.deadline')<=?
+        AND NOT EXISTS (SELECT 1 FROM evidence settled WHERE settled.kind='MARKET_RESPONSE'
+          AND settled.source_id=? AND json_extract(settled.body,'$.requestId')=request.id)
       ORDER BY request.first_known_at LIMIT 20`).all(source, cutoff, source);
     for (const row of open) {
       const { caseId, deadline } = JSON.parse(row.body);
-      const permitted = marketEnabled && providerRights(marketSource, 'derive', row.instrument).allowed;
-      const args = [marketSource, row.instrument, row.first_known_at, deadline, deadline];
-      const where = `FROM evidence WHERE source_id = ? AND instrument = ? AND kind = 'MARKET_OBSERVATION'
-        AND event_at >= ? AND event_at <= ? AND first_known_at <= ? AND json_extract(body, '$.channel') = 'WS_MATCHES'`;
-      const edge = order => db.prepare(`SELECT id, event_at, body ${where} ORDER BY event_at ${order}, id ${order} LIMIT 1`).get(...args);
-      const first = permitted ? edge('ASC') : null, last = permitted ? edge('DESC') : null;
-      const sample = permitted ? db.prepare(`SELECT COUNT(*) AS count, MIN(json_extract(body,'$.id')) AS lo,
-        MAX(json_extract(body,'$.id')) AS hi ${where}`).get(...args) : null;
-      const observed = first && last && first.id !== last.id && sample.count === sample.hi - sample.lo + 1 &&
-        Date.parse(first.event_at) - Date.parse(row.first_known_at) <= 30_000 && Date.parse(deadline) - Date.parse(last.event_at) <= 30_000;
-      const measured = observed ? 100 * (Number(JSON.parse(last.body).price) / Number(JSON.parse(first.body).price) - 1) : null;
-      appendEvidence(db, {
-        kind: 'MARKET_RESPONSE', source, key: row.id, instrument: row.instrument, publishedAt: row.published_at,
-        receivedAt: cutoff, processedAt: cutoff, rightsProfile: permitted ? privateMarketProfile : publicMetadataProfile, producerVersion: version,
-        lineage: [row.id, ...(observed ? [first.id, last.id] : [])],
-        body: { caseId, requestId: row.id, direction: 'NEWS_TO_MARKET', revision: 2, windowEnd: deadline,
-          state: observed ? 'OBSERVED_PROVISIONAL_RESPONSE' : permitted ? 'INSUFFICIENT_COVERAGE' : 'MARKET_UNAVAILABLE',
-          observed: measured, count: sample?.count ?? 0, attribution: 'ABSTAIN', basis: observed ? 'COINBASE_TRADE_LAST' : null },
-      });
+      const bases = [];
+      if (marketEnabled && providerRights(marketSource, 'derive', row.instrument).allowed) bases.push(['COINBASE_TRADE_LAST', privateMarketProfile]);
+      if (brokerEnabled) bases.push(['ETORO_BID', brokerMarketProfile]);
+      if (!bases.length) bases.push([null, publicMetadataProfile]);
+      for (const [basis, rightsProfile] of bases) {
+        const match = basis ? measureMarketResponse(db, row, basis, deadline)
+          : { state: 'MARKET_UNAVAILABLE', observed: null, count: 0, lineage: [] };
+        appendEvidence(db, {
+          kind: 'MARKET_RESPONSE', source, key: [row.id, basis], instrument: row.instrument, publishedAt: row.published_at,
+          receivedAt: cutoff, processedAt: cutoff, rightsProfile, producerVersion: version,
+          lineage: [row.id, ...match.lineage],
+          body: { caseId, requestId: row.id, direction: 'NEWS_TO_MARKET', revision: 2, windowEnd: deadline,
+            state: match.state, observed: match.observed, count: match.count, attribution: 'ABSTAIN', basis },
+        });
+      }
     }
     return open.length;
   });
 }
 
-export function liveInvestigations(db, marketEnabled, cutoff) {
+export function liveInvestigations(db, marketEnabled, cutoff, brokerEnabled = false) {
   return db.prepare(`SELECT id, body, instrument, first_known_at FROM evidence WHERE source_id = ?
     AND kind IN ('INVESTIGATION', 'MARKET_RESPONSE') AND first_known_at <= ? AND processed_at <= ?
-    AND (rights_profile = ? OR ? = 1)
-    ORDER BY first_known_at DESC, rowid DESC LIMIT 100`).all(source, cutoff, cutoff, publicMetadataProfile, Number(marketEnabled))
+    AND (rights_profile = ? OR (rights_profile = ? AND ? = 1) OR (rights_profile = ? AND ? = 1))
+    ORDER BY first_known_at DESC, rowid DESC LIMIT 100`).all(source, cutoff, cutoff, publicMetadataProfile, privateMarketProfile, Number(marketEnabled),
+      brokerMarketProfile, Number(brokerEnabled))
     .map(row => ({ ...row, body: JSON.parse(row.body) }));
 }
 

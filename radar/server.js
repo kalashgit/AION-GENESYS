@@ -4,6 +4,7 @@ import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { claimNotifications, recordNotificationDispatch } from './notification-delivery.js';
 import { acknowledge, snapshot } from './api.js';
+import { brokerEvidenceSource } from './broker-evidence.js';
 import { setWatchlist } from './watchlist.js';
 import { findOfficialEvents, setEventMute } from './intelligence-controls.js';
 import { BrokerUnavailable } from './etoro-client.js';
@@ -48,7 +49,9 @@ export function createApp(db, config) {
         try {
           const input = JSON.parse(body);
           if (url.pathname.endsWith('/claim')) {
-            return json(200, claimNotifications(db, { marketSource: config.marketSource, intelligenceSources }));
+            return json(200, claimNotifications(db, {
+              episodeSources: [config.marketSource, ...(config.brokerQuoteCustody ? [brokerEvidenceSource] : [])], intelligenceSources,
+            }));
           }
           return recordNotificationDispatch(db, input) ? json(200, { dispatched: true }) : json(409, { error: 'Dispatch lease expired' });
         } catch (error) {

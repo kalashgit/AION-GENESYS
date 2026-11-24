@@ -95,6 +95,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
   const clock = options.clock ?? Date.now;
   const results = new Map();
   const lastAttempt = new Map();
+  let evidenceHealth = options.persistQuotes ? 'WAITING' : 'DISPLAY_ONLY';
   const readTasks = [
     ['instruments', 15 * 60_000, idList, brokerInstruments],
     ['rates', 15_000, idList, data => brokerRates(data, results.get('instruments')?.value ?? new Map(), clock())],
@@ -112,7 +113,17 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       lastAttempt.set(operation, now);
       try {
         const value = normalize(await read(operation, { signal, params }));
-        results.set(operation, { value, status: 'OK', receivedAt: new Date(clock()).toISOString() });
+        const receivedAt = new Date(clock()).toISOString();
+        results.set(operation, { value, status: 'OK', receivedAt });
+        if (operation === 'rates' && options.persistQuotes) {
+          try {
+            const identities = results.get('instruments')?.value ?? new Map();
+            options.persistQuotes([...value.entries()].map(([id, quote]) => ({ ...identities.get(id), ...quote })), receivedAt);
+            evidenceHealth = 'OK';
+          } catch {
+            evidenceHealth = 'CUSTODY_UNAVAILABLE';
+          }
+        }
       } catch (error) {
         if (operation === 'instruments' || operation === 'rates') candleCache.clear();
         results.set(operation, { value: null, status: error instanceof BrokerUnavailable ? error.code : 'PROVIDER_SHAPE_INVALID' });
@@ -138,7 +149,7 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       const instruments = results.get('instruments')?.value ?? new Map();
       const quotes = results.get('rates')?.value ?? new Map();
       return {
-        provider: 'ETORO', priceBasis: 'BROKER_BID_ASK',
+        provider: 'ETORO', priceBasis: 'BROKER_BID_ASK', evidenceHealth,
         instruments: [...instruments.values()].map(instrument => {
           const quote = quotes.get(instrument.id);
           return { ...instrument, quote: quote ? { ...quote, stale: clock() - Date.parse(quote.sourceAt) > 60_000 } : null };

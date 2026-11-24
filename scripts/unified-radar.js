@@ -8,10 +8,11 @@ import { companyFactSources } from '../radar/company-fundamentals.js';
 import { blsCalendarSource } from '../radar/economic-calendar.js';
 import { fedSource, secPressSource, secSources } from '../radar/official-intelligence.js';
 import { createTechnicalAnalysis, runTechnicalObservations } from '../radar/technical-analysis.js';
+import { persistBrokerQuotes } from '../radar/broker-evidence.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { createCoinbaseHistory } from '../radar/coinbase-history.js';
-import { runCoinbaseMarket } from '../radar/coinbase-stream.js';
+import { marketStorageAvailable, runCoinbaseMarket } from '../radar/coinbase-stream.js';
 import { coinbaseSourceId } from '../radar/sentinel-live.js';
 import { runIntelligence } from '../radar/live-intelligence.js';
 
@@ -21,6 +22,7 @@ const mode = process.env.GENESIS_MODE ?? 'SYNTHETIC';
 if (!['SYNTHETIC', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsupported GENESIS_MODE');
 const config = { ...fixtureConfig(), staticRoot, mode };
 if (mode === 'LIVE_INTELLIGENCE') {
+  process.umask(0o077);
   const officialSources = [fedSource, secPressSource, blsCalendarSource, ...secSources(process.env.GENESIS_SEC_CONTACT), ...companyFactSources(process.env.GENESIS_SEC_CONTACT)];
   Object.assign(config, {
     officialSources,
@@ -28,11 +30,9 @@ if (mode === 'LIVE_INTELLIGENCE') {
     database: resolve(process.env.GENESIS_DB ?? 'data/genesis-live.sqlite'),
     sources: [{ id: 'market-not-configured', kind: 'market', name: 'Market data · continuous feed disabled', interval_ms: 60_000 }, ...officialSources],
     newsSource: fedSource.id,
-    broker: process.env.GENESIS_ETORO_CREDENTIAL_FILE
-      ? createBrokerRuntime(process.env.GENESIS_ETORO_CREDENTIAL_FILE) : null,
+    brokerCredentialFile: process.env.GENESIS_ETORO_CREDENTIAL_FILE,
   });
   if (process.env.GENESIS_COINBASE_LIVE === '1') {
-    process.umask(0o077);
     config.coinbaseLive = true;
     config.marketRuntime = { storagePressure: false };
     config.maxEvidenceMiB = Number(process.env.GENESIS_EVIDENCE_MAX_MIB ?? '2048');
@@ -52,6 +52,16 @@ try {
   if (config.fixtureMode) {
     loadOwnedFixtures(db, config);
     config.genesisReviewStatus = await persistGenesisFixtureReview(db, config);
+  }
+  if (config.brokerCredentialFile) {
+    config.brokerQuoteCustody = process.env.GENESIS_ETORO_QUOTE_CUSTODY === 'ALLOW';
+    config.broker = createBrokerRuntime(config.brokerCredentialFile, {
+      persistQuotes: config.brokerQuoteCustody
+        ? (quotes, receivedAt) => {
+          if (!marketStorageAvailable(db, config.database, config.maxEvidenceMiB ?? 2048)) throw new Error('Market evidence storage pressure');
+          return persistBrokerQuotes(db, quotes, { enabled: true, receivedAt });
+        } : undefined,
+    });
   }
   if (config.coinbaseLive) config.marketHistory = createCoinbaseHistory({ db, database: config.database, maxMiB: config.maxEvidenceMiB });
   const server = createApp(db, config);
@@ -74,7 +84,7 @@ try {
   });
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
-    if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources));
+    if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources, config.brokerQuoteCustody));
     if (config.broker) workers.push(config.broker.run(controller.signal));
     if (config.technicalAnalysis) workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
