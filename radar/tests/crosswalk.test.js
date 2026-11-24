@@ -62,3 +62,18 @@ test('the Sources technology projection lists all twenty roles from the crosswal
   assert.equal(Object.values(status.counts).reduce((a, b) => a + b, 0), 20);
   assert.match(status.note, /not an active package/);
 });
+
+test('the research library only uses approved historical statuses and never shows uncited metrics', async () => {
+  const { researchLibrary } = await import('../research-library.js');
+  const library = researchLibrary();
+  assert.equal(library.records.length, 10);
+  assert.match(library.freeze, /FEAT02 is frozen/);
+  for (const record of library.records) {
+    assert.ok(!/VALIDATED|PRODUCTION/i.test(record.status), record.id);
+    if (record.metrics.length) assert.ok(record.metricSource, record.id);
+    assert.ok(record.document.startsWith('docs/'), record.id);
+  }
+  const { readFileSync, existsSync } = await import('node:fs');
+  for (const record of library.records) assert.ok(existsSync(new URL(`../../${record.document}`, import.meta.url)), `${record.document} exists`);
+  assert.ok(readFileSync(new URL('../../docs/PR11-STRATEGY-ITERATION-VERIFICATION.md', import.meta.url), 'utf8').includes('-5.910440% → -5.910440%'));
+});

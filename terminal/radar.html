@@ -233,7 +233,28 @@
           </section>
         </section>
         <section class="page page-strategies" data-page="strategies" aria-label="Strategies" hidden>
-          <div class="page-placeholder panel"><h2>Strategies</h2><p class="panel-note">Research library arrives in a later slice. FEAT02 remains frozen: no new backtests, training or strategy promotion.</p></div>
+          <div class="strategies-head panel">
+            <div><h2>Strategies</h2><p class="panel-note">Research · historical evidence · evaluation records</p></div>
+            <div class="strategy-counts" id="strategy-counts"></div>
+            <span class="mode-pill" title="FEAT02 is frozen: no new backtests, training, promotion or live orders">Research mode · read-only · FEAT02 frozen</span>
+          </div>
+          <div class="strategies-grid">
+            <section class="panel" aria-labelledby="library-title"><div class="panel-header"><h2 id="library-title">Research library <span class="muted" id="library-count"></span></h2></div>
+              <input id="library-search" class="library-search" type="search" maxlength="60" placeholder="Search research…" aria-label="Search research records" />
+              <ul class="library-list" id="library-list"></ul>
+              <div class="library-actions"><button class="button" type="button" disabled title="Disabled: FEAT02 freeze forbids new research runs">New research</button><button class="button" type="button" disabled title="Disabled: only authorized existing evidence may be ingested; no import path is approved">Import</button></div>
+            </section>
+            <section class="panel" aria-labelledby="record-title"><div class="panel-header"><h2 id="record-title">—</h2><span class="status-pill" id="record-status">—</span></div>
+              <p class="panel-note" id="record-mode"></p>
+              <div class="segmented record-tabs" id="record-tabs" aria-label="Record view"><button data-tab="overview" class="active" aria-pressed="true">Overview</button><button data-tab="metrics">Metrics</button><button data-tab="evaluation">Evaluation</button><button data-tab="notes">Notes</button></div>
+              <div id="record-body" class="record-body"></div>
+            </section>
+            <section class="panel" aria-labelledby="evidence-title"><div class="panel-header"><h2 id="evidence-title">Research evidence</h2></div>
+              <dl class="kv" id="record-evidence"></dl>
+              <h3 class="side-heading">Related records</h3><ul class="plain-list" id="record-related"></ul>
+              <h3 class="side-heading">Next actions</h3><ul class="plain-list" id="record-next"></ul>
+            </section>
+          </div>
         </section>
         <section class="page page-sources" data-page="sources" aria-label="Sources" hidden>
           <div class="sources-summary" id="sources-summary" aria-label="Source summary"></div>

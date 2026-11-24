@@ -84,3 +84,22 @@ test('Sources shows the registry, purpose-specific rights and the twenty technol
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('Strategies shows only recorded historical evidence and keeps research actions disabled', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await page.goto('/#strategies');
+  await expect(page.locator('#library-list li')).toHaveCount(10);
+  await expect(page.locator('#record-title')).toHaveText('Binance Vision personal historical replay');
+  await expect(page.locator('#record-status')).toHaveText('Negative result');
+  await page.getByRole('button', { name: 'Metrics' }).click();
+  await expect(page.locator('#record-body')).toContainText('-5.910440%');
+  await page.getByRole('button', { name: /Rights-aware historical evaluation path/ }).click();
+  await expect(page.locator('#record-body')).toContainText('No verified metric is recorded');
+  await expect(page.getByRole('button', { name: 'New research' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Import' })).toBeDisabled();
+  const text = await page.locator('[data-page="strategies"]').innerText();
+  for (const banned of ['Validated', 'Production Ready', 'Win Rate', 'Sharpe']) expect(text).not.toContain(banned);
+  expect(errors).toEqual([]);
+});
