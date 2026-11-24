@@ -43,6 +43,15 @@ export function createApp(db, config) {
           throw error;
         }
       }
+      if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.technicalAnalysis) {
+        try {
+          const result = await config.technicalAnalysis(db, url.searchParams.get('instrument'), Number(url.searchParams.get('seconds')));
+          return json(200, result);
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'Technical analysis unavailable' });
+        }
+      }
       if (url.pathname === '/api/broker/candles' && request.method === 'GET' && config.broker) {
         try {
           const result = await config.broker.candles(Number(url.searchParams.get('id')), url.searchParams.get('interval'));

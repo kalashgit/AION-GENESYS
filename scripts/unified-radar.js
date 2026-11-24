@@ -5,6 +5,7 @@ import { persistGenesisFixtureReview } from '../radar/genesis-review.js';
 import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
 import { fedSource } from '../radar/official-intelligence.js';
+import { createTechnicalAnalysis } from '../radar/technical-analysis.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { runCoinbaseMarket } from '../radar/coinbase-stream.js';
@@ -29,6 +30,9 @@ if (mode === 'LIVE_INTELLIGENCE') {
     process.umask(0o077);
     config.coinbaseLive = true;
     config.marketSource = coinbaseSourceId;
+    if (process.env.GENESIS_ANALYSIS_PYTHON) {
+      config.technicalAnalysis = createTechnicalAnalysis(resolve(process.env.GENESIS_ANALYSIS_PYTHON));
+    }
     config.sources = [...SENTINEL_PRODUCTS.map(product => ({
       id: `${coinbaseSourceId}:${product}`, kind: 'market', name: `Coinbase Exchange · ${product}`,
       interval_ms: 15_000,

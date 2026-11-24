@@ -360,3 +360,32 @@ coverage are recorded separately. The source's 72-hour stability, full failure
 injections, complete reconciliation, detector comparison, and notification
 delivery gates remain open. The original PR #89 detector and FEAT02 remain
 unchanged. The 33 Radar tests, lint, build and three browser regressions passed.
+
+## C16 technical analysis and technology verification
+
+With a dedicated Python 3.12 environment installed using
+`pip install --only-binary=:all: -r requirements/terminal-analysis.txt`,
+set `GENESIS_ANALYSIS_PYTHON` to its interpreter in the C15 live runtime.
+Expand **Indicators and candlestick patterns** in the asset chart. The
+bounded, network-free worker calls TA-Lib and the inherited talipp class
+on contiguous closed candles for the selected timeframe. The chart
+shows pattern markers and talipp moving averages. A broker bid chart
+keeps its separate price basis.
+
+A live BTC-USD 15-second sample used 33 contiguous candles, registered 61
+TA-Lib recognizers and six custom rules, returned 64 pattern matches,
+and computed talipp SMA5. The API and chart were verified on the phone
+and TV Chromium widths. The focused Python regression verified warm-up,
+gap handling, SMA parity and absent-volume behavior. The 33 Radar tests,
+lint, build and three browser regressions passed.
+
+Backtrader's pinned server and runtime installed into the existing
+gitignored research root. The local Codex CLI lists the registered
+stdio server, and an MCP client initialized that transport and invoked
+only doctor and catalog tools. Doctor passed and the catalog returned
+1,155 entries. No experiment ran. An active host needs to reload its
+tool list to pick up a new registration. The research server stays
+outside Terminal runtime authority.
+
+The 20-entry [technology register](TECHNOLOGY-REGISTER.md) records
+the current roles and outstanding verification.

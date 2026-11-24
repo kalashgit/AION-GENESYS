@@ -10,6 +10,7 @@ export class PriceChart {
     this.interval = 60;
     this.symbol = 'BTC USD';
     this.volumeUnit = 'BTC';
+    this.technical = null;
     this.episodes = [];
     this.range = 180;
     this.style = 'candles';
@@ -108,6 +109,29 @@ export class PriceChart {
     ctx.fillStyle = colors.muted;
     ctx.fillText(this.volumeUnit ? `VOL · ${this.volumeUnit}` : 'VOL · PROVIDER', left + 3, bottom + 19);
     ctx.fillText('UTC', right + 9, height - 8);
+    if (this.technical && this.overlays) {
+      const signals = new Set(this.technical.patterns.map(pattern => pattern.time));
+      ctx.fillStyle = colors.violet;
+      for (const bar of bars) {
+        if (!signals.has(bar.start_ts)) continue;
+        const x = xAt(bar.start_ts + interval), y = yAt(bar.high) - 7;
+        ctx.beginPath(); ctx.arc(x, y, 2, 0, 2 * Math.PI); ctx.fill();
+      }
+      for (const [indicator, color] of [['SMA5', colors.violet], ['EMA5', '#e5aa62']]) {
+        ctx.strokeStyle = color;
+        let started = false;
+        ctx.beginPath();
+        for (const item of this.technical.incremental) {
+          const value = item[indicator];
+          if (value === null || item.time < bars[0].start_ts || item.time > bars.at(-1).start_ts) continue;
+          const x = xAt(item.time + interval), y = yAt(value);
+          if (started) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
+          started = true;
+        }
+        ctx.stroke();
+      }
+    }
     const latest = bars.at(-1);
     const latestY = yAt(latest.close);
     ctx.setLineDash([3, 4]); ctx.strokeStyle = '#65ddd455';

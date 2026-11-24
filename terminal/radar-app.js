@@ -14,6 +14,9 @@ let brokerHistory;
 let lastHistoryRequest = 0;
 let historySequence = 0;
 let chartSource = 'exchange';
+let analysisResult;
+let analysisIdentity;
+let pendingAnalysis;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -182,6 +185,11 @@ function render() {
   }
   const candles = selectedHistory?.candles ?? data.candles;
   const latest = candles.at(-1);
+  const showAnalysis = Boolean(data.market?.technicalAnalysis && !selectedHistory && chartSource === 'exchange');
+  $('technical-analysis').hidden = !showAnalysis;
+  const analysisKey = showAnalysis && latest ? `${data.instrument}/${data.interval_seconds}/${latest.start_ts}/${latest.revision}` : null;
+  chart.technical = analysisKey && analysisIdentity === analysisKey ? analysisResult : null;
+  if ($('technical-analysis').open && analysisKey && analysisIdentity !== analysisKey) void loadTechnicalAnalysis(analysisKey);
   if (selectedHistory) {
     $('chart-title').textContent = selectedHistory.instrument.name;
     $('chart-source').textContent = `eToro · ${$('broker-interval').value} · bid candles`;
@@ -281,6 +289,48 @@ async function refresh() {
   } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }
   finally { refreshing = false; $('refresh').disabled = false; }
 }
+
+async function loadTechnicalAnalysis(key) {
+  if (pendingAnalysis === key) return;
+  pendingAnalysis = key;
+  $('technical-status').textContent = 'Calculating from closed candles…';
+  $('technical-output').replaceChildren();
+  $('technical-patterns').replaceChildren();
+  const [instrument, seconds] = key.split('/');
+  try {
+    const params = new URLSearchParams({ instrument, seconds });
+    const response = await fetch(`/api/market/analysis?${params}`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (pendingAnalysis !== key) return;
+    analysisResult = result;
+    analysisIdentity = key;
+    $('technical-status').textContent = result
+      ? `${result.candlesUsed} contiguous candles · TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`
+      : 'Waiting for a closed candle.';
+    if (!result) return;
+    const formatted = value => value == null ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: 4 });
+    const values = Object.entries(result.indicators).flatMap(([name, outputs]) =>
+      Object.entries(outputs).map(([field, value]) => node('li', '', `${name} ${field} · ${formatted(value)}`)));
+    $('technical-output').replaceChildren(...[
+      node('li', '', `talipp SMA5 (violet) · ${formatted(result.incremental.at(-1)?.SMA5)} · EMA5 (amber) · ${formatted(result.incremental.at(-1)?.EMA5)}`),
+      node('li', '', `Prior range · ${formatted(result.structure.priorLow)} to ${formatted(result.structure.priorHigh)}`),
+      ...values,
+    ]);
+    $('technical-patterns').replaceChildren(...result.patterns.slice(0, 20).map(pattern =>
+      node('li', '', `${utc(pattern.time * 1000)} · ${pattern.name} · ${pattern.engine}`)));
+    if (!result.patterns.length) $('technical-patterns').append(node('li', '', 'No recognized patterns in the available window.'));
+    render();
+  } catch {
+    if (pendingAnalysis === key) $('technical-status').textContent = 'Technical analysis unavailable. Reopen to retry.';
+  } finally {
+    if (pendingAnalysis === key) pendingAnalysis = null;
+  }
+}
+
+$('technical-analysis').addEventListener('toggle', () => {
+  if (data && $('technical-analysis').open) render();
+});
 
 async function refreshBrokerChart() {
   const id = $('broker-instrument').value;

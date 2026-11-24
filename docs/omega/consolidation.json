@@ -1939,7 +1939,7 @@
     "eToro connector authorization exists. A separate application read-only credential binding and the actual Terminal receipt remain outstanding.",
     "Additional production intelligence coverage, source triangulation and a naturally occurring qualifying event for paired live verification remain outstanding."
   ],
-  "checkpoint": "C15_LIVE_COINBASE_AND_BIDIRECTIONAL_OIB_PATH",
+  "checkpoint": "C16_CANONICAL_TECHNICAL_ANALYSIS",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -1970,9 +1970,15 @@
     },
     "live_custody_check": "SQLITE_QUICK_CHECK_OK",
     "live_market_chromium_viewports_after_restart": 2,
-    "oib_bidirectional_regression": "OWNED_ORDERED_RECEIPTS"
+    "oib_bidirectional_regression": "OWNED_ORDERED_RECEIPTS",
+    "ta_lib": "0.6.8",
+    "ta_lib_native": "0.6.4",
+    "talipp": "2.7.0",
+    "technical_chart_live_chromium_viewports": 2,
+    "technical_pattern_registry_count": 67,
+    "backtrader_stdio": "DOCTOR_PASSED_CATALOG_1155"
   },
-  "last_prior_runnable_commit": "72a639cd0c4544e4d7d134231b9db778ce3db586",
+  "last_prior_runnable_commit": "0470855c476fd5e84155621954d765d1c036a802",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",
@@ -1989,8 +1995,10 @@
     "corrective_learning": "RESEARCH_ONLY",
     "etoro": "STAGED_SERVER_CREDENTIAL_BINDING_REQUIRED",
     "sentinel_prospective": "SHORT_LIVE_SMOKE_PASSED_FULL_SOAK_UNVERIFIED",
-    "oib_bidirectional_live": "QUALIFYING_EVENT_NOT_OBSERVED"
+    "oib_bidirectional_live": "QUALIFYING_EVENT_NOT_OBSERVED",
+    "technology_fusion": "PARTIAL_TA_LIB_TALIPP_CONNECTED_BACKTRADER_ISOLATED_VERIFIED"
   },
-  "next_action": "Complete the production verification gates, expand OIB provenance/coverage and connect the registered technical libraries.",
-  "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push."
+  "next_action": "Complete Sentinel and OIB production verification and remaining eligible source, broker and pattern implementations.",
+  "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
+  "technology_register": "docs/omega/TECHNOLOGY-REGISTER.md"
 }
