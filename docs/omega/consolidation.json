@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require a 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. The observed storage rate projects about 11.6 GiB over 72 hours. The current workspace has about 6 GiB free, and deployment storage equivalence remains open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C35_ETORO_READ_ONLY_QUOTE_STREAM_AND_REST_FALLBACK",
+  "checkpoint": "C36_LIVE_PATTERN_VARIANTS_AND_HANDOFF",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -1976,7 +1976,7 @@
     "ta_lib_native": "0.6.4",
     "talipp": "2.7.0",
     "technical_chart_live_chromium_viewports": 2,
-    "technical_pattern_registry_count": 72,
+    "technical_pattern_registry_count": 82,
     "backtrader_stdio": "DOCTOR_PASSED_CATALOG_1155",
     "sec_edgar": "ENDPOINT_HEAD_200_AND_OWNED_RECEIPT_VERIFIED",
     "live_oib_search_and_mute": "VERIFIED_CHROMIUM",
@@ -2030,7 +2030,7 @@
     "watchlist": "LIVE_CHROMIUM_STATE_RELOAD_AND_FILTER_OWNED_NOTIFICATION_MATCH",
     "broker_evidence_to_sentinel_and_oib": "VERIFIED_OWNED_RECEIPTS_AND_CHROMIUM",
     "terminal_tests": 160,
-    "terminal_analysis_python_tests": 2,
+    "terminal_analysis_python_tests": 3,
     "live_market_to_news": {
       "initial_cases": 2,
       "assets": [
@@ -2090,7 +2090,8 @@
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "0e9123ce1f068e9a7f7227de11229cd94e268bc7",
+  "last_prior_runnable_commit": "be5fb5134357e419d6636dc092c15be37116d370",
+  "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",

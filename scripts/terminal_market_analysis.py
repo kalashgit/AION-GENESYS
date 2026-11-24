@@ -21,6 +21,7 @@ VOLUME_INDICATORS = {"OBV", "AD", "ADOSC", "MFI"}
 ALIASES = {
     "CDLENGULFING": ("Bullish Engulfing", "Bearish Engulfing"),
     "CDL3WHITESOLDIERS": ("Three White Soldiers",),
+    "CDL3BLACKCROWS": ("Three Black Crows",),
     "CDL3INSIDE": ("Three Inside Up", "Three Inside Down"),
     "CDL3OUTSIDE": ("Three Outside Up", "Three Outside Down"),
     "CDL3LINESTRIKE": ("Bullish Three-Line Strike", "Bearish Three-Line Strike"),
@@ -40,6 +41,21 @@ ALIASES = {
     "CDLONNECK": ("On-Neck Line",),
     "CDLLONGLINE": ("Long Line Candle",),
     "CDLPIERCING": ("Piercing Line",),
+    "CDLCOUNTERATTACK": ("Bullish Counterattack", "Bearish Counterattack"),
+    "CDLSEPARATINGLINES": ("Bullish Separating Lines", "Bearish Separating Lines"),
+    "CDLMORNINGSTAR": ("Morning Star",),
+    "CDLEVENINGSTAR": ("Evening Star",),
+    "CDLHIGHWAVE": ("Bullish High-Wave Candle", "Bearish High-Wave Candle"),
+    "CDLHAMMER": ("Hammer", "Paper Umbrella"),
+}
+# Transform the input to the pinned TA-Lib rule, then restore its original sign.
+VARIANTS = {
+    "OPENING_MARUBOZU": ("Opening Marubozu", "CDLCLOSINGMARUBOZU", "reverse_body",
+                         ("White Opening Marubozu", "Black Opening Marubozu")),
+    "MATCHING_HIGH": ("Matching High", "CDLMATCHINGLOW", "reflect", ("Matching High",)),
+    "DESCENDING_HAWK": ("Descending Hawk", "CDLHOMINGPIGEON", "reflect", ("Descending Hawk",)),
+    "LADDER_TOP": ("Ladder Top", "CDLLADDERBOTTOM", "reflect", ("Ladder Top",)),
+    "BEARISH_MAT_HOLD": ("Bearish Mat Hold", "CDLMATHOLD", "reflect", ("Bearish Mat Hold",)),
 }
 CUSTOM = {
     "INSIDE_BAR": "Inside Bar",
@@ -49,15 +65,20 @@ CUSTOM = {
     "FVG": "Fair Value Gap",
     "FOUR_PRICE_DOJI": "Four-Price Doji",
     "GUIDE_HAMMER_PIN": "Guide hammer/pin-bar geometry",
+    "GUIDE_BEARISH_PIN": "Bearish pin-bar geometry",
     "GUIDE_BULLISH_ENGULFING": "Guide bullish engulfing",
     "GUIDE_MARUBOZU": "Guide marubozu",
     "GUIDE_DOJI": "Guide doji",
     "GUIDE_VOLUME_CONFIRMATION": "Guide volume confirmation",
+    "TWEEZER_BOTTOM": "Exact-low Tweezers Bottom",
+    "TWEEZER_TOP": "Exact-high Tweezers Top",
+    "FAKEY": "Three-bar Fakey",
+    "RANGE_SWEEP_WICK": "Prior-range sweep wick",
 }
 
 SESSION_GAP_PATTERNS = {
     "CDLABANDONEDBABY", "CDLGAPSIDESIDEWHITE", "CDLKICKING", "CDLKICKINGBYLENGTH",
-    "CDLTASUKIGAP", "CDLUPSIDEGAP2CROWS", "CDLXSIDEGAP3METHODS",
+    "CDLTASUKIGAP", "CDLUPSIDEGAP2CROWS", "CDLXSIDEGAP3METHODS", "CDLMATHOLD",
 }
 
 
@@ -68,8 +89,19 @@ def guide_patterns(ohlcv, index, volume_mean):
     lower, upper = min(opn, close) - low, high - max(opn, close)
     matches = []
     if span > 0:
-        if body > 0 and lower >= 2 * body and upper <= 0.25 * body and close >= low + 0.70 * span:
+        lower_pin = body > 0 and lower >= 2 * body and upper <= 0.25 * body and close >= low + 0.70 * span
+        upper_pin = body > 0 and upper >= 2 * body and lower <= 0.25 * body and close <= high - 0.70 * span
+        if lower_pin:
             matches.append(("GUIDE_HAMMER_PIN", 1))
+        if upper_pin:
+            matches.append(("GUIDE_BEARISH_PIN", -1))
+        if index >= 20:
+            prior_high = max(ohlcv["high"][index - 20:index])
+            prior_low = min(ohlcv["low"][index - 20:index])
+            if lower_pin and low < prior_low < close:
+                matches.append(("RANGE_SWEEP_WICK", 1))
+            if upper_pin and close < prior_high < high:
+                matches.append(("RANGE_SWEEP_WICK", -1))
         if body >= 0.90 * span:
             matches.append(("GUIDE_MARUBOZU", 1 if close > opn else -1))
         if body <= 0.05 * span:
@@ -78,6 +110,10 @@ def guide_patterns(ohlcv, index, volume_mean):
         prev_open, prev_close = ohlcv["open"][index - 1], ohlcv["close"][index - 1]
         if prev_close < prev_open and close > opn and opn <= prev_close and close >= prev_open:
             matches.append(("GUIDE_BULLISH_ENGULFING", 1))
+        if prev_close < prev_open and close > opn and low == ohlcv["low"][index - 1]:
+            matches.append(("TWEEZER_BOTTOM", 1))
+        if prev_close > prev_open and close < opn and high == ohlcv["high"][index - 1]:
+            matches.append(("TWEEZER_TOP", -1))
     if volume_mean is not None and volume_mean > 0 and volume >= 1.5 * volume_mean:
         matches.append(("GUIDE_VOLUME_CONFIRMATION", 1))
     return matches
@@ -106,7 +142,7 @@ def context_for(ohlcv, index, atr, volume_mean):
 
 
 def custom_patterns(ohlcv, index):
-    high, low = ohlcv["high"], ohlcv["low"]
+    high, low, close = ohlcv["high"], ohlcv["low"], ohlcv["close"]
     matches = []
     if high[index] == low[index]:
         matches.append(("FOUR_PRICE_DOJI", 1))
@@ -126,6 +162,13 @@ def custom_patterns(ohlcv, index):
             matches.append(("FVG", 1))
         elif high[index] < low[index - 2]:
             matches.append(("FVG", -1))
+        mother_high, mother_low = high[index - 2], low[index - 2]
+        inside_high, inside_low = high[index - 1], low[index - 1]
+        if mother_low < inside_low <= close[index] <= inside_high < mother_high:
+            if low[index] < mother_low and high[index] <= mother_high:
+                matches.append(("FAKEY", 1))
+            elif high[index] > mother_high and low[index] >= mother_low:
+                matches.append(("FAKEY", -1))
     return matches
 
 
@@ -193,15 +236,26 @@ def analyze(payload):
 
     patterns = []
     registry = []
-    for key in talib.get_function_groups()["Pattern Recognition"]:
-        func = abstract.Function(key)
-        name = func.info["display_name"]
-        enabled = market_class == "SESSION_VERIFIED" or key not in SESSION_GAP_PATTERNS
-        registry.append({"key": key, "name": name, "guideAliases": ALIASES.get(key, ()),
-                         "engine": "TA-Lib", "lookback": func.lookback, "eligible": enabled})
+    standard = talib.get_function_groups()["Pattern Recognition"]
+    transformed = {
+        "reflect": {"open": -ohlcv["open"], "high": -ohlcv["low"], "low": -ohlcv["high"], "close": -ohlcv["close"]},
+        "reverse_body": {**ohlcv, "open": ohlcv["close"], "close": ohlcv["open"]},
+    }
+    for key in (*standard, *VARIANTS):
+        variant = VARIANTS.get(key)
+        base = variant[1] if variant else key
+        func = abstract.Function(base)
+        name = variant[0] if variant else func.info["display_name"]
+        aliases = variant[3] if variant else ALIASES.get(key, ())
+        enabled = market_class == "SESSION_VERIFIED" or base not in SESSION_GAP_PATTERNS
+        rule = {"key": key, "name": name, "guideAliases": aliases,
+                "engine": "TA-Lib", "lookback": func.lookback, "eligible": enabled}
+        if variant:
+            rule.update(baseRule=base, transform=variant[2])
+        registry.append(rule)
         if not enabled or len(tail) <= func.lookback:
             continue
-        scores = func(ohlcv)
+        scores = -func(transformed[variant[2]]) if variant else func(ohlcv)
         for index in range(max(func.lookback, len(tail) - 40), len(tail)):
             if scores[index]:
                 patterns.append({"key": key, "name": name, "time": tail[index]["start_ts"],

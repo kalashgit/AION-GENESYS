@@ -17,7 +17,7 @@ class TerminalAnalysisTest(unittest.TestCase):
         ]
         bars[-1].update(open=159, high=160.5, low=158.7, close=160)
         result = analyze(dict(interval=60, bars=bars))
-        self.assertEqual(len(result["registry"]), 72)
+        self.assertEqual(len(result["registry"]), 82)
         self.assertFalse(result["volumeAvailable"])
         self.assertNotIn("OBV", result["indicators"])
         self.assertIn("RSI", result["indicators"])
@@ -46,3 +46,20 @@ class TerminalAnalysisTest(unittest.TestCase):
         bars[-1]["volume"] = None
         result = analyze(dict(interval=60, bars=bars))
         self.assertFalse(any(item["key"] == "GUIDE_VOLUME_CONFIRMATION" for item in result["patterns"]))
+
+    def test_transformed_rules_and_three_bar_failure_use_the_same_registry(self):
+        bars = [dict(start_ts=i * 60, open=100, high=104, low=98, close=102, volume=10) for i in range(30)]
+        bars[-1].update(open=99, low=99, close=111, high=112)
+        result = analyze(dict(interval=60, bars=bars))
+        current = {item["key"] for item in result["patterns"] if item["time"] == bars[-1]["start_ts"]}
+        self.assertIn("OPENING_MARUBOZU", current)
+        registry = {item["key"]: item for item in result["registry"]}
+        self.assertEqual(registry["MATCHING_HIGH"]["baseRule"], "CDLMATCHINGLOW")
+        self.assertEqual(registry["LADDER_TOP"]["transform"], "reflect")
+        self.assertFalse(registry["BEARISH_MAT_HOLD"]["eligible"])
+        bars[-3].update(high=110, low=90)
+        bars[-2].update(open=99, high=105, low=95, close=101)
+        bars[-1].update(open=99, high=104, low=89, close=101)
+        result = analyze(dict(interval=60, bars=bars))
+        self.assertTrue(any(item["key"] == "FAKEY" and item["value"] == 1 and
+                            item["time"] == bars[-1]["start_ts"] for item in result["patterns"]))

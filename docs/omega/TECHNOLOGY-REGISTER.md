@@ -34,9 +34,10 @@ review before adoption. The campaign engineering owner maintains this table.
 
 ## Technical pattern registry
 
-The analysis response enumerates all 61 pinned TA-Lib functions with engine
-IDs, names, aliases, actual lookbacks and eligibility. Seven session-gap
-formations are gated on the continuous crypto contract. Each function's nonzero
+The 82-entry response enumerates all 61 pinned TA-Lib functions and five
+derived rules with engine IDs, names, aliases, actual lookbacks and
+eligibility. Nine session-gap registry entries are gated on the
+continuous crypto contract. Each function's nonzero
 detections can mark the corresponding closed candle in the chart. The
 original signed library output is preserved as a pattern code. Direction,
 context and reliability are uncalibrated.
@@ -50,10 +51,14 @@ carry preceding trend, ATR-normalized geometry and volume ratio when
 available. EMA50 and EMA200 appear after their warm-up.
 Implementation and function guards are in `scripts/terminal_market_analysis.py`.
 
-Pending guide variants include Tweezer Top and Bottom (a venue-aware
-equality tolerance), opening-only marubozu and additional pin-bar variants, matching high, descending hawk, tower and ladder
-top, dumpling and fry pan, squeeze and multi-line Sakata variants,
-fakey and liquidity sweep, volume climax and Heikin-Ashi. Structural and
+The new TA-Lib variants are Opening Marubozu, Matching High, Descending
+Hawk, Ladder Top and Bearish Mat Hold. The existing custom engine adds
+mirrored bearish pin geometry, exact high/low tweezers, three-bar Fakey
+and a range sweep wick against the preceding 20 bars. The sweep is a
+candle-geometry observation. The strict tweezer variant awaits a separate
+venue-aware near-equality rule. Pending guide variants include tower,
+dumpling and fry pan, squeeze and multi-line Sakata variants, volume
+climax and Heikin-Ashi. Structural and
 harmonic families require frozen swing identification and ratio tolerances.
 Session opening and gap patterns need the venue's session contract. Renko,
 Kagi, range and point-and-figure bars need separate transformed-bar

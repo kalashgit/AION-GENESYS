@@ -1,7 +1,8 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C35 is the current runnable checkpoint. Its exact SHA and hosted checks
+C36 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
+The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
 `feat(omega): restore one persistent synthetic Genesis Terminal` is the first
 runnable commit. The exact SHA is in the draft consolidation PR and Git history.
@@ -744,3 +745,17 @@ founder's authenticated Terminal check still requires its private
 credential file. For live streaming use the eToro read-only key pair
 documented by the provider. Public market schedules remain unavailable
 in the reviewed API catalog.
+
+## C36 technical guide variants
+
+The existing analyzer exposes 82 registry entries. It adds five explicit
+guide variants derived from pinned TA-Lib functions and five geometry
+rules. Reflected rules restore the original price direction. Both Mat
+Hold directions require a session-verified contract. Exact high/low
+tweezers avoid an unverified venue-equivalence tolerance. The three-bar
+Fakey and prior-20-bar sweep use closed extremes and preserve their
+observation semantics. Analysis evidence has a new producer version.
+The actual Coinbase BTC 15-minute API returned the 82-entry registry.
+Owned analysis tests verified selected novel rules. All three Python
+analysis tests, 52 Radar tests, lint, build and three Chromium
+regressions passed.
