@@ -275,6 +275,12 @@
           </section>
         </section>
         <section class="page page-alerts" data-page="alerts" aria-label="Alerts and episodes" hidden>
+          <section class="panel" id="alert-inbox" aria-labelledby="alert-inbox-title">
+            <div class="panel-header"><h2 id="alert-inbox-title">Alert inbox <span class="count-tag" id="alert-unread">0 unread</span></h2>
+              <div class="segmented" id="alert-filter" aria-label="Alert filter"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="urgent">Urgent</button><button data-filter="unread">Unread</button><button data-filter="suppressed">Suppressed</button></div></div>
+            <p class="panel-note">Urgent items are capped attention interruptions; everything else is observational. Acknowledging records a receipt; history is never deleted.</p>
+            <ul class="alert-list" id="alert-list" aria-live="polite"></ul>
+          </section>
           <section class="panel episodes-panel" id="episodes" aria-labelledby="episodes-title">
             <div class="panel-header"><h2 id="episodes-title">Episode ledger</h2><select id="episode-filter" aria-label="Episode status"><option value="all">All episodes</option><option value="active">Active</option><option value="resolved">Resolved</option></select></div>
             <p class="panel-note">Active episodes <b id="active-count">0</b> · New alerts <b id="pending-count">0</b> · <span id="threshold-label">|move| &gt; 2.00%</span></p>
@@ -294,7 +300,13 @@
           </section>
         </section>
         <section class="page page-calendar" data-page="calendar" aria-label="Economic calendar" hidden>
-          <div class="page-placeholder panel"><h2>Economic calendar</h2><p class="panel-note">The upcoming official releases are on the Radar. A full calendar timeline arrives in a later slice.</p></div>
+          <section class="panel" aria-labelledby="calendar-page-title">
+            <div class="panel-header"><h2 id="calendar-page-title">Official calendar and releases</h2>
+              <label class="inline-label">Time zone <select id="calendar-tz"><option value="UTC">UTC</option><option value="local">This device</option></select></label></div>
+            <p class="panel-note" id="calendar-page-status"></p>
+            <ol class="timeline" id="calendar-timeline"></ol>
+            <p class="panel-note">Impact ratings, consensus forecasts and actual-versus-forecast surprises are not shown: no authorized consensus source or defined impact basis exists.</p>
+          </section>
         </section>
         <section class="page page-settings" data-page="settings" aria-label="Settings" hidden>
           <section class="panel"><div class="panel-header"><h2>Settings</h2></div>

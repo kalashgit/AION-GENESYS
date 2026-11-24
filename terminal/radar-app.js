@@ -8,6 +8,7 @@ import { initShell, updateShell } from './radar-shell.js';
 import { initIntelligence } from './radar-intelligence.js';
 import { initSources } from './radar-sources.js';
 import { initStrategies } from './radar-strategies.js';
+import { initAlerts } from './radar-alerts.js';
 
 const $ = id => document.getElementById(id);
 const chart = new PriceChart($('btc-chart'), $('chart-readout'));
@@ -16,6 +17,7 @@ initShell(chart);
 initIntelligence();
 initSources();
 initStrategies();
+initAlerts();
 chart.onViewChange = () => updateWindowChange();
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 const utc = value => value ? new Date(value).toLocaleString('en-GB', { timeZone: 'UTC', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC' : '—';
