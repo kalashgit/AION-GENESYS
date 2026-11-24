@@ -2,8 +2,9 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { loadConfig, MARKET_SOURCE, SOURCES } from './config.js';
-import { ingestCandles } from './market.js';
+import { ingestCandles, parseCandles } from './market.js';
 import { ingestNews } from './news.js';
+import { providerRights } from './provider-rights.js';
 import { nowISO } from './store.js';
 
 export function marketFeedUrl(nowMs) {
@@ -32,6 +33,10 @@ function allowedFeed(url) {
 export async function fetchPublicFeed(url, { fetchImpl = null, signal } = {}) {
   if (!allowedFeed(url)) throw new Error('Feed not allowlisted');
   if (typeof fetchImpl !== 'function' || fetchImpl === globalThis.fetch) throw new Error('LIVE_FETCH_DISABLED_IN_UNIFIED_FIXTURE');
+  return readFeed(url, fetchImpl, signal);
+}
+
+async function readFeed(url, fetchImpl, signal) {
   const response = await fetchImpl(url, { redirect: 'error',
     headers: { 'User-Agent': 'AION-Market-Intelligence-Radar/0.1', Accept: 'application/json, application/rss+xml, application/xml' },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000) });
@@ -49,6 +54,23 @@ export async function fetchPublicFeed(url, { fetchImpl = null, signal } = {}) {
     }
   } finally { await reader.cancel(); }
   return Buffer.concat(chunks).toString('utf8');
+}
+
+// One explicit observation, with no database, cache, price output or retry loop.
+export async function observeCoinbase({ nowMs = Date.now(), fetchImpl = fetch } = {}) {
+  const decision = providerRights(MARKET_SOURCE, 'observe', 'BTC-USD');
+  if (!decision.allowed) throw new Error('RIGHTS_BLOCKED');
+  try {
+    const url = marketFeedUrl(nowMs);
+    const rows = parseCandles(JSON.parse(await readFeed(url, fetchImpl)), nowMs);
+    return { provider: MARKET_SOURCE, purpose: 'observe', status: rows.length ? 'OBSERVED' : 'EMPTY',
+      closed_rows: rows.length, retained: false, displayed: false };
+  } catch (error) {
+    // Do not propagate provider payloads, proxy credentials or transport strings.
+    const match = /^Feed HTTP (\d{3})$/.exec(error.message);
+    return { provider: MARKET_SOURCE, purpose: 'observe', status: 'UNAVAILABLE',
+      ...(match ? { http_status: Number(match[1]) } : {}) };
+  }
 }
 
 export async function pollOnce(db, { config = loadConfig(), nowMs = Date.now(), fetchImpl = null, signal, force = false } = {}) {
@@ -94,5 +116,8 @@ export async function runPoller(db, { signal, ...options } = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  throw new Error('Live polling disabled in unified fixture checkpoint.');
+  if (process.argv[2] !== '--observe-coinbase') throw new Error('Continuous live polling is disabled.');
+  const result = await observeCoinbase();
+  console.log(JSON.stringify(result));
+  if (result.status !== 'OBSERVED') process.exitCode = 1;
 }

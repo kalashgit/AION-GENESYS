@@ -1,0 +1,48 @@
+export const RIGHTS_VERSION = 'GenesisProviderRights/1';
+
+const purposes = [
+  'observe', 'retain', 'derive', 'private_display', 'ai_inference', 'external_model_transfer',
+  'model_training', 'redistribute', 'broker_write',
+];
+const restricted = ['ai_inference', 'external_model_transfer', 'model_training', 'redistribute', 'broker_write'];
+
+const providers = {
+  'coinbase-btc-usd': {
+    name: 'Coinbase Exchange BTC-USD',
+    evidence: ['https://github.com/kalashgit/AION-GENESYS/issues/90', 'https://www.coinbase.com/legal/market_data'],
+    approval: 'FOUNDER_ASSERTED',
+    instrument: 'BTC-USD',
+    observe: 'ALLOW',
+    status: 'RIGHTS_BLOCKED',
+    reason: 'Private display, durable retention and derived-feature scope require review.',
+  },
+  'federal-reserve': {
+    name: 'Federal Reserve RSS', status: 'RIGHTS_BLOCKED',
+    evidence: ['https://www.federalreserve.gov/feeds/feeds.htm'],
+    reason: 'Attribution and permissible retained content require review.',
+  },
+  'sec-edgar': {
+    name: 'SEC EDGAR', status: 'RIGHTS_BLOCKED',
+    evidence: ['https://www.sec.gov/search-filings/edgar-application-programming-interfaces'],
+    reason: 'Fair-access identity and retained content policy require review.',
+  },
+  etoro: {
+    name: 'eToro read-only quotes', status: 'UNAVAILABLE', evidence: ['https://api-portal.etoro.com/'],
+    reason: 'Read-only credentials, broker instrument mapping and account costs are unverified.',
+  },
+};
+
+export function providerRights(source, purpose, instrument) {
+  const entry = Object.hasOwn(providers, source) ? providers[source] : null;
+  const allowed = purposes.includes(purpose) && !restricted.includes(purpose) &&
+    entry && entry.instrument === instrument && entry[purpose] === 'ALLOW';
+  return { policy: RIGHTS_VERSION, source, purpose, instrument, allowed: Boolean(allowed) };
+}
+
+export function providerStatuses() {
+  return Object.entries(providers).map(([id, provider]) => ({
+    id, name: provider.name, status: provider.status, reason: provider.reason,
+    decision: provider.approval ?? 'UNVERIFIED',
+    purposes: Object.fromEntries(purposes.map(purpose => [purpose, providerRights(id, purpose, provider.instrument).allowed])),
+  }));
+}

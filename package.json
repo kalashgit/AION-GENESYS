@@ -13,7 +13,8 @@
     "start": "node scripts/unified-radar.js",
     "dev": "npm run build && npm start",
     "check": "npm test && npm run lint",
-    "test:browser": "npm run build && playwright test"
+    "test:browser": "npm run build && playwright test",
+    "observe:coinbase": "node --use-env-proxy radar/poller.js --observe-coinbase"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -60,3 +60,25 @@ test('market requests cover exactly 300 closed minutes and reject arbitrary quer
   url.searchParams.set('api_key', 'forbidden');
   await assert.rejects(fetchPublicFeed(url.href), /not allowlisted/);
 });
+
+test('Coinbase approval permits bounded observation only and strips transport errors', async () => {
+  const { providerRights } = await import('../provider-rights.js');
+  const { observeCoinbase } = await import('../poller.js');
+  assert.equal(providerRights('coinbase-btc-usd', 'observe', 'BTC-USD').allowed, true);
+  for (const purpose of ['retain', 'derive', 'private_display', 'ai_inference', 'external_model_transfer', 'model_training', 'redistribute', 'broker_write']) {
+    assert.equal(providerRights('coinbase-btc-usd', purpose, 'BTC-USD').allowed, false);
+  }
+  assert.equal(providerRights('coinbase-btc-usd', 'observe', 'ETH-USD').allowed, false);
+  assert.equal(providerRights('unknown', 'observe', 'BTC-USD').allowed, false);
+  const result = await observeCoinbase({ nowMs: Date.parse('2026-01-03T00:00:00Z'), fetchImpl: async (url, options) => {
+    assert.equal(new URL(url).hostname, 'api.exchange.coinbase.com');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.headers.Authorization, undefined);
+    return new Response(candles);
+  } });
+  assert.deepEqual(result, { provider: 'coinbase-btc-usd', purpose: 'observe', status: 'OBSERVED', closed_rows: 4, retained: false, displayed: false });
+  const error = await observeCoinbase({ fetchImpl: async () => { throw new Error('sensitive proxy configuration'); } });
+  assert.deepEqual(error, { provider: 'coinbase-btc-usd', purpose: 'observe', status: 'UNAVAILABLE' });
+  const rateLimited = await observeCoinbase({ fetchImpl: async () => new Response('', { status: 429 }) });
+  assert.equal(rateLimited.http_status, 429);
+});

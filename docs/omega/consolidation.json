@@ -1934,18 +1934,21 @@
   ],
   "blockers": [
     "Exact Genesis Technology & Capability Register and the two named C05/C06 documents were not located in Drive or Notion search. Related references are not equivalent.",
-    "Coinbase founder approval recorded in the campaign directive. Exact permitted operation scope and applicable provider terms remain unverified.",
+    "Coinbase observation approval verified in issue #90, public provider terms reviewed. Retention, derived features and private display scope remain pending.",
     "Issue #102 describes OIB and Sentinel plus read-only venue boundaries but exposes no authenticated account, verified instrument mapping or credential entitlement."
   ],
-  "checkpoint": "C03",
+  "checkpoint": "C04",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 20,
+    "radar_tests": 22,
     "browser_tests": 2,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
-    "sentinel_episode_lineage": true
+    "sentinel_episode_lineage": true,
+    "coinbase_ephemeral_observation": "OBSERVED_299_CLOSED_ROWS",
+    "etoro_fixture_schema": true
   },
-  "last_prior_runnable_commit": "1983e1d8b1ecf99e36a86d58de978e159a41b2c3"
+  "last_prior_runnable_commit": "163fcbac492df0c485850c542166ea60f82ad3df",
+  "source_register": "docs/omega/source-register.json"
 }

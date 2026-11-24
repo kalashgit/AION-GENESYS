@@ -109,3 +109,32 @@ was cancelled and GitHub reports the 630-case step skipped. The
 paired economics and reachability workflow runs were also cancelled.
 Canonical PR and branch events skip these frozen experiment jobs
 going forward. Their historical workflows and results are retained.
+
+## C04 provider checkpoint and C05 source register
+
+`npm run observe:coinbase` performed one founder-approved BTC-USD
+observation. The receipt reported 299 closed rows, with retention and
+display both false. No prices or timestamps from that request were
+written to the worktree, SQLite, PR, or UI. No continuous live poller is
+enabled. The provider policy makes every other purpose a separate
+decision and currently denies all of them for live Coinbase data.
+See [source-register.json](source-register.json) and issue #90.
+
+The eToro adapter uses the documented `LiveRatesResponse` shape and a
+separate synthetic instrument mapping. Its fixtures exercise provider
+identity, price basis, crossed prices, source clocks and age. Verified
+read-only credentials, account mapping and account fees remain
+unavailable. The adapter does not fill those values from Coinbase.
+
+C05 records authoritative endpoint evidence for the four priority
+providers and every named candidate. Remaining candidates are
+unverified and disabled. The specified exact source guide was not
+located. The observed Coinbase request had no API key, one network
+call and no retries. Multi-provider quotas, caching and backoff remain
+gated on activating a reviewed continuous provider.
+
+`npm run check` passed 22 tests and lint. The production build and two
+browser widths passed again. GitHub returned thirteen successful and
+three skipped inherited checks for C03 SHA
+`163fcbac492df0c485850c542166ea60f82ad3df`. This is inherited CI
+coverage, not a hosted run of the new integrated browser suite.

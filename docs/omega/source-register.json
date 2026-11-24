@@ -1,0 +1,64 @@
+{
+  "schema": "OracleMarketSourceRegister/1",
+  "default": "DISABLED_UNTIL_QUOTA_COVERAGE_AND_OPERATION_RIGHTS_ARE_REVIEWED",
+  "reviewed": [
+    {
+      "id": "coinbase-exchange",
+      "status": "FOUNDER_APPROVED_OBSERVE_ONLY",
+      "endpoints": ["GET https://api.exchange.coinbase.com/products/BTC-USD/candles"],
+      "coverage": "BTC-USD, closed 60-second exchange bars; gaps possible; up to 300 per request",
+      "auth": "Public REST, no key",
+      "delay": "No observed SLA; historical candles can be incomplete or cached",
+      "quota": "One request per manual observation, zero retries",
+      "cost": "No new spend",
+      "permitted": ["observe"],
+      "blocked": ["retain", "derive", "private_display", "ai_inference", "external_model_transfer", "model_training", "redistribute"],
+      "evidence": ["https://github.com/kalashgit/AION-GENESYS/issues/90", "https://www.coinbase.com/legal/market_data", "https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles"],
+      "fallback": "Return unavailable; no substitute feed, no stored market data"
+    },
+    {
+      "id": "etoro",
+      "status": "FIXTURE_ONLY",
+      "endpoints": ["GET /api/v1/market-data/instruments/rates"],
+      "coverage": "Broker numeric instrument identifiers and bid/ask. Account costs unavailable.",
+      "auth": "Read-only entitlement needed; no credentials accessed",
+      "delay": "Advertised real-time; entitlement and source delay unverified",
+      "quota": "Provider documents shared 120 requests per 60 seconds; up to 100 instrument IDs per request",
+      "cost": "No plan or credentials activated",
+      "evidence": ["https://api-portal.etoro.com/api-reference/openapi.json", "https://api-portal.etoro.com/core/guides/get-instrument-id"],
+      "fallback": "Unavailable banner; no exchange quote substitution"
+    },
+    {
+      "id": "federal-reserve",
+      "status": "FIXTURE_ONLY",
+      "endpoints": ["GET https://www.federalreserve.gov/feeds/press_all.xml"],
+      "coverage": "Official releases, not data on particular assets",
+      "auth": "Public",
+      "delay": "Publication-bound. No delivery SLA reviewed.",
+      "quota": "Unverified",
+      "cost": "No new spend",
+      "evidence": ["https://www.federalreserve.gov/feeds/feeds.htm"],
+      "fallback": "No live download during this checkpoint"
+    },
+    {
+      "id": "sec-edgar",
+      "status": "DEFERRED",
+      "endpoints": ["GET https://data.sec.gov/submissions/CIK##########.json", "GET https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json"],
+      "coverage": "Filed submissions and structured XBRL",
+      "auth": "Public API, fair-access User-Agent",
+      "delay": "Updated throughout day as filings disseminate. No observation test run.",
+      "quota": "SEC documents up to 10 requests per second aggregate",
+      "cost": "No new spend",
+      "evidence": ["https://www.sec.gov/search-filings/edgar-application-programming-interfaces", "https://www.sec.gov/about/developer-resources"],
+      "fallback": "No live download before data policy and adapter verification"
+    }
+  ],
+  "unverified_candidates": [
+    "Binance public feeds", "Finnhub", "SiftingIO", "CoinGecko", "GeckoTerminal",
+    "FRED and official economic release calendars", "Marketaux", "NewsData.io",
+    "StockGeist", "Utradea", "StockTwits", "Reddit", "X", "FXStreet",
+    "FlashAlpha", "QVeris", "Gloom", "Tradier", "ShowMyTrades and Forex Factory",
+    "Whale Alert", "Bitquery", "Dune", "BLS", "GDELT", "OpenAlex"
+  ],
+  "unknown_restrictions": "Unknown attribution, retention, AI processing and redistribution rights deny the operation. Candidate discovery is not subscription or legal approval."
+}

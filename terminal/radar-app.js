@@ -112,7 +112,14 @@ function renderSources() {
     if (source.error) row.append(node('p', 'source-error', `${source.error} · last attempt ${utc(source.attempted_at)}`));
     list.append(row);
   }
-  $('source-coverage').textContent = `${fresh} / 2`;
+  for (const provider of data.providers) {
+    const row = node('article', 'source-row');
+    const top = node('div', 'source-top');
+    top.append(node('strong', '', provider.name), node('span', 'status-pill warning', provider.status));
+    row.append(top, node('p', 'source-error', provider.reason));
+    list.append(row);
+  }
+  $('source-coverage').textContent = `${fresh} live`;
   const market = data.sources.find(source => source.kind === 'market');
   const healthy = market.status === 'ok' && !market.stale;
   $('market-health').textContent = market.status === 'synthetic' ? 'SYNTHETIC' : healthy ? 'FEED FRESH' : market.status === 'error' ? 'FEED ERROR' : market.stale && market.updated_at ? 'DATA STALE' : 'WAITING';
