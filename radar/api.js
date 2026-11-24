@@ -1,4 +1,5 @@
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
+import { buildFixtureIntelligence } from './unified-analysis.js';
 import { clearAlert, decodeRecord, nowISO, transaction } from './store.js';
 
 export function snapshot(db, config, nowMs = Date.now()) {
@@ -17,11 +18,13 @@ export function snapshot(db, config, nowMs = Date.now()) {
     const activeCount = db.prepare("SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND status = 'active'").get(MARKET_SOURCE).n;
     const pendingEpisodes = db.prepare('SELECT count(*) AS n FROM current_episodes WHERE source_id = ? AND pending_outbox = 1').get(MARKET_SOURCE).n;
     const pendingEvents = db.prepare('SELECT count(*) AS n FROM current_events WHERE source_id = ? AND pending_outbox = 1').get(NEWS_SOURCE).n;
-    return { updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
+    const fixture = config.fixtureMode === true;
+    const unified = fixture ? buildFixtureIntelligence({ candles, episodes, events, asOfMs: config.fixtureCutoffMs }) : null;
+    return { mode: fixture ? 'FIXTURE' : 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument: 'BTC-USD', interval_seconds: 60,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% per trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,
-      counts: { active: activeCount, pending: pendingEpisodes + pendingEvents }, candles, episodes, events, sources };
+      counts: { active: activeCount, pending: pendingEpisodes + pendingEvents }, candles, episodes, events, sources: fixture ? sources.map(s => ({ ...s, status: 'fixture', stale: true })) : sources };
   });
 }
 

@@ -15,13 +15,14 @@ export function deny(res, status, error) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify({ error }));
 }
-export function localOnlyPlugin() {
+export function localOnlyPlugin(extraPaths = []) {
+  const allowedPaths = new Set([...RESEARCH_PATHS, ...extraPaths]);
   function configure(server) {
     server.middlewares.use((req, res, next) => {
       const port = server.httpServer?.address()?.port;
       if (!localRequestAllowed(req, port)) return deny(res, 403, 'Local development access only');
       const path = req.url.split('?')[0];
-      if (path.startsWith('/api') && !RESEARCH_PATHS.has(req.url)) return deny(res, 404, 'API disabled');
+      if (path.startsWith('/api') && !allowedPaths.has(req.url)) return deny(res, 404, 'API disabled');
       next();
     });
   }

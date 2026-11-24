@@ -1,0 +1,12 @@
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const mode=process.argv[2]||'dev';
+if(!['dev','build','preview'].includes(mode))throw new Error('Use dev, build or preview');
+const cwd=fileURLToPath(new URL('../terminal/',import.meta.url));
+const executable=fileURLToPath(new URL('../terminal/node_modules/vite/bin/vite.js',import.meta.url));
+const args=[...(mode==='dev'?[]:[mode]),'--config','vite.unified.config.js','--configLoader','runner'];
+if(mode!=='build')console.log('Offline fixture Radar: http://127.0.0.1:'+(mode==='dev'?'5173':'4173')+'/radar.html');
+const child=spawn(process.execPath,[executable,...args],{cwd,stdio:'inherit',env:process.env});
+for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>child.kill(signal));
+child.once('error',error=>{console.error(error.message);process.exitCode=1;});
+child.once('exit',(code,signal)=>{process.exitCode=code??(signal?1:0);});
