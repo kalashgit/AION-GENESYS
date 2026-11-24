@@ -1940,11 +1940,11 @@
     "Production Sentinel and OIB acceptance require a 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. The observed storage rate projects about 11.6 GiB over 72 hours. The current workspace has about 6 GiB free, and deployment storage equivalence remains open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C34_LIVE_RECEIPT_CHAIN_AND_EPISODE_INSPECTION",
+  "checkpoint": "C35_ETORO_READ_ONLY_QUOTE_STREAM_AND_REST_FALLBACK",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 51,
+    "radar_tests": 52,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -2068,6 +2068,13 @@
       "live": "ETH_RANGE_BREAK_CORRECTION_AND_LINKED_OIB_ABSTENTION",
       "owned": "LINKED_OFFICIAL_SOURCE_AND_CUSTODY_GATES"
     },
+    "etoro_quote_websocket": {
+      "protocol": "OFFICIAL_READ_ONLY_KEY_PAIR_AND_INSTRUMENT_TOPICS",
+      "workspace_transport": "OPENED_UNAUTHENTICATED_WITHOUT_SUBSCRIPTION",
+      "owned_terminal_chromium_viewports": 2,
+      "owned_fallback": "REST_QUOTE_DISPLAYED_AFTER_SOCKET_CLOSE",
+      "live_entitlement": "HOST_READ_ONLY_KEY_PAIR_REQUIRED"
+    },
     "live_deterministic_replay": {
       "receipts": 47678,
       "bar_revisions": 30632,
@@ -2078,12 +2085,12 @@
       "technical_attachment_lineage_in_scope": false
     },
     "prior_exact_head_ci": {
-      "sha": "70e213761933e1d44b68465dea55bb8b4e1eba69",
+      "sha": "0e9123ce1f068e9a7f7227de11229cd94e268bc7",
       "passed": 13,
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "829844e061463ce065631c003ed46c38f8310f44",
+  "last_prior_runnable_commit": "0e9123ce1f068e9a7f7227de11229cd94e268bc7",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",

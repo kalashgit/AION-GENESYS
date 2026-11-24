@@ -42,6 +42,7 @@ export function persistBrokerQuotes(db, quotes, { enabled, receivedAt }) {
         lineage: correction ? [previous.id] : [], body: {
           instrumentId: quote.id, symbol: quote.symbol, brokerProductType: quote.type,
           priceBasis: 'BROKER_BID_ASK', bid: quote.bid, ask: quote.ask, spread: quote.ask - quote.bid,
+          transport: quote.transport ?? null, providerRateId: quote.providerRateId ?? null,
           quality: 'SAMPLED_QUOTE', corrected: correction,
         } });
       added++;

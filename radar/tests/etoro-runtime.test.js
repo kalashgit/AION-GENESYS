@@ -9,10 +9,10 @@ import { createBrokerRuntime } from '../etoro-runtime.js';
 const start = Date.parse('2026-11-24T12:05:00Z');
 const readScopes = ['market-data', 'trade.real', 'money.balance', 'user-info'].map(scope => `etoro-public:${scope}:read`);
 const secret = 'owned-example-token';
-const fixtures = () => {
+const fixtures = (credentials = { accessToken: secret }) => {
   const dir = mkdtempSync(join(tmpdir(), 'etoro-readonly-'));
   const path = join(dir, 'secret.json');
-  writeFileSync(path, JSON.stringify({ accessToken: secret }), { mode: 0o600 });
+  writeFileSync(path, JSON.stringify(credentials), { mode: 0o600 });
   return { path, remove: () => rmSync(dir, { recursive: true, force: true }) };
 };
 const profile = { realCid: 42, scopes: readScopes };
@@ -36,6 +36,7 @@ test('broker requests are fixed GET routes, validate read-only grants, and obey 
     assert.equal(ran, 0);
     await assert.rejects(read('rates'), /HTTP_429/);
     assert.equal(ran, 2);
+    await assert.rejects(read.streamRates([100000], new AbortController().signal), /STREAM_KEY_PAIR_REQUIRED/);
     await assert.rejects(read('portfolio'), /RATE_LIMITED/);
     assert.equal(ran, 2);
     now += 16 * 60_000;
@@ -96,6 +97,81 @@ test('runtime validates broker identity, projects only selected fields, preserve
     assert.equal(candle.candles[0].volume, null);
     await assert.rejects(runtime.candles(100001, '1m'), TypeError);
   } finally { fixture.remove(); }
+});
+
+test('documented eToro stream feeds the quote snapshot and sampled custody, then falls back to REST', { timeout: 5000 }, async () => {
+  const credentials = { userKey: 'owned-stream-user', apiKey: 'owned-stream-api' };
+  const fixture = fixtures(credentials);
+  const controller = new AbortController();
+  const seenOperations = [];
+  let socket, running;
+  let now = start;
+  const { promise: received, resolve: notify } = Promise.withResolvers();
+  const push = (topic, bid, timestamp, rateId, type = 'Trading.Instrument.Rate') => ({
+    topic, type, content: JSON.stringify({ Bid: bid, Ask: Number(bid) + 0.5, Date: new Date(timestamp).toISOString(),
+      PriceRateID: rateId }),
+  });
+  class OwnedSocket extends EventTarget {
+    constructor(url) {
+      super();
+      assert.equal(url, 'wss://ws.etoro.com/ws');
+      socket = this;
+      queueMicrotask(() => this.dispatchEvent(new Event('open')));
+    }
+    send(message) {
+      const frame = JSON.parse(message);
+      seenOperations.push(frame.operation);
+      if (frame.operation === 'Authenticate') assert.deepEqual(frame.data, credentials);
+      else assert.deepEqual(frame.data, { topics: ['instrument:100000'], snapshot: false });
+      queueMicrotask(() => {
+        this.receipt({ id: frame.id, operation: frame.operation, success: true });
+        if (frame.operation === 'Subscribe') {
+          now += 16_000;
+          this.receipt({ messages: [
+            push('instrument:100001', '75', now - 1, '51'),
+            push('instrument:100000', '101.25', now - 1, '52'),
+            push('instrument:100000', '200', now, '52'),
+            push('instrument:100000', '3', now - 2, '53'),
+            push('instrument:100000', '200', now + 200, '54'),
+          ] });
+        }
+      });
+    }
+    receipt(value) {
+      this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(value) }));
+    }
+    close() { this.dispatchEvent(new Event('close')); }
+  }
+  try {
+    const runtime = createBrokerRuntime(fixture.path, {
+      clock: () => now, Socket: OwnedSocket,
+      persistQuotes: quotes => { if (quotes[0].transport === 'WEBSOCKET') notify(quotes); },
+      fetchImpl: async url => {
+        if (url.pathname === '/api/v1/me') return Response.json(profile);
+        if (url.pathname.endsWith('/instruments')) return Response.json({ instrumentDisplayDatas: [{ instrumentID: 100000, symbolFull: 'BTC' }] });
+        if (url.pathname.endsWith('/rates')) return Response.json({ rates: [{ instrumentID: 100000, bid: 99.5, ask: 100,
+          date: new Date(start - 1).toISOString() }] });
+        return new Response(null, { status: 503 });
+      },
+    });
+    await runtime.refresh();
+    running = runtime.run(controller.signal);
+    const quotes = await received;
+    assert.deepEqual(seenOperations, ['Authenticate', 'Subscribe']);
+    assert.equal(quotes[0].bid, 101.25);
+    const snapshot = runtime.snapshot();
+    assert.equal(snapshot.sources.stream.status, 'OK');
+    assert.equal(snapshot.instruments[0].quote.providerRateId, '52');
+    assert.equal(snapshot.instruments[0].quote.bid, 101.25);
+    assert.doesNotMatch(JSON.stringify(snapshot), /owned-stream/);
+    socket.close();
+    assert.equal(runtime.snapshot().sources.stream.status, 'DISCONNECTED');
+    assert.equal(runtime.snapshot().instruments[0].quote.transport, 'REST');
+  } finally {
+    controller.abort();
+    await running;
+    fixture.remove();
+  }
 });
 
 test('authorized broker quote receipts reach Sentinel and OIB with their separate bid basis', async () => {

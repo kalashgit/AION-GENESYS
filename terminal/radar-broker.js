@@ -24,7 +24,7 @@ export function renderBroker(broker) {
   select.replaceChildren(...broker.instruments.map(item => new Option(item.symbol, item.id)));
   if (broker.instruments.some(item => String(item.id) === previous)) select.value = previous;
   else if (broker.instruments.some(item => item.symbol === 'BTC')) select.value = String(broker.instruments.find(item => item.symbol === 'BTC').id);
-  $('broker-status').textContent = broker.sources.rates.status;
+  $('broker-status').textContent = broker.sources.stream?.status === 'OK' ? 'STREAMING' : broker.sources.rates.status;
   $('broker-health').textContent = Object.entries(broker.sources).map(([name, source]) =>
     `${name}: ${source.status}${source.receivedAt ? ` (${timestamp(source.receivedAt)})` : ''}`).join(' · ') + ` · Evidence ${broker.evidenceHealth ?? 'DISPLAY_ONLY'}`;
   const account = broker.balances?.[0];
@@ -38,9 +38,10 @@ export function renderBroker(broker) {
   overview.push(broker.positions ? `${broker.positions.length} direct open positions` : 'Position data unavailable');
   $('broker-overview').textContent = overview.join(' · ');
   const instruments = new Map(broker.instruments.map(item => [item.id, item.symbol]));
-  rows('broker-quotes', broker.instruments.map(({ symbol, type, quote }) => [
-    `${symbol} · ${type.replaceAll('_', ' ').toLowerCase()}`, number(quote?.bid), number(quote?.ask), number(quote?.spread),
-    `${timestamp(quote?.sourceAt)}${quote?.stale ? ' · Stale' : ''}`,
+  rows('broker-quotes', broker.instruments.map(({ symbol, type, quote, priceSource, hasExpirationDate }) => [
+    [symbol, type.replaceAll('_', ' ').toLowerCase(), priceSource, hasExpirationDate ? 'expires' : null].filter(Boolean).join(' · '),
+    number(quote?.bid), number(quote?.ask), number(quote?.spread),
+    `${timestamp(quote?.sourceAt)}${quote?.transport ? ` · ${quote.transport}` : ''}${quote?.stale ? ' · Stale' : ''}`,
   ]));
   rows('broker-exposures', (broker.aggregates?.instruments ?? []).map(item => [
     instruments.get(item.instrumentId) ?? item.instrumentId,

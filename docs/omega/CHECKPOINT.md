@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C34 is the current runnable checkpoint. Its exact SHA and hosted checks
+C35 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The implementation commit named
 `feat(omega): restore one persistent synthetic Genesis Terminal` is the first
@@ -714,3 +714,33 @@ the write lock. The controlled process-crash test verified a Terminal
 snapshot succeeded while a separate writer held its transaction.
 `npm run check` passed 51 Radar cases and lint. The production build and
 three Chromium checks passed.
+
+## C35 eToro quote stream and REST fallback
+
+The canonical broker runtime uses eToro's documented market WebSocket when
+the server credential file contains a permitted read-only key pair.
+The existing account and history reads stay on REST. The fixed stream
+endpoint authenticates server-side, subscribes only to verified
+`instrument:<id>` topics, and validates acknowledgements, quote
+timestamps, bid and ask, instrument identity and duplicate rate IDs.
+It exposes stream freshness and backs off on disconnect or provider
+rejection. The REST quote worker remains available for fallback and for
+bearer-only credentials. Both transports feed the same display contract.
+
+Where authorized custody is enabled, the worker samples each instrument
+at most once every 15 seconds and prefers a fresh streaming quote. The
+sample retains its transport and provider rate identity and feeds the
+existing Sentinel and OIB pathways. Auth failures close the active market
+stream. Credentials, account balances and unselected broker messages stay
+outside the evidence journal.
+
+The official eToro WebSocket opened from the workspace without an
+authentication or subscription request. The documented message flow,
+deduplication, rejection of foreign or future observations, snapshot and
+REST fallback passed with an owned upstream. The owned quote reached the
+canonical Terminal in both Chromium layouts. Local checks passed 52
+Radar tests, lint, build and three production browser regressions. The
+founder's authenticated Terminal check still requires its private
+credential file. For live streaming use the eToro read-only key pair
+documented by the provider. Public market schedules remain unavailable
+in the reviewed API catalog.

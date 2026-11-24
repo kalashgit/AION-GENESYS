@@ -1,6 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { constants } from 'node:fs';
+import { consumeEtoroRates } from './etoro-stream.js';
 
 const origin = 'https://public-api.etoro.com';
 export const brokerSymbols = Object.freeze({
@@ -50,7 +51,7 @@ async function authorization(path) {
   }
 }
 
-export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = Date.now } = {}) {
+export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = Date.now, Socket } = {}) {
   let backoffUntil = 0;
   let session;
 
@@ -89,11 +90,9 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
     }
   }
 
-  return async (operation, options = {}) => {
-    if (!Object.hasOwn(routes, operation) || operation === 'profile' ||
-        (operation === 'candles' && !validId(options.id))) throw new BrokerUnavailable('OPERATION_NOT_ALLOWED');
+  async function validateAuthorization(options) {
     const auth = await authorization(credentialFile);
-    const authSignature = JSON.stringify(auth);
+    const authSignature = createHash('sha256').update(JSON.stringify(auth)).digest('hex');
     let identity = session;
     if (authSignature !== identity?.authSignature || clock() - identity.validatedAt >= 15 * 60_000) {
       const user = await read('profile', auth, options.signal ? { signal: options.signal } : {});
@@ -103,6 +102,13 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
       identity = { account: user.realCid, authSignature, validatedAt: clock(), scopes: new Set(user.scopes) };
       session = identity;
     }
+    return { auth, identity };
+  }
+
+  const client = async (operation, options = {}) => {
+    if (!Object.hasOwn(routes, operation) || operation === 'profile' ||
+        (operation === 'candles' && !validId(options.id))) throw new BrokerUnavailable('OPERATION_NOT_ALLOWED');
+    const { auth, identity } = await validateAuthorization(options);
     const permitted = operation === 'balances' ? ['etoro-public:money.balance:read']
       : ['portfolio', 'positions', 'aggregates'].includes(operation) ? ['etoro-public:trade.real:read', 'etoro-public:real:read']
       : ['etoro-public:market-data:read'];
@@ -111,4 +117,15 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
     if (operation === 'aggregates' && data.cid !== identity.account) throw new BrokerUnavailable('ACCOUNT_IDENTITY_MISMATCH');
     return data;
   };
+  client.streamRates = async (instrumentIds, signal, onQuote, onState) => {
+    if (!instrumentIds.length || instrumentIds.length > 20 || !instrumentIds.every(validId)) {
+      throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
+    }
+    const { auth, identity } = await validateAuthorization({ signal });
+    if (!identity.scopes.has('etoro-public:market-data:read')) throw new BrokerUnavailable('READ_ENTITLEMENT_MISSING');
+    if (!auth['x-user-key'] || !auth['x-api-key']) throw new BrokerUnavailable('STREAM_KEY_PAIR_REQUIRED');
+    return consumeEtoroRates({ instrumentIds, signal, onQuote, onState, clock, Socket,
+      userKey: auth['x-user-key'], apiKey: auth['x-api-key'] });
+  };
+  return client;
 }
