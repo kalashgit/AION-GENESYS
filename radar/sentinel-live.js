@@ -10,6 +10,8 @@ export const coinbaseSourceId = 'coinbase-exchange-private';
 export const sentinelFrames = Object.freeze([15, 60, 300, 900, 3600, 14_400, 86_400, 604_800]);
 const rightsProfile = 'coinbase-founder-private-deterministic/1';
 const version = 'SentinelTradeBars/4.0';
+const compactBarVersion = 'SentinelTradeBars/4.1';
+export const compactBarPolicy = 'CLOSED_EVIDENCE_WITH_DEVELOPING_PROJECTION';
 const iso = ms => new Date(ms).toISOString();
 const weekShiftMs = 3 * 86_400_000;
 const fraction = time => (/\.(\d{1,9})Z$/.exec(time)?.[1] ?? '').padEnd(9, '0');
@@ -48,8 +50,23 @@ function compareEdges(left, right) {
   return leftMs - rightMs || leftSub.localeCompare(rightSub) || leftId - rightId;
 }
 
-function reviseBar(db, product, seconds, startMs, processedMs, watermark, previous, trades) {
-  const prior = previous ? JSON.parse(previous.body) : null;
+function receiptWindow(prior, trades) {
+  if (!trades.length) return prior ?? null;
+  const digest = trades.reduce((previous, { id }) => hash(JSON.stringify([previous, id])), prior?.digest ?? null);
+  return {
+    first: prior?.first ?? trades[0].id,
+    last: trades.at(-1).id,
+    count: (prior?.count ?? 0) + trades.length,
+    digest,
+  };
+}
+
+function reviseBar(db, product, seconds, startMs, processedMs, watermark, previous, trades, batchId) {
+  const args = [product, seconds, startMs];
+  const developing = batchId && db.prepare(`SELECT body FROM sentinel_developing_bars
+    WHERE instrument=? AND timeframe=? AND start_ms=?`).get(...args);
+  const previousBody = developing?.body ?? previous?.body;
+  const prior = previousBody ? JSON.parse(previousBody) : null;
   const edges = trades.map(({ trade, id }) => ({
     id, tradeId: trade.id, eventMs: trade.eventMs, subMilli: /\.(\d+)Z$/.exec(trade.sourceTime)?.[1] ?? '',
     price: Number(trade.price),
@@ -66,18 +83,63 @@ function reviseBar(db, product, seconds, startMs, processedMs, watermark, previo
   const count = (prior?.count ?? 0) + trades.length;
   const revision = (previous?.revision ?? 0) + 1;
   const quality = lastId - firstId + 1 === count ? 'PROVISIONAL_CONTIGUOUS_IDS' : 'PROVISIONAL_ID_GAP';
-  const lineage = [...trades.map(item => item.id), ...(previous ? [previous.evidence_id] : [])];
+  const body = {
+    start_ts: startMs / 1000, interval_seconds: seconds, open: open.price, close: close.price,
+    openEdge: open, closeEdge: close, firstId, lastId, high, low, volume: Number(volume) / 1e12,
+    volumeUnits: volume.toString(), count, quality, closed, revision,
+    reason: prior?.closed ? 'LATE_TRADE_CORRECTION' : closed ? 'LATER_TRADE_OBSERVED' : 'DEVELOPING',
+  };
+  if (batchId) {
+    body.receiptWindow = receiptWindow(prior?.receiptWindow, trades);
+    if (!closed) {
+      db.prepare(`INSERT INTO sentinel_developing_bars VALUES (?,?,?,?)
+        ON CONFLICT(instrument,timeframe,start_ms) DO UPDATE SET body=excluded.body`).run(...args, JSON.stringify(body));
+      return;
+    }
+    if (developing) db.prepare(`DELETE FROM sentinel_developing_bars
+      WHERE instrument=? AND timeframe=? AND start_ms=?`).run(...args);
+  }
+  const predecessor = previous ? [previous.evidence_id] : [];
+  const lineage = batchId ? [...new Set([batchId, ...predecessor, open.id, close.id])]
+    : [...trades.map(item => item.id), ...predecessor];
   const time = iso(processedMs);
-  const id = appendEvidence(db, { kind: 'BAR_REVISION', source: coinbaseSourceId, key: [product, seconds, startMs, revision],
+  const id = appendEvidence(db, { kind: 'BAR_REVISION', source: coinbaseSourceId, key: [...args, revision],
     instrument: product, eventAt: iso(startMs), receivedAt: time, processedAt: time,
-    producerVersion: version, rightsProfile, lineage,
-    body: { start_ts: startMs / 1000, interval_seconds: seconds, open: open.price, close: close.price,
-      openEdge: open, closeEdge: close, firstId, lastId, high, low, volume: Number(volume) / 1e12,
-      volumeUnits: volume.toString(), count, quality, closed, revision,
-      reason: prior?.closed ? 'LATE_TRADE_CORRECTION' : closed ? 'LATER_TRADE_OBSERVED' : 'DEVELOPING' } });
+    producerVersion: batchId ? compactBarVersion : version, rightsProfile, lineage, body });
   db.prepare(`INSERT INTO sentinel_bar_heads VALUES (?,?,?,?,?) ON CONFLICT(instrument,timeframe,start_ms)
-    DO UPDATE SET revision=excluded.revision,evidence_id=excluded.evidence_id`).run(product, seconds, startMs, revision, id);
+    DO UPDATE SET revision=excluded.revision,evidence_id=excluded.evidence_id`).run(...args, revision, id);
   return { id, previouslyClosed: Boolean(prior?.closed) };
+}
+
+export function verifySentinelBarWindow(db, record) {
+  if (record.producer_version !== compactBarVersion) return null;
+  const body = JSON.parse(record.body);
+  const window = body.receiptWindow;
+  if (!window) {
+    const legacy = db.prepare(`SELECT 1 FROM evidence WHERE source_id=? AND instrument=? AND kind='BAR_REVISION'
+      AND producer_version=? AND event_at=? AND json_extract(body,'$.closed')=0
+      AND processed_at<=? AND id IN (SELECT value FROM json_each(?))`).get(
+      coinbaseSourceId, record.instrument, version, iso(body.start_ts * 1000), record.processed_at, record.lineage,
+    );
+    if (!legacy) throw new Error('BAR_RECEIPT_WINDOW_MISSING');
+    return 0;
+  }
+  const endpoint = db.prepare(`SELECT rowid FROM evidence WHERE id=? AND source_id=? AND instrument=?
+    AND kind='MARKET_OBSERVATION' AND processed_at<=?`);
+  const bounds = [window.first, window.last].map(id =>
+    endpoint.get(id, coinbaseSourceId, record.instrument, record.processed_at)?.rowid);
+  if (bounds.some(bound => bound === undefined)) throw new Error('BAR_RECEIPT_WINDOW_ENDPOINT');
+  const rows = db.prepare(`SELECT id FROM evidence WHERE source_id=? AND instrument=? AND kind='MARKET_OBSERVATION'
+    AND event_at>=? AND event_at<? AND rowid BETWEEN ? AND ? AND processed_at<=? ORDER BY rowid`)
+    .iterate(coinbaseSourceId, record.instrument, iso(body.start_ts * 1000),
+      iso((body.start_ts + body.interval_seconds) * 1000), ...bounds, record.processed_at);
+  let digest = null, count = 0;
+  for (const { id } of rows) {
+    digest = hash(JSON.stringify([digest, id]));
+    count++;
+  }
+  if (digest !== window.digest || count !== window.count) throw new Error('BAR_RECEIPT_WINDOW_MISMATCH');
+  return count;
 }
 
 const displacementDetector = 'ADJACENT_CLOSED_MINUTE_DISPLACEMENT';
@@ -234,8 +296,11 @@ function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
     body: { episodeId: id, status: 'LOCAL_ONLY', externalDelivery: false } });
 }
 
-export function persistSentinelTrades(db, product, trades, processedMs, ownsLease = () => true) {
+export function persistSentinelTrades(db, product, trades, processedMs, ownsLease = () => true, {
+  legacyReplay = false, beforeReceiptChain = false,
+} = {}) {
   if (!allowed(product) || !trades.length || trades.length > 750) return 0;
+  if (beforeReceiptChain && !legacyReplay) throw new Error('BAR_POLICY_REQUIRES_RECEIPT_CHAIN');
   return transaction(db, () => {
     if (!ownsLease()) return 0;
     const processedAt = iso(processedMs);
@@ -279,7 +344,18 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
       acceptedTrades.push({ id: rawId, trade });
     }
     if (!acceptedTrades.length) return 0;
-    appendMarketReceiptBatch(db, coinbaseSourceId, product, rightsProfile, processedAt, acceptedTrades);
+    const batchId = beforeReceiptChain ? null :
+      appendMarketReceiptBatch(db, coinbaseSourceId, product, rightsProfile, processedAt, acceptedTrades);
+    if (!legacyReplay) {
+      const policyId = evidenceId('BAR_POLICY', coinbaseSourceId, [product, compactBarPolicy]);
+      if (!db.prepare('SELECT 1 FROM evidence WHERE id=?').get(policyId)) {
+        appendEvidence(db, {
+          kind: 'BAR_POLICY', source: coinbaseSourceId, key: [product, compactBarPolicy], instrument: product,
+          receivedAt: processedAt, processedAt, producerVersion: compactBarVersion, rightsProfile,
+          lineage: [batchId], body: { policy: compactBarPolicy },
+        });
+      }
+    }
     trackTradeIds(db, product, acceptedTrades, processedAt);
     const lookup = db.prepare(`SELECT b.revision, b.evidence_id, e.body
       FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
@@ -291,7 +367,7 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
       const ordered = [...starts.keys()].sort((a, b) => a - b);
       for (const start of ordered) {
         const revision = reviseBar(db, product, seconds, start, processedMs, watermark,
-          lookup.get(product, seconds, start), starts.get(start));
+          lookup.get(product, seconds, start), starts.get(start), legacyReplay ? null : batchId);
         if (seconds === 60 && revision?.previouslyClosed) revisedMinutes.add(start);
       }
     }

@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C36 is the current runnable checkpoint. Its exact SHA and hosted checks
+C37 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -759,3 +759,36 @@ The actual Coinbase BTC 15-minute API returned the 82-entry registry.
 Owned analysis tests verified selected novel rules. All three Python
 analysis tests, 52 Radar tests, lint, build and three Chromium
 regressions passed.
+
+## C37 durable developing bars and compact closed evidence
+
+Developing candles now keep a restart-safe projection in the same SQLite
+transaction and store as the accepted raw trade batch. The Terminal chart
+and detector consume closed candle revisions. Every closure and late
+correction still appends immutable bar evidence. The compact records link
+their input batch, prior revision and opening and closing observations.
+Receipt-window boundaries and an ordered digest let the verifier recover
+the exact newer receipts without repeating their IDs across eight frames.
+The first write records a policy boundary for causal replay. Existing
+developing evidence is inherited when an occupied bucket crosses the
+migration. Previously committed journal entries are unchanged.
+
+On 42,320 authorized retained trades in 3,433 batches, the same in-memory
+SQLite workload used 55,918,592 bytes versus 127,787,008 bytes for the
+prior storage policy, a 56.2% reduction. It persisted 1,043 closed
+revisions versus 28,489 total prior bar writes. Closed OHLCV and quality,
+three episode revisions and two alert intents matched. Intake elapsed
+8.0 seconds versus 18.7 seconds in this single sample. These figures
+exclude independent intelligence, live WAL growth and traffic variability.
+The prior 11.6 GiB projection and current filesystem do not establish a
+72-hour capacity result.
+
+The private live database was backed up with SQLite and the backup passed
+quick check and foreign-key validation. The migrated live store resumed,
+served the SOL chart and created all 24 developing projections. A live
+SOL replay spanning the transition matched 15,951 receipts, 25,782 bar
+revisions, four episode revisions and two alert intents, including six
+verified compact windows. The replay had initially started the receipt
+chain before its historical activation. It now honors both cutover
+boundaries. The 53 Radar tests, lint, build and three Chromium regressions
+passed. Exact-head C36 ran 13 hosted checks with three frozen skips.

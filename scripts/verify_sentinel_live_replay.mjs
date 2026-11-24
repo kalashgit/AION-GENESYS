@@ -5,7 +5,9 @@ import { evidenceId } from '../radar/evidence.js';
 import { openDatabase } from '../radar/migrate.js';
 import { verifyMarketReceiptChain } from '../radar/market-receipt-chain.js';
 import { providerRights } from '../radar/provider-rights.js';
-import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades } from '../radar/sentinel-live.js';
+import {
+  coinbaseSourceId, compactBarPolicy, normalizeCoinbaseTrade, persistSentinelTrades, verifySentinelBarWindow,
+} from '../radar/sentinel-live.js';
 
 const [path, instrument, maximum = '25000'] = process.argv.slice(2);
 const limit = Number(maximum);
@@ -32,13 +34,17 @@ function tradeFromReceipt(row) {
 }
 
 function project(db, cutoff) {
-  const rows = db.prepare(`SELECT id,kind,body,lineage,event_at,received_at,first_known_at,processed_at FROM evidence
+  const rows = db.prepare(`SELECT id,kind,body,lineage,event_at,received_at,first_known_at,processed_at,producer_version FROM evidence
     WHERE source_id=? AND instrument=? AND kind IN ('BAR_REVISION','EPISODE_REVISION','NOTIFICATION_INTENT')
       AND processed_at<=? ORDER BY id`).iterate(coinbaseSourceId, instrument, cutoff);
   const hash = createHash('sha256');
   const counts = { BAR_REVISION: 0, EPISODE_REVISION: 0, NOTIFICATION_INTENT: 0 };
+  let verifiedBarWindows = 0;
   for (const row of rows) {
-    const { kind, body, lineage, ...clocks } = row;
+    const { kind, body, lineage, producer_version, ...clocks } = row;
+    if (kind === 'BAR_REVISION' && verifySentinelBarWindow(db, { ...row, instrument, producer_version }) !== null) {
+      verifiedBarWindows++;
+    }
     const observation = JSON.parse(body);
     // This replay verifies detector state. Technical context is retained by a
     // separate scheduled worker and its availability is not replayed by this run.
@@ -46,14 +52,16 @@ function project(db, cutoff) {
     hash.update(JSON.stringify([kind, clocks, observation, kind === 'EPISODE_REVISION' ? null : lineage]) + '\n');
     counts[kind]++;
   }
-  return { digest: hash.digest('hex'), counts };
+  return { digest: hash.digest('hex'), counts, verifiedBarWindows };
 }
 
-function replay(batches, cutoff) {
+function replay(batches, cutoff, compactSince, receiptChainSince) {
   const db = openDatabase(':memory:');
   try {
     for (const [time, trades] of batches) {
-      if (persistSentinelTrades(db, instrument, trades, Date.parse(time)) !== trades.length) {
+      const legacyReplay = !compactSince || time < compactSince;
+      const beforeReceiptChain = !receiptChainSince || time < receiptChainSince;
+      if (persistSentinelTrades(db, instrument, trades, Date.parse(time), undefined, { legacyReplay, beforeReceiptChain }) !== trades.length) {
         throw new Error('Retained batch failed canonical ingestion');
       }
     }
@@ -82,12 +90,16 @@ try {
   }
   if (receipts < 100) throw new Error('Insufficient retained receipts');
   const cutoff = [...batches.keys()].at(-1);
+  const policyId = evidenceId('BAR_POLICY', coinbaseSourceId, [instrument, compactBarPolicy]);
+  const compactSince = db.prepare('SELECT processed_at FROM evidence WHERE id=?').get(policyId)?.processed_at ?? null;
+  const receiptChainSince = db.prepare(`SELECT processed_at FROM evidence WHERE source_id=? AND instrument=?
+    AND kind='MARKET_RECEIPT_BATCH' ORDER BY rowid LIMIT 1`).get(coinbaseSourceId, instrument)?.processed_at ?? null;
   const recorded = project(db, cutoff);
   const recordedReceiptChain = verifyMarketReceiptChain(db, coinbaseSourceId, instrument, cutoff);
   // Release the live WAL read snapshot before running the isolated in-memory passes.
   db.exec('COMMIT');
-  const first = replay(batches, cutoff);
-  const second = replay(batches, cutoff);
+  const first = replay(batches, cutoff, compactSince, receiptChainSince);
+  const second = replay(batches, cutoff, compactSince, receiptChainSince);
   const repeated = first.digest === second.digest;
   const matchesLive = first.digest === recorded.digest;
   console.log(JSON.stringify({

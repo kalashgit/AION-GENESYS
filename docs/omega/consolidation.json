@@ -1937,14 +1937,14 @@
   "blockers": [
     "The authorized eToro connector returned real read responses. The application host has yet to receive a separate read-only credential file path. Durable eToro quote custody remains gated on applicable use rights.",
     "Live SEC issuer filings and Company Facts require a working fair-access deployment identity. The workspace Company Facts probe returned HTTP 403.",
-    "Production Sentinel and OIB acceptance require a 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. The observed storage rate projects about 11.6 GiB over 72 hours. The current workspace has about 6 GiB free, and deployment storage equivalence remains open.",
+    "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C36_LIVE_PATTERN_VARIANTS_AND_HANDOFF",
+  "checkpoint": "C37_COMPACT_DEVELOPING_BAR_PROJECTION",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 52,
+    "radar_tests": 53,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -2084,13 +2084,22 @@
       "recorded_core_matches": 3,
       "technical_attachment_lineage_in_scope": false
     },
+    "compact_sentinel_bars": {
+      "benchmark_retained_trade_receipts": 42320,
+      "benchmark_prior_bytes": 127787008,
+      "benchmark_current_bytes": 55918592,
+      "closed_revisions_unchanged_in_benchmark": 1043,
+      "matching_live_cutover_replay_receipts": 15951,
+      "verified_live_compact_windows": 6,
+      "private_backup_quick_check": "OK"
+    },
     "prior_exact_head_ci": {
-      "sha": "0e9123ce1f068e9a7f7227de11229cd94e268bc7",
+      "sha": "571ee8bd8f251217b12d64ef8d2ccc67e542d7d4",
       "passed": 13,
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "be5fb5134357e419d6636dc092c15be37116d370",
+  "last_prior_runnable_commit": "571ee8bd8f251217b12d64ef8d2ccc67e542d7d4",
   "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {

@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openDatabase } from '../migrate.js';
-import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades, sentinelMarketView } from '../sentinel-live.js';
+import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades, sentinelMarketView, verifySentinelBarWindow } from '../sentinel-live.js';
 import { verifyMarketReceiptChain } from '../market-receipt-chain.js';
 import { providerRights } from '../provider-rights.js';
 import { openCoinbaseStream } from '../coinbase-stream.js';
@@ -39,6 +42,51 @@ test('durable event-time bars append late revisions, deduplicate trade IDs, and 
     assert.equal(providerRights(coinbaseSourceId, 'ai_inference', product).allowed, false);
     assert.equal(providerRights(coinbaseSourceId, 'retain', 'SPY').allowed, false);
   } finally { a.close(); b.close(); }
+});
+
+test('developing bars resume from legacy evidence and persist only closed revisions with verifiable input windows', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sentinel-developing-'));
+  const path = join(dir, 'store.sqlite');
+  let db = openDatabase(path);
+  const legacy = openDatabase(':memory:');
+  const initial = trade(1, 10_000, '100', 10_001);
+  const intake = (database, item, legacyReplay = false) =>
+    persistSentinelTrades(database, product, [item], item.receivedMs, undefined, { legacyReplay });
+  const barRows = () => db.prepare(`SELECT body,producer_version,instrument,processed_at,lineage FROM evidence
+    WHERE kind='BAR_REVISION' AND json_extract(body,'$.interval_seconds')=60 ORDER BY rowid`).all();
+  try {
+    intake(db, initial, true);
+    intake(legacy, initial, true);
+    const original = barRows()[0].body;
+    const second = trade(3, 21_000, '102', 21_001);
+    intake(db, second);
+    intake(legacy, second, true);
+    assert.equal(barRows().length, 1);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM sentinel_developing_bars WHERE timeframe=60').get().n, 1);
+    assert.deepEqual(sentinelMarketView(db, product, 60), []);
+    db.close();
+    db = openDatabase(path);
+    for (const item of [trade(4, 61_000, '105', 61_001), trade(2, 13_000, '97', 63_001, 'REST_TRADES')]) {
+      intake(db, item);
+      intake(legacy, item, true);
+    }
+    const [before, closed, corrected] = barRows();
+    assert.equal(before.body, original);
+    assert.equal(JSON.parse(closed.body).reason, 'LATER_TRADE_OBSERVED');
+    assert.equal(JSON.parse(corrected.body).reason, 'LATE_TRADE_CORRECTION');
+    assert.equal(verifySentinelBarWindow(db, closed), 1);
+    assert.equal(verifySentinelBarWindow(db, corrected), 2);
+    const tampered = JSON.parse(corrected.body);
+    tampered.receiptWindow.digest = '0'.repeat(64);
+    assert.throws(() => verifySentinelBarWindow(db, { ...corrected, body: JSON.stringify(tampered) }), /BAR_RECEIPT_WINDOW_MISMATCH/);
+    assert.deepEqual(sentinelMarketView(db, product, 60).map(({ revision: _revision, ...bar }) => bar),
+      sentinelMarketView(legacy, product, 60).map(({ revision: _revision, ...bar }) => bar));
+    assert.equal(db.prepare('SELECT count(*) AS n FROM sentinel_developing_bars WHERE timeframe=60').get().n, 1);
+  } finally {
+    db.close();
+    legacy.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('closed observed move writes a provisional episode and idempotent local notification together', () => {
