@@ -449,3 +449,21 @@ episode-to-OIB projection passed a regression using owned inputs. The full
 local suite passed 36 Radar tests, lint, build and three Chromium tests.
 The current detector, pattern taxonomy and live evaluation gates still
 have open requirements in the MVP matrix.
+
+## C20 local notification delivery
+
+The live Terminal can send browser-session alerts after the founder selects
+**Enable browser alerts** and grants permission. Existing transactional
+outbox markers remain the source of eligible episodes and fresh official
+releases. Delivery has a bounded lease, a stable browser tag per alert
+revision, an expiry retry and a durable dispatch receipt. Dispatch and
+inbox acknowledgement remain independent. Muted and expired releases
+stay out of browser delivery, while the in-app evidence remains accessible.
+
+A live-mode application populated with one owned release invoked Chromium's
+Notification API and recorded the dispatch receipt through the production
+routes. The controlled test verified expired-worker fencing, the same
+delivery identity on retry and duplicate suppression. The 37 Radar tests,
+lint, build and three browser regressions passed. The dispatch receipt
+records successful browser API submission. Device-level delivery and
+email/mobile push remain unverified.

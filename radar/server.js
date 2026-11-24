@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { claimNotifications, recordNotificationDispatch } from './notification-delivery.js';
 import { acknowledge, snapshot } from './api.js';
 import { findOfficialEvents, setEventMute } from './intelligence-controls.js';
 import { BrokerUnavailable } from './etoro-client.js';
@@ -32,6 +33,27 @@ export function createApp(db, config) {
           WHERE source_id = ? ORDER BY id DESC LIMIT 1`).get(`${config.marketSource}:BTC-USD`);
         const marketLive = Boolean(!config.marketRuntime?.storagePressure && marketPoll && marketPoll.status === 'ok' && Date.now() - Date.parse(marketPoll.recorded_at) < 60_000);
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
+      }
+      if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
+          ['/api/notifications/claim', '/api/notifications/dispatched'].includes(url.pathname)) {
+        if (request.headers['x-radar-action'] !== 'browser-notification' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON browser notification header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 4096) return json(413, { error: 'Notification input too large' });
+        }
+        try {
+          const input = JSON.parse(body);
+          if (url.pathname.endsWith('/claim')) {
+            return json(200, claimNotifications(db, { marketSource: config.marketSource, intelligenceSources }));
+          }
+          return recordNotificationDispatch(db, input) ? json(200, { dispatched: true }) : json(409, { error: 'Dispatch lease expired' });
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid notification input' });
+          throw error;
+        }
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence' && request.method === 'GET') {
         try {

@@ -1939,11 +1939,11 @@
     "eToro connector authorization exists. A separate application read-only credential binding and the actual Terminal receipt remain outstanding.",
     "Additional production intelligence coverage, source triangulation and a naturally occurring qualifying event for paired live verification remain outstanding."
   ],
-  "checkpoint": "C19_DURABLE_TECHNICAL_CONTEXT",
+  "checkpoint": "C20_TRANSACTIONAL_BROWSER_NOTIFICATION_DISPATCH",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 36,
+    "radar_tests": 37,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -1984,9 +1984,11 @@
     "etoro_position_breakdown_connector": "HTTP_200",
     "etoro_search_and_position_ui": "OWNED_UPSTREAM_CHROMIUM",
     "ta_lib_and_talipp_durable_context": "LIVE_COINBASE_THREE_TIMEFRAMES",
-    "technical_context_in_episode_and_oib": "OWNED_CAUSAL_REGRESSION"
+    "technical_context_in_episode_and_oib": "OWNED_CAUSAL_REGRESSION",
+    "browser_notification_dispatch": "CHROMIUM_API_AND_DURABLE_RECEIPT_OWNED_RELEASE",
+    "notification_lease_fencing": "VERIFIED"
   },
-  "last_prior_runnable_commit": "fad3942a63d618b54bdc4b3691607dd45024b2b3",
+  "last_prior_runnable_commit": "1963f986830ccc8b6927c1cf144803965ba6c2a6",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
     "software_synthetic_core": "VERIFIED",

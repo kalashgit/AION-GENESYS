@@ -20,6 +20,8 @@ let pendingAnalysis;
 let officialQuery;
 let officialResults;
 let officialRequest = 0;
+let browserNotifications = false;
+let pollingNotifications = false;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -179,6 +181,7 @@ function renderSources() {
 
 function render() {
   $('official-search').hidden = data.mode !== 'LIVE_INTELLIGENCE';
+  $('notification-controls').hidden = data.mode !== 'LIVE_INTELLIGENCE' || typeof Notification !== 'function';
   if (data.mode === 'LIVE_INTELLIGENCE') {
     $('runtime-mode').textContent = 'READ-ONLY · LIVE INTELLIGENCE';
     $('market-mode').textContent = 'UNAVAILABLE';
@@ -314,10 +317,46 @@ async function refresh() {
     if (officialQuery) await loadOfficialEvents();
     $('connection-error').hidden = true;
     render();
+    if (browserNotifications) void deliverBrowserNotifications();
     if (data.broker?.instruments.length && (!data.market || chartSource === 'broker') && Date.now() - lastHistoryRequest >= 60_000) void refreshBrokerChart();
   } catch (error) { showError(`Local API unavailable: ${error.message}. Last snapshot retained; timestamps may be stale.`); }
   finally { refreshing = false; $('refresh').disabled = false; }
 }
+
+async function deliverBrowserNotifications() {
+  if (pollingNotifications || !browserNotifications || Notification.permission !== 'granted') return;
+  pollingNotifications = true;
+  const send = (path, body) => fetch(`/api/notifications/${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'browser-notification' },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(5000),
+  });
+  try {
+    const response = await send('claim', {});
+    if (!response.ok) throw new Error();
+    for (const { id, token, title, body } of await response.json()) {
+      if (!browserNotifications) return;
+      new Notification(title, { body, tag: id, renotify: false });
+      if (!(await send('dispatched', { id, token })).ok) throw new Error();
+    }
+    $('notification-status').textContent = 'Browser alerts active in this session.';
+  } catch {
+    $('notification-status').textContent = 'Browser alert dispatch interrupted. The alert inbox remains available.';
+  } finally {
+    pollingNotifications = false;
+  }
+}
+
+$('toggle-notifications').addEventListener('click', async () => {
+  if (browserNotifications) browserNotifications = false;
+  else {
+    try { browserNotifications = await Notification.requestPermission() === 'granted'; }
+    catch { browserNotifications = false; }
+  }
+  $('toggle-notifications').setAttribute('aria-pressed', String(browserNotifications));
+  $('toggle-notifications').textContent = browserNotifications ? 'Pause browser alerts' : 'Enable browser alerts';
+  $('notification-status').textContent = browserNotifications ? 'Browser alerts active in this session.' : 'In-app alerts available.';
+  if (browserNotifications) void deliverBrowserNotifications();
+});
 
 async function loadOfficialEvents() {
   const seq = ++officialRequest;

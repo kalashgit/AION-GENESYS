@@ -88,3 +88,26 @@ test('SEC filing metadata uses acceptance time and supports as-of search and sta
     assert.equal(db.prepare('SELECT count(*) AS n FROM intelligence_controls').get().n, 1);
   } finally { db.close(); }
 });
+
+test('local browser notification dispatch is fenced, deduplicated and separate from alert review', async () => {
+  const { claimNotifications, recordNotificationDispatch } = await import('../notification-delivery.js');
+  const db = openDatabase(':memory:');
+  try {
+    await pollIntelligence(db, fedSource, { clock: () => Date.parse(initial),
+      fetchImpl: async () => new Response(feed('Board publishes statement')) });
+    const config = { marketSource: 'market-off', intelligenceSources: [fedSource.id] };
+    const now = Date.parse(initial);
+    const [first] = claimNotifications(db, config, now);
+    assert.equal(first.title, 'OIB · official release');
+    assert.equal(claimNotifications(db, config, now + 1).length, 0);
+    assert.equal(recordNotificationDispatch(db, first, now + 46_000), false);
+    const [retry] = claimNotifications(db, config, now + 46_000);
+    assert.equal(first.id, retry.id);
+    assert.notEqual(first.token, retry.token);
+    assert.equal(recordNotificationDispatch(db, first, now + 46_001), false);
+    assert.equal(recordNotificationDispatch(db, retry, now + 46_002), true);
+    assert.equal(recordNotificationDispatch(db, retry, now + 46_003), true);
+    assert.equal(claimNotifications(db, config, now + 120_000).length, 0);
+    assert.equal(db.prepare('SELECT pending_outbox FROM current_events').get().pending_outbox, 1);
+  } finally { db.close(); }
+});

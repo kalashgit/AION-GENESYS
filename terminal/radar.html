@@ -55,6 +55,10 @@
               <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option></select>
               <button class="button" type="submit">Apply</button>
             </form>
+            <div class="event-toolbar" id="notification-controls" hidden>
+              <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>
+              <small id="notification-status" role="status"></small>
+            </div>
             <div id="event-list" class="event-list" aria-live="polite"></div>
             <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
             <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
