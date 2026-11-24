@@ -1270,3 +1270,61 @@ The re-sent GUI pack upload was byte-identical to the implemented one
 Markdown. Verified at `76a6ec5`: 104 Radar tests and 16 Chromium checks
 by exit status.
 
+
+## C68–C77 Objective 3 technology stage (24 November 2026)
+
+Founder direction: "Continue working on the technology until finished."
+Constitution v1.1, gates T01–T21. Every result below is controlled or
+role-specific engineering evidence on this cloud workspace (Node 22.23.5,
+Python 3.12, headless Chromium). None is founder-approved or
+independently reviewed, so no T gate passes.
+
+| Checkpoint | Commit | Slice | Gates |
+| --- | --- | --- | --- |
+| C68 | `c6c9f43` | talipp correction parity and measured incremental savings | T02 |
+| C69 | `50e0603` | Polars independent bar audit and re-benchmark | T05 |
+| C70 | `41b42eb` | Native fundamentals checked against FinanceToolkit 2.3.5 formulas | T04 |
+| C71 | `63773b8` | Wickra parity, registry identity and declared licences | T12, T21 |
+| C72 | `c7ecdfe` | Local redacted investigation trace from evidence lineage | T03 |
+| C73 | `64d99ee` | Isolated Backtrader MCP install and doctor reproduced | T09 |
+| C74 | `878186e` | Offline gap tests for Pydantic AI and LangGraph | T08, T10 |
+| C75 | `d010ccd` | LEAN and NautilusTrader invariants traced; upstream licence pins | T13, T17, T11, T14, T15, T18–T20 |
+| C76 | `8cc4a3d` | T21 machine register, Repo Radar evaluation, Sources technology view | T15, T21 |
+| C77 | this commit | Crosswalk regenerated at `8cc4a3d` | T01–T21 |
+
+Separate counts from `docs/omega/technology-register.json`:
+
+- 20 recorded decisions: 10 resolved pending independent review, 5
+  awaiting a founder disposition (T11, T17, T18, T19, T20) and 5 blocked
+  on an external dependency (T03, T04, T06, T14, T16).
+- By role: 2 active product packages (TA-Lib, talipp); 2 reference
+  invariant sets verified in code (LEAN, NautilusTrader); 2 isolated
+  research tools (Polars audit, Backtrader MCP); 5 evaluated and not
+  adopted (Lightweight Charts, Pydantic AI, LangGraph, Wickra, Repo
+  Radar); 4 held references (hftbacktest, Freqtrade, Backtesting.py,
+  VectorBT); 5 blocked.
+
+Negative and limiting results kept on record:
+
+- talipp incremental updates are slower than one native TA-Lib batch call
+  on the same window. Its role is correction-aware state and an
+  independent cross-check, not throughput.
+- The earlier Polars result (slower once rows are extracted from SQLite)
+  is preserved. The new batch benchmark favours Polars end to end, but
+  Polars stays out of the live Node path.
+- Wickra's ATR uses a different Wilder seed, so it does not match TA-Lib.
+  It was not adopted.
+- Lightweight Charts and Canvas are frame-tied at the same p95. Canvas is
+  kept because Lightweight Charts lacks Fibonacci, persisted drawings and
+  episode semantics.
+- Langfuse has no receipt because no permitted instance exists.
+  FinanceToolkit live facts wait on GENESIS_SEC_CONTACT.
+- Repo Radar returns popularity metadata only (no commit SHA or licence
+  hash) and would need a GitHub token, which may not be repurposed.
+
+Verified at `8cc4a3d` by exit status: 116 Radar tests, ESLint, 16 Python
+analysis tests, 16 Chromium checks; Lab skills 16/16 with 0 errors and 0
+missing dependencies. Crosswalk: 205 rows, P = 0/47, X = 0/47,
+remaining 47/47. Technology rows: 33 TESTED_CONTROLLED, 5 BLOCKED,
+5 IN_PROGRESS (founder dispositions and T21.01), 1 OPEN (T21.04, the
+seven-source pattern reference collection).

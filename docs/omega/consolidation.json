@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C65_FOUNDER_GUI_PACK",
+  "checkpoint": "C77_TECHNOLOGY_STAGE",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2293,13 +2293,29 @@
     "sqlite_single_host": "WAL_RECOVERY_STORAGE_PRESSURE_CRASH_AND_WRITER_FENCING_VERIFIED",
     "postgresql_production_storage": "NATIVE_LOCAL_INVARIANT_COMPARISON_PASSED_PRODUCTION_ENVELOPE_OPEN"
   },
-  "next_action": "Founder: bind the eToro read-only key pair, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer and review fast-forwarding PR #103. Engineering: persist attention history and interruption caps (S07.07/S07.12), guide Part VIII follow-through and invalidation (S05.04), OIB claim lifecycle and two-source confirmation (I02.02/I03.05), chart release markers (I06.11).",
+  "next_action": "Founder: bind the eToro read-only key pair, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer, decide the held/reference dispositions for T11, T17, T18, T19 and T20, provide or decline a permitted Langfuse instance (T03), a rights-cleared secondary venue (T06), hosted TraderWAI terms (T14) and the intended Market Data MCP upstream (T16), and review fast-forwarding PR #103. Engineering: wire capped urgent attention interruptions to the outbox (S07.12), guide Part VIII follow-through and invalidation (S05.04), OIB claim lifecycle and two-source confirmation (I02.02/I03.05).",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
-  "technology_register": "docs/omega/TECHNOLOGY-REGISTER.md",
+  "technology_register": {
+    "readable": "docs/omega/TECHNOLOGY-REGISTER.md",
+    "machine": "docs/omega/technology-register.json",
+    "counts": {
+      "recordedDecisions": 20,
+      "resolvedPendingIndependentReview": 10,
+      "awaitingFounderDisposition": 5,
+      "blockedOnExternalDependency": 5,
+      "activeProductPackages": 2,
+      "referenceInvariantsVerified": 2,
+      "isolatedResearchTooling": 2,
+      "evaluatedNotAdopted": 5,
+      "heldReference": 4,
+      "blocked": 5
+    },
+    "note": "Recorded decisions are proposals; none is founder-approved or independently reviewed."
+  },
   "session_branch": {
     "branch": "claude/oracle-genesis-terminal-resume-baoojd",
     "base": "5e2d20a28cca40a23a99f24fe8e3875ff1181599",
-    "latest_tested": "eca43065fe050109c1d3109196f40fe98ad91f11",
+    "latest_tested": "8cc4a3dff2ef437c1142ffad4b43b57a7050345c",
     "fast_forward_of_integration": true
   },
   "crosswalk": "docs/omega/MVP-CROSSWALK.json",

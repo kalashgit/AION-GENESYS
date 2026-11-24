@@ -2,9 +2,13 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C54–C58 (24 November 2026)
+## Latest session: C54–C77 (24 November 2026)
 
-Latest tested application checkpoint: C67 `76a6ec5` on
+Latest tested application checkpoint: C76 `8cc4a3d` (C77 regenerated the
+crosswalk at that commit; documentation only). The live runtime last ran
+the C57 pins (server `eca4306`, static `76a6ec5`); the technology stage
+added no live-runtime behaviour beyond `/api/trace` and the Sources
+technology view. Branch:
 `claude/oracle-genesis-terminal-resume-baoojd`. The branch started from PR #103
 head `5e2d20a` and merged the founder's later docs-only head `0e20204`
 (`fb09793`), so it fast-forwards from the current integration head. The integration branch was not pushed by this
@@ -20,6 +24,18 @@ context, official release markers on the chart, persisted attention
 history with a repeat-interruption cap, the audited [requirement crosswalk](MVP-CROSSWALK.json)
 (`node scripts/mvp-crosswalk.mjs`) and the full
 [pattern-guide map](PATTERN-GUIDE-MAP.json).
+
+Objective 3 technology stage (C68–C77): every T01–T20 role has a T21
+record in [technology-register.json](technology-register.json), rendered in
+[TECHNOLOGY-REGISTER.md](TECHNOLOGY-REGISTER.md) and on Sources >
+Technology. Separate counts: 2 active product packages, 2 reference
+invariant sets, 2 isolated research tools, 5 evaluated and not adopted,
+4 held references, 5 blocked. Founder dispositions needed: approve or
+reject the held/reference roles for T11, T17, T18, T19 and T20. Blocked
+on external inputs: T03 (a permitted Langfuse instance), T04
+(GENESIS_SEC_CONTACT), T06 (a rights-cleared secondary venue), T14
+(hosted TraderWAI terms and fees), T16 (the intended Market Data MCP
+upstream). Rebuild with `python3 -I scripts/build_technology_register.py`.
 
 Founder source library: `docs/omega/project-sources/` (extracted text, founder
 commit `0e20204`); originals stay in the founder's archive. Still missing: the Unified
