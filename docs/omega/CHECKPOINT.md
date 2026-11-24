@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C38 is the current runnable checkpoint. Its exact SHA and hosted checks
+C39 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -819,3 +819,24 @@ sub-millisecond timestamp differences, with zero harder conflicts in
 those pages. Both Chromium widths showed the three source rows.
 The 54 Radar tests, lint, build and three Chromium regressions passed.
 Exact-head C37 ran 13 hosted checks with three frozen skips.
+
+## C39 PostgreSQL comparison on owned storage fixtures
+
+The disposable, Unix-socket-only comparison used the signed Debian
+PostgreSQL 17.12 package at `17.12-0+deb13u1`. No market or account
+data entered the fixture server. With fsync, synchronous commit and
+full-page writes enabled, an overlapping reader saw only committed
+records. A second worker acquired a different queue row while the
+first row was locked. Immediate server shutdown rolled back an
+interrupted write and preserved a committed receipt and its outbox
+together. Eight concurrent retries produced exactly one new receipt
+and one outbox row. Two observed server restarts took 210 and 213 ms in
+this small owned workload.
+
+`scripts/verify_terminal_postgres.py` initializes and destroys its own
+local cluster and can reproduce these invariants on installed binaries.
+The canonical private Terminal continues to use the existing SQLite WAL
+store. Its tests cover the corresponding single-writer crash, concurrent
+reader and retry invariants, and C37 measured compact storage over
+retained trades. Production scale, backup from another host, failover and
+the 72-hour retention evidence remain open.

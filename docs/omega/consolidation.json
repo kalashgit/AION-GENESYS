@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C38_LIVE_COINBASE_TRANSPORT_COMPARISON",
+  "checkpoint": "C39_POSTGRESQL_STORAGE_INVARIANT_COMPARISON",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2101,13 +2101,23 @@
       "chromium_viewports": 2,
       "owned_heartbeat_clock_and_partial_staleness": "VERIFIED"
     },
+    "postgresql_storage_comparison": {
+      "version": "17.12-0+deb13u1",
+      "fixture_type": "OWNED_SYNTHETIC_NATIVE_LOCAL_CLUSTER",
+      "procedure": "scripts/verify_terminal_postgres.py",
+      "reader_isolation": "PASSED",
+      "independent_queue_row_lease": "PASSED",
+      "immediate_restart_and_atomic_outbox": "PASSED",
+      "concurrent_idempotent_retries": 8,
+      "observed_restart_ms": [210, 213]
+    },
     "prior_exact_head_ci": {
       "sha": "4f15750cc812024edf4fd6b65e4fd17cb755deee",
       "passed": 13,
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "4f15750cc812024edf4fd6b65e4fd17cb755deee",
+  "last_prior_runnable_commit": "1a88d6dad31ea0b38db00b3618e6336b736842b2",
   "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {
@@ -2128,7 +2138,7 @@
     "oib_bidirectional_live": "MARKET_TO_NEWS_PROVISIONAL_VERIFIED_NEWS_TO_MARKET_LIVE_PENDING",
     "technology_fusion": "PARTIAL_TA_LIB_TALIPP_CONNECTED_BACKTRADER_ISOLATED_VERIFIED",
     "sqlite_single_host": "WAL_RECOVERY_STORAGE_PRESSURE_CRASH_AND_WRITER_FENCING_VERIFIED",
-    "postgresql_production_storage": "OPEN_CONCURRENCY_AND_RECOVERY_ENVELOPE"
+    "postgresql_production_storage": "NATIVE_LOCAL_INVARIANT_COMPARISON_PASSED_PRODUCTION_ENVELOPE_OPEN"
   },
   "next_action": "Run the eToro client in the private Terminal once its read-only secret is bound, verify the live broker path, and complete the pending live and technology acceptance gates.",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
