@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C65 is the latest tested application checkpoint. It is on branch
+C67 is the latest tested application checkpoint. It is on branch
 `claude/oracle-genesis-terminal-resume-baoojd`, which fast-forwards from
 the PR #103 integration head `5e2d20a` (documentation-only constitution
 commits after the C53 engineering baseline `389998a`). The
@@ -1260,4 +1260,13 @@ Negative evidence recorded in this stage:
   verified by exit status.
 
 Crosswalk: 205 rows, P = 0/47, X = 0/47, remaining 47/47.
+
+| C66 | `05e9ab7` | Neutral selection colour (green reserved for positive market meaning, per the pack's colour semantics) | U01.11 |
+| --- | --- | --- | --- |
+| C67 | `76a6ec5` | Alert inbox (urgent vs observational, unread, suppression, receipt acknowledgement) and official calendar timeline (UTC or device time) | U01.13, I06 |
+
+The re-sent GUI pack upload was byte-identical to the implemented one
+(archive SHA-256 `1adaac47…`); its Word specification matches the
+Markdown. Verified at `76a6ec5`: 104 Radar tests and 16 Chromium checks
+by exit status.
 

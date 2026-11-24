@@ -4,7 +4,7 @@
 
 ## Latest session: C54–C58 (24 November 2026)
 
-Latest tested application checkpoint: C65 `eca4306` on
+Latest tested application checkpoint: C67 `76a6ec5` on
 `claude/oracle-genesis-terminal-resume-baoojd`. The branch started from PR #103
 head `5e2d20a` and merged the founder's later docs-only head `0e20204`
 (`fb09793`), so it fast-forwards from the current integration head. The integration branch was not pushed by this
@@ -50,8 +50,8 @@ Next dependency-critical slices, in order:
    T04); supply the missing specifications; designate an independent
    reviewer for the crosswalk (no gate can pass without one).
 2. GUI: founder visual review of the five live pages against the masters;
-   Portfolio detail once eToro is bound; alert inbox, calendar timeline and
-   settings pages; secure QR pairing (U02.01).
+   Portfolio detail once eToro is bound; settings beyond theme; secure QR
+   pairing (U02.01); wire urgent attention interruptions to the outbox.
 3. Engineering, unblocked now: wire capped urgent attention interruptions
    to the existing transactional outbox and browser notifications, and add
    per-opportunity counterevidence (S07.06, S07.12); add follow-through confirmation, ATR-buffer
