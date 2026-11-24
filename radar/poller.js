@@ -36,7 +36,7 @@ export async function fetchPublicFeed(url, { fetchImpl = null, signal } = {}) {
   return readFeed(url, fetchImpl, signal);
 }
 
-export async function readFeed(url, fetchImpl, signal, headers = {}) {
+export async function readFeed(url, fetchImpl, signal, headers = {}, maxBytes = 2_000_000) {
   const response = await fetchImpl(url, { redirect: 'error',
     headers: { 'User-Agent': 'AION-Market-Intelligence-Radar/0.1', Accept: 'application/json, application/rss+xml, application/xml', ...headers },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000) });
@@ -54,7 +54,7 @@ export async function readFeed(url, fetchImpl, signal, headers = {}) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 2_000_000) throw new Error('Feed exceeds 2 MB limit');
+      if (size > maxBytes) throw new Error(`Feed exceeds ${maxBytes === 2_000_000 ? '2 MB' : maxBytes + ' bytes'} limit`);
       chunks.push(Buffer.from(value));
     }
   } finally { await reader.cancel(); }

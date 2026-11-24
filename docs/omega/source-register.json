@@ -119,9 +119,9 @@
         "GET https://data.sec.gov/submissions/CIK##########.json",
         "GET https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json"
       ],
-      "coverage": "Public EDGAR acceptance metadata for AAPL, NVDA and TSLA including 8-K, 10-Q, 10-K and amendments.",
+      "coverage": "Public EDGAR acceptance metadata for AAPL, NVDA and TSLA including 8-K, 10-Q, 10-K and amendments. Company Facts maps same-filing USD observations to current ratio and annual net margin.",
       "auth": "SEC fair-access contact required via GENESIS_SEC_CONTACT",
-      "delay": "SEC NVDA submissions HEAD returned HTTP 200. Owned receipt test validates acceptance rather than report-date chronology.",
+      "delay": "SEC NVDA submissions HEAD returned HTTP 200. Owned receipt test validates acceptance rather than report-date chronology. The NVDA Company Facts HEAD probe returned HTTP 403 from this workspace. Owned filings verified the adapter and dossier.",
       "quota": "One poll per issuer every two minutes with lease coordination, bounded recent filing metadata only.",
       "cost": "No new spend",
       "evidence": [

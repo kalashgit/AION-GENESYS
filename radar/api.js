@@ -1,4 +1,5 @@
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
+import { projectCompanyFundamentals } from './company-fundamentals.js';
 import { historicalFrames } from './coinbase-history.js';
 import { projectBlsCalendar } from './economic-calendar.js';
 import { findOfficialEvents } from './intelligence-controls.js';
@@ -67,9 +68,10 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const investigationReviews = cutoff ? evidenceByKind(db, 'INVESTIGATION_REVIEW', cutoff) : [];
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
-    return { economicCalendar: liveIntelligence ? projectBlsCalendar(db, new Date(nowMs).toISOString()) : null, market: coinbase ? { technicalByFrame, provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
+    const fundamentals = config.officialSources?.filter(item => item.kind === 'fundamentals').map(item => item.id) ?? [];
+    return { fundamentals: projectCompanyFundamentals(db, fundamentals, new Date(nowMs).toISOString()), economicCalendar: liveIntelligence ? projectBlsCalendar(db, new Date(nowMs).toISOString()) : null, market: coinbase ? { technicalByFrame, provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
       basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', historicalFrames: config.marketHistory ? historicalFrames : [], technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
-      detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
+      detector: { threshold_pct: config.threshold, resolve_pct: config.resolve, structural: coinbase },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,
       counts: { active: activeCount, pending: pendingEpisodes + pendingEvents }, candles, episodes, events, sources: fixture ? sources.map(s => ({ ...s, status: 'synthetic', stale: false })) : sources };

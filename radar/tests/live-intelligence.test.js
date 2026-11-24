@@ -162,3 +162,32 @@ test('SEC regulatory releases enter the same OIB registry with agency metadata a
     assert.deepEqual(requests.map(row => row.instrument), ['ETH-USD']);
   } finally { db.close(); }
 });
+
+test('SEC company facts use a matched filing and period with bitemporal dossier visibility', async () => {
+  const { companyFactSources, projectCompanyFundamentals } = await import('../company-fundamentals.js');
+  const db = openDatabase(':memory:');
+  try {
+    const source = companyFactSources('project@example.org').find(item => item.id === 'sec-facts:NVDA');
+    const annual = { start: '2025-01-01', end: '2025-12-31', form: '10-K', filed: '2026-01-25', accn: '0001045810-26-000001' };
+    const quarterly = { end: '2026-09-30', form: '10-Q', filed: '2026-11-17', accn: '0001045810-26-000002' };
+    const data = { cik: 1045810, facts: { 'us-gaap': {
+      AssetsCurrent: { units: { USD: [{ ...quarterly, val: 100 }, { ...quarterly, filed: '2027-11-17', val: 1000 }] } },
+      LiabilitiesCurrent: { units: { USD: [{ ...quarterly, val: 25 }, { ...quarterly, accn: annual.accn, val: 500 }] } },
+      NetIncomeLoss: { units: { USD: [{ ...annual, val: 20 }] } },
+      RevenueFromContractWithCustomerExcludingAssessedTax: { units: { USD: [{ ...annual, val: 200 }] } },
+    } } };
+    const poll = await pollIntelligence(db, source, {
+      clock: () => Date.parse(initial), fetchImpl: async url => {
+        assert.equal(new URL(url).pathname, '/api/xbrl/companyfacts/CIK0001045810.json');
+        return Response.json(data);
+      },
+    });
+    assert.equal(poll.inserted, 1);
+    assert.deepEqual(projectCompanyFundamentals(db, [source.id], publishedAt), []);
+    const [metrics] = projectCompanyFundamentals(db, [source.id], initial);
+    assert.equal(metrics.currentRatio.ratio, 4);
+    assert.equal(metrics.annualNetMargin.ratio, 0.1);
+    assert.equal(metrics.currentRatio.numerator.accession, metrics.currentRatio.denominator.accession);
+    assert.match(metrics.annualNetMargin.url, /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/1045810\//);
+  } finally { db.close(); }
+});

@@ -558,3 +558,25 @@ The [technology register](TECHNOLOGY-REGISTER.md) records the isolated Polars
 licence readings for the listed reference projects. Measurements supported
 keeping a single, existing renderer and the SQLite-backed product queries.
 The original FEAT02 research remains frozen.
+
+## C29 structural market episodes and company fundamentals
+
+Sentinel can open a provisional volume-supported range breakout or
+breakdown after 20 contiguous prior observed one-minute bars. The signal
+requires volume at least 1.5 times the prior mean and a close at least
+0.25 times the prior mean true range outside the prior range. A continuing
+move retains a single episode and identity. Corrections to the historical
+reference window recompute the original decision with both lineage and
+local notification preserved. The original displacement rule remains
+available. The private live process enabled both rules and showed healthy
+market sources. This checkpoint did not observe a qualifying live episode.
+
+The contact-gated SEC Company Facts adapter attaches current ratio and
+annual net margin for AAPL, NVDA and TSLA using values from the same filing,
+currency and period. The Terminal shows source links and receipt time.
+Owned XBRL facts passed through the production dossier UI. The workspace’s
+NVDA Company Facts probe returned HTTP 403. Live activation and operational
+verification still require a working SEC fair-access deployment identity.
+The selected formula meanings match the reviewed FinanceToolkit reference.
+
+The 44 Radar tests, lint, build and three Chromium regressions passed.

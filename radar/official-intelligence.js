@@ -70,6 +70,7 @@ export function secSources(contact) {
   return issuers.map(identity => ({
     id: `sec-edgar:${identity.instrument}`,
     policyId: 'sec-edgar',
+    issuer: identity,
     kind: 'news',
     name: `SEC EDGAR · ${identity.instrument}`,
     url: `https://data.sec.gov/submissions/CIK${identity.cik}.json`,

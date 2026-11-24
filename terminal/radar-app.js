@@ -256,8 +256,10 @@ function render() {
   $('last-price').textContent = latest ? (selectedHistory ? latest.close.toLocaleString('en-US') : money(latest.close)) : '—';
   $('active-count').textContent = data.counts.active;
   $('pending-count').textContent = data.counts.pending;
-  $('threshold-label').textContent = `|move| > ${data.detector.threshold_pct.toFixed(2)}%`;
-  $('detector-description').textContent = `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
+  $('threshold-label').textContent = data.detector.structural ? 'Range / displacement' : `|move| > ${data.detector.threshold_pct.toFixed(2)}%`;
+  $('detector-description').textContent = data.detector.structural
+    ? 'Volume-supported range breaks or >2% adjacent-minute displacement'
+    : `Trigger > ${data.detector.threshold_pct}% · recovery ≤ ${data.detector.resolve_pct}%`;
   $('snapshot-time').textContent = `Snapshot ${utc(data.updated_at)}`;
   $('chart-empty').hidden = candles.length > 0;
   chart.setData(candles, selectedHistory || useExchangeHistory ? [] : data.episodes.filter(episode => episode.rights_tag.display),
@@ -300,6 +302,28 @@ function render() {
     const upcoming = calendar.events.filter(event => event.status === 'SCHEDULED');
     $('upcoming-releases').replaceChildren(...upcoming.slice(0, 10).map(event => node('li', '', `${utc(event.scheduledAt)} · ${event.title}`)));
     if (!upcoming.length) $('upcoming-releases').append(node('li', '', 'No upcoming entries in the available schedule.'));
+  }
+  $('company-fundamentals').hidden = !data.fundamentals?.length;
+  const fundamentals = $('fundamental-metrics');
+  fundamentals.replaceChildren();
+  for (const company of data.fundamentals ?? []) {
+    const entry = node('li', '', `${company.instrument} · received ${utc(company.receivedAt)}`);
+    const metrics = node('ul');
+    for (const [label, item, percent] of [['Current ratio', company.currentRatio, false], ['Annual net margin', company.annualNetMargin, true]]) {
+      const metric = node('li', '', item
+        ? `${label} · ${percent ? pct(item.ratio * 100) : item.ratio.toFixed(2)} · ${item.numerator.periodEnd}`
+        : `${label} · unavailable`);
+      if (item) {
+        const link = node('a', '', ` · Form ${item.numerator.form}`);
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        metric.append(link);
+      }
+      metrics.append(metric);
+    }
+    entry.append(metrics);
+    fundamentals.append(entry);
   }
   const investigations = $('investigations');
   investigations.replaceChildren();

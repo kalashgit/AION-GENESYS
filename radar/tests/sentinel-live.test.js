@@ -221,3 +221,33 @@ test('late market corrections preserve the original episode and notify the linke
     assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='NOTIFICATION_INTENT'").get().n, 2);
   } finally { db.close(); }
 });
+
+test('volume-supported range breaks require a causal gap-free window and keep one episode through continuation', () => {
+  const db = openDatabase(':memory:');
+  try {
+    for (let id = 1; id <= 25; id++) {
+      const at = (id - 1) * 60_000 + 10_000;
+      const price = id >= 21 ? String(100.5 + (id - 21) * 0.1) : id % 2 === 0 ? '100.1' : '100';
+      const size = id >= 21 ? '3' : '1';
+      const receipt = normalizeCoinbaseTrade(raw(id, at, price, size), product, epoch + at + 1, 'WS_MATCHES');
+      persistSentinelTrades(db, product, [receipt], receipt.receivedMs);
+    }
+    const [first] = db.prepare("SELECT body,lineage FROM evidence WHERE kind='EPISODE_REVISION' ORDER BY rowid").all();
+    const episode = JSON.parse(first.body);
+    assert.equal(episode.detector, 'VOLUME_SUPPORTED_RANGE_BREAK');
+    assert.equal(episode.structure.lookback, 20);
+    assert.equal(episode.structure.relativeVolume, 3);
+    assert.equal(episode.direction, 'UP');
+    assert.equal(episode.confirmed, false);
+    assert.equal(JSON.parse(first.lineage).length, 22);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM current_episodes').get().n, 1);
+    const late = trade(26, 4 * 60_000 + 15_000, '101', 25 * 60_000, 'REST_TRADES');
+    assert.equal(late, null, 'the oldest bars cannot be altered by an out-of-policy REST receipt');
+    const recentContext = trade(26, 15 * 60_000 + 15_000, '101', 25 * 60_000, 'REST_TRADES');
+    persistSentinelTrades(db, product, [recentContext], recentContext.receivedMs);
+    const latest = db.prepare('SELECT id,revision,status FROM current_episodes').get();
+    assert.equal(latest.revision, 2);
+    assert.equal(latest.id, episode.episodeId);
+    assert.equal(latest.status, 'resolved');
+  } finally { db.close(); }
+});
