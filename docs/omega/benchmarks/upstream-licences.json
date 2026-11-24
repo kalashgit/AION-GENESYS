@@ -1,0 +1,113 @@
+{
+ "method": "Shallow sparse clone of licence files at upstream HEAD; identity record only, not legal advice",
+ "upstreams": {
+  "T11": {
+   "repository": "https://github.com/nkaz001/hftbacktest.git",
+   "headCommit": "5f3ec40b2afb764e0fea112f941ed85523ef4e88",
+   "files": {
+    "LICENSE": {
+     "sha256": "b40367c13dfa67c617d6e8037d45581496d9f0429a3274ab19f117404b519a5a",
+     "firstLine": "MIT License",
+     "bytes": 1079
+    }
+   }
+  },
+  "T13": {
+   "repository": "https://github.com/QuantConnect/Lean.git",
+   "headCommit": "adac927f6c94a85b828dff79657bdfe5160c4ad3",
+   "files": {
+    "LICENSE": {
+     "sha256": "522cf0a716ce03f67d46f8fceb5bf78c5b84400ec5cd8d14bf9f02cddc1cb6ba",
+     "firstLine": "Apache License",
+     "bytes": 10737
+    },
+    "Common/Orders/Fills/FillModel.cs": {
+     "sha256": "b610740ca79460c46db52146aff5f23d183868cd6f638c2983a823132d73aa50",
+     "firstLine": "/*",
+     "bytes": 59843
+    },
+    "Common/Orders/Fees/FeeModel.cs": {
+     "sha256": "fd271a86f3e4925b767e9717c65f02bf45759de7a628c92b336e9f66f49e77f3",
+     "firstLine": "\ufeff/*",
+     "bytes": 2942
+    }
+   }
+  },
+  "T14": {
+   "repository": "https://github.com/leonardo-mazzitelli/traderwai-charts.git",
+   "headCommit": "fd1ce1dbf8d7b65a674d5b2f1848497bc3db1be1",
+   "files": {
+    "LICENSE": {
+     "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+     "firstLine": "Attribution 4.0 International",
+     "bytes": 18657
+    },
+    "README.md": {
+     "sha256": "696a196a42b2836bc894ea44177e81914dea90abade7b431225d8fc0a4a9e911",
+     "firstLine": "<p align=\"center\"><img src=\"assets/logo.png\" width=\"96\" alt=\"TraderWAI\"></p>",
+     "bytes": 3500
+    }
+   }
+  },
+  "T15": {
+   "repository": "https://github.com/javiermorron/repo-radar-mcp.git",
+   "headCommit": "9b16aca01e7e1d7876e922b5106bc18f38fdfa45",
+   "files": {
+    "LICENSE": {
+     "sha256": "f113d015c7f7241746716fedc7f6815dc9302899b1d4c305b96a59b1eaad46a7",
+     "firstLine": "MIT License",
+     "bytes": 1149
+    },
+    "README.md": {
+     "sha256": "438a73f535c0311f38480de65cbea2226f62c21f320548b59721467759aeb03a",
+     "firstLine": "\ufeff# Repo Radar MCP",
+     "bytes": 11568
+    }
+   }
+  },
+  "T17": {
+   "repository": "https://github.com/nautechsystems/nautilus_trader.git",
+   "headCommit": "6702552d2e0653ced9581b0d86701594b165cbc0",
+   "files": {
+    "LICENSE": {
+     "sha256": "ee907919ec88c9c017b1f8b608db20960b6598aefcc4fe58820bde955d65ed3c",
+     "firstLine": "GNU LESSER GENERAL PUBLIC LICENSE",
+     "bytes": 7651
+    }
+   }
+  },
+  "T18": {
+   "repository": "https://github.com/freqtrade/freqtrade.git",
+   "headCommit": "7fcb509a434cfaa5e0943a7ccc005967cfd0b9d9",
+   "files": {
+    "LICENSE": {
+     "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+     "firstLine": "GNU GENERAL PUBLIC LICENSE",
+     "bytes": 35141
+    }
+   }
+  },
+  "T19": {
+   "repository": "https://github.com/kernc/backtesting.py.git",
+   "headCommit": "ca2e2611621e472542ba90f7243a1fa06a7d7108",
+   "files": {
+    "LICENSE.md": {
+     "sha256": "ad858d53cae05eed9531ecd4c467440803acffe34c69de7b88e03affc5b6a1bd",
+     "firstLine": "### GNU AFFERO GENERAL PUBLIC LICENSE",
+     "bytes": 34283
+    }
+   }
+  },
+  "T20": {
+   "repository": "https://github.com/polakowo/vectorbt.git",
+   "headCommit": "9ac1b697166b00911def494cf95937274218aa54",
+   "files": {
+    "LICENSE.md": {
+     "sha256": "a914859a115b70e80956a3cbd613139ad74c04e5d1bd38da8bcc16725822ec84",
+     "firstLine": "\u201cCommons Clause\u201d License Condition v1.0",
+     "bytes": 12321
+    }
+   }
+  }
+ }
+}
