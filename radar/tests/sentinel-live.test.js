@@ -139,3 +139,32 @@ test('storage pressure aborts the whole receipt batch while a WAL reader preserv
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('Sentinel and the linked OIB case consume only technical observations known at episode detection', async () => {
+  const { captureTechnicalObservation } = await import('../technical-analysis.js');
+  const db = openDatabase(':memory:');
+  try {
+    for (let id = 1; id <= 6; id++) {
+      const at = (id - 1) * 60_000 + 10_000;
+      persistSentinelTrades(db, product, [trade(id, at, '100', at + 1)], epoch + at + 1);
+    }
+    const analyze = async (_db, _asset, frame, bars) => ({
+      asOfBar: bars.at(-1).start_ts, candlesUsed: bars.length, intervalSeconds: frame,
+      indicators: { RSI: { real: 55 } }, taLibVersion: '0.6.8', talippVersion: '2.7.0',
+      structure: { priorLow: null, priorHigh: null }, patterns: [],
+      incremental: [{ SMA5: 100, EMA5: 100, time: bars.at(-1).start_ts }],
+    });
+    assert.equal(await captureTechnicalObservation(db, analyze, product, 60, undefined, () => epoch + 315_000), true);
+    assert.equal(await captureTechnicalObservation(db, analyze, product, 60, undefined, () => epoch + 316_000), false);
+    for (const [id, at, price] of [[7, 370_000, '104'], [8, 430_000, '104']]) {
+      persistSentinelTrades(db, product, [trade(id, at, price, at + 1)], epoch + at + 1);
+    }
+    const technical = db.prepare("SELECT id FROM evidence WHERE kind='TECHNICAL_OBSERVATION'").get();
+    const episode = db.prepare("SELECT lineage,body FROM evidence WHERE kind='EPISODE_REVISION'").get();
+    const investigation = db.prepare("SELECT body FROM evidence WHERE kind='INVESTIGATION'").get();
+    assert(JSON.parse(episode.lineage).includes(technical.id));
+    const context = JSON.parse(episode.body).technicalContext;
+    assert.equal(context.rsi, 55);
+    assert.deepEqual(context, JSON.parse(investigation.body).technicalContext);
+  } finally { db.close(); }
+});

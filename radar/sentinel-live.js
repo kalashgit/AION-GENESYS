@@ -107,19 +107,24 @@ function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
   if (Math.abs(change) <= threshold || sameDirection) return;
   const id = hash(JSON.stringify([coinbaseSourceId, product, direction, version, startMs]));
   const key = [id, 1];
+  const episodeAt = iso(startMs + 60_000);
+  const technical = db.prepare(`SELECT id,body FROM evidence WHERE source_id=? AND instrument=? AND kind='TECHNICAL_OBSERVATION'
+    AND event_at <= ? AND first_known_at <= ? AND processed_at <= ?
+    ORDER BY event_at DESC, first_known_at DESC LIMIT 1`).get(coinbaseSourceId, product, episodeAt, receivedAt, receivedAt);
+  const technicalContext = technical ? JSON.parse(technical.body).marketStructure : null;
   const revisionId = appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId, key, instrument: product,
-    eventAt: iso(startMs + 60_000), receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version,
-    lineage: [...bars.map(bar => bar.evidence_id), triggerId],
+    eventAt: episodeAt, receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version,
+    lineage: [...bars.map(bar => bar.evidence_id), triggerId, ...(technical ? [technical.id] : [])],
     body: { episodeId: id, revision: 1, firstDetectedAtMs: Date.parse(receivedAt),
       direction, state: 'DEVELOPING', confirmed: false, mode: 'LIVE_RECONSTRUCTED',
-      detector: 'ADJACENT_CLOSED_MINUTE_DISPLACEMENT', change } });
+      detector: 'ADJACENT_CLOSED_MINUTE_DISPLACEMENT', change, technicalContext } });
   appendRecord(db, 'episodes', { row_id: `${id}:1`, id, revision: 1, recorded_at: receivedAt, observed_at: receivedAt,
     start_at: iso(startMs), end_at: null, status: 'active', source_id: coinbaseSourceId, source_item_id: id,
     instrument: product, price_change_pct: change, start_price: previous.close, end_price: current.close,
     threshold_pct: threshold, resolve_pct: resolve, outbox: 1,
     rights_tag: JSON.stringify({ display: true, profile: rightsProfile, ai: false }) });
   linkMarketEpisode(db, { revisionId, episodeId: id, instrument: product,
-    marketAt: iso(startMs + 60_000), receiptAt: receivedAt });
+    marketAt: episodeAt, receiptAt: receivedAt, technicalContext });
   appendEvidence(db, { kind: 'NOTIFICATION_INTENT', source: coinbaseSourceId, key: [id, 1], instrument: product,
     receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version, lineage: [revisionId],
     body: { episodeId: id, status: 'LOCAL_ONLY', externalDelivery: false } });
@@ -188,12 +193,12 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
   });
 }
 
-export function sentinelMarketView(db, product, seconds) {
+export function sentinelMarketView(db, product, seconds, includeLineage = false) {
   if (!allowed(product) || !sentinelFrames.includes(seconds)) return [];
-  return db.prepare(`SELECT e.body FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
+  return db.prepare(`SELECT e.id, e.body FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
     WHERE b.instrument = ? AND b.timeframe = ? AND json_extract(e.body, '$.closed') = 1
     ORDER BY b.start_ms DESC LIMIT 350`).all(product, seconds).reverse().map(row => {
       const { start_ts, interval_seconds, open, high, low, close, volume, quality, revision } = JSON.parse(row.body);
-      return { start_ts, interval_seconds, open, high, low, close, volume, quality, revision };
+      return { start_ts, interval_seconds, open, high, low, close, volume, quality, revision, ...(includeLineage ? { evidenceId: row.id } : {}) };
     });
 }

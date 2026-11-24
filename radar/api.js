@@ -43,6 +43,12 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
       db.prepare(`SELECT id, body, first_known_at FROM evidence WHERE kind = 'EPISODE_REVISION' AND source_id = ?
         AND instrument = ? ORDER BY first_known_at DESC, id DESC LIMIT 20`).all(coinbaseSourceId, instrument)
         .reverse().map(row => ({ ...row, body: JSON.parse(row.body) })) : [];
+    const technicalObservations = coinbase ? db.prepare(`SELECT body FROM evidence WHERE kind = 'TECHNICAL_OBSERVATION'
+      AND source_id = ? AND instrument = ? AND first_known_at <= ? ORDER BY first_known_at DESC LIMIT 50`)
+      .all(coinbaseSourceId, instrument, new Date(nowMs).toISOString())
+      .map(row => JSON.parse(row.body).marketStructure) : [];
+    const technicalByFrame = [...new Map(technicalObservations.reverse().map(item => [item.timeframe, item])).values()]
+      .sort((a, b) => a.timeframe - b.timeframe);
     const timeframeContext = fixture ? evidenceByKind(db, 'MARKET_CONTEXT', new Date(config.fixtureCutoffMs).toISOString()).at(-1)?.body : null;
     const advisory = fixture ? evidenceByKind(db, 'ADVISORY_REVIEW', new Date(config.fixtureCutoffMs).toISOString()) : [];
     const cutoff = fixture ? new Date(config.fixtureCutoffMs).toISOString() : null;
@@ -51,7 +57,7 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const investigationReviews = cutoff ? evidenceByKind(db, 'INVESTIGATION_REVIEW', cutoff) : [];
     const claims = cutoff ? evidenceByKind(db, 'INTELLIGENCE_CLAIM', cutoff) : [];
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
-    return { market: coinbase ? { provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
+    return { market: coinbase ? { technicalByFrame, provider: 'COINBASE_EXCHANGE', availableInstruments: SENTINEL_PRODUCTS, frames: sentinelFrames,
       basis: 'TRADE_LAST', seriesQuality: 'PROVISIONAL', technicalAnalysis: Boolean(config.technicalAnalysis), sourceId: `${coinbaseSourceId}:${instrument}` } : null, broker: config.broker?.snapshot() ?? null, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !config.sources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
       detector: { threshold_pct: config.threshold, resolve_pct: config.resolve },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },

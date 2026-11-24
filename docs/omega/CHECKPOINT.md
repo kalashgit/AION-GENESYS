@@ -432,3 +432,20 @@ phone-width UI passed with owned responses including a nonempty position
 example and instrument search. The 35 Radar tests, lint, build and three
 browser regressions passed. The separate application credential binding,
 session/calendar coverage and streaming verification remain open.
+
+## C19 durable technical context
+
+The opted-in analytics worker now processes each enabled asset across 15s,
+1m, 5m, 15m and 1h. Each immutable technical observation references the
+closed bar revisions used in the calculation. Sentinel and OIB use eligible
+technical context only when it was available at the episode's first
+detection. The Terminal displays that evidence by timeframe. The worker
+computes structure, SMA/EMA, momentum, volatility change and available
+patterns, leaving warm-up fields empty. These are provisional observations.
+
+Live BTC-USD context reached the existing Terminal at 15s, 1m and 5m,
+including both Chromium viewport sizes. The lineage and point-in-time
+episode-to-OIB projection passed a regression using owned inputs. The full
+local suite passed 36 Radar tests, lint, build and three Chromium tests.
+The current detector, pattern taxonomy and live evaluation gates still
+have open requirements in the MVP matrix.

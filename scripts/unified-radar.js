@@ -5,7 +5,7 @@ import { persistGenesisFixtureReview } from '../radar/genesis-review.js';
 import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
 import { fedSource, secSources } from '../radar/official-intelligence.js';
-import { createTechnicalAnalysis } from '../radar/technical-analysis.js';
+import { createTechnicalAnalysis, runTechnicalObservations } from '../radar/technical-analysis.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { runCoinbaseMarket } from '../radar/coinbase-stream.js';
@@ -72,6 +72,7 @@ try {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
     if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources));
     if (config.broker) workers.push(config.broker.run(controller.signal));
+    if (config.technicalAnalysis) workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
   });
 } catch (error) {

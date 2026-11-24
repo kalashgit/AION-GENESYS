@@ -254,6 +254,10 @@ function render() {
       : `${frame.status} · ${frame.reason.replaceAll('_', ' ').toLowerCase()}`;
     frames.append(node('li', '', `${label} · ${result}`));
   }
+  for (const frame of data.market?.technicalByFrame ?? []) {
+    const label = frame.timeframe < 60 ? `${frame.timeframe}s` : `${frame.timeframe / 60}m`;
+    frames.append(node('li', '', `${label} · ${frame.state.replaceAll('_', ' ').toLowerCase()} · volatility ${frame.volatility.replaceAll('_', ' ').toLowerCase()} · provisional · ${utc(frame.barEndMs)}`));
+  }
   const investigations = $('investigations');
   investigations.replaceChildren();
   for (const claim of data.claims) {

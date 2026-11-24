@@ -20,7 +20,7 @@ function eligibleAssets(title) {
   return /\b(fomc|monetary policy|federal funds rate|digital assets?|crypto(?:currenc(?:y|ies))?|stablecoins?)\b/i.test(title) ? tracked : [];
 }
 
-export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marketAt, receiptAt }) {
+export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marketAt, receiptAt, technicalContext = null }) {
   if (!providerRights(marketSource, 'derive', instrument).allowed) return;
   const marketMs = Date.parse(marketAt);
   const claims = db.prepare(`SELECT id, body FROM evidence WHERE kind = 'INTELLIGENCE_CLAIM' AND published_at BETWEEN ? AND ?
@@ -40,6 +40,7 @@ export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marke
     lineage: [revisionId, ...context.map(claim => claim.id)],
     body: { caseId: context[0]?.eventId ?? episodeId, episodeId, direction: 'MARKET_TO_NEWS',
       state: context.length ? 'CONTEXT_ONLY' : 'NO_MATCH', supporting: context.map(claim => ({ title: claim.summary, url: claim.url })),
+      technicalContext,
       competingHypotheses: ['Market-specific order flow', 'Other contemporaneous developments'],
       attribution: 'ABSTAIN' },
   });
