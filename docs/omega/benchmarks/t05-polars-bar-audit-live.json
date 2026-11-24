@@ -1,0 +1,12 @@
+{
+ "requirement": "T05 Polars independent bar audit; S09 replay cross-check",
+ "polars": "1.44.2",
+ "tradesRead": 84198,
+ "uniqueTrades": 84198,
+ "storedClosedBars": 201,
+ "matched": 201,
+ "missingRebuild": 0,
+ "mismatched": 0,
+ "mismatchFields": [],
+ "elapsedSeconds": 0.63
+}

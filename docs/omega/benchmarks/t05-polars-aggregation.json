@@ -1,0 +1,19 @@
+{
+ "requirement": "T05 Polars: representative batch workload; activate only where demonstrably advantageous; preserve negative benchmark",
+ "workload": "300000 owned synthetic trades, three instruments, JSON evidence bodies in SQLite, 1-minute OHLCV; 5055 bars; 5 repetitions (median)",
+ "versions": {
+  "polars": "1.44.2",
+  "sqlite": "3.45.1",
+  "python": "3.12.3"
+ },
+ "host": "Linux-6.18.44-fc-v819-x86_64-with-glibc2.39",
+ "resultsMatch": true,
+ "medianMs": {
+  "sqliteWindowAggregation": 1086.2,
+  "extractToPolars": 567.5,
+  "polarsComputeOnly": 25.1,
+  "polarsEndToEnd": 645.2
+ },
+ "decision": "Polars end-to-end is faster on this workload",
+ "adopt": "candidate"
+}
