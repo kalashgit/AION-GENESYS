@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createRemoteNavigation, handleRemoteNavigation } from './remote-navigation.js';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -18,6 +19,7 @@ const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 
 export function createApp(db, config) {
+  const remote = config.remoteToken ? createRemoteNavigation(config.remoteToken) : null;
   const intelligenceSources = config.officialSources?.filter(item => item.kind === 'news').map(item => item.id) ?? [config.newsSource];
   return createServer(async (request, response) => {
     const json = (status, body) => {
@@ -30,6 +32,7 @@ export function createApp(db, config) {
     try {
       if (!localRequestAllowed(request, request.socket.localPort)) return json(403, { error: 'Local access only' });
       const url = new URL(request.url, `http://${request.headers.host}`);
+      if (url.pathname === '/api/remote/state' || url.pathname === '/api/remote/command') return await handleRemoteNavigation(remote, request, response, url.pathname, json);
       if (url.pathname === '/api/health' && request.method === 'GET' && (config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE')) {
         db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
         const poll = config.fixtureMode ? null : db.prepare('SELECT status, recorded_at FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(config.newsSource);
