@@ -1,6 +1,6 @@
 # MASTER ORACLE Ω⁶ checkpoint
 
-C42 is the current runnable checkpoint. Its exact SHA and hosted checks
+C43 is the current runnable checkpoint. Its exact SHA and hosted checks
 are recorded on [PR #103](https://github.com/kalashgit/AION-GENESYS/pull/103).
 The [Claude Code handoff](HANDOFF.md) records the run and remaining release gates.
 The implementation commit named
@@ -915,3 +915,26 @@ Sentinel recorded four, three and two first detections with median
 bar-close delay of 1,395.5, 1,534 and 1,885.5 ms respectively.
 Independent event labels and a matched alert burden are still required
 to assess recall, attention or comparative detection delay.
+
+## C43 shared eToro technical analysis
+
+The existing, bounded TA-Lib and talipp worker now analyzes authorized
+closed eToro bid candles through the canonical Terminal chart. The app
+uses the existing permitted deterministic quote-custody setting before
+opening the broker analysis route. It preserves broker instrument
+identity and price basis. The analysis uses a session-unverified
+contract and excludes volume-dependent outputs while the meaning of the
+broker's reported volume is unverified. The cache fingerprints each
+retained response window and reloads bounded REST history periodically.
+
+Owned candles exercised the actual adapter API, shared Python worker,
+82-entry registry, native indicators and the phone and TV Chromium UI.
+The route regression verified scope gating and that a broker-only
+configuration does not expose Coinbase analysis. The 57 Radar tests,
+three applicable Python tests, lint, build and three browser regressions
+passed. The authorized live eToro host credential remains pending.
+
+The 12:54 Athens scheduled BEA poll also produced a live source-linked
+revision for 2026 Q3 advance GDP. The API and both Chromium layouts showed
+3.4% annualized, and that historical publication opened no market-response
+window. A newly published release remains the prospective acceptance gate.

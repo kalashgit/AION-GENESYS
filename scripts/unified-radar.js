@@ -33,15 +33,15 @@ if (mode === 'LIVE_INTELLIGENCE') {
     newsSource: fedSource.id,
     brokerCredentialFile: process.env.GENESIS_ETORO_CREDENTIAL_FILE,
   });
+  if (process.env.GENESIS_ANALYSIS_PYTHON) {
+    config.technicalAnalysis = createTechnicalAnalysis(resolve(process.env.GENESIS_ANALYSIS_PYTHON));
+  }
   if (process.env.GENESIS_COINBASE_LIVE === '1') {
     config.coinbaseLive = true;
     config.marketRuntime = { storagePressure: false };
     config.maxEvidenceMiB = Number(process.env.GENESIS_EVIDENCE_MAX_MIB ?? '2048');
     if (!Number.isSafeInteger(config.maxEvidenceMiB) || config.maxEvidenceMiB < 1) throw new Error('GENESIS_EVIDENCE_MAX_MIB_INVALID');
     config.marketSource = coinbaseSourceId;
-    if (process.env.GENESIS_ANALYSIS_PYTHON) {
-      config.technicalAnalysis = createTechnicalAnalysis(resolve(process.env.GENESIS_ANALYSIS_PYTHON));
-    }
     config.sources = [...SENTINEL_PRODUCTS.map(product => ({
       id: `${coinbaseSourceId}:${product}`, kind: 'market', name: `Coinbase Exchange · ${product}`,
       interval_ms: 15_000,
@@ -87,7 +87,7 @@ try {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
     if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources, config.brokerQuoteCustody));
     if (config.broker) workers.push(config.broker.run(controller.signal));
-    if (config.technicalAnalysis) workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
+    if (config.coinbaseLive && config.technicalAnalysis) workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
   });
 } catch (error) {

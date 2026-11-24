@@ -190,7 +190,7 @@
       "endpoints": ["GET https://apps.bea.gov/rss/rss.xml"],
       "coverage": "National GDP, Personal Income and Outlays, and International Trade in Goods and Services. Retains title, publication and receipt times, canonical link and typed official values with units and reference periods.",
       "auth": "Public RSS with Accept text/xml. The generic application/rss+xml header returned HTTP 406.",
-      "delay": "HTTP 200 in 254 ms on the initial corrected-header probe. The live metadata worker ingested ten eligible releases, and the C40 parser extracted 27 typed values from the real feed. Scheduled typed intake and prospective receipt and alert latency remain open.",
+      "delay": "HTTP 200 in 254 ms on the initial corrected-header probe. The live metadata worker ingested ten eligible releases, and the C40 parser extracted 27 typed values from the real feed. The scheduled live poll on 2026-11-24 showed the official GDP value and provenance in the API and both Chromium layouts. Prospective publication and alert latency remain open.",
       "quota": "One request per 17 minutes per database, matching the official RSS TTL and coordinated by the source lease.",
       "cost": "No additional spend",
       "permitted": ["observe", "retain", "derive", "private_display"],

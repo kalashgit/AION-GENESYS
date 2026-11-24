@@ -206,3 +206,37 @@ test('authorized broker quote receipts reach Sentinel and OIB with their separat
     assert.equal(db.prepare("SELECT count(*) AS n FROM evidence WHERE kind='MARKET_OBSERVATION'").get().n, 0);
   } finally { db.close(); }
 });
+
+test('shared technical analysis is gated and receives broker candle identity and bid basis', async () => {
+  const { once } = await import('node:events');
+  const { openDatabase } = await import('../migrate.js');
+  const { createApp } = await import('../server.js');
+  const db = openDatabase(':memory:');
+  const candles = [{ start_ts: 1795521900, open: 100, high: 103, low: 98, close: 101, volume: null }];
+  const config = {
+    broker: { candles: async (id, interval) => {
+      assert.deepEqual([id, interval], [100000, '5m']);
+      return { instrument: { id }, interval_seconds: 300, candles };
+    } },
+    brokerQuoteCustody: false, mode: 'LIVE_INTELLIGENCE',
+    technicalAnalysis: async (connection, id, seconds, rows, basis) => {
+      assert.deepEqual([connection, id, seconds, rows, basis], [db, 100000, 300, candles, 'ETORO_BID']);
+      return { basis };
+    },
+  };
+  const app = createApp(db, config);
+  try {
+    app.listen(0, '127.0.0.1');
+    await once(app, 'listening');
+    const base = `http://127.0.0.1:${app.address().port}`;
+    const broker = base + '/api/broker/analysis?id=100000&interval=5m';
+    assert.equal((await fetch(broker)).status, 404);
+    config.brokerQuoteCustody = true;
+    assert.deepEqual(await (await fetch(broker)).json(), { basis: 'ETORO_BID' });
+    assert.equal((await fetch(base + '/api/market/analysis?instrument=BTC-USD&seconds=300')).status, 404);
+  } finally {
+    app.closeAllConnections();
+    await new Promise(resolve => app.close(resolve));
+    db.close();
+  }
+});

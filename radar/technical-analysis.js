@@ -13,12 +13,16 @@ const program = 'scripts.terminal_market_analysis';
 export function createTechnicalAnalysis(python) {
   let running = false;
   const cache = new Map();
-  return async (db, instrument, interval, series) => {
-    if (!SENTINEL_PRODUCTS.includes(instrument) || !sentinelFrames.includes(interval)) throw new TypeError('Invalid market selection');
+  return async (db, instrument, interval, series, basis = 'COINBASE_TRADE_LAST') => {
+    const broker = basis === 'ETORO_BID';
+    const valid = broker ? Number.isSafeInteger(instrument) && instrument > 0 && Array.isArray(series) :
+      basis === 'COINBASE_TRADE_LAST' && SENTINEL_PRODUCTS.includes(instrument);
+    if (!valid || !sentinelFrames.includes(interval)) throw new TypeError('Invalid market selection');
     const bars = series ?? sentinelMarketView(db, instrument, interval);
     if (!bars.length) return null;
-    const key = `${instrument}/${interval}`;
-    const identity = JSON.stringify(bars.map(bar => [bar.start_ts, bar.revision]));
+    const key = `${basis}/${instrument}/${interval}`;
+    const identity = JSON.stringify(bars.map(bar => broker
+      ? [bar.start_ts, bar.open, bar.high, bar.low, bar.close] : [bar.start_ts, bar.revision]));
     const previous = cache.get(key);
     if (previous?.identity === identity) return previous.result;
     if (running) throw new Error('ANALYSIS_BUSY');
@@ -42,12 +46,15 @@ export function createTechnicalAnalysis(python) {
           catch { reject(new Error('ANALYSIS_OUTPUT_INVALID')); }
         });
         child.stdin.end(JSON.stringify({
-          interval, marketClass: 'CONTINUOUS_CRYPTO',
-          bars: bars.map(({ start_ts, open, high, low, close, volume }) => ({ start_ts, open, high, low, close, volume })),
+          interval, marketClass: broker ? 'SESSION_UNVERIFIED' : 'CONTINUOUS_CRYPTO',
+          bars: bars.map(({ start_ts, open, high, low, close, volume }) => ({
+            start_ts, open, high, low, close, volume: broker ? null : volume,
+          })),
         }));
       });
-      cache.set(key, { identity, result });
-      return result;
+      const scoped = { ...result, basis };
+      cache.set(key, { identity, result: scoped });
+      return scoped;
     } finally {
       running = false;
     }

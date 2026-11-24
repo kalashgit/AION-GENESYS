@@ -121,7 +121,7 @@ export function createApp(db, config) {
           return json(503, { error: 'Coinbase historical candles unavailable' });
         }
       }
-      if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.technicalAnalysis) {
+      if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.coinbaseLive && config.technicalAnalysis) {
         try {
           const result = await config.technicalAnalysis(db, url.searchParams.get('instrument'), Number(url.searchParams.get('seconds')));
           return json(200, result);
@@ -147,6 +147,16 @@ export function createApp(db, config) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
           throw error;
+        }
+      }
+      if (url.pathname === '/api/broker/analysis' && request.method === 'GET' &&
+          config.broker && config.brokerQuoteCustody && config.technicalAnalysis) {
+        try {
+          const result = await config.broker.candles(Number(url.searchParams.get('id')), url.searchParams.get('interval'));
+          return json(200, await config.technicalAnalysis(db, result.instrument.id, result.interval_seconds, result.candles, 'ETORO_BID'));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'eToro bid analysis unavailable' });
         }
       }
       if (url.pathname === '/api/radar' && request.method === 'GET') {

@@ -42,6 +42,12 @@ detections can mark the corresponding closed candle in the chart. The
 original signed library output is preserved as a pattern code. Direction,
 context and reliability are uncalibrated.
 
+The same worker now supplies the eToro bid chart when private deterministic
+use is enabled. The broker path preserves its price basis, gates
+session-gap formations and omits volume indicators until the provider
+quantity semantics are verified. Owned inputs reached the actual chart
+at both Chromium widths. Live host credential binding is pending.
+
 Genesis implements Inside Bar, Outside Bar, Four-Price Doji, NR4, NR7 and
 three-candle Fair Value Gap. The detector uses strict containment, equal
 OHLC for Four-Price Doji, and strict range comparison for NR4 and NR7. The

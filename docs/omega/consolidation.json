@@ -1940,11 +1940,11 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C42_PROSPECTIVE_CAPTURE_AND_FROZEN_BASELINE",
+  "checkpoint": "C43_SHARED_BROKER_BID_ANALYSIS",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
-    "radar_tests": 56,
+    "radar_tests": 57,
     "browser_tests": 3,
     "persistent_restart": true,
     "sqlite_backup_and_restore": true,
@@ -2059,7 +2059,7 @@
       "real_feed_parsed_values": 27,
       "official_release_checks": ["REAL_GDP", "PERSONAL_INCOME", "NOMINAL_CONSUMPTION", "GOODS_SERVICES_BALANCE"],
       "timeline_and_correction": "VERIFIED_OWNED_RECEIPTS",
-      "live_typed_projection": "NEXT_SCHEDULED_POLL_PENDING"
+      "live_typed_projection": "VERIFIED_ACTUAL_SCHEDULED_POLL_API_AND_2_CHROMIUM_VIEWPORTS"
     },
     "oib_market_response_dossier": {
       "owner_fixture_actual_http": "PASSED",
@@ -2108,6 +2108,15 @@
       "owned_fallback": "REST_QUOTE_DISPLAYED_AFTER_SOCKET_CLOSE",
       "live_entitlement": "HOST_READ_ONLY_KEY_PAIR_REQUIRED"
     },
+    "etoro_shared_technical_analysis": {
+      "engine": "PINNED_TA_LIB_AND_TALIPP",
+      "price_basis": "ETORO_BID",
+      "registry_entries": 82,
+      "owned_chromium_viewports": 2,
+      "session": "UNVERIFIED",
+      "volume": "UNVERIFIED_EXCLUDED",
+      "live": "HOST_READ_ONLY_KEY_PAIR_REQUIRED"
+    },
     "live_deterministic_replay": {
       "receipts": 47678,
       "bar_revisions": 30632,
@@ -2150,7 +2159,7 @@
       "frozen_jobs_skipped": 3
     }
   },
-  "last_prior_runnable_commit": "8a3f7dddf60caf6c3d1ab714c523600c80fa9808",
+  "last_prior_runnable_commit": "2bd92acc511f996535a6c66ddf01a0ee68186ffa",
   "handoff": "docs/omega/HANDOFF.md",
   "source_register": "docs/omega/source-register.json",
   "acceptance": {

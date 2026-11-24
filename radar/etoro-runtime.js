@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { BrokerUnavailable, brokerSymbols, createEtoroClient } from './etoro-client.js';
 import { normalizeBrokerQuote } from './etoro-stream.js';
+import { hash } from './store.js';
 
 const targetIds = Object.freeze([100000, 100001, 100063, 1137, 1001, 1111, 3000, 27]);
 const idList = { instrumentIds: targetIds.join(',') };
@@ -263,8 +264,8 @@ export function createBrokerRuntime(credentialFile, options = {}) {
       const to = Math.floor(clock() / (seconds * 1000)) * seconds * 1000;
       const cacheKey = `${instrumentId}/${interval}`;
       const cached = candleCache.get(cacheKey);
-      if (cached?.to === to) return cached.result;
       const now = clock();
+      if (cached?.to === to && now - cached.fetchedAt < 60_000) return cached.result;
       if (now - historyWindowStart >= 60_000) {
         historyWindowStart = now;
         historyRequests = 0;
@@ -295,8 +296,9 @@ export function createBrokerRuntime(credentialFile, options = {}) {
         seen.add(time);
         return { start_ts: time / 1000, open, high, low, close, volume: volume > 0 ? finiteOrNull(volume) : null };
       }).sort((a, b) => a.start_ts - b.start_ts);
-      const result = { instrument: selected, interval_seconds: seconds, basis: 'BROKER_BID', candles: rows };
-      candleCache.set(cacheKey, { to, result });
+      const result = { instrument: selected, interval_seconds: seconds, basis: 'BROKER_BID',
+        candleRevision: hash(JSON.stringify(rows)), candles: rows };
+      candleCache.set(cacheKey, { to, fetchedAt: clock(), result });
       return result;
     },
   };
