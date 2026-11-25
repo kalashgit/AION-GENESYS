@@ -34,7 +34,14 @@ export function validDrawing(item) {
   const finite = value => typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 1e12;
   if (item?.type === 'LEVEL') return finite(item.price);
   if (item?.type === 'FIB') return finite(item.from) && finite(item.to) && item.from !== item.to;
+  const time = value => Number.isSafeInteger(value) && value > 1_000_000_000 && value < 4_000_000_000;
+  if (item?.type === 'TREND') return time(item.t1) && time(item.t2) && item.t1 !== item.t2 && finite(item.p1) && finite(item.p2);
   return false;
+}
+
+// Seconds at a canvas x position (inverse of the chart's time axis).
+export function timeAtX(x, { left, plotWidth, span, firstTime, interval }) {
+  return Math.round((x - left) / plotWidth * span + firstTime - interval / 2);
 }
 
 const sourceCodes = { 'federal-reserve': 'FED', 'sec-press': 'SEC', 'ecb-releases': 'ECB', 'bea-releases': 'BEA',

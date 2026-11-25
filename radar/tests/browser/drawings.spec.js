@@ -23,11 +23,15 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['TV', {
     await clickChart(0.5, 0.25);
     await clickChart(0.5, 0.55);
     await expect(page.locator('#drawing-status')).toContainText('2 drawing(s) saved');
+    await page.getByRole('button', { name: 'Trendline' }).click();
+    await clickChart(0.3, 0.6);
+    await clickChart(0.7, 0.3);
+    await expect(page.locator('#drawing-status')).toContainText('3 drawing(s) saved');
     await page.reload();
-    await expect(page.locator('#drawing-status')).toContainText('2 saved drawing(s)');
-    await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /2 drawing\(s\)/);
+    await expect(page.locator('#drawing-status')).toContainText('3 saved drawing(s)');
+    await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /3 drawing\(s\)/);
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(page.locator('#drawing-status')).toContainText('1 drawing(s) saved');
+    await expect(page.locator('#drawing-status')).toContainText('2 drawing(s) saved');
     await page.locator('#btc-chart').focus();
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('+');

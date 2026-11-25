@@ -28,7 +28,7 @@ export async function syncDrawingKey(instrument, basis) {
   const key = { instrument, basis };
   if (sameKey(key, current)) return;
   current = key;
-  chart.pendingFib = null;
+  chart.pendingFib = null; chart.pendingTrend = null;
   chart.setDrawings([], false);
   const sequence = ++loadSequence;
   try {
@@ -53,10 +53,11 @@ export function attachDrawings(target) {
         sibling.setAttribute('aria-pressed', String(sibling === button));
       }
       chart.tool = button.dataset.tool;
-      chart.pendingFib = null;
+      chart.pendingFib = null; chart.pendingTrend = null; chart.pendingTrend = null;
       chart.canvas.style.cursor = chart.tool === 'none' ? 'grab' : 'crosshair';
       status(chart.tool === 'level' ? 'Select a price to add a support/resistance level'
-        : chart.tool === 'fib' ? 'Select the swing start, then the swing end' : 'Drag or use arrow keys to pan; wheel or +/− to zoom');
+        : chart.tool === 'fib' ? 'Select the swing start, then the swing end'
+          : chart.tool === 'trend' ? 'Select two points to draw a trendline (extended dashed to the right)' : 'Drag or use arrow keys to pan; wheel or +/− to zoom');
       chart.draw();
     });
   }

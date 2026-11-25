@@ -1,4 +1,4 @@
-import { clampOffset, fibLevels, priceAtY, releaseMarkers, visibleBars, zoomRange } from './chart-geometry.js';
+import { clampOffset, fibLevels, priceAtY, releaseMarkers, timeAtX, visibleBars, zoomRange } from './chart-geometry.js';
 
 const fallback = { grid: '#e8ebed', muted: '#62686c', up: '#087c29', down: '#c5262b', text: '#121516', level: '#53616c', fib: '#3b6ea8',
   release: '#a76a08', episode: '#087c29', crosshair: '#62686c', tag: '#121516', tagText: '#ffffff', pattern: '#3b6ea8', ema: '#a76a08' };
@@ -29,8 +29,9 @@ export class PriceChart {
     this.releases = [];       // official release rows (published_at, recorded_at, source_id, summary)
     this.markers = [];
     this.show = { volume: true, drawings: true, patterns: true, releases: true, levels: true, profile: true, zones: true, scenarios: true };
-    this.tool = 'none';       // 'none' | 'level' | 'fib'
+    this.tool = 'none';       // 'none' | 'level' | 'fib' | 'trend'
     this.pendingFib = null;
+    this.pendingTrend = null;
     this.onDrawingsChange = null;
     this.onViewChange = null;
     this.geometry = null;
@@ -66,7 +67,7 @@ export class PriceChart {
     canvas.addEventListener('keydown', event => {
       const step = Math.max(1, Math.round(this.range / 10));
       const actions = { ArrowLeft: () => this.pan(step), ArrowRight: () => this.pan(-step), '+': () => this.zoom(-1), '=': () => this.zoom(-1),
-        '-': () => this.zoom(1), Home: () => this.resetView(), Escape: () => { this.pendingFib = null; this.draw(); } };
+        '-': () => this.zoom(1), Home: () => this.resetView(), Escape: () => { this.pendingFib = null; this.pendingTrend = null; this.draw(); } };
       if (!actions[event.key]) return;
       event.preventDefault();
       actions[event.key]();
@@ -96,7 +97,15 @@ export class PriceChart {
     if (!g || x < g.left || x > g.right || y < g.top || y > g.bottom) return;
     const value = Number(priceAtY(y, g).toPrecision(10));
     if (this.tool === 'level') this.setDrawings([...this.drawings, { type: 'LEVEL', price: value }]);
-    else if (this.tool === 'fib' && this.pendingFib === null) { this.pendingFib = value; this.draw(); }
+    else if (this.tool === 'trend') {
+      const point = { t: timeAtX(x, g), p: value };
+      if (!this.pendingTrend) { this.pendingTrend = point; this.draw(); }
+      else if (point.t !== this.pendingTrend.t) {
+        const { t, p } = this.pendingTrend;
+        this.pendingTrend = null;
+        this.setDrawings([...this.drawings, { type: 'TREND', t1: t, p1: p, t2: point.t, p2: point.p }]);
+      }
+    } else if (this.tool === 'fib' && this.pendingFib === null) { this.pendingFib = value; this.draw(); }
     else if (this.tool === 'fib' && value !== this.pendingFib) {
       const from = this.pendingFib;
       this.pendingFib = null;
@@ -165,7 +174,7 @@ export class PriceChart {
     const xAt = seconds => left + ((seconds - firstTime + interval / 2) / span) * plotWidth;
     const yAt = value => top + (ceiling - value) / (ceiling - floor) * (bottom - top);
     const candleWidth = Math.max(1, Math.min(9, plotWidth * interval * 2 / (3 * span)));
-    this.geometry = { left, right, top, bottom, floor, ceiling, barSpacing: Math.max(1, plotWidth * interval / span) };
+    this.geometry = { left, right, top, bottom, floor, ceiling, barSpacing: Math.max(1, plotWidth * interval / span), plotWidth, span, firstTime, interval };
     for (let i = 0; i <= 5; i++) {
       const y = top + (bottom - top) * i / 5;
       ctx.fillStyle = colors.muted;
@@ -249,6 +258,14 @@ export class PriceChart {
         ctx.strokeStyle = colors.level; ctx.setLineDash([6, 3]);
         ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
         tag(y, `S/R ${price(drawing.price)}`, colors.level);
+      } else if (drawing.type === 'TREND') {
+        const [a, b] = drawing.t1 < drawing.t2 ? [[drawing.t1, drawing.p1], [drawing.t2, drawing.p2]] : [[drawing.t2, drawing.p2], [drawing.t1, drawing.p1]];
+        const x1 = xAt(a[0]), x2 = xAt(b[0]), y1 = yAt(a[1]), y2 = yAt(b[1]);
+        ctx.save(); ctx.beginPath(); ctx.rect(left, top, right - left, bottom - top); ctx.clip();
+        ctx.strokeStyle = colors.level; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const slope = (y2 - y1) / (x2 - x1);
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(right, y2 + slope * (right - x2)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
       } else if (drawing.type === 'FIB') {
         for (const level of fibLevels(drawing.from, drawing.to)) {
           if (!inView(level.price)) continue;
@@ -258,6 +275,10 @@ export class PriceChart {
           tag(y, `${(level.ratio * 100).toFixed(1)}% ${price(level.price)}`, colors.fib);
         }
       }
+    }
+    if (this.pendingTrend && inView(this.pendingTrend.p)) {
+      ctx.fillStyle = colors.level; ctx.beginPath(); ctx.arc(xAt(this.pendingTrend.t), yAt(this.pendingTrend.p), 3, 0, 2 * Math.PI); ctx.fill();
+      tag(yAt(this.pendingTrend.p), 'TREND ANCHOR · select second point', colors.level);
     }
     if (this.pendingFib !== null && inView(this.pendingFib)) {
       const y = yAt(this.pendingFib);

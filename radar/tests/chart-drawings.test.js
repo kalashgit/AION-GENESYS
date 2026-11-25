@@ -113,3 +113,21 @@ test('release markers sit at publication time, keep the latest revision and flag
   assert.equal(LATE_INTAKE_SECONDS, 300);
   assert.deepEqual(releaseMarkers(null, 0, 1), []);
 });
+
+test('trendlines need two distinct times and positive prices, persist exactly and map x back to time', async () => {
+  const { validDrawing, timeAtX } = await import('../../terminal/chart-geometry.js');
+  const { openDatabase } = await import('../migrate.js');
+  const { chartDrawings, setChartDrawings } = await import('../chart-drawings.js');
+  const trend = { type: 'TREND', t1: 1_764_000_000, p1: 95_000, t2: 1_764_003_600, p2: 96_500 };
+  assert.ok(validDrawing(trend));
+  assert.ok(!validDrawing({ ...trend, t2: trend.t1 }), 'a vertical trendline is refused');
+  assert.ok(!validDrawing({ ...trend, t1: 12 }), 'a time outside the plausible range is refused');
+  assert.ok(!validDrawing({ ...trend, p2: 0 }));
+  const g = { left: 10, plotWidth: 1000, span: 3600, firstTime: 1_764_000_060, interval: 60 };
+  assert.equal(timeAtX(10 + 1000 * (30 / 3600), g), 1_764_000_060);
+  const db = openDatabase(':memory:');
+  try {
+    setChartDrawings(db, { instrument: 'BTC-USD', basis: 'COINBASE_TRADE_LAST', drawings: [{ ...trend, extra: 'dropped' }] }, '2026-11-25T08:00:00.000Z');
+    assert.deepEqual(chartDrawings(db, { instrument: 'BTC-USD', basis: 'COINBASE_TRADE_LAST' }, '2026-11-25T08:00:01.000Z').drawings, [trend]);
+  } finally { db.close(); }
+});

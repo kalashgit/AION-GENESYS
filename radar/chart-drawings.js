@@ -29,8 +29,8 @@ export function setChartDrawings(db, input, recordedAt = nowISO()) {
   if (!Array.isArray(input.drawings) || input.drawings.length > MAX_DRAWINGS || !input.drawings.every(validDrawing)) {
     throw new TypeError('Invalid chart drawings');
   }
-  const drawings = input.drawings.map(item => item.type === 'LEVEL'
-    ? { type: 'LEVEL', price: item.price } : { type: 'FIB', from: item.from, to: item.to });
+  const drawings = input.drawings.map(item => item.type === 'LEVEL' ? { type: 'LEVEL', price: item.price }
+    : item.type === 'TREND' ? { type: 'TREND', t1: item.t1, p1: item.p1, t2: item.t2, p2: item.p2 } : { type: 'FIB', from: item.from, to: item.to });
   return transaction(db, () => {
     const previous = db.prepare(`SELECT id,body,first_known_at FROM evidence WHERE kind=? AND source_id=? AND instrument=?
       ORDER BY first_known_at DESC,rowid DESC LIMIT 1`).get(kind, source, slot);
