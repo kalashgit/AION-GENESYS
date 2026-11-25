@@ -1451,3 +1451,32 @@ and the hypotheses route serves the real developments. Crosswalk: 208
 rows, P = 0/47, X = 0/47, remaining 47/47; 114 TESTED_CONTROLLED, 38
 IN_PROGRESS, 30 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4
 IMPLEMENTED_UNVERIFIED.
+
+## C101–C105 founder decisions: deletion on revocation, code pairing (25 November 2026)
+
+Founder decisions, recorded verbatim in session on 25 November 2026:
+- "Free qr code wont work as i cant scan qr codes with my tv". Pairing
+  uses a six-digit TV code instead of a QR image.
+- "Revoked source is revoked approvingly just deleted". Revoking
+  retention deletes the source's data.
+
+| Checkpoint | Commit | Slice | Gates |
+| --- | --- | --- | --- |
+| C101 | `f3a50b4` | Revoking retention purges the source and everything derived from it; secure_delete; triggers restored; counts-and-digest audit | S02.05 |
+| C102 | `315327b` | Six-digit single-use pairing code (two minutes, five-failure lockout) replaces the QR | U02.01 |
+| C103 | `c2a152d` | Traded-at-price volume profile from deduplicated Coinbase trades | S05.07 |
+| C104 | this commit | Crosswalk regenerated at `c2a152d`; live runtime redeployed at `c2a152d` | all |
+
+Purge dry run on a copy of the private live store (the live store itself
+was not purged):
+- 177,579 Coinbase-derived evidence records deleted in 4.6 s, along with
+  14 episode rows, 2,135 polls and 2,069 bar heads.
+- Other sources were untouched, integrity_check returned ok, and the
+  append-only triggers were restored.
+- The file keeps its size until a VACUUM; freed pages are zero-filled.
+
+Verified at `c2a152d`: 179 Radar tests, ESLint, build, 23 Chromium
+checks (Node 22.23.5). The live runtime serves a six-digit pairing code.
+Crosswalk: 208 rows, P = 0/47, X = 0/47, remaining 47/47; 117
+TESTED_CONTROLLED, 35 IN_PROGRESS, 30 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE,
+4 IMPLEMENTED_UNVERIFIED.
