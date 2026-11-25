@@ -22,11 +22,30 @@ import { claimVerification, recordReview } from './claim-verification.js';
 import { appendEvidence } from './evidence.js';
 import { intelligenceBrief } from './intelligence-brief.js';
 import { latestAudits } from './bar-audit.js';
+import { createPairing, guardRemote } from './pairing.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 
+// Explicit LAN mode only: the Host and Origin must equal the configured private origin; forwarded headers are refused.
+function lanRequestAllowed(request, lanOrigin) {
+  const origin = new URL(lanOrigin);
+  return request.headers.host === origin.host && (!request.headers.origin || request.headers.origin === origin.origin) &&
+    request.headers['sec-fetch-site'] !== 'cross-site' &&
+    !Object.keys(request.headers).some(key => key === 'forwarded' || key.startsWith('x-forwarded-') || key === 'x-real-ip');
+}
+
+async function readJson(request, limit) {
+  let body = '';
+  for await (const chunk of request) {
+    body += chunk.toString('utf8');
+    if (Buffer.byteLength(body) > limit) throw new RangeError('too large');
+  }
+  return JSON.parse(body);
+}
+
 export function createApp(db, config) {
+  const pairing = config.pairing ??= createPairing();
   const intelligenceSources = config.officialSources?.filter(item => item.kind === 'news').map(item => item.id) ?? [config.newsSource];
   return createServer(async (request, response) => {
     const json = (status, body) => {
@@ -37,8 +56,46 @@ export function createApp(db, config) {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     try {
-      if (!localRequestAllowed(request, request.socket.localPort)) return json(403, { error: 'Local access only' });
+      const local = localRequestAllowed(request, request.socket.localPort);
+      if (!local && !(config.lanOrigin && lanRequestAllowed(request, config.lanOrigin))) return json(403, { error: 'Local access only' });
       const url = new URL(request.url, `http://${request.headers.host}`);
+      const remote = local ? null : guardRemote(pairing, request, url);
+      if (remote && !remote.allowed) return json(remote.status ?? 403, { error: remote.status === 401 ? 'Pair this device from the TV first' : 'Paired devices are read-only' });
+      if (url.pathname.startsWith('/api/pairing/')) {
+        const action = request.headers['x-radar-action'] === 'pairing' && request.headers['content-type'] === 'application/json';
+        try {
+          if (url.pathname === '/api/pairing/claim' && request.method === 'POST' && action) {
+            const claimed = pairing.claim((await readJson(request, 512)).code);
+            if (!claimed) return json(410, { error: 'Pairing code invalid, used or expired' });
+            response.setHeader('Set-Cookie', claimed.cookie);
+            return json(200, { deviceId: claimed.deviceId, expiresAt: claimed.expiresAt });
+          }
+          if (url.pathname === '/api/pairing/session' && request.method === 'GET') {
+            const current = pairing.session(request.headers.cookie);
+            return json(200, { local, paired: Boolean(current), ...(current ? { deviceId: current.deviceId, expiresAt: new Date(current.expiresAt).toISOString() } : {}) });
+          }
+          if (url.pathname === '/api/pairing/command' && request.method === 'POST' && action) {
+            const result = pairing.command(request.headers.cookie, await readJson(request, 512));
+            return json(result.status, result.status === 202 ? { accepted: true } : { error: 'Command refused' });
+          }
+          if (!local) return json(403, { error: 'Paired devices are read-only' });
+          if (url.pathname === '/api/pairing/start' && request.method === 'POST' && action) {
+            const started = pairing.start();
+            const base = config.lanOrigin ?? `http://127.0.0.1:${request.socket.localPort}`;
+            return json(200, { ...started, url: `${base}/#pair=${started.code}`, lan: Boolean(config.lanOrigin) });
+          }
+          if (url.pathname === '/api/pairing/devices' && request.method === 'GET') return json(200, { devices: pairing.devices() });
+          if (url.pathname === '/api/pairing/revoke' && request.method === 'POST' && action) {
+            return pairing.revoke((await readJson(request, 512)).deviceId) ? json(200, { revoked: true }) : json(404, { error: 'Device not active' });
+          }
+          if (url.pathname === '/api/pairing/commands' && request.method === 'GET') return json(200, { commands: pairing.drain() });
+          return json(403, { error: 'Pairing action header required' });
+        } catch (error) {
+          if (error instanceof RangeError) return json(413, { error: 'Pairing input too large' });
+          if (error instanceof SyntaxError || error instanceof TypeError) return json(400, { error: 'Invalid pairing input' });
+          throw error;
+        }
+      }
       if (url.pathname === '/api/health' && request.method === 'GET' && (config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE')) {
         db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
         const poll = config.fixtureMode ? null : db.prepare('SELECT status, recorded_at FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(config.newsSource);

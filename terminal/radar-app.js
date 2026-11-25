@@ -10,6 +10,7 @@ import { initSources } from './radar-sources.js';
 import { initStrategies } from './radar-strategies.js';
 import { initAlerts } from './radar-alerts.js';
 import { bindPicker } from './selection.js';
+import { initPairing } from './radar-pairing.js';
 
 const $ = id => document.getElementById(id);
 const chart = new PriceChart($('btc-chart'), $('chart-readout'));
@@ -836,6 +837,7 @@ for (const id of ['exchange-instrument', 'exchange-interval']) $(id).addEventLis
   else void refresh();
 });
 bindPicker();
+void initPairing();
 
 function segmented(id, attribute, onChange) {
   for (const button of $(id).querySelectorAll('button')) {

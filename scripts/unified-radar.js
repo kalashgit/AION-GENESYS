@@ -88,6 +88,17 @@ try {
     db.close();
     process.exitCode = 1;
   });
+  // Optional phone access: bind one additional private (RFC 1918) address only when explicitly configured.
+  const lanHost = process.env.GENESIS_LAN_HOST;
+  if (lanHost) {
+    if (!/^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(lanHost)) {
+      throw new Error('GENESIS_LAN_HOST must be a private RFC 1918 address');
+    }
+    config.lanOrigin = `http://${lanHost}:${config.port}`;
+    const lanServer = createApp(db, config);
+    lanServer.listen(config.port, lanHost, () => console.log(`Genesis paired-device access: ${config.lanOrigin} (pairing required)`));
+    controller.signal.addEventListener('abort', () => lanServer.close(), { once: true });
+  }
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
     if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources, config.brokerQuoteCustody));

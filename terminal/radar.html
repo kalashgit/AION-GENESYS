@@ -318,7 +318,21 @@
           <section class="panel"><div class="panel-header"><h2>Settings</h2></div>
             <div class="form-grid settings">
               <label>Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-              <p class="panel-note">Preferences stay in this browser. Drawings persist in the Terminal's private store. No secrets are ever stored in the browser. Secure TV pairing is not implemented yet (U02.01).</p>
+              <p class="panel-note">Preferences stay in this browser. Drawings persist in the Terminal's private store. No secrets are ever stored in the browser.</p>
+            </div>
+          </section>
+          <section class="panel" id="pair-panel" aria-labelledby="pair-title"><div class="panel-header"><h2 id="pair-title">TV and phone pairing</h2></div>
+            <p class="panel-note" id="pair-status" role="status">Checking pairing…</p>
+            <div id="pair-tv" hidden>
+              <button class="button" type="button" id="pair-start">Start pairing</button>
+              <p class="pair-link" id="pair-link" hidden></p><p class="panel-note" id="pair-qr-note"></p>
+              <h3 class="mini-heading">Paired devices</h3><ul class="plain-list" id="pair-devices"></ul>
+              <p class="panel-note">Links are single use and expire after two minutes. Phones get a twelve-hour HttpOnly session, read-only data and view commands only (asset, page, timeframe). Restarting the Terminal revokes every phone.</p>
+            </div>
+            <div id="pair-remote" class="form-grid" hidden>
+              <label>Asset <select id="pair-asset"><option>BTC-USD</option><option>ETH-USD</option><option>SOL-USD</option></select></label>
+              <label>Page <select id="pair-route"><option value="radar">Radar</option><option value="charts">Charts</option><option value="intelligence">Intelligence</option><option value="sources">Sources</option></select></label>
+              <button class="button" type="button" id="pair-send">Show on TV</button>
             </div>
           </section>
         </section>
