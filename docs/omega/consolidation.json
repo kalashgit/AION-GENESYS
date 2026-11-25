@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C92_CONTINUATION",
+  "checkpoint": "C95_PAIRING_TRENDLINES",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2293,7 +2293,7 @@
     "sqlite_single_host": "WAL_RECOVERY_STORAGE_PRESSURE_CRASH_AND_WRITER_FENCING_VERIFIED",
     "postgresql_production_storage": "NATIVE_LOCAL_INVARIANT_COMPARISON_PASSED_PRODUCTION_ENVELOPE_OPEN"
   },
-  "next_action": "Founder: provision the eToro read-only key pair and run scripts/etoro-preflight.mjs, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer, decide held/reference dispositions (T11, T17-T20), run the suites under Node 24, and review fast-forwarding PR #103. Engineering: QR pairing (U02.01), episode transitions (S06.02), rights revocation (S02.05), mechanism graph (I04.04).",
+  "next_action": "Founder: provision the eToro read-only key pair and run scripts/etoro-preflight.mjs, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer, decide held/reference dispositions (T11, T17-T20), run the suites under Node 24, and review fast-forwarding PR #103. Approve or decline the qrcode-generator dependency for the pairing QR. Engineering: episode transitions (S06.02), rights revocation (S02.05), mechanism graph (I04.04), focus/remote audit (U02.03).",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
   "technology_register": {
     "readable": "docs/omega/TECHNOLOGY-REGISTER.md",
@@ -2315,10 +2315,10 @@
   "session_branch": {
     "branch": "claude/oracle-genesis-terminal-resume-baoojd",
     "base": "5e2d20a28cca40a23a99f24fe8e3875ff1181599",
-    "latest_tested": "40005299a57894bdc64b241100d222992c4f7286",
+    "latest_tested": "5f026a12501e81b88a4c94731d310fd4456ceafb",
     "fast_forward_of_integration": true,
     "live_runtime": {
-      "commit": "40005299a57894bdc64b241100d222992c4f7286",
+      "commit": "5f026a12501e81b88a4c94731d310fd4456ceafb",
       "listen": "127.0.0.1:8814",
       "schema": 11,
       "node": "22.23.5",

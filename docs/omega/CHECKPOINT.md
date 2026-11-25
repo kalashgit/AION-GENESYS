@@ -1409,3 +1409,21 @@ checks (Node 22.23.5). The live board with counterevidence builds in
 22–48 ms. Crosswalk: 208 rows, P = 0/47, X = 0/47, remaining 47/47;
 109 TESTED_CONTROLLED, 38 IN_PROGRESS, 35 OPEN, 17 BLOCKED, 5
 VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED.
+
+| Checkpoint | Commit | Slice | Gates |
+| --- | --- | --- | --- |
+| C93 | `7bdb171` | Secure TV/phone pairing: single-use two-minute links, HttpOnly device sessions, revoke, expiry, private-address LAN mode and a least-privilege remote guard | U02.01 (in progress: QR image) |
+| C94 | `5f026a1` | Persisted free-form trendlines | U01.05 |
+| C95 | this commit | Crosswalk regenerated at `5f026a1`; live runtime redeployed at `5f026a1` | all |
+
+Blocked in this workspace:
+- Adding the `qrcode-generator` 1.4.4 package (MIT) for the pairing QR
+  image was not permitted. The TV shows the single-use link as text.
+- Physical TV and iPhone acceptance needs the founder's devices.
+
+Verified at `5f026a1`: 163 Radar tests, ESLint, build, 20 Chromium
+checks (Node 22.23.5). On the live runtime, /api/pairing/session returns
+local mode, and pairing start without the action header is refused.
+Crosswalk: 208 rows, P = 0/47, X = 0/47, remaining 47/47; 110
+TESTED_CONTROLLED, 38 IN_PROGRESS, 34 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE,
+4 IMPLEMENTED_UNVERIFIED.
