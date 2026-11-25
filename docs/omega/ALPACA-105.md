@@ -89,7 +89,7 @@ The Basic plan allows one stream connection. Stop any Genesis you started by han
    bash scripts/termux/genesis.sh update 00d26fb52d566d46e8aa13457a77ebafc1904758
    ```
 
-4. Run the preflight while Genesis is stopped, so the stream probe can take the single connection.
+4. Run the preflight while Genesis is stopped, so the stream probe can take the single connection. It needs the packages that step 3 installs. Before step 3 it stops with `ERR_MODULE_NOT_FOUND`, which does not mean anything is broken.
 
    ```sh
    bash scripts/termux/genesis.sh stop
@@ -115,7 +115,7 @@ The Basic plan allows one stream connection. Stop any Genesis you started by han
 
    On the TV, open Settings → Start pairing. In Safari on the iPhone, open `http://<TV address>:8814` and type the six-digit code within two minutes. The phone can read the Terminal, but it cannot change rights or settings.
 
-8. **Measure before adding symbols**, during the regular session.
+8. **Measure before adding symbols**, during the regular session and at least 5 minutes after the last start or restart. The first CPU reading covers startup and the restart replay, so an earlier probe can report a false `HOLD` on CPU.
 
    ```sh
    bash scripts/termux/genesis.sh probe 15
@@ -133,7 +133,7 @@ The Basic plan allows one stream connection. Stop any Genesis you started by han
 
    - Day to day: `genesis.sh status`, `genesis.sh logs`, `genesis.sh stop`.
    - Update to a newer tested commit: `genesis.sh update <commit>`.
-   - Return to the commit that ran before the last update: `genesis.sh rollback`.
+   - Return to the commit that ran before the last update: `genesis.sh rollback`. This works from your second update on. The first deployment pins the commit by hand, so no earlier managed commit is recorded.
 
 ## What counts as live verification (not yet done)
 

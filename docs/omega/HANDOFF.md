@@ -7,10 +7,24 @@
 - **Latest tested application checkpoint:** C110 `00d26fb`. C111 is documentation and the crosswalk only.
   - Branch `claude/oracle-genesis-terminal-resume-baoojd`. It still fast-forwards from PR #103.
   - Do not merge to main.
-- **Live runtime here:** pinned worktree `a695290` on 127.0.0.1:8814, using the private store at schema 11. The
-  application code is identical to `00d26fb`; the later commits changed only `scripts/termux/genesis.sh`.
-  - Coinbase is live.
-  - Alpaca is enabled with no key, so it stays `CREDENTIALS_UNAVAILABLE` with rights closed.
+- **Live runtime here: stopped.** The pinned worktree `a695290` ran on 127.0.0.1:8814, using the private store at
+  schema 11. The application code is identical to `00d26fb`; the later commits changed only `scripts/termux/genesis.sh`.
+  - It ran from about 12:48 to 14:48 UTC, when the session's 2-hour background-task limit stopped it.
+  - Its log shows nothing after the startup lines.
+  - It was not restarted, because continuous operation belongs on the TV and this container is ephemeral.
+  - While it ran, Coinbase was live. Alpaca was enabled with no key, so it stayed `CREDENTIALS_UNAVAILABLE` with
+    rights closed.
+- **TV sequence re-checked (25 November 2026, docs only):** a scratch clone of `00d26fb` on Node 22, with an isolated
+  HOME and no key.
+  - The preflight run before `update` fails with `ERR_MODULE_NOT_FOUND`. It imports the news parser packages through
+    `alpaca-worker.js` → `coinbase-stream.js` → `poller.js` → `news.js`.
+  - In the runbook order (update → stop → preflight → start) it installed, built, passed the focused tests and started.
+    `status` worked, and the log had no errors.
+  - `rollback` has no earlier commit on a first deployment.
+  - The first CPU reading after a start covers startup, so the probe must wait at least 5 minutes after a start.
+  - This sandbox's safety check blocked downloading a Node 24.17.0 binary for a local rerun. The TV's own `update`
+    will therefore be the first run on Node 24 and on Android ARMv7. The lockfiles do include the
+    `@esbuild/android-arm` and `@rollup/rollup-android-arm-eabi` packages.
 - **eToro OAuth (C106 `e9d47ef`):** built, not live. It waits for the founder's private virtual desktop. The API-key
   path is unchanged.
 - **Issue #105 (Alpaca IEX US equities):** built and tested under controlled conditions. It is not live-verified.
