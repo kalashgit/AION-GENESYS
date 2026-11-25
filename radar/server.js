@@ -19,6 +19,7 @@ import { technologyStatus } from './technology-status.js';
 import { researchLibrary } from './research-library.js';
 import { investigationTrace } from './investigation-trace.js';
 import { claimVerification } from './claim-verification.js';
+import { intelligenceBrief } from './intelligence-brief.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -68,6 +69,10 @@ export function createApp(db, config) {
           if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid notification input' });
           throw error;
         }
+      }
+      if (url.pathname === '/api/intelligence/brief' && request.method === 'GET') {
+        try { return json(200, intelligenceBrief(db, url.searchParams.get('instrument'), new Date().toISOString())); }
+        catch (error) { if (error instanceof TypeError) return json(400, { error: error.message }); throw error; }
       }
       if (url.pathname === '/api/intelligence/claims' && request.method === 'GET') {
         return json(200, claimVerification(db, new Date().toISOString()));

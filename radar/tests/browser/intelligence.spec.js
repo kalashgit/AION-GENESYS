@@ -37,6 +37,7 @@ test('Intelligence shows a deterministic investigation with no fabricated probab
   await page.route('**/api/opportunities', route => route.fulfill({ json: board }));
   await page.route('**/api/market/pressure', route => route.fulfill({ json: pressure }));
   await page.setViewportSize({ width: 1536, height: 864 });
+  await page.route('**/api/intelligence/brief?*', route => route.fulfill({ json: { validator: 'evidence-grounding/1', accepted: [{ text: 'Attention for BTC-USD is attention.', evidenceIds: ['a'.repeat(64)], at: '2026-11-24T14:00:00.000Z' }], rejected: [{ index: 1, reason: 'UNGROUNDED_NUMBER' }] } }));
   await page.route('**/api/intelligence/claims', route => route.fulfill({ json: claims }));
   await page.goto('/#intelligence');
   await expect(page.locator('#intel-direction')).toHaveText('Continuation · Up ↑');
@@ -61,6 +62,9 @@ test('Intelligence shows a deterministic investigation with no fabricated probab
   await page.getByRole('button', { name: 'ETH-USD' }).click();
   await expect(page.locator('#intel-scenarios')).toContainText('Unavailable until the attention model');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.locator('#intel-brief li')).toHaveCount(1);
+  await expect(page.locator('#intel-brief .cite')).toHaveAttribute('href', `/api/trace?evidence=${'a'.repeat(64)}`);
+  await expect(page.locator('#intel-brief-note')).toContainText('1 statement(s) passed evidence-grounding/1; 1 withheld');
   await expect(page.locator('#intel-claims tr')).toHaveCount(2);
   await expect(page.locator('#intel-claims-count')).toContainText('1 confirmed · 1 tentative');
   await expect(page.locator('#intel-claims tr').first()).toContainText('macro cross asset');

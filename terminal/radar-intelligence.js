@@ -182,6 +182,27 @@ function renderClaims() {
   }));
   if (!rows.length) { const tr = node('tr'); const td = node('td', 'muted', 'No claims recorded.'); td.colSpan = 8; tr.append(td); $('intel-claims').append(tr); }
 }
+let briefRequest = 0;
+async function loadBrief() {
+  const ticket = ++briefRequest, asset = selected;
+  try {
+    const response = await fetch(`/api/intelligence/brief?instrument=${encodeURIComponent(asset)}`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error();
+    const brief = await response.json();
+    if (ticket !== briefRequest) return;
+    $('intel-brief').replaceChildren(...brief.accepted.map(statement => {
+      const li = node('li', '', statement.text);
+      for (const id of statement.evidenceIds) {
+        const cite = node('a', 'cite', id.slice(0, 7));
+        cite.href = `/api/trace?evidence=${id}`; cite.target = '_blank'; cite.rel = 'noreferrer'; cite.title = `Evidence ${id} · known ${statement.at}`;
+        li.append(' ', cite);
+      }
+      return li;
+    }));
+    $('intel-brief-note').textContent = `Grounded brief for ${asset}: ${brief.accepted.length} statement(s) passed ${brief.validator}; ${brief.rejected.length} withheld. Each cites its evidence. No AI model was invoked.`;
+  } catch { if (ticket === briefRequest) $('intel-brief-note').textContent = 'Grounded brief unavailable.'; }
+}
+
 async function loadClaims() {
   try {
     const response = await fetch('/api/intelligence/claims', { signal: AbortSignal.timeout(5000) });
@@ -193,10 +214,11 @@ async function loadClaims() {
 
 export function initIntelligence() {
   void loadClaims();
-  setInterval(() => { if (!document.hidden) void loadClaims(); }, 60_000);
+  void loadBrief();
+  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); } }, 60_000);
   document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
-  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); });
+  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); });
   $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
   $('intel-plan').addEventListener('input', () => {
     const form = $('intel-plan');
