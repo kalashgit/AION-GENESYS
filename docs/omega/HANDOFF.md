@@ -2,22 +2,22 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C54–C87 (24–25 November 2026)
+## Latest session: C54–C92 (24–25 November 2026)
 
-- Latest tested application checkpoint: C86 `a24596d`. C87 only
+- Latest tested application checkpoint: C91 `4000529`. C92 only
   regenerated the crosswalk; it is a documentation commit.
-- Live runtime (actual): the pinned worktree at `a24596d` on 127.0.0.1:8814
-  with the private store at schema 11. Workers: analysis, attention,
-  bounded Polars audit (`GENESIS_AUDIT_PYTHON`).
-- Earlier runtimes (C57 `eca4306`/`76a6ec5`, C78 `15f6875`, C79 `60d35b1`)
-  are superseded.
+- Live runtime (actual): the pinned worktree at `4000529` on
+  127.0.0.1:8814 with the private store at schema 11. Workers: analysis,
+  attention, bounded Polars audit (`GENESIS_AUDIT_PYTHON`).
+- Earlier runtimes (C57 `eca4306`/`76a6ec5`, C78 `15f6875`, C79 `60d35b1`,
+  C86 `a24596d`) are superseded.
 - Branch: `claude/oracle-genesis-terminal-resume-baoojd`. It started from
   PR #103 head `5e2d20a` and merged the founder's docs-only head `0e20204`
   (`fb09793`), so it fast-forwards from the integration head. This session
   did not push the integration branch. After founder review, run
   `git merge --ff-only origin/claude/oracle-genesis-terminal-resume-baoojd`
   on `integration/genesis-terminal-omega5`.
-- Details: [CHECKPOINT.md](CHECKPOINT.md) C54–C87.
+- Details: [CHECKPOINT.md](CHECKPOINT.md) C54–C92.
 
 New in C78–C87:
 - Capped urgent attention delivery (migration 011, rollback ledger).
@@ -80,15 +80,15 @@ Next dependency-critical slices, in order:
 2. GUI: founder visual review of the five live pages against the masters;
    Portfolio detail once eToro is bound; settings beyond theme; secure QR
    pairing (U02.01); wire urgent attention interruptions to the outbox.
-3. Engineering, unblocked now:
-   - Key alert delivery by claim development, so a cluster sends at most
-     one summary alert, and push corrections through the outbox (I06.08,
-     I06.09).
-   - Add per-opportunity counterevidence (S07.06, S07.12).
-   - Add an adversarial fake-release and retraction suite (I03.06).
-   - Add a mechanism/hypothesis graph (I04.04).
-   - Add traded-at-price volume profiles from Coinbase receipts (S05.07).
-   - Add free-form trendline drawings (U01.05).
+3. Engineering, unblocked now (in order):
+   - Secure short-lived QR pairing with expiry, revoke and isolated
+     phone sessions (U02.01); keyboard/remote focus audit (U02.03).
+   - Episode reversal, split, merge and invalidation transitions (S06.02).
+   - Rights revocation workflow (S02.05).
+   - Mechanism/hypothesis graph (I04.04) and the pre-publication move
+     check (I04.05).
+   - Traded-at-price volume profile from Coinbase receipts (S05.07).
+   - Free-form trendlines (U01.05).
 4. Scientific: freeze independent labels and the matched-burden protocol
    before any PR #89 comparison (S07.08, S09.05).
 

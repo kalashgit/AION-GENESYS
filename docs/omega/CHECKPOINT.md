@@ -1383,3 +1383,29 @@ checks; at `3e50a22` the Python analysis suite was not re-run (no Python
 change since 16/16 at `8cc4a3d`). Crosswalk: 208 rows, P = 0/47,
 X = 0/47, remaining 47/47; 103 TESTED_CONTROLLED, 42 IN_PROGRESS,
 37 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED.
+
+## C88–C93 founder "continue until finished" (25 November 2026)
+
+The re-uploaded source pack is the same source set: every original's
+SHA-256 matches the recorded hashes and only the text extraction differs.
+The MCP Blueprint and the Drive UX, SLO and Data/eToro documents are
+still absent.
+
+| Checkpoint | Commit | Slice | Gates |
+| --- | --- | --- | --- |
+| C88 | `36f5a7c` | One summary alert per claim development; corrections, disputes and withdrawals always alert | I06.08, I06.09 |
+| C89 | `1f13aa6` | Adversarial intelligence suite; SEC issuer filings classed as official; 8-K/A amendment linking | I03.04, I03.06, I02.02 |
+| C90 | `658b5ba` | Founder flag, withdrawal and recorded override, append-only beside the machine status | I06.03 |
+| C91 | `4000529` | Counterevidence for every directional opportunity | S07.12, I03.03 |
+| C92 | this commit | Crosswalk regenerated at `4000529`; live runtime redeployed at `4000529` | all |
+
+Defects found while writing tests and fixed in C89:
+- SEC issuer filing sources (`sec-edgar:<ticker>`) were classed as
+  secondary.
+- Templated filing titles were text-linked into one development.
+
+Verified at `4000529`: 158 Radar tests, ESLint, build, 19 Chromium
+checks (Node 22.23.5). The live board with counterevidence builds in
+22–48 ms. Crosswalk: 208 rows, P = 0/47, X = 0/47, remaining 47/47;
+109 TESTED_CONTROLLED, 38 IN_PROGRESS, 35 OPEN, 17 BLOCKED, 5
+VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED.
