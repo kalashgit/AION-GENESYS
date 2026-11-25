@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C95_PAIRING_TRENDLINES",
+  "checkpoint": "C100_FOUNDER_QUEUE",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2293,7 +2293,7 @@
     "sqlite_single_host": "WAL_RECOVERY_STORAGE_PRESSURE_CRASH_AND_WRITER_FENCING_VERIFIED",
     "postgresql_production_storage": "NATIVE_LOCAL_INVARIANT_COMPARISON_PASSED_PRODUCTION_ENVELOPE_OPEN"
   },
-  "next_action": "Founder: provision the eToro read-only key pair and run scripts/etoro-preflight.mjs, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer, decide held/reference dispositions (T11, T17-T20), run the suites under Node 24, and review fast-forwarding PR #103. Approve or decline the qrcode-generator dependency for the pairing QR. Engineering: episode transitions (S06.02), rights revocation (S02.05), mechanism graph (I04.04), focus/remote audit (U02.03).",
+  "next_action": "Founder: provision the eToro read-only key pair and run scripts/etoro-preflight.mjs, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer, decide held/reference dispositions (T11, T17-T20), run the suites under Node 24, and review fast-forwarding PR #103. Approve or decline the qrcode-generator dependency for the pairing QR. Decide the retention/deletion policy for revoked sources. Engineering: traded-at-price profile (S05.07), clock uncertainty (S02.02), coverage counts (S01.06), replay and fault suites (S09.03/S09.04).",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
   "technology_register": {
     "readable": "docs/omega/TECHNOLOGY-REGISTER.md",
@@ -2315,10 +2315,10 @@
   "session_branch": {
     "branch": "claude/oracle-genesis-terminal-resume-baoojd",
     "base": "5e2d20a28cca40a23a99f24fe8e3875ff1181599",
-    "latest_tested": "5f026a12501e81b88a4c94731d310fd4456ceafb",
+    "latest_tested": "f41eceba310f8422f13fda54fd92447329bf14d4",
     "fast_forward_of_integration": true,
     "live_runtime": {
-      "commit": "5f026a12501e81b88a4c94731d310fd4456ceafb",
+      "commit": "f41eceba310f8422f13fda54fd92447329bf14d4",
       "listen": "127.0.0.1:8814",
       "schema": 11,
       "node": "22.23.5",

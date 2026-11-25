@@ -1427,3 +1427,27 @@ local mode, and pairing start without the action header is refused.
 Crosswalk: 208 rows, P = 0/47, X = 0/47, remaining 47/47; 110
 TESTED_CONTROLLED, 38 IN_PROGRESS, 34 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE,
 4 IMPLEMENTED_UNVERIFIED.
+
+## C96–C101 founder queue: S06.02, S02.05, I04.04, U02.03 (25 November 2026)
+
+| Checkpoint | Commit | Slice | Gates |
+| --- | --- | --- | --- |
+| C96 | `2634fb8` | Episode transitions: reversed (two-way links), subsided, invalidated, expired, split by coverage gap (continuation link), merged second-detector signal | S06.02 |
+| C97 | `1cbe324` | Rights revocation register replayed into providerRights; blocks intake, processing, claims and grounded statements; audit outcome; Sources control | S02.05 (deletion open) |
+| C98 | `a130b92` | Mechanism and competing-hypothesis graph; temporal-order exclusion | I04.04, I04.05 |
+| C99 | `f41eceb` | Keyboard, TV-remote and touch audit on all pages; 44 px phone targets; arrow-key roving navigation | U02.03 |
+| C100 | this commit | Crosswalk regenerated at `f41eceb`; live runtime redeployed at `f41eceb` | all |
+
+Open:
+- S02.05 deletion: retained evidence is append-only and hash-chained, so
+  physical deletion is not performed. The audit outcome states this; the
+  retention/deletion policy needs a founder decision.
+- U02.03 physical TV-remote and iPhone validation is still needed
+  (tracked under U02.02).
+
+Verified at `f41eceb`: 175 Radar tests, ESLint, build, 23 Chromium
+checks (Node 22.23.5). Live runtime: the revocation register is empty,
+and the hypotheses route serves the real developments. Crosswalk: 208
+rows, P = 0/47, X = 0/47, remaining 47/47; 114 TESTED_CONTROLLED, 38
+IN_PROGRESS, 30 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4
+IMPLEMENTED_UNVERIFIED.

@@ -2,22 +2,22 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C54–C95 (24–25 November 2026)
+## Latest session: C54–C100 (24–25 November 2026)
 
-- Latest tested application checkpoint: C94 `5f026a1`. C95 only
+- Latest tested application checkpoint: C99 `f41eceb`. C100 only
   regenerated the crosswalk; it is a documentation commit.
-- Live runtime (actual): the pinned worktree at `5f026a1` on
+- Live runtime (actual): the pinned worktree at `f41eceb` on
   127.0.0.1:8814 with the private store at schema 11. Workers: analysis,
   attention, bounded Polars audit (`GENESIS_AUDIT_PYTHON`).
 - Earlier runtimes (C57 `eca4306`/`76a6ec5`, C78 `15f6875`, C79 `60d35b1`,
-  C86 `a24596d`, C91 `4000529`) are superseded.
+  C86 `a24596d`, C91 `4000529`, C94 `5f026a1`) are superseded.
 - Branch: `claude/oracle-genesis-terminal-resume-baoojd`. It started from
   PR #103 head `5e2d20a` and merged the founder's docs-only head `0e20204`
   (`fb09793`), so it fast-forwards from the integration head. This session
   did not push the integration branch. After founder review, run
   `git merge --ff-only origin/claude/oracle-genesis-terminal-resume-baoojd`
   on `integration/genesis-terminal-omega5`.
-- Details: [CHECKPOINT.md](CHECKPOINT.md) C54–C95.
+- Details: [CHECKPOINT.md](CHECKPOINT.md) C54–C100.
 - Phone pairing: start the Terminal with `GENESIS_LAN_HOST=<this computer's
   private 192.168/10/172.16-31 address>`, open Settings on the TV, press
   Start pairing, and open the single-use link on the iPhone within two
@@ -85,14 +85,14 @@ Next dependency-critical slices, in order:
    Portfolio detail once eToro is bound; settings beyond theme; secure QR
    pairing (U02.01); wire urgent attention interruptions to the outbox.
 3. Engineering, unblocked now (in order):
-   - Render the pairing QR image (needs the founder to approve the
-     `qrcode-generator` dependency or a reviewed native encoder);
-     keyboard/remote focus audit (U02.03).
-   - Episode reversal, split, merge and invalidation transitions (S06.02).
-   - Rights revocation workflow (S02.05).
-   - Mechanism/hypothesis graph (I04.04) and the pre-publication move
-     check (I04.05).
+   - Pairing QR image (needs the founder to approve the
+     `qrcode-generator` dependency or a reviewed native encoder).
    - Traded-at-price volume profile from Coinbase receipts (S05.07).
+   - Clock-uncertainty bound per observation (S02.02).
+   - Coverage counts for eligible/monitored/stale/unavailable (S01.06).
+   - Explicit delayed/stale/offline/replay labels audit (U01.07).
+   - Full deterministic replay coverage report (S09.03) and the
+     fault-injection suite (S09.04).
 4. Scientific: freeze independent labels and the matched-burden protocol
    before any PR #89 comparison (S07.08, S09.05).
 
