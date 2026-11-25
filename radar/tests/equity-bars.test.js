@@ -149,7 +149,10 @@ test('bounded cost: 20,000 prints in one hour stay fast and memory is released b
     if (i % 100 === 0) { e.tick(ms + 3); e.drain(); }
   }
   const elapsed = performance.now() - t0;
-  assert.ok(elapsed < 8000, `20k prints took ${Math.round(elapsed)} ms`);
+  // Real-time budget: one simulated hour of prints must take under 1% of that hour (>=100x real time) on the target
+  // host. The founder's ARMv7 TV measured 57.8 s before the per-minute Eastern-time memo and deferred day refresh
+  // (about 3x faster on this engine), so this bound fails the old code there; developer hosts take about 1 s.
+  assert.ok(elapsed < 36_000, `20k prints took ${Math.round(elapsed)} ms (budget 36000 ms = 1% of the simulated hour)`);
   e.tick(start + 4 * 3_600_000); e.drain();
   e.prune(start + 4 * 3_600_000);
   assert.equal(e.stats().trades, 0, 'trades older than the window are released');

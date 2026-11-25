@@ -40,6 +40,7 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
   const pending = new Map(); // original key -> correction/cancel waiting for its trade
   const gaps = []; // [fromMs, toMs]
   const emitted = [];
+  const dirtyDays = new Map(); // `${symbol}|${dayStartMs}` -> latest touch awaiting the day-bar refresh
   const latest = new Map(); // symbol -> newest ACTIVE trade, or null when a correction/cancel may have removed it
   const stats = { accepted: 0, duplicates: 0, conflicts: 0, quarantined: {}, corrections: 0, cancels: 0, unresolved: 0, rejected: {}, outOfWindow: 0 };
   // Messages for buckets older than the in-memory window can no longer be applied exactly (their sibling trades are
@@ -195,8 +196,16 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
     if (dayStart !== null) derivedCache.delete(`${symbol}|${E.dayFrame}|${dayStart}`);
     refresh(symbol, 15, startMs, nowMs, reason);
     for (const [frame] of E.chain) refresh(symbol, frame, parentStart(frame, startMs), nowMs, reason);
+    // The trading-day bar composes up to 24 hours; recomputing it on every print dominated the engine's cost, so it is
+    // marked dirty here and refreshed once per symbol and day by flushDays() before any tick, drain or read.
     const day = parentStart(E.dayFrame, startMs);
-    if (day !== null) refresh(symbol, E.dayFrame, day, nowMs, reason);
+    if (day !== null) dirtyDays.set(`${symbol}|${day}`, { symbol, day, nowMs, reason });
+  }
+  function flushDays() {
+    if (!dirtyDays.size) return;
+    const list = [...dirtyDays.values()];
+    dirtyDays.clear();
+    for (const { symbol, day, nowMs, reason } of list) refresh(symbol, E.dayFrame, day, nowMs, reason);
   }
 
   function addTrade(t, nowMs, reason) {
@@ -277,6 +286,7 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
       return apply(message, receivedMs, channel, nowMs);
     },
     tick(nowMs) {
+      flushDays();
       // Bars close on their own end + grace even when no new trade arrives; only open bars are scanned.
       for (const key of [...openBars]) {
         const [instrument, frame, startMs] = key.split('|');
@@ -295,9 +305,11 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
         const [instrument, frame, startMs] = key.split('|');
         if (Number(startMs) < toMs && endOf(Number(frame), Number(startMs)) > fromMs) refresh(instrument.slice(0, instrument.lastIndexOf('.')), Number(frame), Number(startMs), nowMs, 'COVERAGE_GAP_RECORDED');
       }
+      flushDays();
     },
-    drain() { return emitted.splice(0, emitted.length); },
+    drain() { flushDays(); return emitted.splice(0, emitted.length); },
     bars(instrument, frame, { includeDeveloping = true } = {}) {
+      flushDays();
       const out = [];
       for (const [key, bar] of bars) {
         const [inst, f] = key.split('|');
@@ -327,6 +339,7 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
     },
     setFloor(ms) { floorMs = Math.max(floorMs, ms); },
     prune(nowMs) {
+      flushDays();
       const cutoff = nowMs - windowMs;
       floorMs = Math.max(floorMs, cutoff);
       const hourFloor = Math.floor(cutoff / 3_600_000) * 3_600_000;
@@ -347,6 +360,6 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
         if ((Number(frame) < 3600 && Number(startMs) < hourFloor) || Number(startMs) < cutoff - 2 * 86_400_000) derivedCache.delete(key);
       }
     },
-    stats() { return { ...stats, trades: trades.size, buckets: buckets.size, bars: bars.size, pending: pending.size, gaps: gaps.length }; },
+    stats() { flushDays(); return { ...stats, trades: trades.size, buckets: buckets.size, bars: bars.size, pending: pending.size, gaps: gaps.length }; },
   };
 }

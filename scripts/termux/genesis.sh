@@ -156,11 +156,13 @@ update() {
 }
 
 # Installs only when the lockfiles differ from the last commit that was built here (or nothing is recorded), then builds.
+# --ignore-scripts: newer npm refuses unapproved install scripts; the only ones here are esbuild's binary check
+# (esbuild resolves its platform package at run time; the TV built successfully without it) and the macOS-only fsevents.
 install_and_build() {
   local from; from="$(cat "$BUILT" 2>/dev/null || true)"
   rm -f "$BUILT"
-  if [ -z "$from" ] || [ ! -d node_modules ] || ! git diff --quiet "$from" HEAD -- package-lock.json; then npm ci --no-audit --no-fund; fi
-  if [ -z "$from" ] || [ ! -d terminal/node_modules ] || ! git diff --quiet "$from" HEAD -- terminal/package-lock.json; then npm ci --prefix terminal --no-audit --no-fund; fi
+  if [ -z "$from" ] || [ ! -d node_modules ] || ! git diff --quiet "$from" HEAD -- package-lock.json; then npm ci --ignore-scripts --no-audit --no-fund; fi
+  if [ -z "$from" ] || [ ! -d terminal/node_modules ] || ! git diff --quiet "$from" HEAD -- terminal/package-lock.json; then npm ci --prefix terminal --ignore-scripts --no-audit --no-fund; fi
   npm run build
 }
 

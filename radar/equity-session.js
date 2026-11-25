@@ -21,12 +21,21 @@ try {
 } catch { formatter = null; }
 
 // Eastern-time calendar parts for an epoch instant; null when the runtime cannot resolve the zone.
+// The parts have minute resolution and UTC offsets change only on whole minutes, so results are memoised per UTC
+// minute (exact, not an approximation). Intl formatting dominated the bar engine's cost on the founder's ARMv7 TV.
+const partsCache = new Map();
 export function easternParts(ms) {
   if (!formatter || !Number.isFinite(ms)) return null;
-  const parts = Object.fromEntries(formatter.formatToParts(new Date(ms)).map(p => [p.type, p.value]));
+  const minuteKey = Math.floor(ms / 60_000);
+  const cached = partsCache.get(minuteKey);
+  if (cached !== undefined) return cached;
+  const parts = Object.fromEntries(formatter.formatToParts(new Date(minuteKey * 60_000)).map(p => [p.type, p.value]));
   const minutes = Number(parts.hour) * 60 + Number(parts.minute);
-  if (!parts.year || !Number.isFinite(minutes)) return null;
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, year: Number(parts.year), minutes, weekday: parts.weekday };
+  const value = !parts.year || !Number.isFinite(minutes) ? null
+    : Object.freeze({ date: `${parts.year}-${parts.month}-${parts.day}`, year: Number(parts.year), minutes, weekday: parts.weekday });
+  if (partsCache.size >= 4096) partsCache.clear();
+  partsCache.set(minuteKey, value);
+  return value;
 }
 
 // Self-check: a known winter and summer instant must map to EST (UTC-5) and EDT (UTC-4).
@@ -36,7 +45,17 @@ export const timeZoneVerified = (() => {
 })();
 
 // Epoch milliseconds for an Eastern wall-clock time on an Eastern date (handles DST by checking the offset).
+// Memoised per (date, minutes): the result is a pure function of the calendar inputs.
+const utcCache = new Map();
 export function easternToUtc(date, minutes) {
+  const cacheKey = `${date}|${minutes}`;
+  if (utcCache.has(cacheKey)) return utcCache.get(cacheKey);
+  const value = easternToUtcUncached(date, minutes);
+  if (utcCache.size >= 4096) utcCache.clear();
+  utcCache.set(cacheKey, value);
+  return value;
+}
+function easternToUtcUncached(date, minutes) {
   const [y, m, d] = date.split('-').map(Number);
   let guess = Date.UTC(y, m - 1, d, Math.floor(minutes / 60), minutes % 60) + 5 * 3_600_000;
   for (let i = 0; i < 3; i += 1) {
