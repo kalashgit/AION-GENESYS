@@ -188,8 +188,12 @@ function contiguous(minutes, head) {
       minutes[index - 1].startMs - bar.startMs === minuteMs && bar.lastId + 1 === minutes[index - 1].firstId));
 }
 
-function rangeBreak(minutes, startMs) {
-  if (minutes.length !== structuralLookback + 1 || !contiguous(minutes, startMs)) return null;
+// Provider descriptor for the shared detectors (issue #105). Coinbase keeps its exact behaviour (golden-tested);
+// other venues pass their own source, rights profile, version, contiguity rule and OIB link options.
+const COINBASE_MARKET = Object.freeze({ source: coinbaseSourceId, rightsProfile, version, contiguous, link: {} });
+
+function rangeBreak(minutes, startMs, market = COINBASE_MARKET) {
+  if (minutes.length !== structuralLookback + 1 || !market.contiguous(minutes, startMs)) return null;
   const [current, ...prior] = minutes;
   const meanVolume = prior.reduce((sum, bar) => sum + bar.volume, 0) / prior.length;
   if (!(meanVolume > 0) || current.volume < 1.5 * meanVolume) return null;
@@ -207,19 +211,19 @@ function rangeBreak(minutes, startMs) {
     structure: { priorHigh: high, priorLow: low, averageTrueRange, relativeVolume: current.volume / meanVolume, lookback: prior.length } };
 }
 
-function openingRule(db, episode) {
-  const originalId = evidenceId('EPISODE_REVISION', coinbaseSourceId, [episode.id, 1]);
+function openingRule(db, episode, market = COINBASE_MARKET) {
+  const originalId = evidenceId('EPISODE_REVISION', market.source, [episode.id, 1]);
   const { body } = db.prepare('SELECT body FROM evidence WHERE id=?').get(originalId) ?? {};
   return body ? JSON.parse(body) : { detector: displacementDetector };
 }
 
-function correctEpisodes(db, product, revisedMinutes, receiptAt) {
+function correctEpisodes(db, product, revisedMinutes, receiptAt, market = COINBASE_MARKET) {
   if (!revisedMinutes.size) return;
   const episodes = new Map();
   const find = db.prepare(`SELECT * FROM current_episodes WHERE source_id=? AND instrument=? AND start_at BETWEEN ? AND ?`);
   for (const start of revisedMinutes) {
-    for (const episode of find.all(coinbaseSourceId, product, iso(start), iso(start + structuralLookback * minuteMs))) {
-      const original = openingRule(db, episode);
+    for (const episode of find.all(market.source, product, iso(start), iso(start + structuralLookback * minuteMs))) {
+      const original = openingRule(db, episode, market);
       if (Date.parse(episode.start_at) <= start + minuteMs || original.detector === rangeDetector) {
         episodes.set(episode.id, { entry: episode, original });
       }
@@ -231,33 +235,36 @@ function correctEpisodes(db, product, revisedMinutes, receiptAt) {
     const [current, before] = bars;
     if (!current || !before) continue;
     const structural = original.detector === rangeDetector;
-    const revisedSignal = structural ? rangeBreak(bars, currentStart) : null;
+    const revisedSignal = structural ? rangeBreak(bars, currentStart, market) : null;
     const anchor = structural ? revisedSignal?.anchor ?? entry.start_price : before.close;
-    const change = 100 * (current.close / anchor - 1);
+    // A minute that lost every price-eligible print (an equity cancel or correction) has no close: the move is
+    // no longer supported, and no percentage is invented for it. Coinbase minutes always carry a close.
+    const voided = current.close === null || current.close === undefined || anchor === null || anchor === undefined;
+    const change = voided ? null : 100 * (current.close / anchor - 1);
     const direction = original.direction ?? (entry.price_change_pct > 0 ? 'UP' : 'DOWN');
-    const stillSupported = (structural ? Boolean(revisedSignal) :
-      Math.abs(change) > entry.threshold_pct && contiguous(bars.slice(0, 2), currentStart)) &&
+    const stillSupported = !voided && (structural ? Boolean(revisedSignal) :
+      Math.abs(change) > entry.threshold_pct && market.contiguous(bars.slice(0, 2), currentStart)) &&
       (change > 0 ? 'UP' : 'DOWN') === direction;
     const revision = entry.revision + 1;
     const endAt = entry.end_at ?? (stillSupported ? null : receiptAt);
     const revised = { ...entry, row_id: `${entry.id}:${revision}`, revision, end_at: endAt,
-      status: endAt ? 'resolved' : 'active', recorded_at: receiptAt, price_change_pct: change, start_price: anchor,
-      end_price: current.close, outbox: 1 };
+      status: endAt ? 'resolved' : 'active', recorded_at: receiptAt, price_change_pct: voided ? entry.price_change_pct : change,
+      start_price: voided ? entry.start_price : anchor, end_price: voided ? entry.end_price : current.close, outbox: 1 };
     appendRecord(db, 'episodes', revised);
     const revisionId = appendEvidence(db, {
-      kind: 'EPISODE_REVISION', source: coinbaseSourceId, key: [entry.id, revision], instrument: product,
-      eventAt: iso(currentStart + 60_000), receivedAt: receiptAt, processedAt: receiptAt, rightsProfile, producerVersion: version,
-      lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [entry.id, entry.revision]),
+      kind: 'EPISODE_REVISION', source: market.source, key: [entry.id, revision], instrument: product,
+      eventAt: iso(currentStart + 60_000), receivedAt: receiptAt, processedAt: receiptAt, rightsProfile: market.rightsProfile, producerVersion: market.version,
+      lineage: [evidenceId('EPISODE_REVISION', market.source, [entry.id, entry.revision]),
         ...(structural ? bars : bars.slice(0, 2)).map(bar => bar.id)],
       body: { episodeId: entry.id, revision, firstDetectedAtMs: Date.parse(entry.observed_at),
         direction, change, detector: original.detector, structure: revisedSignal?.structure ?? null,
         state: endAt ? 'CORRECTED_CLOSED' : 'CORRECTED_DEVELOPING',
-        reason: 'BAR_EVIDENCE_CORRECTION', confirmed: false, mode: 'LIVE_RECONSTRUCTED' },
+        reason: 'BAR_EVIDENCE_CORRECTION', confirmed: false, mode: 'LIVE_RECONSTRUCTED', ...(voided ? { voidedMinute: true } : {}) },
     });
-    appendEvidence(db, { kind: 'NOTIFICATION_INTENT', source: coinbaseSourceId, key: [entry.id, revision], instrument: product,
-      receivedAt: receiptAt, processedAt: receiptAt, rightsProfile, producerVersion: version, lineage: [revisionId],
+    appendEvidence(db, { kind: 'NOTIFICATION_INTENT', source: market.source, key: [entry.id, revision], instrument: product,
+      receivedAt: receiptAt, processedAt: receiptAt, rightsProfile: market.rightsProfile, producerVersion: market.version, lineage: [revisionId],
       body: { episodeId: entry.id, revision, status: 'LOCAL_ONLY', reason: 'BAR_EVIDENCE_CORRECTION' } });
-    recordMarketEvidenceCorrection(db, revised, revisionId, receiptAt);
+    recordMarketEvidenceCorrection(db, revised, revisionId, receiptAt, market.link);
   }
 }
 
@@ -267,28 +274,28 @@ function correctEpisodes(db, product, revisedMinutes, receiptAt) {
 // opens a new episode linked to the one the gap split. First detection is never moved.
 const splitWindowMs = 30 * minuteMs;
 
-function closeEpisode(db, entry, { product, startMs, receivedAt, lineage, state, reason, transition = null }) {
+function closeEpisode(db, entry, { market = COINBASE_MARKET, product, startMs, receivedAt, lineage, state, reason, transition = null }) {
   const revision = entry.revision + 1;
   appendRecord(db, 'episodes', { ...entry, row_id: `${entry.id}:${revision}`, revision, status: 'resolved',
     recorded_at: receivedAt, end_at: receivedAt, outbox: 0 });
-  appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId,
+  appendEvidence(db, { kind: 'EPISODE_REVISION', source: market.source,
     key: [entry.id, revision], instrument: product, eventAt: iso(startMs), receivedAt,
-    processedAt: receivedAt, rightsProfile, producerVersion: version,
-    lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [entry.id, entry.revision]), ...lineage],
+    processedAt: receivedAt, rightsProfile: market.rightsProfile, producerVersion: market.version,
+    lineage: [evidenceId('EPISODE_REVISION', market.source, [entry.id, entry.revision]), ...lineage],
     body: { episodeId: entry.id, revision, firstDetectedAtMs: Date.parse(entry.observed_at),
       reason, direction: Math.sign(entry.price_change_pct) > 0 ? 'UP' : 'DOWN',
       state, transition, confirmed: false, mode: 'LIVE_RECONSTRUCTED' } });
 }
 
-function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
+function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt, market = COINBASE_MARKET) {
   const bars = recentClosedMinutes(db, product, startMs);
   const adjacent = bars.slice(0, 2);
   const active = db.prepare(`SELECT * FROM current_episodes WHERE instrument=? AND source_id=? AND status='active'
-    ORDER BY observed_at DESC LIMIT 1`).get(product, coinbaseSourceId);
-  if (!contiguous(adjacent, startMs)) {
+    ORDER BY observed_at DESC LIMIT 1`).get(product, market.source);
+  if (!market.contiguous(adjacent, startMs)) {
     // Split: an episode never bridges a coverage gap.
     if (active && adjacent[0]?.startMs === startMs) {
-      closeEpisode(db, active, { product, startMs, receivedAt, lineage: [adjacent[0].id, triggerId],
+      closeEpisode(db, active, { market, product, startMs, receivedAt, lineage: [adjacent[0].id, triggerId],
         state: 'SPLIT', reason: 'COVERAGE_GAP', transition: { type: 'SPLIT_BY_COVERAGE_GAP', gapBefore: iso(startMs) } });
     }
     return;
@@ -297,8 +304,8 @@ function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
   const displacement = 100 * (current.close / previous.close - 1);
   const signal = Math.abs(displacement) > 2
     ? { detector: displacementDetector, anchor: previous.close, change: displacement, threshold: 2, resolve: 1, structure: null }
-    : rangeBreak(bars, startMs);
-  const rule = active && openingRule(db, active);
+    : rangeBreak(bars, startMs, market);
+  const rule = active && openingRule(db, active, market);
   const activeSign = active ? Math.sign(active.price_change_pct) : 0;
   const activeRange = rule?.detector === rangeDetector;
   const backThroughAnchor = activeRange && activeSign * (current.close - active.start_price) <= 0;
@@ -307,26 +314,26 @@ function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
   const shouldResolve = active && (activeRange ? backThroughAnchor || expired
     : Math.abs(displacement) <= active.resolve_pct || Math.sign(displacement) !== activeSign);
   const direction = signal ? (signal.change > 0 ? 'UP' : 'DOWN') : null;
-  const identity = signal ? [coinbaseSourceId, product, direction, version, startMs, ...(signal.detector !== displacementDetector ? [signal.detector] : [])] : null;
+  const identity = signal ? [market.source, product, direction, market.version, startMs, ...(signal.detector !== displacementDetector ? [signal.detector] : [])] : null;
   const nextId = identity ? hash(JSON.stringify(identity)) : null;
   const opensOpposite = Boolean(signal && active && shouldResolve && Math.sign(signal.change) === -activeSign);
   if (shouldResolve) {
     const [state, reason] = backThroughAnchor ? ['INVALIDATED', 'CLOSE_BACK_THROUGH_BREAK_ANCHOR']
       : expired ? ['EXPIRED', 'RANGE_EPISODE_TIME_LIMIT']
         : reversed || opensOpposite ? ['REVERSED', 'OPPOSITE_DISPLACEMENT'] : ['SUBSIDED', 'MOVEMENT_SUBSIDED'];
-    closeEpisode(db, active, { product, startMs, receivedAt, lineage: [...adjacent.map(bar => bar.id), triggerId], state, reason,
+    closeEpisode(db, active, { market, product, startMs, receivedAt, lineage: [...adjacent.map(bar => bar.id), triggerId], state, reason,
       transition: opensOpposite ? { type: 'REVERSED_INTO', episodeId: nextId } : null });
   }
   if (signal && active && !shouldResolve && activeSign === Math.sign(signal.change) && signal.detector !== rule.detector) {
     // Merge: a different detector confirms the same move; record it once on the evolving episode.
     const merged = db.prepare(`SELECT 1 FROM evidence WHERE kind='EPISODE_REVISION' AND source_id=? AND json_extract(body,'$.episodeId')=?
-      AND json_extract(body,'$.transition.type')='MERGED_SIGNAL' AND json_extract(body,'$.transition.detector')=?`).get(coinbaseSourceId, active.id, signal.detector);
+      AND json_extract(body,'$.transition.type')='MERGED_SIGNAL' AND json_extract(body,'$.transition.detector')=?`).get(market.source, active.id, signal.detector);
     if (!merged) {
       const revision = active.revision + 1;
       appendRecord(db, 'episodes', { ...active, row_id: `${active.id}:${revision}`, revision, recorded_at: receivedAt, end_price: current.close, outbox: 0 });
-      appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId, key: [active.id, revision], instrument: product,
-        eventAt: iso(startMs + 60_000), receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version,
-        lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [active.id, active.revision]), ...adjacent.map(bar => bar.id), triggerId],
+      appendEvidence(db, { kind: 'EPISODE_REVISION', source: market.source, key: [active.id, revision], instrument: product,
+        eventAt: iso(startMs + 60_000), receivedAt, processedAt: receivedAt, rightsProfile: market.rightsProfile, producerVersion: market.version,
+        lineage: [evidenceId('EPISODE_REVISION', market.source, [active.id, active.revision]), ...adjacent.map(bar => bar.id), triggerId],
         body: { episodeId: active.id, revision, firstDetectedAtMs: Date.parse(active.observed_at), direction: activeSign > 0 ? 'UP' : 'DOWN',
           state: 'DEVELOPING', confirmed: false, mode: 'LIVE_RECONSTRUCTED', reason: 'SECOND_DETECTOR_SAME_DIRECTION',
           transition: { type: 'MERGED_SIGNAL', detector: signal.detector, change: signal.change, structure: signal.structure ?? null } } });
@@ -342,30 +349,37 @@ function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
   const splitFrom = !opensOpposite && db.prepare(`SELECT json_extract(body,'$.episodeId') AS id FROM evidence WHERE kind='EPISODE_REVISION'
     AND source_id=? AND instrument=? AND json_extract(body,'$.state')='SPLIT' AND json_extract(body,'$.direction')=?
     AND first_known_at<=? AND first_known_at>=? ORDER BY first_known_at DESC LIMIT 1`)
-    .get(coinbaseSourceId, product, direction, receivedAt, iso(Date.parse(receivedAt) - splitWindowMs));
+    .get(market.source, product, direction, receivedAt, iso(Date.parse(receivedAt) - splitWindowMs));
   const transition = opensOpposite ? { type: 'REVERSAL_OF', episodeId: active.id }
     : splitFrom ? { type: 'CONTINUATION_AFTER_SPLIT', episodeId: splitFrom.id } : null;
   const technical = db.prepare(`SELECT id,body FROM evidence WHERE source_id=? AND instrument=? AND kind='TECHNICAL_OBSERVATION'
     AND event_at <= ? AND first_known_at <= ? AND processed_at <= ?
-    ORDER BY event_at DESC, first_known_at DESC LIMIT 1`).get(coinbaseSourceId, product, episodeAt, receivedAt, receivedAt);
+    ORDER BY event_at DESC, first_known_at DESC LIMIT 1`).get(market.source, product, episodeAt, receivedAt, receivedAt);
   const technicalContext = technical ? JSON.parse(technical.body).marketStructure : null;
-  const revisionId = appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId, key, instrument: product,
-    eventAt: episodeAt, receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version,
+  const revisionId = appendEvidence(db, { kind: 'EPISODE_REVISION', source: market.source, key, instrument: product,
+    eventAt: episodeAt, receivedAt, processedAt: receivedAt, rightsProfile: market.rightsProfile, producerVersion: market.version,
     lineage: [...(detector === rangeDetector ? bars : adjacent).map(bar => bar.id),
       triggerId, ...(technical ? [technical.id] : [])],
     body: { episodeId: id, revision: 1, firstDetectedAtMs: Date.parse(receivedAt),
       direction, state: 'DEVELOPING', confirmed: false, mode: 'LIVE_RECONSTRUCTED',
       detector, anchor, change, structure, technicalContext, transition } });
   appendRecord(db, 'episodes', { row_id: `${id}:1`, id, revision: 1, recorded_at: receivedAt, observed_at: receivedAt,
-    start_at: iso(startMs), end_at: null, status: 'active', source_id: coinbaseSourceId, source_item_id: id,
+    start_at: iso(startMs), end_at: null, status: 'active', source_id: market.source, source_item_id: id,
     instrument: product, price_change_pct: change, start_price: anchor, end_price: current.close,
     threshold_pct: threshold, resolve_pct: resolve, outbox: 1,
-    rights_tag: JSON.stringify({ display: true, profile: rightsProfile, ai: false }) });
-  linkMarketEpisode(db, { revisionId, episodeId: id, instrument: product,
+    rights_tag: JSON.stringify({ display: true, profile: market.rightsProfile, ai: false }) });
+  linkMarketEpisode(db, { ...market.link, ...(market.issuerOf ? { issuer: market.issuerOf(product) } : {}), revisionId, episodeId: id, instrument: product,
     marketAt: episodeAt, receiptAt: receivedAt, technicalContext });
-  appendEvidence(db, { kind: 'NOTIFICATION_INTENT', source: coinbaseSourceId, key: [id, 1], instrument: product,
-    receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version, lineage: [revisionId],
+  appendEvidence(db, { kind: 'NOTIFICATION_INTENT', source: market.source, key: [id, 1], instrument: product,
+    receivedAt, processedAt: receivedAt, rightsProfile: market.rightsProfile, producerVersion: market.version, lineage: [revisionId],
     body: { episodeId: id, status: 'LOCAL_ONLY', externalDelivery: false } });
+}
+
+export function evaluateMarketMinute(db, market, instrument, startMs, triggerId, receivedAt) {
+  return transaction(db, () => evaluateClosedMinute(db, instrument, startMs, triggerId, receivedAt, market));
+}
+export function correctMarketEpisodes(db, market, instrument, revisedMinutes, receiptAt) {
+  return transaction(db, () => correctEpisodes(db, instrument, revisedMinutes, receiptAt, market));
 }
 
 export function persistSentinelTrades(db, product, trades, processedMs, ownsLease = () => true, {

@@ -40,7 +40,11 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
   const pending = new Map(); // original key -> correction/cancel waiting for its trade
   const gaps = []; // [fromMs, toMs]
   const emitted = [];
-  const stats = { accepted: 0, duplicates: 0, conflicts: 0, quarantined: {}, corrections: 0, cancels: 0, unresolved: 0, rejected: {} };
+  const latest = new Map(); // symbol -> newest ACTIVE trade, or null when a correction/cancel may have removed it
+  const stats = { accepted: 0, duplicates: 0, conflicts: 0, quarantined: {}, corrections: 0, cancels: 0, unresolved: 0, rejected: {}, outOfWindow: 0 };
+  // Messages for buckets older than the in-memory window can no longer be applied exactly (their sibling trades are
+  // gone); they are counted, never used to recompute a partial bar. Restart sets the floor to the replay start.
+  let floorMs = -Infinity;
   const count = (bucket, code) => { bucket[code] = (bucket[code] ?? 0) + 1; };
 
   const tradingDate = ms => easternParts(ms)?.date ?? new Date(ms).toISOString().slice(0, 10);
@@ -197,6 +201,8 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
 
   function addTrade(t, nowMs, reason) {
     trades.set(t.key, t);
+    const newest = latest.get(t.symbol);
+    if (newest !== null && (newest === undefined || compareTrades(newest, t) < 0)) latest.set(t.symbol, t);
     const bucketKey = `${t.symbol}|${base(t.ms)}`;
     if (!buckets.has(bucketKey)) buckets.set(bucketKey, { symbol: t.symbol, startMs: base(t.ms), keys: new Set() });
     buckets.get(bucketKey).keys.add(t.key);
@@ -210,6 +216,7 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
   function apply(m, receivedMs, channel, nowMs) {
     const time = parseTime(m.t);
     if (!time) return reject('INVALID_TIME');
+    if (base(time.ms) < floorMs) { stats.outOfWindow += 1; return { status: 'OUT_OF_WINDOW' }; }
     if (m.T === 'c') {
       if (![m.oi, m.ci].every(Number.isSafeInteger) || m.oi === m.ci || !validPrice(m.op) || !validPrice(m.cp) || !validSize(m.os) || !validSize(m.cs) ||
           !validConds(m.oc) || !validConds(m.cc)) return reject('INVALID_CORRECTION');
@@ -223,6 +230,7 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
       if (original.status === 'CORRECTED' && original.correctedTo === correctedKey) { stats.duplicates += 1; return { status: 'DUPLICATE' }; }
       if (original.status !== 'ACTIVE' || original.price !== m.op || original.size !== m.os) { stats.conflicts += 1; return { status: 'CONFLICT', code: 'CORRECTION_DOES_NOT_MATCH_ORIGINAL' }; }
       original.status = 'CORRECTED'; original.correctedTo = correctedKey;
+      if (latest.get(original.symbol) === original) latest.set(original.symbol, null);
       stats.corrections += 1;
       addTrade({ ...original, key: correctedKey, id: m.ci, price: m.cp, size: m.cs, conditions: m.cc ?? original.conditions, status: 'ACTIVE',
         correctedTo: undefined, correctedFrom: originalKey, correctionReceivedMs: receivedMs }, nowMs, 'CORRECTION');
@@ -239,6 +247,7 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
       if (original.status === 'CANCELLED') { stats.duplicates += 1; return { status: 'DUPLICATE' }; }
       if (original.status !== 'ACTIVE' || original.price !== m.p || original.size !== m.s) { stats.conflicts += 1; return { status: 'CONFLICT', code: 'CANCEL_DOES_NOT_MATCH_ORIGINAL' }; }
       original.status = 'CANCELLED'; original.cancelAction = m.a;
+      if (latest.get(original.symbol) === original) latest.set(original.symbol, null);
       stats.cancels += 1;
       touch(original.symbol, base(original.ms), nowMs, 'CANCEL');
       return { status: 'CANCELLED' };
@@ -299,15 +308,31 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
       return out.sort((a, b) => a.start_ts - b.start_ts);
     },
     lastTrade(symbol) {
-      let last = null;
-      for (const t of trades.values()) if (t.symbol === symbol && t.status === 'ACTIVE' && (!last || compareTrades(last, t) < 0)) last = t;
-      return last && { price: last.price, ms: last.ms, receivedMs: last.receivedMs };
+      let last = latest.get(symbol);
+      if (last === null) { // rescan only after the newest print was corrected or cancelled
+        last = undefined;
+        for (const t of trades.values()) if (t.symbol === symbol && t.status === 'ACTIVE' && (!last || compareTrades(last, t) < 0)) last = t;
+        latest.set(symbol, last);
+      }
+      return last ? { price: last.price, ms: last.ms, receivedMs: last.receivedMs } : null;
     },
+    // Restart support: aggregates of closed hourly bars before the replay floor, from stored evidence, so the trading
+    // day composes from them instead of being recomputed from a partial replay.
+    seedHour(symbol, startMs, body) {
+      if (!allowedSymbols.has(symbol) || startMs % 3_600_000 !== 0 || !body || body.open === null || body.voided) return false;
+      derivedCache.set(`${symbol}|3600|${startMs}`, { open: body.open, close: body.close, high: body.high, low: body.low, volume: body.volume, count: body.count,
+        priceTrades: body.priceTrades, volumeOnly: body.volumeOnly, excluded: body.excluded ?? {}, firstNs: body.firstEventNs, lastNs: body.lastEventNs,
+        session: body.session, unresolved: body.unresolvedCorrections ?? 0, backfilled: body.backfilledTrades ?? 0 });
+      return true;
+    },
+    setFloor(ms) { floorMs = Math.max(floorMs, ms); },
     prune(nowMs) {
       const cutoff = nowMs - windowMs;
+      floorMs = Math.max(floorMs, cutoff);
+      const hourFloor = Math.floor(cutoff / 3_600_000) * 3_600_000;
       for (const [key, bucket] of buckets) {
         if (bucket.startMs >= cutoff) continue;
-        for (const k of bucket.keys) trades.delete(k);
+        for (const k of bucket.keys) { if (latest.get(bucket.symbol) === trades.get(k)) latest.delete(bucket.symbol); trades.delete(k); }
         buckets.delete(key);
       }
       for (const [key, bar] of bars) {
@@ -316,7 +341,11 @@ export function createEquityBarEngine({ symbols, venue = 'IEX', feed = 'iex', se
         if (bar.closed && Number(frame) === E.dayFrame && Number(startMs) < cutoff - 2 * 86_400_000) bars.delete(key);
       }
       for (const [key, value] of pending) if (value.receivedMs < cutoff) pending.delete(key);
-      for (const key of derivedCache.keys()) if (Number(key.split('|')[2]) < cutoff - 2 * 86_400_000) derivedCache.delete(key);
+      // Sub-hour aggregates are needed only for the hour that contains the floor; hourly ones serve the day for 2 days.
+      for (const key of derivedCache.keys()) {
+        const [, frame, startMs] = key.split('|');
+        if ((Number(frame) < 3600 && Number(startMs) < hourFloor) || Number(startMs) < cutoff - 2 * 86_400_000) derivedCache.delete(key);
+      }
     },
     stats() { return { ...stats, trades: trades.size, buckets: buckets.size, bars: bars.size, pending: pending.size, gaps: gaps.length }; },
   };

@@ -52,8 +52,11 @@ export function eligibleAssets(title) {
   return /\b(fomc|monetary policy|federal funds rate|digital assets?|crypto(?:currenc(?:y|ies))?|stablecoins?)\b/i.test(title) ? tracked : [];
 }
 
-export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marketAt, receiptAt, technicalContext = null, brokerProfile = null }) {
-  if (!brokerProfile && !providerRights(marketSource, 'derive', instrument).allowed) return;
+// `marketSource`/`marketProfile`/`basis`/`issuer` let other venues (issue #105: Alpaca IEX equities) reuse the link:
+// an equity instrument such as NVDA.IEX matches claims about its issuer symbol NVDA and macro releases.
+export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marketAt, receiptAt, technicalContext = null, brokerProfile = null,
+  marketSource: venueSource = marketSource, marketProfile = privateMarketProfile, basis = null, issuer = null }) {
+  if (!brokerProfile && !providerRights(venueSource, 'derive', instrument).allowed) return;
   if (brokerProfile && brokerProfile !== brokerMarketProfile) return;
   const marketMs = Date.parse(marketAt);
   const claims = db.prepare(`SELECT id, body, instrument FROM evidence WHERE kind = 'INTELLIGENCE_CLAIM' AND published_at BETWEEN ? AND ?
@@ -64,17 +67,19 @@ export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marke
   const relevant = new Map();
   for (const claim of claims) {
     const instruments = claim.instruments ?? eligibleAssets(claim.summary);
-    if (relevant.has(claim.eventId) || (claim.instrument !== instrument && !instruments.includes(instrument))) continue;
+    const macro = issuer && /\b(fomc|monetary policy|federal funds rate|inflation|consumer price|employment|payroll|gdp|gross domestic)\b/i.test(claim.summary ?? '');
+    const matches = claim.instrument === instrument || instruments.includes(instrument) || (issuer && (claim.instrument === issuer || instruments.includes(issuer))) || macro;
+    if (relevant.has(claim.eventId) || !matches) continue;
     relevant.set(claim.eventId, claim);
   }
   const context = [...relevant.values()].slice(0, 5);
   appendEvidence(db, {
     kind: 'INVESTIGATION', source, key: ['MARKET_TO_NEWS', episodeId], instrument, eventAt: marketAt,
-    receivedAt: receiptAt, processedAt: receiptAt, producerVersion: version, rightsProfile: brokerProfile ?? privateMarketProfile,
+    receivedAt: receiptAt, processedAt: receiptAt, producerVersion: version, rightsProfile: brokerProfile ?? marketProfile,
     lineage: [revisionId, ...context.map(claim => claim.id)],
     body: { caseId: context[0]?.eventId ?? episodeId, episodeId, direction: 'MARKET_TO_NEWS',
       state: context.length ? 'CONTEXT_ONLY' : 'NO_MATCH', supporting: context.map(claim => ({ title: claim.summary, url: claim.url })),
-      technicalContext, basis: brokerProfile ? 'ETORO_BID' : 'COINBASE_TRADE_LAST',
+      technicalContext, basis: brokerProfile ? 'ETORO_BID' : basis ?? 'COINBASE_TRADE_LAST',
       competingHypotheses: ['Market-specific order flow', 'Other contemporaneous developments'],
       attribution: 'ABSTAIN' },
   });
@@ -172,7 +177,7 @@ export function liveInvestigations(db, marketEnabled, cutoff, brokerEnabled = fa
     .map(row => ({ ...row, body: JSON.parse(row.body) }));
 }
 
-export function recordMarketEvidenceCorrection(db, episode, revisionEvidenceId, receiptAt) {
+export function recordMarketEvidenceCorrection(db, episode, revisionEvidenceId, receiptAt, link = {}) {
   const query = order => db.prepare(`SELECT id,body,event_at FROM evidence WHERE source_id=? AND kind='INVESTIGATION'
     AND json_extract(body,'$.direction')='MARKET_TO_NEWS' AND json_extract(body,'$.episodeId')=?
     AND first_known_at<=? ORDER BY rowid ${order} LIMIT 1`).get(source, episode.id, receiptAt);
@@ -182,7 +187,7 @@ export function recordMarketEvidenceCorrection(db, episode, revisionEvidenceId, 
   appendEvidence(db, {
     kind: 'INVESTIGATION', source, key: ['MARKET_TO_NEWS_CORRECTION', episode.id, episode.revision],
     instrument: episode.instrument, eventAt: initial.event_at, receivedAt: receiptAt, processedAt: receiptAt,
-    producerVersion: version, rightsProfile: privateMarketProfile, lineage: [previous.id, revisionEvidenceId],
+    producerVersion: version, rightsProfile: link.marketProfile ?? privateMarketProfile, lineage: [previous.id, revisionEvidenceId],
     body: { caseId: original.caseId, episodeId: episode.id, direction: 'MARKET_TO_NEWS',
       state: episode.status === 'resolved' ? 'MARKET_EVIDENCE_CORRECTED_CLOSED' : 'MARKET_EVIDENCE_CORRECTED',
       revision: episode.revision, basis: original.basis ?? 'COINBASE_TRADE_LAST', attribution: 'ABSTAIN' },
