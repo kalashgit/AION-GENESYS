@@ -155,5 +155,50 @@ export function verifyClaims(rows, cutoff) {
 export function claimVerification(db, cutoff) {
   const rows = db.prepare(`SELECT id, source_id, instrument, published_at, first_known_at, body FROM evidence
     WHERE kind='INTELLIGENCE_CLAIM' AND first_known_at <= ? ORDER BY first_known_at DESC LIMIT 500`).all(cutoff);
-  return verifyClaims(rows, cutoff);
+  const result = verifyClaims(rows, cutoff);
+  const reviews = reviewState(db, cutoff);
+  for (const development of result.developments) {
+    const review = reviews.get(development.id) ?? null;
+    development.review = review;
+    development.displayStatus = review?.withdrawn ? 'WITHDRAWN_BY_FOUNDER' : review?.override?.status ?? development.status;
+  }
+  // Founder-flagged developments first; the machine order is otherwise kept.
+  result.developments.sort((a, b) => Number(Boolean(b.review?.flagged)) - Number(Boolean(a.review?.flagged)));
+  result.counts.flagged = result.developments.filter(d => d.review?.flagged).length;
+  result.counts.founderWithdrawn = result.developments.filter(d => d.review?.withdrawn).length;
+  return result;
+}
+
+// I06.03: founder flag, withdrawal and recorded status override. Stored as append-only evidence; the machine
+// assessment is never rewritten, and both are shown side by side.
+export const REVIEW = Object.freeze({ kind: 'DEVELOPMENT_REVIEW', source: 'founder-review', version: 'development-review/1',
+  rightsProfile: 'founder-local-review/1', actions: ['FLAG', 'UNFLAG', 'WITHDRAW', 'RESTORE', 'OVERRIDE', 'CLEAR_OVERRIDE'],
+  overrides: ['CONFIRMED', 'TENTATIVE', 'DISPUTED', 'WITHDRAWN'] });
+
+export function recordReview(db, input, recordedAt, appendEvidence) {
+  const { development, action, status = null, note = '' } = input ?? {};
+  if (typeof development !== 'string' || !/^[a-f0-9]{64}$/.test(development) || !REVIEW.actions.includes(action) ||
+      (action === 'OVERRIDE') !== REVIEW.overrides.includes(status) || (action !== 'OVERRIDE' && status !== null) ||
+      typeof note !== 'string' || note.length > 280 || [...note].some(ch => ch.codePointAt(0) < 32)) throw new TypeError('Invalid development review');
+  if (!claimVerification(db, recordedAt).developments.some(d => d.id === development)) return null;
+  const count = db.prepare('SELECT count(*) AS n FROM evidence WHERE kind=? AND source_id=? AND json_extract(body,\'$.development\')=?')
+    .get(REVIEW.kind, REVIEW.source, development).n;
+  return appendEvidence(db, { kind: REVIEW.kind, source: REVIEW.source, key: [development, count + 1], receivedAt: recordedAt, processedAt: recordedAt,
+    producerVersion: REVIEW.version, rightsProfile: REVIEW.rightsProfile, lineage: [development],
+    body: { development, revision: count + 1, action, status, note, actor: 'FOUNDER_LOCAL', recordedAt } });
+}
+
+export function reviewState(db, cutoff) {
+  const state = new Map();
+  for (const row of db.prepare(`SELECT body FROM evidence WHERE kind=? AND source_id=? AND first_known_at<=? ORDER BY first_known_at, rowid`)
+    .all(REVIEW.kind, REVIEW.source, cutoff)) {
+    const r = JSON.parse(row.body);
+    const s = state.get(r.development) ?? { flagged: false, withdrawn: false, override: null, history: [] };
+    if (r.action === 'FLAG') s.flagged = true; else if (r.action === 'UNFLAG') s.flagged = false;
+    else if (r.action === 'WITHDRAW') s.withdrawn = true; else if (r.action === 'RESTORE') s.withdrawn = false;
+    else if (r.action === 'OVERRIDE') s.override = { status: r.status, note: r.note, at: r.recordedAt }; else if (r.action === 'CLEAR_OVERRIDE') s.override = null;
+    s.history.push({ at: r.recordedAt, action: r.action, status: r.status, note: r.note });
+    state.set(r.development, s);
+  }
+  return state;
 }

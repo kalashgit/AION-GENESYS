@@ -30,7 +30,7 @@ export function composeBrief(db, instrument, cutoff) {
     statements.push({ evidenceIds: [row.id], text: `${parts.join(', ')}.` });
   }
   const claims = claimVerification(db, cutoff).developments
-    .filter(d => d.scope === 'MACRO_CROSS_ASSET' || d.instruments.includes(instrument)).slice(0, 3);
+    .filter(d => !d.review?.withdrawn && (d.scope === 'MACRO_CROSS_ASSET' || d.instruments.includes(instrument))).slice(0, 3);
   for (const d of claims) {
     statements.push({ evidenceIds: d.members.slice(-3).map(m => m.id),
       text: `${PUBLISHERS[d.members.at(-1).origin] ?? d.members.at(-1).origin} published "${d.title}" (${words(d.lifecycle)}; basis ${words(d.basis)}). No market effect is attributed.` });

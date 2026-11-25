@@ -162,13 +162,36 @@ function render() {
 }
 
 let claims;
+async function review(development, action, status = null) {
+  try {
+    const response = await fetch('/api/intelligence/review', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'development-review' },
+      body: JSON.stringify({ development, action, status }), signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error();
+    await loadClaims();
+  } catch { $('intel-claims-count').textContent = 'Review not recorded. The local runtime is unavailable.'; }
+}
+function reviewCell(d) {
+  const cell = node('td', 'review-cell');
+  const r = d.review ?? {};
+  const button = (label, action, pressed) => { const b = node('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', () => review(d.id, action)); return b; };
+  cell.append(button(r.flagged ? 'Flagged' : 'Flag', r.flagged ? 'UNFLAG' : 'FLAG', Boolean(r.flagged)),
+    button(r.withdrawn ? 'Withdrawn' : 'Withdraw', r.withdrawn ? 'RESTORE' : 'WITHDRAW', Boolean(r.withdrawn)));
+  const select = node('select'); select.setAttribute('aria-label', `Override status for ${d.title}`);
+  select.append(new Option('Machine status', ''), ...['CONFIRMED', 'TENTATIVE', 'DISPUTED', 'WITHDRAWN'].map(s => new Option(`Override: ${words(s)}`, s)));
+  select.value = r.override?.status ?? '';
+  select.addEventListener('change', () => review(d.id, select.value ? 'OVERRIDE' : 'CLEAR_OVERRIDE', select.value || null));
+  cell.append(select);
+  if (d.displayStatus !== d.status) cell.append(node('small', '', `Shown as ${words(d.displayStatus)}; machine: ${words(d.status)}`));
+  return cell;
+}
 const words = value => String(value ?? '').toLowerCase().replaceAll('_', ' ');
 function renderClaims() {
   if (!claims) return;
   const relevant = development => development.scope === 'MACRO_CROSS_ASSET' || development.instruments.includes(selected);
   const rows = [...claims.developments.filter(relevant), ...claims.developments.filter(d => !relevant(d))].slice(0, 10);
   const c = claims.counts;
-  $('intel-claims-count').textContent = `${c.developments} developments · ${c.confirmed} confirmed · ${c.tentative} tentative · ${c.disputed} disputed · ${c.withdrawn} withdrawn · ${c.stale} stale`;
+  $('intel-claims-count').textContent = `${c.developments} developments · ${c.confirmed} confirmed · ${c.tentative} tentative · ${c.disputed} disputed · ${c.withdrawn} withdrawn · ${c.stale} stale${c.flagged ? ` · ${c.flagged} flagged` : ''}${c.founderWithdrawn ? ` · ${c.founderWithdrawn} withdrawn by founder` : ''}`;
   $('intel-claims').replaceChildren(...rows.map(d => {
     const tr = node('tr');
     const title = node('td'); const link = d.members.at(-1).url ? node('a', '', d.title) : node('span', '', d.title);
@@ -177,10 +200,10 @@ function renderClaims() {
     tr.append(title, node('td', '', words(d.scope)), node('td', d.status === 'DISPUTED' || d.status === 'WITHDRAWN' ? 'caution' : '', words(d.lifecycle)), node('td', '', words(d.basis)),
       node('td', '', d.independentOrigins.join(', ') || '—'), node('td', '', d.history.map(h => words(h.lifecycle)).join(' → ')),
       node('td', '', `${d.revisions.length} revision(s) · ${d.conflicts.length} conflict(s)${d.refutedClaims.length ? ` · ${d.refutedClaims.length} refuted` : ''}`),
-      node('td', '', String(d.competingCatalysts.length)));
+      node('td', '', String(d.competingCatalysts.length)), reviewCell(d));
     return tr;
   }));
-  if (!rows.length) { const tr = node('tr'); const td = node('td', 'muted', 'No claims recorded.'); td.colSpan = 8; tr.append(td); $('intel-claims').append(tr); }
+  if (!rows.length) { const tr = node('tr'); const td = node('td', 'muted', 'No claims recorded.'); td.colSpan = 9; tr.append(td); $('intel-claims').append(tr); }
 }
 let briefRequest = 0;
 async function loadBrief() {

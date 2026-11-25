@@ -31,6 +31,7 @@ function clusterReleases(db, releases, now) {
     const [lead, ...rest] = rows;
     const material = rows.some(row => row.revision > 1) || ['DISPUTED', 'WITHDRAWN'].includes(development?.status);
     const events = development ? [...new Set(development.members.map(m => m.eventId))] : [lead.id];
+    if (development?.review?.withdrawn) continue; // the founder withdrew it from attention
     if (!material && events.length > 1 && alerted.get(DELIVERY.destination, JSON.stringify(events))) continue;
     const lifecycle = development ? development.lifecycle.toLowerCase().replaceAll('_', ' ') : null;
     const title = lead.revision > 1 ? 'OIB · release metadata correction'

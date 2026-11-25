@@ -18,7 +18,8 @@ import { chartDrawings, setChartDrawings } from './chart-drawings.js';
 import { technologyStatus } from './technology-status.js';
 import { researchLibrary } from './research-library.js';
 import { investigationTrace } from './investigation-trace.js';
-import { claimVerification } from './claim-verification.js';
+import { claimVerification, recordReview } from './claim-verification.js';
+import { appendEvidence } from './evidence.js';
 import { intelligenceBrief } from './intelligence-brief.js';
 import { latestAudits } from './bar-audit.js';
 
@@ -75,6 +76,23 @@ export function createApp(db, config) {
       if (url.pathname === '/api/intelligence/brief' && request.method === 'GET') {
         try { return json(200, intelligenceBrief(db, url.searchParams.get('instrument'), new Date().toISOString())); }
         catch (error) { if (error instanceof TypeError) return json(400, { error: error.message }); throw error; }
+      }
+      if (url.pathname === '/api/intelligence/review' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'development-review' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON development review header required' });
+        }
+        let body = '';
+        for await (const chunk of request) {
+          body += chunk.toString('utf8');
+          if (Buffer.byteLength(body) > 2048) return json(413, { error: 'Review input too large' });
+        }
+        try {
+          const id = recordReview(db, JSON.parse(body), new Date().toISOString(), appendEvidence);
+          return id ? json(200, { recorded: id }) : json(404, { error: 'Development not found' });
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid development review' });
+          throw error;
+        }
       }
       if (url.pathname === '/api/intelligence/claims' && request.method === 'GET') {
         return json(200, claimVerification(db, new Date().toISOString()));
