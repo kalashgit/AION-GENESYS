@@ -273,6 +273,18 @@ async function loadEpisodeInspection() {
     $('episode-inspection-status').textContent = `First detected ${utc(episode.observed_at)}`;
     $('episode-revisions').replaceChildren(...timeline.map(({ body, first_known_at: at }) => {
       const row = node('li', '', `r${body.revision} · ${label(body.state)} · known ${utc(at)}`);
+      const links = { REVERSED_INTO: 'reversed into', REVERSAL_OF: 'reversal of', CONTINUATION_AFTER_SPLIT: 'continues after a gap split of',
+        SPLIT_BY_COVERAGE_GAP: 'split by a coverage gap', MERGED_SIGNAL: 'merged signal' };
+      const t = body.transition;
+      if (t) {
+        row.append(` · ${links[t.type] ?? label(t.type)}`);
+        if (t.episodeId) {
+          const jump = node('button', 'link-button', ` episode ${t.episodeId.slice(0, 8)}`); jump.type = 'button';
+          jump.addEventListener('click', () => beginEpisodeInspection(t.episodeId));
+          row.append(jump);
+        } else if (t.detector) row.append(` (${label(t.detector)})`);
+      }
+      if (body.reason && body.revision > 1) row.append(` · ${label(body.reason)}`);
       if (body.detector) row.append(` · ${label(body.detector)}`);
       const structure = body.structure;
       if (structure) row.append(` · prior range ${structure.priorLow}–${structure.priorHigh} · ${structure.relativeVolume.toFixed(2)}× volume`);

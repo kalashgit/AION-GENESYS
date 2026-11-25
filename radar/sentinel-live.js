@@ -261,45 +261,90 @@ function correctEpisodes(db, product, revisedMinutes, receiptAt) {
   }
 }
 
+// S06.02 explicit transitions. Every close names its kind (reversed, subsided, invalidated, expired, split by a
+// coverage gap); a reversal links predecessor and successor; a second detector's same-direction signal is merged
+// into the evolving episode as a revision instead of opening a duplicate; a continuation after a coverage gap
+// opens a new episode linked to the one the gap split. First detection is never moved.
+const splitWindowMs = 30 * minuteMs;
+
+function closeEpisode(db, entry, { product, startMs, receivedAt, lineage, state, reason, transition = null }) {
+  const revision = entry.revision + 1;
+  appendRecord(db, 'episodes', { ...entry, row_id: `${entry.id}:${revision}`, revision, status: 'resolved',
+    recorded_at: receivedAt, end_at: receivedAt, outbox: 0 });
+  appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId,
+    key: [entry.id, revision], instrument: product, eventAt: iso(startMs), receivedAt,
+    processedAt: receivedAt, rightsProfile, producerVersion: version,
+    lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [entry.id, entry.revision]), ...lineage],
+    body: { episodeId: entry.id, revision, firstDetectedAtMs: Date.parse(entry.observed_at),
+      reason, direction: Math.sign(entry.price_change_pct) > 0 ? 'UP' : 'DOWN',
+      state, transition, confirmed: false, mode: 'LIVE_RECONSTRUCTED' } });
+}
+
 function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
   const bars = recentClosedMinutes(db, product, startMs);
   const adjacent = bars.slice(0, 2);
-  if (!contiguous(adjacent, startMs)) return;
+  const active = db.prepare(`SELECT * FROM current_episodes WHERE instrument=? AND source_id=? AND status='active'
+    ORDER BY observed_at DESC LIMIT 1`).get(product, coinbaseSourceId);
+  if (!contiguous(adjacent, startMs)) {
+    // Split: an episode never bridges a coverage gap.
+    if (active && adjacent[0]?.startMs === startMs) {
+      closeEpisode(db, active, { product, startMs, receivedAt, lineage: [adjacent[0].id, triggerId],
+        state: 'SPLIT', reason: 'COVERAGE_GAP', transition: { type: 'SPLIT_BY_COVERAGE_GAP', gapBefore: iso(startMs) } });
+    }
+    return;
+  }
   const [current, previous] = adjacent;
   const displacement = 100 * (current.close / previous.close - 1);
   const signal = Math.abs(displacement) > 2
     ? { detector: displacementDetector, anchor: previous.close, change: displacement, threshold: 2, resolve: 1, structure: null }
     : rangeBreak(bars, startMs);
-  const active = db.prepare(`SELECT * FROM current_episodes WHERE instrument=? AND source_id=? AND status='active'
-    ORDER BY observed_at DESC LIMIT 1`).get(product, coinbaseSourceId);
   const rule = active && openingRule(db, active);
   const activeSign = active ? Math.sign(active.price_change_pct) : 0;
   const activeRange = rule?.detector === rangeDetector;
-  const shouldResolve = active && (activeRange
-    ? activeSign * (current.close - active.start_price) <= 0 || startMs - Date.parse(active.start_at) >= 30 * minuteMs
+  const backThroughAnchor = activeRange && activeSign * (current.close - active.start_price) <= 0;
+  const expired = activeRange && startMs - Date.parse(active.start_at) >= 30 * minuteMs;
+  const reversed = active && !activeRange && Math.sign(displacement) === -activeSign && Math.abs(displacement) > active.resolve_pct;
+  const shouldResolve = active && (activeRange ? backThroughAnchor || expired
     : Math.abs(displacement) <= active.resolve_pct || Math.sign(displacement) !== activeSign);
+  const direction = signal ? (signal.change > 0 ? 'UP' : 'DOWN') : null;
+  const identity = signal ? [coinbaseSourceId, product, direction, version, startMs, ...(signal.detector !== displacementDetector ? [signal.detector] : [])] : null;
+  const nextId = identity ? hash(JSON.stringify(identity)) : null;
+  const opensOpposite = Boolean(signal && active && shouldResolve && Math.sign(signal.change) === -activeSign);
   if (shouldResolve) {
-    const entry = active;
-    const revision = entry.revision + 1;
-    const updated = { ...entry, row_id: `${entry.id}:${revision}`, revision, status: 'resolved',
-      recorded_at: receivedAt, end_at: receivedAt, outbox: 0 };
-    appendRecord(db, 'episodes', updated);
-    appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId,
-      key: [entry.id, revision], instrument: product, eventAt: iso(startMs), receivedAt,
-      processedAt: receivedAt, rightsProfile, producerVersion: version,
-      lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [entry.id, entry.revision]), ...adjacent.map(bar => bar.id), triggerId],
-      body: { episodeId: entry.id, revision, firstDetectedAtMs: Date.parse(entry.observed_at),
-        reason: 'MOVEMENT_SUBSIDED_OR_REVERSED', direction: Math.sign(entry.price_change_pct) > 0 ? 'UP' : 'DOWN',
-        state: 'RESOLVED', confirmed: false, mode: 'LIVE_RECONSTRUCTED' } });
+    const [state, reason] = backThroughAnchor ? ['INVALIDATED', 'CLOSE_BACK_THROUGH_BREAK_ANCHOR']
+      : expired ? ['EXPIRED', 'RANGE_EPISODE_TIME_LIMIT']
+        : reversed || opensOpposite ? ['REVERSED', 'OPPOSITE_DISPLACEMENT'] : ['SUBSIDED', 'MOVEMENT_SUBSIDED'];
+    closeEpisode(db, active, { product, startMs, receivedAt, lineage: [...adjacent.map(bar => bar.id), triggerId], state, reason,
+      transition: opensOpposite ? { type: 'REVERSED_INTO', episodeId: nextId } : null });
+  }
+  if (signal && active && !shouldResolve && activeSign === Math.sign(signal.change) && signal.detector !== rule.detector) {
+    // Merge: a different detector confirms the same move; record it once on the evolving episode.
+    const merged = db.prepare(`SELECT 1 FROM evidence WHERE kind='EPISODE_REVISION' AND source_id=? AND json_extract(body,'$.episodeId')=?
+      AND json_extract(body,'$.transition.type')='MERGED_SIGNAL' AND json_extract(body,'$.transition.detector')=?`).get(coinbaseSourceId, active.id, signal.detector);
+    if (!merged) {
+      const revision = active.revision + 1;
+      appendRecord(db, 'episodes', { ...active, row_id: `${active.id}:${revision}`, revision, recorded_at: receivedAt, end_price: current.close, outbox: 0 });
+      appendEvidence(db, { kind: 'EPISODE_REVISION', source: coinbaseSourceId, key: [active.id, revision], instrument: product,
+        eventAt: iso(startMs + 60_000), receivedAt, processedAt: receivedAt, rightsProfile, producerVersion: version,
+        lineage: [evidenceId('EPISODE_REVISION', coinbaseSourceId, [active.id, active.revision]), ...adjacent.map(bar => bar.id), triggerId],
+        body: { episodeId: active.id, revision, firstDetectedAtMs: Date.parse(active.observed_at), direction: activeSign > 0 ? 'UP' : 'DOWN',
+          state: 'DEVELOPING', confirmed: false, mode: 'LIVE_RECONSTRUCTED', reason: 'SECOND_DETECTOR_SAME_DIRECTION',
+          transition: { type: 'MERGED_SIGNAL', detector: signal.detector, change: signal.change, structure: signal.structure ?? null } } });
+    }
+    return;
   }
   if (!signal || active && (!shouldResolve || activeSign === Math.sign(signal.change))) return;
   const { detector, anchor, change, threshold, resolve, structure } = signal;
-  const direction = change > 0 ? 'UP' : 'DOWN';
-  const identity = [coinbaseSourceId, product, direction, version, startMs];
-  if (detector !== displacementDetector) identity.push(detector);
-  const id = hash(JSON.stringify(identity));
+  const id = nextId;
   const key = [id, 1];
   const episodeAt = iso(startMs + 60_000);
+  // Predecessor: the reversed episode, or a same-direction episode split by a coverage gap shortly before.
+  const splitFrom = !opensOpposite && db.prepare(`SELECT json_extract(body,'$.episodeId') AS id FROM evidence WHERE kind='EPISODE_REVISION'
+    AND source_id=? AND instrument=? AND json_extract(body,'$.state')='SPLIT' AND json_extract(body,'$.direction')=?
+    AND first_known_at<=? AND first_known_at>=? ORDER BY first_known_at DESC LIMIT 1`)
+    .get(coinbaseSourceId, product, direction, receivedAt, iso(Date.parse(receivedAt) - splitWindowMs));
+  const transition = opensOpposite ? { type: 'REVERSAL_OF', episodeId: active.id }
+    : splitFrom ? { type: 'CONTINUATION_AFTER_SPLIT', episodeId: splitFrom.id } : null;
   const technical = db.prepare(`SELECT id,body FROM evidence WHERE source_id=? AND instrument=? AND kind='TECHNICAL_OBSERVATION'
     AND event_at <= ? AND first_known_at <= ? AND processed_at <= ?
     ORDER BY event_at DESC, first_known_at DESC LIMIT 1`).get(coinbaseSourceId, product, episodeAt, receivedAt, receivedAt);
@@ -310,7 +355,7 @@ function evaluateClosedMinute(db, product, startMs, triggerId, receivedAt) {
       triggerId, ...(technical ? [technical.id] : [])],
     body: { episodeId: id, revision: 1, firstDetectedAtMs: Date.parse(receivedAt),
       direction, state: 'DEVELOPING', confirmed: false, mode: 'LIVE_RECONSTRUCTED',
-      detector, anchor, change, structure, technicalContext } });
+      detector, anchor, change, structure, technicalContext, transition } });
   appendRecord(db, 'episodes', { row_id: `${id}:1`, id, revision: 1, recorded_at: receivedAt, observed_at: receivedAt,
     start_at: iso(startMs), end_at: null, status: 'active', source_id: coinbaseSourceId, source_item_id: id,
     instrument: product, price_change_pct: change, start_price: anchor, end_price: current.close,
