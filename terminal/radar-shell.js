@@ -190,8 +190,25 @@ function buildChartRail() {
   sync();
 }
 
+// TV remote / keyboard: arrow keys move between items of the top navigation and the side rail (roving focus);
+// Enter follows the link as usual.
+function rovingNavigation(container, keys) {
+  container.addEventListener('keydown', event => {
+    const step = keys[event.key];
+    if (!step) return;
+    const items = [...container.querySelectorAll('a[href]')].filter(item => item.offsetParent !== null);
+    const index = items.indexOf(document.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    items[(index + step + items.length) % items.length].focus();
+  });
+}
+
 export function initShell(target) {
   chart = target;
+  const nav = document.querySelector('.primary-nav'), rail = document.querySelector('.rail');
+  if (nav) rovingNavigation(nav, { ArrowRight: 1, ArrowLeft: -1 });
+  if (rail) rovingNavigation(rail, { ArrowDown: 1, ArrowUp: -1 });
   applyTheme(storage.get('genesis-theme') ?? 'system');
   $('theme-toggle').addEventListener('click', () => {
     const order = ['system', 'light', 'dark'];
