@@ -48,6 +48,47 @@ function relativeVolume(bars, index) {
   return mean > 0 ? bars[index].volume / mean : null;
 }
 
+// POC, 70% value area and HVN/LVN from binned volume (shared by both profile methods).
+function profileFromBins(volume, low, width, total, last, extra) {
+  const bins = volume.length;
+  const centre = b => low + (b + 0.5) * width;
+  let poc = 0;
+  for (let b = 1; b < bins; b += 1) {
+    if (volume[b] > volume[poc] || (volume[b] === volume[poc] && Math.abs(centre(b) - last) < Math.abs(centre(poc) - last))) poc = b;
+  }
+  let lo = poc, hi = poc, inside = volume[poc];
+  while (inside < M.valueAreaShare * total && (lo > 0 || hi < bins - 1)) {
+    const below = lo > 0 ? volume[lo - 1] : -1, above = hi < bins - 1 ? volume[hi + 1] : -1;
+    if (above >= below) { hi += 1; inside += volume[hi]; } else { lo -= 1; inside += volume[lo]; }
+  }
+  const mean = total / bins;
+  const nodes = volume.map((v, b) => ({ b, v })).filter(({ b, v }) => b > 0 && b < bins - 1 && (
+    (v >= M.hvnRatio * mean && v >= volume[b - 1] && v >= volume[b + 1]) || (v <= M.lvnRatio * mean && v <= volume[b - 1] && v <= volume[b + 1])));
+  return { status: 'OK', ...extra, low: round(low), high: round(low + bins * width), binWidth: round(width),
+    bins: volume.map((v, b) => ({ low: round(low + b * width), high: round(low + (b + 1) * width), share: round(v / total) })),
+    poc: round(centre(poc)), valueAreaLow: round(low + lo * width), valueAreaHigh: round(low + (hi + 1) * width), valueAreaShare: round(inside / total),
+    nodes: nodes.map(({ b, v }) => ({ kind: v >= mean ? 'HVN' : 'LVN', price: round(centre(b)), share: round(v / total) })),
+    lastCloseLocation: last > low + (hi + 1) * width ? 'ABOVE_VALUE' : last < low + lo * width ? 'BELOW_VALUE' : 'INSIDE_VALUE' };
+}
+
+// S05.07 exact method: each trade's size at its own price (deduplicated by trade id), over the bars' window.
+export function tradeVolumeProfile(trades, bars, bins = M.profileBins) {
+  const usable = trades.filter(t => finite(t.price) && finite(t.size) && t.size > 0);
+  if (usable.length < 2) return { status: 'INSUFFICIENT_TRADES', method: 'TRADED_AT_PRICE', trades: usable.length };
+  const low = Math.min(...bars.map(b => b.low)), high = Math.max(...bars.map(b => b.high));
+  if (!(high > low)) return { status: 'INSUFFICIENT_RANGE', method: 'TRADED_AT_PRICE' };
+  const width = (high - low) / bins;
+  const volume = new Array(bins).fill(0);
+  let total = 0, outside = 0;
+  for (const t of usable) {
+    if (t.price < low || t.price > high) { outside += 1; continue; }
+    volume[Math.min(bins - 1, Math.floor((t.price - low) / width))] += t.size; total += t.size;
+  }
+  if (!(total > 0)) return { status: 'INSUFFICIENT_TRADES', method: 'TRADED_AT_PRICE', trades: usable.length };
+  return profileFromBins(volume, low, width, total, bars.at(-1).close,
+    { method: 'TRADED_AT_PRICE', trades: usable.length, outsideBarRange: outside, bars: bars.length, from: bars[0].start_ts, to: bars.at(-1).start_ts });
+}
+
 // Volume spread uniformly over each bar's high-low range: an OHLCV approximation, not traded-at-price volume.
 export function volumeProfile(bars, bins = M.profileBins) {
   const usable = bars.filter(bar => finite(bar.volume) && bar.volume >= 0);
@@ -65,28 +106,8 @@ export function volumeProfile(bars, bins = M.profileBins) {
       if (overlap > 0) volume[b] += bar.volume * overlap / (bar.high - bar.low);
     }
   }
-  const last = bars.at(-1).close;
-  const centre = b => low + (b + 0.5) * width;
-  let poc = 0;
-  for (let b = 1; b < bins; b += 1) {
-    if (volume[b] > volume[poc] || (volume[b] === volume[poc] && Math.abs(centre(b) - last) < Math.abs(centre(poc) - last))) poc = b;
-  }
-  let lo = poc, hi = poc, inside = volume[poc];
-  while (inside < M.valueAreaShare * total && (lo > 0 || hi < bins - 1)) {
-    const below = lo > 0 ? volume[lo - 1] : -1, above = hi < bins - 1 ? volume[hi + 1] : -1;
-    if (above >= below) { hi += 1; inside += volume[hi]; } else { lo -= 1; inside += volume[lo]; }
-  }
-  const mean = total / bins;
-  const nodes = volume.map((v, b) => ({ b, v })).filter(({ b, v }) => b > 0 && b < bins - 1 && (
-    (v >= M.hvnRatio * mean && v >= volume[b - 1] && v >= volume[b + 1]) || (v <= M.lvnRatio * mean && v <= volume[b - 1] && v <= volume[b + 1])));
-  return {
-    status: 'OK', method: 'OHLC_UNIFORM_RANGE_ALLOCATION', bars: bars.length, from: bars[0].start_ts, to: bars.at(-1).start_ts,
-    low: round(low), high: round(high), binWidth: round(width),
-    bins: volume.map((v, b) => ({ low: round(low + b * width), high: round(low + (b + 1) * width), share: round(v / total) })),
-    poc: round(centre(poc)), valueAreaLow: round(low + lo * width), valueAreaHigh: round(low + (hi + 1) * width), valueAreaShare: round(inside / total),
-    nodes: nodes.map(({ b, v }) => ({ kind: v >= mean ? 'HVN' : 'LVN', price: round(centre(b)), share: round(v / total) })),
-    lastCloseLocation: last > low + (hi + 1) * width ? 'ABOVE_VALUE' : last < low + lo * width ? 'BELOW_VALUE' : 'INSIDE_VALUE',
-  };
+  return profileFromBins(volume, low, width, total, bars.at(-1).close,
+    { method: 'OHLC_UNIFORM_RANGE_ALLOCATION', bars: bars.length, from: bars[0].start_ts, to: bars.at(-1).start_ts });
 }
 
 // Fractal swings confirmed only once `wing` later bars have closed (confirmation time recorded).
@@ -199,7 +220,7 @@ function confluence(setup, structure, atr) {
   ];
 }
 
-export function analyzeStructure(input, patterns = []) {
+export function analyzeStructure(input, patterns = [], { trades = null } = {}) {
   if (!validBars(input)) return { model: M.version, status: 'INVALID_BARS', bars: Array.isArray(input) ? input.length : 0 };
   // Only the contiguous tail is analysed: ATR, swings, zones and the profile never bridge a coverage gap.
   let tail = input.length - 1;
@@ -209,7 +230,11 @@ export function analyzeStructure(input, patterns = []) {
   if (bars.length < M.atrPeriod + 2) return { model: M.version, status: 'INSUFFICIENT_CONTIGUOUS_BARS', bars: bars.length, required: M.atrPeriod + 2, excludedBeforeGap: excluded };
   const atrs = atrSeries(bars);
   const atr = atrs.at(-1);
-  const structure = { profile: volumeProfile(bars), levels: supportResistance(bars, atr), zones: supplyDemandZones(bars, atrs) };
+  // Traded-at-price when the caller supplies the window's trades (Coinbase); otherwise the declared OHLC approximation.
+  const fromTrades = typeof trades === 'function' ? trades(bars[0].start_ts, bars.at(-1).start_ts + (bars.at(-1).interval_seconds ?? 60)) : trades;
+  const exact = Array.isArray(fromTrades) ? tradeVolumeProfile(fromTrades, bars) : null;
+  const profile = exact?.status === 'OK' ? exact : { ...volumeProfile(bars), ...(exact ? { tradeProfileStatus: exact.status } : {}), ...(fromTrades === 'CAPPED' ? { tradeProfileStatus: 'TRADE_CAP_EXCEEDED' } : {}) };
+  const structure = { profile, levels: supportResistance(bars, atr), zones: supplyDemandZones(bars, atrs) };
   const setups = patterns.filter(p => p && finite(p.time) && finite(p.value)).map(pattern => {
     const setup = setupLifecycle(bars, atrs, pattern);
     return { ...setup, confluence: confluence(setup, structure, atr) };

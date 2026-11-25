@@ -128,3 +128,18 @@ test('structure never bridges a coverage gap: bars before the last gap are exclu
   assert.equal(short.status, 'INSUFFICIENT_CONTIGUOUS_BARS');
   assert.equal(short.bars, 5);
 });
+
+test('the traded-at-price profile puts each trade at its own price and is preferred over the OHLC approximation', async () => {
+  const { tradeVolumeProfile } = await import('../market-structure.js');
+  const bars = [...quiet(), bar(25, 100, 101, 99, 100.8)];
+  const trades = [{ price: 99.2, size: 1 }, { price: 100.9, size: 8 }, { price: 100.95, size: 2 }, { price: 250, size: 5 }];
+  const profile = tradeVolumeProfile(trades, bars, 20);
+  assert.equal(profile.method, 'TRADED_AT_PRICE');
+  assert.equal(profile.outsideBarRange, 1, 'a trade outside the bars is counted, not binned');
+  assert.ok(profile.poc > 100.8 && profile.poc < 101, `POC at the heavy trades, got ${profile.poc}`);
+  const withTrades = analyzeStructure(bars, [], { trades: (from, to) => (from === bars[0].start_ts && to === bars.at(-1).start_ts + 60 ? trades : []) });
+  assert.equal(withTrades.profile.method, 'TRADED_AT_PRICE', 'the exact window of the analysed bars is requested');
+  const capped = analyzeStructure(bars, [], { trades: () => 'CAPPED' });
+  assert.equal(capped.profile.method, 'OHLC_UNIFORM_RANGE_ALLOCATION');
+  assert.equal(capped.profile.tradeProfileStatus, 'TRADE_CAP_EXCEEDED');
+});

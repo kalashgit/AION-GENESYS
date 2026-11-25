@@ -13,6 +13,22 @@ import { priceScenarios } from './price-scenarios.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const program = 'scripts.terminal_market_analysis';
 
+const TRADE_CAP = 250_000;
+// Coinbase trades in [fromSec, toSec), deduplicated by trade id; 'CAPPED' when the window is too large to read.
+export function windowTrades(db, instrument, fromSec, toSec) {
+  const range = [new Date(fromSec * 1000).toISOString(), new Date(toSec * 1000).toISOString()];
+  const n = db.prepare(`SELECT count(*) AS n FROM evidence WHERE source_id=? AND instrument=? AND kind='MARKET_OBSERVATION' AND event_at>=? AND event_at<?`)
+    .get(coinbaseSourceId, instrument, ...range).n;
+  if (n > TRADE_CAP) return 'CAPPED';
+  const seen = new Map();
+  for (const row of db.prepare(`SELECT body FROM evidence WHERE source_id=? AND instrument=? AND kind='MARKET_OBSERVATION' AND event_at>=? AND event_at<?`)
+    .all(coinbaseSourceId, instrument, ...range)) {
+    const t = JSON.parse(row.body);
+    if (!seen.has(t.id)) seen.set(t.id, { price: Number(t.price), size: Number(t.size) });
+  }
+  return [...seen.values()];
+}
+
 export function createTechnicalAnalysis(python) {
   let running = false;
   const cache = new Map();
@@ -57,7 +73,8 @@ export function createTechnicalAnalysis(python) {
         }));
       });
       // Structure, setup lifecycle and conditional scenarios use the same closed bars the worker saw.
-      const structureAnalysis = analyzeStructure(bars, result?.patterns ?? []);
+      const trades = basis === 'COINBASE_TRADE_LAST' ? (from, to) => windowTrades(db, instrument, from, to) : null;
+      const structureAnalysis = analyzeStructure(bars, result?.patterns ?? [], { trades });
       const scoped = result ? { ...result, basis, structureAnalysis, scenarios: priceScenarios(bars, structureAnalysis) } : result;
       cache.set(key, { identity, result: scoped });
       return scoped;

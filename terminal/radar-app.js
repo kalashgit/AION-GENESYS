@@ -711,7 +711,7 @@ function renderStructure(result) {
   else {
     const profile = structure.profile;
     rows.push(profile.status === 'OK'
-      ? `Volume profile (${profile.bars} bars, bar volume spread across each range) · POC ${formatTechnical(profile.poc)} · value area ${formatTechnical(profile.valueAreaLow)}–${formatTechnical(profile.valueAreaHigh)} · last close ${profile.lastCloseLocation.toLowerCase().replaceAll('_', ' ')}`
+      ? `Volume profile (${profile.method === 'TRADED_AT_PRICE' ? `${profile.trades.toLocaleString('en-US')} trades at their own prices` : `${profile.bars} bars, bar volume spread across each range${profile.tradeProfileStatus ? ` · trade profile ${profile.tradeProfileStatus.toLowerCase().replaceAll('_', ' ')}` : ''}`}) · POC ${formatTechnical(profile.poc)} · value area ${formatTechnical(profile.valueAreaLow)}–${formatTechnical(profile.valueAreaHigh)} · last close ${profile.lastCloseLocation.toLowerCase().replaceAll('_', ' ')}`
       : `Volume profile unavailable: ${profile.status.toLowerCase().replaceAll('_', ' ')}`);
     rows.push(...(structure.levels.levels ?? []).slice(0, 4).map(level => `${level.role.toLowerCase()} ${formatTechnical(level.price)} · ${level.touches} confirmed swings · ${formatTechnical(level.distanceAtr)} ATR from close`));
     rows.push(...structure.zones.filter(zone => zone.status !== 'BROKEN').slice(-3).map(zone => `${zone.kind.toLowerCase()} zone ${formatTechnical(zone.low)}–${formatTechnical(zone.high)} · ${zone.status.toLowerCase()} · impulse ${formatTechnical(zone.impulseAtr)} ATR`));
