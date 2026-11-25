@@ -125,7 +125,7 @@ export function verifyClaims(rows, cutoff) {
       history.push({ at: new Date(lastArrival + M.closeMs).toISOString(), lifecycle: 'CLOSED', status: 'CONFIRMED', trigger: 'TIME' });
     }
     const id = members[0].id;
-    return { id, title: members.at(-1).summary, members: members.map(m => ({ id: m.id, sourceId: m.sourceId, origin: m.origin, authority: m.authority, contentType: m.contentType,
+    return { id, title: members.at(-1).summary, members: members.map(m => ({ id: m.id, eventId: m.eventId, sourceId: m.sourceId, origin: m.origin, authority: m.authority, contentType: m.contentType,
       publishedAt: m.publishedAt, firstKnownAt: m.firstKnownAt, revision: m.revision, url: m.url })),
       scope: members.find(m => m.scope !== 'UNSCOPED')?.scope ?? 'UNSCOPED', instruments: [...new Set(members.flatMap(m => m.instruments))].sort(),
       firstPublishedAt: members.map(m => m.publishedAt).sort()[0], lastKnownAt: members.at(-1).firstKnownAt,
