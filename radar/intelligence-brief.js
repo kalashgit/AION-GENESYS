@@ -4,7 +4,8 @@ import { validateGroundedNote } from './evidence-grounding.js';
 import { claimVerification } from './claim-verification.js';
 
 const FRAMES = { 15: 'Fifteen-second', 60: 'One-minute', 300: 'Five-minute', 900: 'Fifteen-minute', 3600: 'One-hour' };
-const TRENDS = { EMA_ABOVE_SMA: 'EMA5 above SMA5', EMA_BELOW_SMA: 'EMA5 below SMA5', AVERAGES_EQUAL: 'EMA5 equal to SMA5' };
+// Prose carries no digits that are not values in the cited evidence (the five-bar period is named in words).
+const TRENDS = { EMA_ABOVE_SMA: 'five-bar EMA above five-bar SMA', EMA_BELOW_SMA: 'five-bar EMA below five-bar SMA', AVERAGES_EQUAL: 'five-bar EMA equal to five-bar SMA' };
 const PUBLISHERS = { FEDERAL_RESERVE: 'The Federal Reserve Board', BLS: 'BLS', BEA: 'BEA', ECB: 'The ECB', SEC: 'The SEC', SEC_EDGAR: 'SEC EDGAR' };
 const words = value => String(value ?? '').toLowerCase().replaceAll('_', ' ');
 

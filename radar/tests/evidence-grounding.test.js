@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { openDatabase } from '../migrate.js';
 import { appendEvidence } from '../evidence.js';
 import { validateGroundedNote } from '../evidence-grounding.js';
-import { intelligenceBrief } from '../intelligence-brief.js';
+import { composeBrief, intelligenceBrief } from '../intelligence-brief.js';
 import { recordAttention } from '../attention-history.js';
 
 const cutoff = '2026-11-24T12:30:00.000Z';
@@ -50,5 +50,21 @@ test('the served brief only contains statements that passed the gate, each with 
     assert.ok(brief.accepted.every(s => s.evidenceIds.length > 0 && s.at <= cutoff));
     assert.ok(!brief.accepted.some(s => /Later/.test(s.text)), 'evidence after the cutoff never enters the brief');
     assert.throws(() => intelligenceBrief(db, "BTC'; DROP", cutoff), /Invalid instrument/);
+  } finally { db.close(); }
+});
+
+test('every statement the composer writes passes the gate (regression: "EMA5" put an ungrounded digit in prose)', () => {
+  const db = openDatabase(':memory:');
+  try {
+    seed(db);
+    for (const trend of ['EMA_ABOVE_SMA', 'EMA_BELOW_SMA', 'AVERAGES_EQUAL']) {
+      appendEvidence(db, { kind: 'TECHNICAL_OBSERVATION', source: 'coinbase-exchange', key: ['BTC-USD', trend], instrument: 'BTC-USD', eventAt: '2026-11-24T12:01:00.000Z',
+        receivedAt: '2026-11-24T12:01:01.000Z', processedAt: '2026-11-24T12:01:01.000Z', producerVersion: 'test/1', rightsProfile: 'coinbase-founder-private-deterministic/1',
+        body: { marketStructure: { timeframe: 60, state: 'BREAKOUT', trend, volatility: 'EXPANDING', rsi: 61.27, sma5: 1, ema5: 2 } } });
+      const composed = composeBrief(db, 'BTC-USD', cutoff);
+      const brief = intelligenceBrief(db, 'BTC-USD', cutoff);
+      assert.equal(brief.accepted.length, composed.length, JSON.stringify(brief.rejected));
+      assert.ok(brief.accepted.some(s => /RSI 61\.3/.test(s.text)));
+    }
   } finally { db.close(); }
 });
