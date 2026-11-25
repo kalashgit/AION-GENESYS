@@ -9,7 +9,7 @@
 #   genesis.sh probe [minutes]     resource probe during the US regular session, decides whether to add symbols
 #   genesis.sh update [commit]     stop, fetch the branch, pin a commit, install, build, run focused tests, start
 #   genesis.sh rollback            go back to the commit that ran before the last update
-#   genesis.sh lan                 show the TV's private address for pairing the iPhone
+#   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 set -euo pipefail
 umask 077
 
@@ -179,6 +179,20 @@ rollback() {
   say "Rolled back $current → $previous"
 }
 
+# Shows the TV's private address; --enable writes GENESIS_LAN_HOST into the env file (private RFC 1918 only), --disable removes it.
+lan() {
+  [ -f "$ENV_FILE" ] || setup >/dev/null
+  local addr; addr="$(lan_address)"
+  case "${1:-}" in
+    --disable) sed -i '/^GENESIS_LAN_HOST=/d' "$ENV_FILE"; say "Phone access disabled; run 'genesis.sh restart'."; return 0 ;;
+    --enable)
+      [ -n "$addr" ] || { say "No private IPv4 address found (is the TV on Wi-Fi or Ethernet?)."; exit 1; }
+      sed -i '/^GENESIS_LAN_HOST=/d' "$ENV_FILE"; echo "GENESIS_LAN_HOST=$addr" >> "$ENV_FILE"
+      say "Phone access enabled on $addr. Run 'genesis.sh restart', press Start pairing in Settings on the TV, then open http://$addr:8814 on the iPhone (same Wi-Fi) and type the six-digit code." ;;
+    *) if [ -n "$addr" ]; then say "TV private address: $addr"; say "Run 'genesis.sh lan --enable' and 'genesis.sh restart' to let the paired iPhone reach http://$addr:8814."; else say "No private IPv4 address found (is the TV on Wi-Fi or Ethernet?)."; fi ;;
+  esac
+}
+
 case "${1:-}" in
   setup) setup ;;
   start) start ;;
@@ -191,6 +205,6 @@ case "${1:-}" in
   probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
   update) shift; update "${1:-}" ;;
   rollback) rollback ;;
-  lan) addr="$(lan_address)"; if [ -n "$addr" ]; then say "TV private address: $addr"; say "Set GENESIS_LAN_HOST=$addr in $ENV_FILE, then 'genesis.sh restart'. On the iPhone (same Wi-Fi) open http://$addr:8814 and enter the six-digit code shown on the TV."; else say "No private IPv4 address found (is the TV on Wi-Fi or Ethernet?)."; fi ;;
+  lan) lan "${2:-}" ;;
   *) sed -n '2,15p' "$0"; exit 2 ;;
 esac
