@@ -30,6 +30,22 @@ test('codes are single use and expire; sessions expire and can be revoked; no co
   assert.equal(pairing.session(`${PAIRING.cookie}=${'A'.repeat(43)}`), null, 'a forged token is refused');
 });
 
+test('the six-digit code pairs once; five wrong codes cancel every outstanding code', () => {
+  let n = 0;
+  const pins = ['000123', '999999'];
+  const pairing = createPairing({ pinRandom: () => Number(pins[n++]) });
+  const first = pairing.start();
+  assert.equal(first.pin, '000123', 'codes keep leading zeros');
+  const phone = pairing.claim(undefined, '000123');
+  assert.ok(phone);
+  assert.equal(pairing.claim(undefined, '000123'), null, 'single use');
+  pairing.start();
+  for (let i = 0; i < 4; i += 1) assert.equal(pairing.claim(undefined, String(100000 + i)), null);
+  assert.equal(pairing.claim(undefined, '555555'), null, 'fifth wrong code');
+  assert.equal(pairing.claim(undefined, '999999'), null, 'the right code no longer works after the lockout');
+  assert.equal(pairing.claim(undefined, '12345'), null, 'malformed codes are refused');
+});
+
 test('sessions are isolated and capped', () => {
   const pairing = createPairing();
   const phones = Array.from({ length: PAIRING.maxDevices }, () => pairing.claim(pairing.start().code));
@@ -89,5 +105,20 @@ test('end to end through the server: LAN access needs explicit config, pairing, 
     const { devices } = JSON.parse((await call(server, { path: '/api/pairing/devices', address: '127.0.0.1' })).body);
     assert.equal((await call(server, { method: 'POST', path: '/api/pairing/revoke', headers: json, body: { deviceId: devices[0].deviceId }, address: '127.0.0.1' })).status, 200);
     assert.equal((await call(server, { method: 'POST', path: '/api/pairing/command', headers: { ...json, ...phone }, body: { type: 'SELECT_ROUTE', value: 'radar' }, address: '192.168.1.20' })).status, 401, 'zero commands after revocation');
+  } finally { db.close(); }
+});
+
+test('end to end: a phone on the private network pairs by typing the TV code', async () => {
+  const db = openDatabase(':memory:');
+  const json = { 'content-type': 'application/json', 'x-radar-action': 'pairing' };
+  try {
+    const server = createApp(db, { fixtureMode: true, mode: 'SYNTHETIC', lanOrigin: 'http://192.168.1.5:8814' });
+    const started = JSON.parse((await call(server, { method: 'POST', path: '/api/pairing/start', headers: json, address: '127.0.0.1' })).body);
+    assert.match(started.pin, /^\d{6}$/);
+    const wrong = await call(server, { method: 'POST', path: '/api/pairing/claim', headers: json, body: { pin: started.pin === '000000' ? '000001' : '000000' }, address: '192.168.1.20' });
+    assert.equal(wrong.status, 410);
+    const ok = await call(server, { method: 'POST', path: '/api/pairing/claim', headers: json, body: { pin: started.pin }, address: '192.168.1.20' });
+    assert.equal(ok.status, 200);
+    assert.match(ok.headers['set-cookie'], /HttpOnly; SameSite=Strict/);
   } finally { db.close(); }
 });

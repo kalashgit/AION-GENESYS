@@ -328,10 +328,14 @@
             <p class="panel-note" id="pair-status" role="status">Checking pairing…</p>
             <div id="pair-tv" hidden>
               <button class="button" type="button" id="pair-start">Start pairing</button>
-              <p class="pair-link" id="pair-link" hidden></p><p class="panel-note" id="pair-qr-note"></p>
+              <p class="pair-pin" id="pair-pin" hidden aria-live="polite"></p><p class="pair-link" id="pair-link" hidden></p><p class="panel-note" id="pair-qr-note"></p>
               <h3 class="mini-heading">Paired devices</h3><ul class="plain-list" id="pair-devices"></ul>
-              <p class="panel-note">Links are single use and expire after two minutes. Phones get a twelve-hour HttpOnly session, read-only data and view commands only (asset, page, timeframe). Restarting the Terminal revokes every phone.</p>
+              <p class="panel-note">The six-digit code and the link are single use and expire after two minutes; five wrong codes cancel them. Phones get a twelve-hour HttpOnly session, read-only data and view commands only (asset, page, timeframe). Restarting the Terminal revokes every phone.</p>
             </div>
+            <form id="pair-enter" class="form-grid" hidden>
+              <label>Pairing code shown on the TV <input id="pair-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
+              <button class="button" type="submit">Pair this phone</button>
+            </form>
             <div id="pair-remote" class="form-grid" hidden>
               <label>Asset <select id="pair-asset"><option>BTC-USD</option><option>ETH-USD</option><option>SOL-USD</option></select></label>
               <label>Page <select id="pair-route"><option value="radar">Radar</option><option value="charts">Charts</option><option value="intelligence">Intelligence</option><option value="sources">Sources</option></select></label>

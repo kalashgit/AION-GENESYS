@@ -1,9 +1,9 @@
 // U02.01 secure phone pairing: short-lived single-use pairing codes, HttpOnly device sessions, revoke and expiry,
 // and a least-privilege guard for every non-loopback request. Tokens are random 256-bit values held only as
 // SHA-256 hashes in memory, so a restart revokes every phone. No broker or write capability is ever exposed.
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 
-export const PAIRING = Object.freeze({ version: 'genesis-pairing/1', codeTtlMs: 120_000, sessionTtlMs: 12 * 3_600_000, maxDevices: 4,
+export const PAIRING = Object.freeze({ version: 'genesis-pairing/2', codeTtlMs: 120_000, pinDigits: 6, maxPinFailures: 5, sessionTtlMs: 12 * 3_600_000, maxDevices: 4,
   maxQueue: 20, cookie: 'genesis_device', commands: ['SELECT_ASSET', 'SELECT_ROUTE', 'SELECT_FRAME'] });
 const ROUTES = new Set(['radar', 'charts', 'intelligence', 'portfolio', 'strategies', 'sources', 'alerts', 'calendar', 'settings']);
 const FRAMES = new Set([15, 60, 300, 900, 3600, 14400, 86400, 604800]);
@@ -15,8 +15,9 @@ const digest = token => createHash('sha256').update(token).digest();
 const shortId = token => createHash('sha256').update(`device:${token}`).digest('hex').slice(0, 12);
 export const isLoopback = address => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address);
 
-export function createPairing({ clock = Date.now, random = size => randomBytes(size) } = {}) {
-  const codes = new Map(); // hex(hash) -> { expiresAt }
+export function createPairing({ clock = Date.now, random = size => randomBytes(size), pinRandom = () => randomInt(0, 10 ** PAIRING.pinDigits) } = {}) {
+  const codes = new Map(); // hex(hash) -> { expiresAt, pin: hex(hash(pin)) }
+  let pinFailures = 0;
   const devices = new Map(); // deviceId -> { hash, pairedAt, expiresAt, lastSeen, revokedAt }
   let queue = [];
   const sweep = () => {
@@ -34,17 +35,26 @@ export function createPairing({ clock = Date.now, random = size => randomBytes(s
     return { deviceId: shortId(token), expiresAt: device.expiresAt };
   };
   return {
+    // Founder disposition (25 Nov 2026): no QR; the TV shows a six-digit code typed on the phone, plus the link.
     start() {
       sweep();
       const code = random(32).toString('base64url');
-      codes.set(digest(code).toString('hex'), { expiresAt: clock() + PAIRING.codeTtlMs });
-      return { code, expiresAt: new Date(clock() + PAIRING.codeTtlMs).toISOString(), ttlSeconds: PAIRING.codeTtlMs / 1000 };
+      const pin = String(pinRandom()).padStart(PAIRING.pinDigits, '0');
+      codes.set(digest(code).toString('hex'), { expiresAt: clock() + PAIRING.codeTtlMs, pin: digest(`pin:${pin}`).toString('hex') });
+      pinFailures = 0;
+      return { code, pin, expiresAt: new Date(clock() + PAIRING.codeTtlMs).toISOString(), ttlSeconds: PAIRING.codeTtlMs / 1000 };
     },
-    claim(code) {
+    claim(code, pin) {
       sweep();
-      if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(code)) return null;
-      const key = digest(code).toString('hex');
-      if (!codes.has(key)) return null;
+      let key = null;
+      if (typeof code === 'string' && /^[A-Za-z0-9_-]{43}$/.test(code)) key = digest(code).toString('hex');
+      else if (typeof pin === 'string' && new RegExp(`^\\d{${PAIRING.pinDigits}}$`).test(pin)) {
+        const wanted = digest(`pin:${pin}`).toString('hex');
+        key = [...codes.entries()].find(([, entry]) => entry.pin === wanted)?.[0] ?? null;
+        // Guessing is bounded: after five wrong codes every outstanding code is cancelled; the TV must start again.
+        if (!key && ++pinFailures >= PAIRING.maxPinFailures) { codes.clear(); pinFailures = 0; }
+      }
+      if (!key || !codes.has(key)) return null;
       codes.delete(key); // single use
       const active = [...devices.values()].filter(device => !device.revokedAt);
       if (active.length >= PAIRING.maxDevices) return null;

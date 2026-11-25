@@ -68,7 +68,8 @@ export function createApp(db, config) {
         const action = request.headers['x-radar-action'] === 'pairing' && request.headers['content-type'] === 'application/json';
         try {
           if (url.pathname === '/api/pairing/claim' && request.method === 'POST' && action) {
-            const claimed = pairing.claim((await readJson(request, 512)).code);
+            const input = await readJson(request, 512);
+            const claimed = pairing.claim(input.code, input.pin);
             if (!claimed) return json(410, { error: 'Pairing code invalid, used or expired' });
             response.setHeader('Set-Cookie', claimed.cookie);
             return json(200, { deviceId: claimed.deviceId, expiresAt: claimed.expiresAt });

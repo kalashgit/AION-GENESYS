@@ -11,6 +11,8 @@ test('the TV starts a single-use pairing link, lists devices and the phone contr
   await expect(page.locator('#pair-link')).toHaveText(/^http:\/\/127\.0\.0\.1:\d+\/#pair=[A-Za-z0-9_-]{43}$/);
   await expect(page.locator('#pair-status')).toContainText(/Link expires in \d+s · single use/);
   await expect(page.locator('#pair-qr-note')).toContainText('Phone access is off');
+  await expect(page.locator('#pair-pin')).toHaveText(/^\d{3} \d{3}$/);
+  await expect(page.locator('#pair-enter')).toBeHidden();
   const link = await page.locator('#pair-link').textContent();
   await page.goto(link.replace(/^http:\/\/127\.0\.0\.1:\d+/, ''));
   await expect(page.locator('#pair-devices li').first()).toContainText(/ · active · paired/);

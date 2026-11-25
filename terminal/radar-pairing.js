@@ -46,17 +46,19 @@ async function startPairing() {
   const response = await post('start');
   if (!response.ok) { $('pair-status').textContent = 'Pairing could not start.'; return; }
   const started = await response.json();
+  $('pair-pin').textContent = `${started.pin.slice(0, 3)} ${started.pin.slice(3)}`;
+  $('pair-pin').hidden = false;
   $('pair-link').textContent = started.url;
   $('pair-link').hidden = false;
   $('pair-qr-note').textContent = started.lan
-    ? 'Open this single-use link on the phone (same private network). QR image rendering is pending approval of its library.'
-    : 'Phone access is off: start the Terminal with GENESIS_LAN_HOST set to this computer\'s private address. The link only works on this computer.';
+    ? `On the phone (same private network) open ${new URL(started.url).origin} and type the code, or open the link.`
+    : 'Phone access is off: start the Terminal with GENESIS_LAN_HOST set to this computer\'s private address. Until then the code only works on this computer.';
   const expires = Date.parse(started.expiresAt);
   clearInterval(countdown);
   countdown = setInterval(() => {
     const left = Math.max(0, Math.round((expires - Date.now()) / 1000));
     $('pair-status').textContent = left ? `Link expires in ${left}s · single use` : 'Link expired. Start again.';
-    if (!left) { clearInterval(countdown); $('pair-link').hidden = true; }
+    if (!left) { clearInterval(countdown); $('pair-link').hidden = true; $('pair-pin').hidden = true; }
     void refreshDevices();
   }, 1000);
 }
@@ -77,6 +79,8 @@ async function renderSession() {
     local = state.local;
     $('pair-tv').hidden = !local;
     $('pair-remote').hidden = local || !state.paired;
+    $('pair-enter').hidden = local || state.paired;
+    if (!local && !state.paired && location.hash !== '#settings') location.hash = 'settings';
     if (!local) $('pair-status').textContent = state.paired ? `Paired as ${state.deviceId} until ${state.expiresAt.slice(11, 16)} UTC` : 'Not paired. Open a pairing link from the TV.';
     if (local) void refreshDevices();
   } catch { $('pair-status').textContent = 'Pairing service unavailable.'; }
@@ -85,6 +89,13 @@ async function renderSession() {
 export async function initPairing() {
   if (!$('pair-panel')) return;
   $('pair-start').addEventListener('click', () => void startPairing());
+  $('pair-enter').addEventListener('submit', async event => {
+    event.preventDefault();
+    const response = await post('claim', { pin: $('pair-code').value.trim() });
+    $('pair-code').value = '';
+    $('pair-status').textContent = response.ok ? 'This phone is paired. Use “Show on TV” below.' : 'Code not accepted: wrong, used or expired. Check the TV.';
+    void renderSession();
+  });
   $('pair-send').addEventListener('click', async () => {
     const sends = [['SELECT_ASSET', $('pair-asset').value], ['SELECT_ROUTE', $('pair-route').value]];
     const results = await Promise.all(sends.map(([type, value]) => post('command', { type, value })));
