@@ -53,6 +53,32 @@ async function authorization(path) {
   }
 }
 
+// B01/B06 entitlement matrix: each read operation, the scope it needs and the constitution gates it serves.
+export const ETORO_CAPABILITIES = Object.freeze([
+  { operation: 'rates (REST + WebSocket stream)', scopes: ['etoro-public:market-data:read'], gates: ['B02.01', 'B02.02'], needsKeyPair: true },
+  { operation: 'instruments / search / candles', scopes: ['etoro-public:market-data:read'], gates: ['B02.03', 'S01.02'] },
+  { operation: 'balances', scopes: ['etoro-public:money.balance:read'], gates: ['B03.01'] },
+  { operation: 'portfolio / positions / aggregates', scopes: ['etoro-public:trade.real:read', 'etoro-public:real:read'], gates: ['B03.01'] },
+  { operation: 'eligibility / costs (documented read-only POST)', scopes: ['etoro-public:trade.real:read', 'etoro-public:real:read'], gates: ['B04.01', 'B04.02', 'U04.03'] },
+]);
+
+// Checks the credential file exactly as the runtime does, without returning or printing any secret.
+export async function inspectCredentialFile(path) {
+  try {
+    const auth = await authorization(path);
+    return { ok: true, form: auth.Authorization ? 'BEARER_TOKEN' : 'KEY_PAIR', streamCapable: !auth.Authorization };
+  } catch (error) {
+    return { ok: false, code: error.code ?? 'CREDENTIAL_FILE_UNAVAILABLE' };
+  }
+}
+
+export function entitlementMatrix(scopes, form) {
+  const granted = new Set(scopes);
+  const writes = scopes.filter(scope => !scope.endsWith(':read'));
+  return { readOnly: writes.length === 0, nonReadScopes: writes.length, capabilities: ETORO_CAPABILITIES.map(item => ({ ...item,
+    status: !item.scopes.some(scope => granted.has(scope)) ? 'NOT_ENTITLED' : item.needsKeyPair && form !== 'KEY_PAIR' ? 'NEEDS_KEY_PAIR' : 'ENTITLED' })) };
+}
+
 export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = Date.now, Socket } = {}) {
   let backoffUntil = 0;
   let session;
@@ -139,6 +165,15 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
     const data = await read(operation, auth, options);
     if (operation === 'aggregates' && data.cid !== identity.account) throw new BrokerUnavailable('ACCOUNT_IDENTITY_MISMATCH');
     return data;
+  };
+  // Founder preflight: validates the read-only identity once and reports the entitlement matrix.
+  // The account id is returned only as a short hash.
+  client.preflight = async () => {
+    const file = await inspectCredentialFile(credentialFile);
+    if (!file.ok) return { file };
+    const { identity } = await validateAuthorization({});
+    return { file, account: createHash('sha256').update(String(identity.account)).digest('hex').slice(0, 12), scopes: [...identity.scopes].sort(),
+      ...entitlementMatrix([...identity.scopes], file.form) };
   };
   client.streamRates = async (instrumentIds, signal, onQuote, onState) => {
     if (!instrumentIds.length || instrumentIds.length > 20 || !instrumentIds.every(validId)) {
