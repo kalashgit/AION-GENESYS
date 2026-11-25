@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { verifyClaims } from '../../claim-verification.js';
+
+const claimRow = (id, source, hours, body) => ({ id, source_id: source, instrument: null, published_at: new Date(Date.parse('2026-11-24T10:00:00Z') + hours * 3_600_000).toISOString(),
+  first_known_at: new Date(Date.parse('2026-11-24T10:00:00Z') + hours * 3_600_000 + 1000).toISOString(), body: { eventId: id, revision: 1, instruments: [], ...body } });
+const claims = verifyClaims([
+  claimRow('a', 'wire-a', 0, { summary: 'Exchange halts withdrawals pending audit review', syndicationFamily: 'A' }),
+  claimRow('b', 'federal-reserve', 1, { summary: 'Federal Reserve issues FOMC statement' }),
+], '2026-11-24T13:00:00Z');
 
 // Owned synthetic live-mode responses; no provider data.
 const frames = [15, 60, 300, 900, 3600, 14400, 86400, 604800];
@@ -29,6 +37,7 @@ test('Intelligence shows a deterministic investigation with no fabricated probab
   await page.route('**/api/opportunities', route => route.fulfill({ json: board }));
   await page.route('**/api/market/pressure', route => route.fulfill({ json: pressure }));
   await page.setViewportSize({ width: 1536, height: 864 });
+  await page.route('**/api/intelligence/claims', route => route.fulfill({ json: claims }));
   await page.goto('/#intelligence');
   await expect(page.locator('#intel-direction')).toHaveText('Continuation · Up ↑');
   await expect(page.locator('#intel-workflow')).toContainText('ProposeNot evaluated');
@@ -52,6 +61,10 @@ test('Intelligence shows a deterministic investigation with no fabricated probab
   await page.getByRole('button', { name: 'ETH-USD' }).click();
   await expect(page.locator('#intel-scenarios')).toContainText('Unavailable until the attention model');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.locator('#intel-claims tr')).toHaveCount(2);
+  await expect(page.locator('#intel-claims-count')).toContainText('1 confirmed · 1 tentative');
+  await expect(page.locator('#intel-claims tr').first()).toContainText('macro cross asset');
+  await expect(page.locator('#intel-claims')).toContainText('detected unverified');
   expect(errors).toEqual([]);
   if (process.env.GENESIS_SCREENSHOTS) await page.screenshot({ path: `${process.env.GENESIS_SCREENSHOTS}/intelligence-fixture.png` });
 });

@@ -161,10 +161,42 @@ function render() {
   renderScenarios(entry);
 }
 
+let claims;
+const words = value => String(value ?? '').toLowerCase().replaceAll('_', ' ');
+function renderClaims() {
+  if (!claims) return;
+  const relevant = development => development.scope === 'MACRO_CROSS_ASSET' || development.instruments.includes(selected);
+  const rows = [...claims.developments.filter(relevant), ...claims.developments.filter(d => !relevant(d))].slice(0, 10);
+  const c = claims.counts;
+  $('intel-claims-count').textContent = `${c.developments} developments · ${c.confirmed} confirmed · ${c.tentative} tentative · ${c.disputed} disputed · ${c.withdrawn} withdrawn · ${c.stale} stale`;
+  $('intel-claims').replaceChildren(...rows.map(d => {
+    const tr = node('tr');
+    const title = node('td'); const link = d.members.at(-1).url ? node('a', '', d.title) : node('span', '', d.title);
+    if (link.tagName === 'A') { link.href = d.members.at(-1).url; link.rel = 'noreferrer noopener'; link.target = '_blank'; }
+    title.append(link, node('small', '', `${d.members.length} claim(s) · known ${d.lastKnownAt.slice(0, 16).replace('T', ' ')} UTC`));
+    tr.append(title, node('td', '', words(d.scope)), node('td', d.status === 'DISPUTED' || d.status === 'WITHDRAWN' ? 'caution' : '', words(d.lifecycle)), node('td', '', words(d.basis)),
+      node('td', '', d.independentOrigins.join(', ') || '—'), node('td', '', d.history.map(h => words(h.lifecycle)).join(' → ')),
+      node('td', '', `${d.revisions.length} revision(s) · ${d.conflicts.length} conflict(s)${d.refutedClaims.length ? ` · ${d.refutedClaims.length} refuted` : ''}`),
+      node('td', '', String(d.competingCatalysts.length)));
+    return tr;
+  }));
+  if (!rows.length) { const tr = node('tr'); const td = node('td', 'muted', 'No claims recorded.'); td.colSpan = 8; tr.append(td); $('intel-claims').append(tr); }
+}
+async function loadClaims() {
+  try {
+    const response = await fetch('/api/intelligence/claims', { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error();
+    claims = await response.json();
+    renderClaims();
+  } catch { $('intel-claims-count').textContent = 'Claim verification unavailable'; }
+}
+
 export function initIntelligence() {
+  void loadClaims();
+  setInterval(() => { if (!document.hidden) void loadClaims(); }, 60_000);
   document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
-  document.addEventListener('genesis:select', event => { selected = event.detail; render(); });
+  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); });
   $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
   $('intel-plan').addEventListener('input', () => {
     const form = $('intel-plan');

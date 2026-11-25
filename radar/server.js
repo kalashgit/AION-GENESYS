@@ -18,6 +18,7 @@ import { chartDrawings, setChartDrawings } from './chart-drawings.js';
 import { technologyStatus } from './technology-status.js';
 import { researchLibrary } from './research-library.js';
 import { investigationTrace } from './investigation-trace.js';
+import { claimVerification } from './claim-verification.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -67,6 +68,9 @@ export function createApp(db, config) {
           if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid notification input' });
           throw error;
         }
+      }
+      if (url.pathname === '/api/intelligence/claims' && request.method === 'GET') {
+        return json(200, claimVerification(db, new Date().toISOString()));
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && url.pathname === '/api/intelligence' && request.method === 'GET') {
         try {

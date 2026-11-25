@@ -302,7 +302,9 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
   grid-template-areas: "head head head head head head head head head head head head"
     "asset asset asset dir dir dir dir plan plan plan pulse pulse"
     "sum sum sum drv drv drv risk risk risk ctx ctx ctx"
-    "opps opps opps opps opps opps opps scen scen scen scen scen"; }
+    "opps opps opps opps opps opps opps scen scen scen scen scen"
+    "claims claims claims claims claims claims claims claims claims claims claims claims"; }
+.intel-claims { grid-area: claims; } #intel-claims small { display: block; color: var(--text-2); font-size: 0.72rem; }
 .intel-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1.2rem; flex-wrap: wrap; }
 .intel-head h2 { font-size: 1.35rem; letter-spacing: 0.04em; }
 .intel-head h2 small { display: block; font-size: 0.8rem; font-weight: 450; letter-spacing: 0; color: var(--text-2); margin-top: 0.2rem; }
@@ -334,7 +336,7 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .scenario.up { background: var(--pos-tint); } .scenario.down { background: var(--neg-tint); }
 .scenario.unavailable { display: block; color: var(--text-2); }
 @media (max-width: 1100px) {
-  .intel-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "asset" "dir" "plan" "pulse" "sum" "drv" "risk" "ctx" "opps" "scen"; }
+  .intel-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "asset" "dir" "plan" "pulse" "sum" "drv" "risk" "ctx" "opps" "scen" "claims"; }
 }
 
 /* Sources page */
