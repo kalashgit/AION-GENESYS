@@ -14,6 +14,16 @@
   - It was not restarted, because continuous operation belongs on the TV and this container is ephemeral.
   - While it ran, Coinbase was live. Alpaca was enabled with no key, so it stayed `CREDENTIALS_UNAVAILABLE` with
     rights closed.
+- **TV deployment, founder-reported (25 November 2026, from Termius screenshots):** commit `ea74940` on the founder's
+  TV (Termux, Node 24.17, ARMv7).
+  - Install, build and all 34 focused tests passed on the TV. It was the first Node 24 / Android ARMv7 run.
+  - `00d26fb` had failed one test there: "bounded cost", where 20,000 prints took 57.8 s. That is fixed in `ea74940`.
+  - The founder attestation recorded retain and derive (evidence `e8a8bee92701…`).
+  - The Alpaca stream reached `SUBSCRIBED` during the extended session, with 0 trades, RSS 63 MiB, CPU 2.5%,
+    WAL 2.7 MiB.
+  - Still open: received regular-session trades, closed IEX bars, a recorded gap and the 5-symbol probe. The next
+    regular sessions are Friday 27 November 14:30–18:00 UTC (early close) and Monday.
+  - Health showed `live:false` for Coinbase at that moment. Recheck it.
 - **TV sequence re-checked (25 November 2026, docs only):** a scratch clone of `00d26fb` on Node 22, with an isolated
   HOME and no key.
   - The preflight run before `update` fails with `ERR_MODULE_NOT_FOUND`. It imports the news parser packages through
