@@ -10,6 +10,7 @@ import { beaSource, blsIndicatorSource, ecbSource, fedSource, secPressSource, se
 import { createTechnicalAnalysis, runTechnicalObservations } from '../radar/technical-analysis.js';
 import { persistBrokerQuotes } from '../radar/broker-evidence.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
+import { createEtoroOAuth } from '../radar/etoro-oauth.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { createCoinbaseHistory } from '../radar/coinbase-history.js';
 import { marketStorageAvailable, runCoinbaseMarket } from '../radar/coinbase-stream.js';
@@ -58,6 +59,15 @@ try {
     loadOwnedFixtures(db, config);
     config.genesisReviewStatus = await persistGenesisFixtureReview(db, config);
   }
+  // eToro OAuth (read-only): needs GENESIS_ETORO_OAUTH_CLIENT_FILE (0600 JSON {clientId, clientSecret}) and a token file path.
+  if (process.env.GENESIS_ETORO_OAUTH_CLIENT_FILE && process.env.GENESIS_ETORO_OAUTH_TOKEN_FILE) {
+    config.etoroOAuth = createEtoroOAuth({ clientFile: resolve(process.env.GENESIS_ETORO_OAUTH_CLIENT_FILE), tokenFile: resolve(process.env.GENESIS_ETORO_OAUTH_TOKEN_FILE),
+      keyPairFile: config.brokerCredentialFile ? resolve(config.brokerCredentialFile) : null,
+      redirectUris: { local: `http://localhost:${config.port}/auth/etoro/callback`, ...(process.env.GENESIS_ETORO_OAUTH_RELAY_URI ? { relay: process.env.GENESIS_ETORO_OAUTH_RELAY_URI } : {}) },
+      scope: process.env.GENESIS_ETORO_OAUTH_SCOPE ?? 'openid', clientAuth: process.env.GENESIS_ETORO_OAUTH_CLIENT_AUTH === 'basic' ? 'basic' : 'post' });
+    config.brokerCredentialFile = purpose => config.etoroOAuth.activeFile(purpose);
+    await config.etoroOAuth.status();
+  }
   if (config.brokerCredentialFile) {
     config.brokerQuoteCustody = process.env.GENESIS_ETORO_QUOTE_CUSTODY === 'ALLOW';
     config.broker = createBrokerRuntime(config.brokerCredentialFile, {
@@ -103,6 +113,7 @@ try {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
     if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources, config.brokerQuoteCustody));
     if (config.broker) workers.push(config.broker.run(controller.signal));
+    if (config.etoroOAuth) workers.push(config.etoroOAuth.run(controller.signal));
     if (config.coinbaseLive && config.technicalAnalysis) workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
     if (config.coinbaseLive && process.env.GENESIS_AUDIT_PYTHON) workers.push(runBarAudits(db, { python: resolve(process.env.GENESIS_AUDIT_PYTHON), database: config.database }, controller.signal, config.marketRuntime));

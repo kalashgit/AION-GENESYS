@@ -120,6 +120,42 @@ function render() {
   for (const panel of document.querySelectorAll('[data-tab-panel]')) panel.hidden = panel.dataset.tabPanel !== tab;
 }
 
+let oauth = null;
+const OAUTH_TEXT = { NOT_CONFIGURED: 'Not configured on this Terminal', CLIENT_FILE_INVALID: 'Client file invalid', DISCONNECTED: 'Not connected', CONNECTED: 'Connected',
+  REFRESH_DUE: 'Refreshing', EXPIRED: 'Expired', NEEDS_RECONNECT: 'Sign in again' };
+async function oauthPost(path, body = {}) {
+  return fetch(`/api/etoro/oauth/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'etoro-oauth' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+}
+async function loadOAuth() {
+  try {
+    const response = await fetch('/api/etoro/oauth/status', { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return;
+    oauth = await response.json();
+    const panel = $('etoro-panel');
+    panel.hidden = false;
+    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    $('etoro-phase').textContent = OAUTH_TEXT[oauth.phase] ?? oauth.phase;
+    $('etoro-phase').className = `status-pill ${oauth.phase === 'CONNECTED' ? '' : 'warning'}`;
+    const parts = [];
+    if (oauth.phase === 'CONNECTED') parts.push(`Token expires in ${Math.round(oauth.expiresInSeconds / 60)} min${oauth.expiryAssumed ? ' (assumed: eToro sent no expiry)' : ''}${oauth.canRefresh ? ' · refreshes automatically' : ' · no refresh token'}`);
+    if (oauth.lastError) parts.push(`Last error: ${oauth.lastError}`);
+    parts.push(`Stream: ${oauth.streaming}`);
+    parts.push(`Not yet verified against eToro's documentation: ${oauth.unverified.join('; ')}`);
+    $('etoro-detail').textContent = parts.join(' · ');
+    $('etoro-connect').hidden = !oauth.configured || oauth.phase === 'CONNECTED' || !local;
+    $('etoro-connect-relay').hidden = !oauth.configured || oauth.phase === 'CONNECTED' || !oauth.redirectChoices.includes('relay');
+    $('etoro-disconnect').hidden = !(oauth.phase === 'CONNECTED' || oauth.phase === 'REFRESH_DUE');
+    $('etoro-complete').hidden = !oauth.configured || oauth.phase === 'CONNECTED';
+    if (!local) $('etoro-note').textContent = 'This page is not on the Terminal computer\'s localhost, so the direct button is hidden: eToro\'s registered localhost callback would open on this device. Use the phone or remote option, then paste the response here.';
+  } catch { /* the panel stays hidden when the route is unavailable */ }
+}
+async function connect(redirect) {
+  const response = await oauthPost('start', { redirect });
+  const result = response.ok ? await response.json() : { error: 'REQUEST_FAILED' };
+  if (result.error) { $('etoro-detail').textContent = `Could not start: ${result.error}`; return; }
+  window.location.assign(result.url);
+}
+
 let audit = null;
 async function loadAudit() {
   try {
@@ -130,6 +166,19 @@ async function loadAudit() {
 
 export function initSources() {
   void loadRevocations();
+  void loadOAuth();
+  setInterval(() => { if (!document.hidden) void loadOAuth(); }, 30_000);
+  $('etoro-connect').addEventListener('click', () => void connect('local'));
+  $('etoro-connect-relay').addEventListener('click', () => void connect('relay'));
+  $('etoro-disconnect').addEventListener('click', async () => { await oauthPost('disconnect'); await loadOAuth(); });
+  $('etoro-complete').addEventListener('submit', async event => {
+    event.preventDefault();
+    const response = await oauthPost('complete', { response: $('etoro-response').value.trim() });
+    const result = response.ok ? await response.json() : { error: 'REQUEST_FAILED' };
+    $('etoro-response').value = '';
+    $('etoro-detail').textContent = result.connected ? 'Connected.' : `Not connected: ${result.error}`;
+    await loadOAuth();
+  });
   void loadAudit();
   setInterval(() => { if (!document.hidden) void loadAudit(); }, 120_000);
   document.addEventListener('genesis:snapshot', event => { snapshot = event.detail; render(); });

@@ -63,6 +63,30 @@ export function createApp(db, config) {
       if (!local && !(config.lanOrigin && lanRequestAllowed(request, config.lanOrigin))) return json(403, { error: 'Local access only' });
       const url = new URL(request.url, `http://${request.headers.host}`);
       const remote = local ? null : guardRemote(pairing, request, url);
+      // eToro OAuth (loopback only): the registered localhost callback, start, paste-completion, status, disconnect.
+      if (local && config.etoroOAuth && (url.pathname === '/auth/etoro/callback' || url.pathname.startsWith('/api/etoro/oauth/'))) {
+        const oauth = config.etoroOAuth;
+        if (url.pathname === '/auth/etoro/callback' && request.method === 'GET') {
+          // The outcome (or error) is shown on Sources through the status route; the redirect carries nothing.
+          if (url.searchParams.get('error')) await oauth.complete('https://x/?error=denied');
+          else await oauth.complete({ code: url.searchParams.get('code'), state: url.searchParams.get('state') });
+          response.writeHead(303, { Location: '/#sources' });
+          return response.end();
+        }
+        if (url.pathname === '/api/etoro/oauth/status' && request.method === 'GET') return json(200, await oauth.status());
+        if (request.method !== 'POST' || request.headers['x-radar-action'] !== 'etoro-oauth' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON eToro OAuth header required' });
+        try {
+          const input = await readJson(request, 8192);
+          if (url.pathname === '/api/etoro/oauth/start') return json(200, await oauth.start(input.redirect === 'relay' ? 'relay' : 'local'));
+          if (url.pathname === '/api/etoro/oauth/complete') return json(200, await oauth.complete(typeof input.response === 'string' ? input.response.slice(0, 6000) : null));
+          if (url.pathname === '/api/etoro/oauth/disconnect') return json(200, await oauth.disconnect());
+          return json(404, { error: 'Not found' });
+        } catch (error) {
+          if (error instanceof RangeError) return json(413, { error: 'Input too large' });
+          if (error instanceof SyntaxError) return json(400, { error: 'Invalid input' });
+          throw error;
+        }
+      }
       if (remote && !remote.allowed) return json(remote.status ?? 403, { error: remote.status === 401 ? 'Pair this device from the TV first' : 'Paired devices are read-only' });
       if (url.pathname.startsWith('/api/pairing/')) {
         const action = request.headers['x-radar-action'] === 'pairing' && request.headers['content-type'] === 'application/json';

@@ -120,7 +120,8 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
   }
 
   async function validateAuthorization(options) {
-    const auth = await authorization(credentialFile);
+    // credentialFile may be a function: OAuth token while valid, else the key pair (the stream always uses the key pair).
+    const auth = await authorization(typeof credentialFile === 'function' ? credentialFile(options.stream ? 'stream' : 'rest') : credentialFile);
     const authSignature = createHash('sha256').update(JSON.stringify(auth)).digest('hex');
     let identity = session;
     if (authSignature !== identity?.authSignature || clock() - identity.validatedAt >= 15 * 60_000) {
@@ -169,7 +170,7 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
   // Founder preflight: validates the read-only identity once and reports the entitlement matrix.
   // The account id is returned only as a short hash.
   client.preflight = async () => {
-    const file = await inspectCredentialFile(credentialFile);
+    const file = await inspectCredentialFile(typeof credentialFile === 'function' ? credentialFile('rest') : credentialFile);
     if (!file.ok) return { file };
     const { identity } = await validateAuthorization({});
     return { file, account: createHash('sha256').update(String(identity.account)).digest('hex').slice(0, 12), scopes: [...identity.scopes].sort(),
@@ -179,7 +180,7 @@ export function createEtoroClient(credentialFile, { fetchImpl = fetch, clock = D
     if (!instrumentIds.length || instrumentIds.length > 20 || !instrumentIds.every(validId)) {
       throw new BrokerUnavailable('INSTRUMENT_IDENTITY_MISMATCH');
     }
-    const { auth, identity } = await validateAuthorization({ signal });
+    const { auth, identity } = await validateAuthorization({ signal, stream: true });
     if (!identity.scopes.has('etoro-public:market-data:read')) throw new BrokerUnavailable('READ_ENTITLEMENT_MISSING');
     if (!auth['x-user-key'] || !auth['x-api-key']) throw new BrokerUnavailable('STREAM_KEY_PAIR_REQUIRED');
     return consumeEtoroRates({ instrumentIds, signal, onQuote, onState, clock, Socket,

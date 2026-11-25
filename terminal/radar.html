@@ -268,6 +268,21 @@
         <section class="page page-sources" data-page="sources" aria-label="Sources" hidden>
           <div class="sources-summary" id="sources-summary" aria-label="Source summary"></div>
           <div class="sources-grid">
+            <section class="panel" id="etoro-panel" aria-labelledby="etoro-title" hidden>
+              <div class="panel-header"><h2 id="etoro-title">eToro connection <span class="muted">— OAuth, read-only</span></h2><span class="status-pill" id="etoro-phase">—</span></div>
+              <p class="panel-note" id="etoro-detail" role="status"></p>
+              <div class="inline-controls">
+                <button class="button" type="button" id="etoro-connect">Connect with eToro</button>
+                <button class="button" type="button" id="etoro-connect-relay" hidden>Connect with eToro (phone or remote)</button>
+                <button class="button" type="button" id="etoro-disconnect" hidden>Disconnect</button>
+              </div>
+              <form id="etoro-complete" hidden class="form-grid">
+                <label>Paste the sign-in response (from the callback page, or the full address that failed to load)
+                  <textarea id="etoro-response" rows="3" maxlength="6000" spellcheck="false" autocomplete="off"></textarea></label>
+                <button class="button" type="submit">Complete connection</button>
+              </form>
+              <p class="panel-note" id="etoro-note">Read-only scopes only. Tokens are kept in an owner-only file on the Terminal's computer, never in this browser. The live stream still uses the key pair.</p>
+            </section>
             <section class="panel" id="registry-panel" aria-labelledby="registry-title">
               <div class="panel-header"><h2 id="registry-title">Source registry</h2>
                 <div class="segmented" id="registry-tabs" aria-label="Registry view"><button data-tab="sources" class="active" aria-pressed="true">Sources</button><button data-tab="rights">Rights</button><button data-tab="technology">Technology</button></div></div>
