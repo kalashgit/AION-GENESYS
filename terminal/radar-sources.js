@@ -22,7 +22,9 @@ function renderSummary() {
   const failing = sources.filter(source => health(source)[1] === 'warning').length;
   const aiDenied = (snapshot?.providers ?? []).filter(provider => !provider.purposes.ai_inference).length;
   const cards = [['Configured sources', String(sources.length)], ['Healthy', String(healthy)], ['Stale or failing', String(failing)],
-    ['AI use denied', `${aiDenied} / ${(snapshot?.providers ?? []).length} providers`], ['eToro', snapshot?.broker ? 'Connected (read-only)' : 'Not connected']];
+    ['AI use denied', `${aiDenied} / ${(snapshot?.providers ?? []).length} providers`], ['eToro', snapshot?.broker ? 'Connected (read-only)' : 'Not connected'],
+    ['Independent bar audit', !audit ? 'Not run' : audit.status === 'UNAVAILABLE' ? `Unavailable (${audit.reason.toLowerCase().replaceAll('_', ' ')})`
+      : `${audit.matched}/${audit.storedClosedBars} matched${audit.mismatched ? ` · ${audit.mismatched} mismatched` : ''} · ${ago(audit.auditedAt, Date.now())}`]];
   $('sources-summary').replaceChildren(...cards.map(([label, value]) => { const card = node('div', 'summary-card'); card.append(node('span', '', label), node('b', '', value)); return card; }));
 }
 
@@ -89,7 +91,17 @@ function render() {
   for (const panel of document.querySelectorAll('[data-tab-panel]')) panel.hidden = panel.dataset.tabPanel !== tab;
 }
 
+let audit = null;
+async function loadAudit() {
+  try {
+    const response = await fetch('/api/audit/bars', { signal: AbortSignal.timeout(5000) });
+    if (response.ok) { audit = (await response.json()).audits[0] ?? null; render(); }
+  } catch { /* the card keeps its last value */ }
+}
+
 export function initSources() {
+  void loadAudit();
+  setInterval(() => { if (!document.hidden) void loadAudit(); }, 120_000);
   document.addEventListener('genesis:snapshot', event => { snapshot = event.detail; render(); });
   for (const button of $('registry-tabs').querySelectorAll('button')) {
     button.addEventListener('click', async () => {

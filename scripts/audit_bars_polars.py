@@ -1,6 +1,7 @@
 """T05 / S09: independent Polars reconstruction of closed 1-minute Sentinel bars from retained trades.
 
-Usage: .local/polars-bench/bin/python scripts/audit_bars_polars.py <genesis.sqlite> [summary.json]
+Usage: .local/polars-bench/bin/python scripts/audit_bars_polars.py <genesis.sqlite> [summary.json] [--since-ms <epoch ms>]
+With --since-ms only trades and closed bars from that minute onward are read (bounded runtime audit).
 Opens the store read-only. Rebuilds each closed 1m bar from MARKET_OBSERVATION receipts with the
 Sentinel edge order (event ms, sub-millisecond digits, trade id) and exact 1e-12 size units, then
 compares open/high/low/close, volume units, count and first/last trade id with the stored closed
@@ -19,11 +20,17 @@ def units(size):
     return int((Decimal(size) * Decimal(10) ** 12).to_integral_exact())
 
 
-def main(path, out=None):
+def main(path, out=None, since_ms=None):
     started = perf_counter()
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     rows = []
-    for (body,) in db.execute("SELECT body FROM evidence WHERE kind='MARKET_OBSERVATION'"):
+    since = None if since_ms is None else since_ms // 60000 * 60000
+    query = "SELECT body FROM evidence WHERE kind='MARKET_OBSERVATION'"
+    params = ()
+    if since is not None:
+        query += " AND event_at >= ?"
+        params = (__import__("datetime").datetime.fromtimestamp(since / 1000, __import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),)
+    for (body,) in db.execute(query, params):
         trade = json.loads(body)
         sub = trade.get("sourceTime", "")
         sub = sub.split(".")[1].rstrip("Z") if "." in sub else ""
@@ -37,7 +44,7 @@ def main(path, out=None):
                     pl.col("id").min().alias("firstId"), pl.col("id").max().alias("lastId")))
     index = {(row["product"], row["start"]): row for row in rebuilt.iter_rows(named=True)}
     stored = db.execute("""SELECT b.instrument, b.start_ms, e.body FROM sentinel_bar_heads b JOIN evidence e ON e.id=b.evidence_id
-      WHERE b.timeframe=60 AND json_extract(e.body,'$.closed')=1""").fetchall()
+      WHERE b.timeframe=60 AND json_extract(e.body,'$.closed')=1 AND b.start_ms >= ?""", (since or 0,)).fetchall()
     matched, missing, mismatches = 0, 0, []
     for product, start, body in stored:
         bar = json.loads(body)
@@ -56,7 +63,7 @@ def main(path, out=None):
     summary = {"requirement": "T05 Polars independent bar audit; S09 replay cross-check", "polars": pl.__version__,
                "tradesRead": len(rows), "uniqueTrades": trades.height, "storedClosedBars": len(stored), "matched": matched,
                "missingRebuild": missing, "mismatched": len(mismatches), "mismatchFields": sorted({f for m in mismatches for f in m["fields"]}),
-               "elapsedSeconds": round(perf_counter() - started, 2)}
+               "sinceMs": since, "elapsedSeconds": round(perf_counter() - started, 2)}
     print(json.dumps(summary))
     if mismatches:
         print(json.dumps(mismatches[:5]))
@@ -68,4 +75,10 @@ def main(path, out=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None))
+    args = sys.argv[1:]
+    since_ms = None
+    if "--since-ms" in args:
+        i = args.index("--since-ms")
+        since_ms = int(args[i + 1])
+        args = args[:i] + args[i + 2:]
+    sys.exit(main(args[0], args[1] if len(args) > 1 else None, since_ms))
