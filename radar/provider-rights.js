@@ -83,6 +83,7 @@ const providers = {
 const revocations = new Map(); // provider -> Set(purpose)
 export const RIGHTS_PURPOSES = Object.freeze([...purposes]);
 export const providerIds = () => Object.keys(providers);
+export const providerInstruments = id => (Object.hasOwn(providers, id) ? providers[id].instruments ?? (providers[id].instrument ? [providers[id].instrument] : []) : []);
 export function applyRevocations(active) {
   revocations.clear();
   for (const [provider, set] of active) if (set.size) revocations.set(provider, new Set(set));

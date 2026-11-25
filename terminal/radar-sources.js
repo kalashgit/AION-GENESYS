@@ -84,7 +84,7 @@ function controlCell(provider) {
   button.setAttribute('aria-label', `${isRevoked ? 'Restore' : 'Revoke'} rights for ${provider.name}`);
   button.addEventListener('click', async () => {
     if (button.dataset.armed !== '1') {
-      button.dataset.armed = '1'; button.textContent = isRevoked ? 'Confirm restore' : 'Confirm revoke';
+      button.dataset.armed = '1'; button.textContent = isRevoked ? 'Confirm restore' : 'Confirm revoke + delete data';
       setTimeout(() => { button.dataset.armed = ''; button.textContent = isRevoked ? 'Restore' : 'Revoke'; }, 5000);
       return;
     }

@@ -81,8 +81,8 @@ test('Sources shows the registry, purpose-specific rights and the twenty technol
   const control = page.locator('#rights-table tr td:last-child button').first();
   await expect(control).toHaveText('Revoke');
   await control.click();
-  await expect(control).toHaveText('Confirm revoke');
-  await expect(page.locator('#rights-note')).toContainText('Retained records are not deleted');
+  await expect(control).toHaveText('Confirm revoke + delete data');
+  await expect(page.locator('#rights-note')).toContainText('deletes the source');
   await page.getByRole('button', { name: 'Technology' }).click();
   await expect(page.locator('#tech-table tr')).toHaveCount(20);
   await expect(page.locator('#tech-note')).toContainText('not an active package');
