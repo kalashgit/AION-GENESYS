@@ -18,7 +18,6 @@ const OFFICIAL = {
   'federal-reserve': { publisher: 'FEDERAL_RESERVE', scope: 'MACRO_CROSS_ASSET' }, 'bls-indicators': { publisher: 'BLS', scope: 'MACRO_CROSS_ASSET' },
   'bls-calendar': { publisher: 'BLS', scope: 'MACRO_CROSS_ASSET' }, 'bea-releases': { publisher: 'BEA', scope: 'MACRO_CROSS_ASSET' },
   'ecb-releases': { publisher: 'ECB', scope: 'MACRO_CROSS_ASSET' }, 'sec-press': { publisher: 'SEC', scope: 'REGULATORY' },
-  'sec-submissions': { publisher: 'SEC_EDGAR', scope: 'ISSUER' },
 };
 const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'over', 'its', 'are', 'was', 'has', 'have', 'will', 'board', 'release', 'releases', 'statement', 'announces', 'announced', 'press']);
 const tokens = text => new Set(String(text ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w)));
@@ -26,7 +25,8 @@ const jaccard = (a, b) => { let shared = 0; for (const t of a) if (b.has(t)) sha
 const ms = value => Date.parse(value);
 
 export function classifySource(sourceId, body = {}) {
-  const official = OFFICIAL[sourceId];
+  // Issuer filings arrive per issuer as sec-edgar:<ticker>.
+  const official = OFFICIAL[sourceId] ?? (/^sec-edgar:[A-Z0-9.]{1,12}$/.test(sourceId) ? { publisher: 'SEC_EDGAR', scope: 'ISSUER' } : null);
   if (official) return { authority: 'OFFICIAL_PRIMARY', origin: official.publisher, scope: official.scope, contentType: 'FACT_AS_PUBLISHED' };
   const kind = body.sourceKind;
   return { authority: 'SECONDARY_UNVERIFIED', origin: body.syndicationFamily ?? body.publisher ?? sourceId, scope: body.scope ?? 'UNSCOPED',
@@ -40,11 +40,17 @@ function normalize(row) {
     eventId: body.eventId ?? row.id, revision: body.revision ?? 1, change: body.change ?? null, withdrawn: body.state === 'WITHDRAWN' || body.change === 'WITHDRAWAL',
     summary: body.summary ?? '', url: body.url ?? null, instruments: [...new Set([...(body.instruments ?? []), ...(row.instrument ? [row.instrument] : [])])],
     facts: Array.isArray(body.facts) ? body.facts.filter(f => f && typeof f.metric === 'string' && f.period != null && Number.isFinite(f.value)) : [],
-    tokens: tokens(body.summary), ...source };
+    tokens: tokens(body.summary), form: /\bForm (\S+)$/.exec(body.summary ?? '')?.[1] ?? null, ...source };
 }
 
 function linked(a, b) {
   if (a.eventId === b.eventId) return 'SAME_EVENT';
+  // An issuer amendment (8-K/A, 10-Q/A, 10-K/A) corrects the issuer's latest earlier filing of the base form.
+  const [early, late] = ms(a.publishedAt) <= ms(b.publishedAt) ? [a, b] : [b, a];
+  if (early.origin === 'SEC_EDGAR' && late.origin === 'SEC_EDGAR' && late.form === `${early.form}/A` &&
+      early.instruments.some(i => late.instruments.includes(i)) && ms(late.publishedAt) - ms(early.publishedAt) <= M.factWindowMs) return 'AMENDMENT';
+  // Filing titles are templated ("X filed Form Y"); text overlap between filings is not evidence of one development.
+  if (a.origin === 'SEC_EDGAR' || b.origin === 'SEC_EDGAR') return null;
   const apart = Math.abs(ms(a.publishedAt) - ms(b.publishedAt));
   const factKeys = new Set(a.facts.map(f => `${f.metric}:${f.period}:${f.role ?? ''}`));
   if (apart <= M.factWindowMs && b.facts.some(f => factKeys.has(`${f.metric}:${f.period}:${f.role ?? ''}`) && f.role === 'CURRENT')) return 'SHARED_FACT';
@@ -91,7 +97,8 @@ function assess(members) {
   else if (official) { status = 'CONFIRMED'; lifecycle = 'CONFIRMED'; }
   else if (origins.size >= 2) { status = 'CONFIRMED'; lifecycle = 'CORROBORATED'; }
   else { status = 'TENTATIVE'; lifecycle = 'DETECTED_UNVERIFIED'; }
-  if (lifecycle !== 'WITHDRAWN' && current.some(m => m.revision > 1 && m.change !== 'FIRST_OBSERVATION')) lifecycle = `${lifecycle}_AFTER_CORRECTION`;
+  const amended = current.some(m => m.form?.endsWith('/A')) && current.some(m => m.form && !m.form.endsWith('/A'));
+  if (lifecycle !== 'WITHDRAWN' && (amended || current.some(m => m.revision > 1 && m.change !== 'FIRST_OBSERVATION'))) lifecycle = `${lifecycle}_AFTER_CORRECTION`;
   return { status, lifecycle, independentOrigins: [...origins].sort(), official, conflicts: unresolved, refutedClaims: [...new Set(refuted)], revisions,
     basis: official ? 'OFFICIAL_DOCUMENT' : origins.size >= 2 ? 'TWO_INDEPENDENT_ORIGINS' : 'SINGLE_ORIGIN' };
 }

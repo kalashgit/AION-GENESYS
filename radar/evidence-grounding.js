@@ -7,7 +7,7 @@ export const GROUNDING = Object.freeze({ version: 'evidence-grounding/1', maxSta
 
 // Profiles whose provider policy allows private display (see radar/provider-rights.js). Unknown fails closed.
 const DISPLAY_PROFILES = new Set(['coinbase-founder-private-deterministic/1', 'fed-board-release-metadata/1', 'sec-public-press-metadata/1',
-  'ecb-institutional-release-metadata/1', 'bea-public-release-facts/2', 'bls-public-major-indicator-snapshot/1']);
+  'ecb-institutional-release-metadata/1', 'bea-public-release-facts/2', 'bls-public-major-indicator-snapshot/1', 'sec-public-submissions-metadata/1']);
 const FORECAST = /\b(probab\w*|confidence|likely|guarantee\w*|will (rise|fall|go|reach|break)|expected return|price target)\b/i;
 const TIME = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}\b/;
 const NUMBER = /-?\d+(?:[.,]\d+)*(?:\.\d+)?/g;
