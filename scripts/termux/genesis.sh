@@ -20,6 +20,7 @@ ENV_FILE="$CONF_DIR/genesis.env"
 PID_FILE="$DATA_DIR/genesis.pid"
 LOG_FILE="$DATA_DIR/genesis.log"
 PREVIOUS="$CONF_DIR/previous-commit"
+BUILT="$DATA_DIR/built-commit"
 BRANCH="${GENESIS_BRANCH:-claude/oracle-genesis-terminal-resume-baoojd}"
 mkdir -p "$CONF_DIR" "$DATA_DIR"
 chmod 700 "$CONF_DIR" "$DATA_DIR"
@@ -68,6 +69,8 @@ start() {
   load_env
   if pid_alive; then say "Genesis already running (pid $(cat "$PID_FILE"))"; return 0; fi
   [ -f "$ROOT/terminal/dist/genesis/radar.html" ] || { say "No Terminal build in $ROOT: run 'genesis.sh update' first."; exit 1; }
+  local head; head="$(cd "$ROOT" && git rev-parse HEAD 2>/dev/null || echo unknown)"
+  if [ "$(cat "$BUILT" 2>/dev/null)" != "$head" ]; then say "The build is not from the checked-out commit $head: run 'genesis.sh update $head' to install, build and test it."; exit 1; fi
   command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true
   cd "$ROOT"
   printf '%s start %s\n' "$(date -u +%FT%TZ)" "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" >> "$LOG_FILE"
@@ -137,24 +140,27 @@ update() {
   target="${1:-$(git rev-parse FETCH_HEAD)}"
   git cat-file -e "${target}^{commit}" || { say "Unknown commit $target"; exit 1; }
   target="$(git rev-parse "$target")"
-  if [ "$target" = "$current" ] && [ -f terminal/dist/genesis/radar.html ]; then say "Already at $target"; pid_alive || start; return 0; fi
+  if [ "$target" = "$current" ] && [ "$(cat "$BUILT" 2>/dev/null)" = "$target" ]; then say "Already built and tested at $target"; pid_alive || start; return 0; fi
   stop
-  echo "$current" > "$PREVIOUS"
+  [ "$target" = "$current" ] || echo "$current" > "$PREVIOUS"
   git checkout --quiet --detach "$target"
-  install_and_build "$current"
+  install_and_build
   say "Running focused regression tests on $target…"
   if ! node --test radar/tests/alpaca-client.test.js radar/tests/alpaca-worker.test.js radar/tests/alpaca-api.test.js \
       radar/tests/equity-bars.test.js radar/tests/coinbase-golden.test.js radar/tests/rights-attestation.test.js >> "$LOG_FILE" 2>&1; then
     say "Tests failed on $target (see 'genesis.sh logs'). Not starting. Return to $current with 'genesis.sh rollback'."; exit 1
   fi
+  git rev-parse HEAD > "$BUILT"
   start
   say "Updated $current → $target"
 }
 
+# Installs only when the lockfiles differ from the last commit that was built here (or nothing is recorded), then builds.
 install_and_build() {
-  local from="$1"
-  if [ ! -d node_modules ] || ! git diff --quiet "$from" HEAD -- package-lock.json; then npm ci --no-audit --no-fund; fi
-  if [ ! -d terminal/node_modules ] || ! git diff --quiet "$from" HEAD -- terminal/package-lock.json; then npm ci --prefix terminal --no-audit --no-fund; fi
+  local from; from="$(cat "$BUILT" 2>/dev/null || true)"
+  rm -f "$BUILT"
+  if [ -z "$from" ] || [ ! -d node_modules ] || ! git diff --quiet "$from" HEAD -- package-lock.json; then npm ci --no-audit --no-fund; fi
+  if [ -z "$from" ] || [ ! -d terminal/node_modules ] || ! git diff --quiet "$from" HEAD -- terminal/package-lock.json; then npm ci --prefix terminal --no-audit --no-fund; fi
   npm run build
 }
 
@@ -166,7 +172,8 @@ rollback() {
   current="$(git rev-parse HEAD)"
   stop
   git checkout --quiet --detach "$previous"
-  install_and_build "$current"
+  install_and_build
+  git rev-parse HEAD > "$BUILT"
   echo "$current" > "$PREVIOUS"
   start
   say "Rolled back $current → $previous"
