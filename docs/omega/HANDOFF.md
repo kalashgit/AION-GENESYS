@@ -2,28 +2,37 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C54–C77 (24 November 2026)
+## Latest session: C54–C87 (24–25 November 2026)
 
-Latest tested application checkpoint: C76 `8cc4a3d` (C77 regenerated the
-crosswalk at that commit; documentation only). The live runtime last ran
-the C57 pins (server `eca4306`, static `76a6ec5`); the technology stage
-added no live-runtime behaviour beyond `/api/trace` and the Sources
-technology view. Branch:
-`claude/oracle-genesis-terminal-resume-baoojd`. The branch started from PR #103
-head `5e2d20a` and merged the founder's later docs-only head `0e20204`
-(`fb09793`), so it fast-forwards from the current integration head. The integration branch was not pushed by this
-session; fast-forward it after founder review (`git merge --ff-only
-origin/claude/oracle-genesis-terminal-resume-baoojd`). Details are in
-[CHECKPOINT.md](CHECKPOINT.md) under C54–C58.
+- Latest tested application checkpoint: C86 `a24596d`. C87 only
+  regenerated the crosswalk; it is a documentation commit.
+- Live runtime (actual): the pinned worktree at `a24596d` on 127.0.0.1:8814
+  with the private store at schema 11. Workers: analysis, attention,
+  bounded Polars audit (`GENESIS_AUDIT_PYTHON`).
+- Earlier runtimes (C57 `eca4306`/`76a6ec5`, C78 `15f6875`, C79 `60d35b1`)
+  are superseded.
+- Branch: `claude/oracle-genesis-terminal-resume-baoojd`. It started from
+  PR #103 head `5e2d20a` and merged the founder's docs-only head `0e20204`
+  (`fb09793`), so it fast-forwards from the integration head. This session
+  did not push the integration branch. After founder review, run
+  `git merge --ff-only origin/claude/oracle-genesis-terminal-resume-baoojd`
+  on `integration/genesis-terminal-omega5`.
+- Details: [CHECKPOINT.md](CHECKPOINT.md) C54–C87.
 
-New in C54–C65: the founder GUI pack (shell, light/dark/system themes, Radar,
-Charts, Intelligence, Sources and Strategies pages, see CHECKPOINT C61–C65); the S07 cross-asset attention leaderboard, the U04 exact
-+5% net hurdle solver, chart zoom/pan and persisted S/R and Fibonacci
-drawings, the live multi-timeframe pressure matrix with selected-asset
-context, official release markers on the chart, persisted attention
-history with a repeat-interruption cap, the audited [requirement crosswalk](MVP-CROSSWALK.json)
-(`node scripts/mvp-crosswalk.mjs`) and the full
-[pattern-guide map](PATTERN-GUIDE-MAP.json).
+New in C78–C87:
+- Capped urgent attention delivery (migration 011, rollback ledger).
+- Chart structure: POC, value area, auto S/R and zones.
+- Guide Part VIII setup follow-through, invalidation and time decay.
+- Conditional scenarios in a labelled projection region.
+- One shared selected asset across every view.
+- OIB claim verification and development lifecycle.
+- Evidence-grounded brief.
+- Bounded runtime Polars bar audit.
+- eToro credential preflight
+  (`node --use-env-proxy scripts/etoro-preflight.mjs [--online]`).
+
+Runtime version gap: every result is on Node 22.23.5; Node 24 (the
+declared engine) has not been run.
 
 Objective 3 technology stage (C68–C77): every T01–T20 role has a T21
 record in [technology-register.json](technology-register.json), rendered in
@@ -60,20 +69,26 @@ founder's private host for that, with the same pinned-worktree procedure.
 
 Next dependency-critical slices, in order:
 
-1. Founder actions that unblock the most gates: provision the eToro
-   read-only `apiKey`/`userKey` file (B01–B06, S01.02, U04.03, the four
-   unavailable matrix rows); set `GENESIS_SEC_CONTACT` (I01.01, I01.11,
-   T04); supply the missing specifications; designate an independent
-   reviewer for the crosswalk (no gate can pass without one).
+1. Founder actions that unblock the most gates:
+   - Provision the eToro read-only `apiKey`/`userKey` file, then run the
+     preflight (B01–B06, S01.02, U04.03, the four unavailable matrix rows).
+   - Set `GENESIS_SEC_CONTACT` (I01.01, I01.11, T04).
+   - Supply the missing specifications.
+   - Designate an independent reviewer for the crosswalk; no gate can pass
+     without one.
+   - Run the suites under Node 24 on the private host.
 2. GUI: founder visual review of the five live pages against the masters;
    Portfolio detail once eToro is bound; settings beyond theme; secure QR
    pairing (U02.01); wire urgent attention interruptions to the outbox.
-3. Engineering, unblocked now: wire capped urgent attention interruptions
-   to the existing transactional outbox and browser notifications, and add
-   per-opportunity counterevidence (S07.06, S07.12); add follow-through confirmation, ATR-buffer
-   invalidation and time decay from guide Part VIII (S05.04); implement
-   the OIB V2 claim lifecycle and two-source confirmation (I02.02, I03.05);
-   free-form trendline drawings (U01.05).
+3. Engineering, unblocked now:
+   - Key alert delivery by claim development, so a cluster sends at most
+     one summary alert, and push corrections through the outbox (I06.08,
+     I06.09).
+   - Add per-opportunity counterevidence (S07.06, S07.12).
+   - Add an adversarial fake-release and retraction suite (I03.06).
+   - Add a mechanism/hypothesis graph (I04.04).
+   - Add traded-at-price volume profiles from Coinbase receipts (S05.07).
+   - Add free-form trendline drawings (U01.05).
 4. Scientific: freeze independent labels and the matched-burden protocol
    before any PR #89 comparison (S07.08, S09.05).
 

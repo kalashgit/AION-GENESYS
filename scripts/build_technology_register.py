@@ -44,10 +44,10 @@ add("T04", "FinanceToolkit", "https://github.com/JerBouma/FinanceToolkit", "2.3.
     "Library data sources (FinancialModelingPrep) not used: paid key and rights", "Remove the parity script; native path unchanged",
     "Founder: set GENESIS_SEC_CONTACT; then verify live matched facts")
 add("T05", "Polars", "https://github.com/pola-rs/polars", "1.44.2", "MIT", "Batch and columnar work where measurably advantageous",
-    "TESTED", "ISOLATED_RESEARCH_TOOLING", "Adopted as an independent offline audit that rebuilds closed Sentinel bars; not in the live Node path",
-    "scripts/audit_bars_polars.py (read-only on the private store)", [B + "t05-polars-aggregation.json", B + "t05-polars-bar-audit-live.json"],
+    "TESTED", "ISOLATED_RESEARCH_TOOLING", "Adopted as an independent bar audit: a bounded runtime check every 15 minutes in a separate low-priority process; never in the Node market path",
+    "radar/bar-audit.js -> scripts/audit_bars_polars.py --since-ms (read-only) -> BAR_AUDIT evidence -> /api/audit/bars -> Sources card", [B + "t05-polars-aggregation.json", B + "t05-polars-bar-audit-live.json"],
     "Live audit matched 201/201 closed bars from 84,198 real trades; batch benchmark: Polars end-to-end faster than SQLite window aggregation, extraction dominates (earlier extraction-path negative result kept)",
-    ["radar/tests/polars-audit.test.js"], "Isolated venv; not part of the product runtime", "Delete the audit script and venv", "Run the audit at each live checkpoint")
+    ["radar/tests/polars-audit.test.js", "radar/tests/bar-audit.test.js"], "Separate venv; runs only when GENESIS_AUDIT_PYTHON is set", "Unset GENESIS_AUDIT_PYTHON; the runtime runs unchanged", "Keep the 15-minute audit on the 72-hour host")
 add("T06", "CCXT", "https://github.com/ccxt/ccxt", "4.5.94 (registry metadata)", "MIT", "Secondary venue coverage with rights",
     "BLOCKED", "BLOCKED", "No secondary venue has rights-cleared market data; Coinbase native and eToro remain the sources", "None (not installed)",
     [B + "technology-registry-metadata.json"], "Not run: rights precede any data request", [], "Venue terms not reviewed", "Nothing to roll back",
@@ -57,7 +57,7 @@ add("T07", "Lightweight Charts", "https://github.com/tradingview/lightweight-cha
     "Benchmark only (.local/bench-lwc)", [B + "t07-chart-renderers.json"], "Pan p95 33.5 ms vs 34.1 ms; crosshair 33.6 vs 33.5 ms at 2,000 candles (headless)",
     ["scripts/benchmark_chart_renderers.mjs"], "Headless Chromium, not the founder TV", "Nothing to roll back", "Re-measure on the physical TV")
 add("T08", "Pydantic AI", "https://github.com/pydantic/pydantic-ai", "2.73.0", "MIT", "Typed reasoning and evidence-validation contracts",
-    "TESTED", "EVALUATED_NOT_ADOPTED", "Offline gap test: typed output rejects invented evidence IDs (I02.05); not connected because no authorized model exists",
+    "TESTED", "EVALUATED_NOT_ADOPTED", "Offline gap test exposed the need to reject invented evidence IDs (I02.05); closed natively and more strictly by radar/evidence-grounding.js, which gates the live brief; package not adopted",
     "Evaluation only (.local/agents-eval)", [B + "t08-t10-agent-frameworks.json"], "Grounded note accepted; invented source rejected inside the run; zero model calls",
     ["scripts/evaluate_agent_frameworks.py"], "Same check is achievable with plain validators", "Nothing to roll back", "Revisit only with an authorized optional reasoning step")
 add("T09", "Backtrader MCP", "https://github.com/cloudQuant/backtrader-mcp", "server ad6312a11c2fe7ff9a4c3fcfcfab5037a951b58c; runtime 3c967ed61be184c0099ba5bef55d4bed09ad0b4a",

@@ -134,20 +134,21 @@
    "purpose": "Batch and columnar work where measurably advantageous",
    "status": "TESTED",
    "category": "ISOLATED_RESEARCH_TOOLING",
-   "decision": "Adopted as an independent offline audit that rebuilds closed Sentinel bars; not in the live Node path",
-   "integrationPath": "scripts/audit_bars_polars.py (read-only on the private store)",
+   "decision": "Adopted as an independent bar audit: a bounded runtime check every 15 minutes in a separate low-priority process; never in the Node market path",
+   "integrationPath": "radar/bar-audit.js -> scripts/audit_bars_polars.py --since-ms (read-only) -> BAR_AUDIT evidence -> /api/audit/bars -> Sources card",
    "evidence": [
     "docs/omega/benchmarks/t05-polars-aggregation.json",
     "docs/omega/benchmarks/t05-polars-bar-audit-live.json"
    ],
    "benchmarkOrNegativeResult": "Live audit matched 201/201 closed bars from 84,198 real trades; batch benchmark: Polars end-to-end faster than SQLite window aggregation, extraction dominates (earlier extraction-path negative result kept)",
    "testReceipt": [
-    "radar/tests/polars-audit.test.js"
+    "radar/tests/polars-audit.test.js",
+    "radar/tests/bar-audit.test.js"
    ],
-   "limitation": "Isolated venv; not part of the product runtime",
+   "limitation": "Separate venv; runs only when GENESIS_AUDIT_PYTHON is set",
    "owner": "Founder (product owner); engineering steward: integration session",
-   "rollback": "Delete the audit script and venv",
-   "nextAction": "Run the audit at each live checkpoint",
+   "rollback": "Unset GENESIS_AUDIT_PYTHON; the runtime runs unchanged",
+   "nextAction": "Keep the 15-minute audit on the 72-hour host",
    "founderApprovalRequired": false
   },
   {
@@ -205,7 +206,7 @@
    "purpose": "Typed reasoning and evidence-validation contracts",
    "status": "TESTED",
    "category": "EVALUATED_NOT_ADOPTED",
-   "decision": "Offline gap test: typed output rejects invented evidence IDs (I02.05); not connected because no authorized model exists",
+   "decision": "Offline gap test exposed the need to reject invented evidence IDs (I02.05); closed natively and more strictly by radar/evidence-grounding.js, which gates the live brief; package not adopted",
    "integrationPath": "Evaluation only (.local/agents-eval)",
    "evidence": [
     "docs/omega/benchmarks/t08-t10-agent-frameworks.json"

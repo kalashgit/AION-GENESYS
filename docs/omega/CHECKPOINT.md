@@ -1328,3 +1328,58 @@ missing dependencies. Crosswalk: 205 rows, P = 0/47, X = 0/47,
 remaining 47/47. Technology rows: 33 TESTED_CONTROLLED, 5 BLOCKED,
 5 IN_PROGRESS (founder dispositions and T21.01), 1 OPEN (T21.04, the
 seven-source pattern reference collection).
+
+## C78–C87 continuation directive: capability slices (25 November 2026)
+
+Founder C77 continuation directive. Constitution v1.1. Each row was
+verified by exit status before commit. Evidence is controlled unless it
+is marked live.
+
+| Checkpoint | Commit | Slice | Gates |
+| --- | --- | --- | --- |
+| C78 | `e966c66` | Capped urgent attention reaches the outbox once; migration 011 (destination and policy in the delivery key) with a reviewed rollback and an append-only `schema_rollbacks` ledger | S07.12, S08.06 |
+| C79 | `15f6875` | Market structure (POC, value area, swing S/R, supply/demand), guide Part VIII setup lifecycle, conditional scenarios and a labelled projection region on the chart | S05.04, S05.07, U01.14 |
+| C80 | `44af60a` | One shared selected-asset state across every view | U01.15 |
+| C81 | `60d35b1` | Fix found live: structure must not bridge a coverage gap | S04, S05.07 |
+| C82 | `94acb86` | OIB claim verification, development linking, lifecycle and competing catalysts on Intelligence | I02.02, I02.06, I03.01–I03.05, I04.03, I06.08, I06.09 |
+| C83 | `3fc71e4` | Evidence-grounding gate and grounded brief | I02.05, I03.04, I07.04, T08 |
+| C84 | `3e50a22` | Polars bar audit as a bounded runtime check | T05, S09 |
+| C85 | `8246ed7` | eToro credential preflight and entitlement matrix | B01.01, B01.02, B06.02 |
+| C86 | `a24596d` | Fix found live: brief prose digits must be grounded | I02.05 |
+| C87 | this commit | Crosswalk regenerated at `a24596d` (208 rows) | all |
+
+Live runtime: the pinned worktree at `a24596d` runs on port 8814
+(loopback only) against the private store. Observed on the live runtime:
+- Store migrated from 10 to 11; the rollback was first exercised on a copy.
+- The bounded Polars audit matched 41/41 closed bars.
+- The grounded brief served 6 of 6 statements.
+- Claim verification covered 60 official claims (60 confirmed
+  single-claim developments, 0 links, 0 conflicts) in 20 ms.
+- Structure abstained until 16 contiguous bars existed after the restart.
+- TV and phone, light and dark: zero page errors, zero non-loopback
+  requests, no horizontal overflow.
+
+Negative and limiting evidence:
+
+- Defect found live: structure analysis spanned a nine-hour outage gap.
+  Fixed in C81.
+- Defect found live: the brief composer wrote "EMA5" and the gate
+  correctly withheld 2 of 6 statements. Fixed in C86.
+- `bls-calendar` returns HTTP 403 to this client. The Terminal shows it as
+  failing rather than hiding it.
+- The volume profile spreads bar volume across each bar's range. It is
+  not traded-at-price volume, and it says so.
+- The scenario envelope is past dispersion only. No probability, target
+  or expected return is computed.
+- The workspace worker restarted once. The runtime stopped and was
+  relaunched, and every restart leaves a real coverage gap.
+- Node 24: a 24.5.0 binary was fetched into scratch, but the permission
+  classifier denied running the suite with it. All results above are
+  Node 22.23.5. The engine gap remains open; the founder can allow that
+  command or run `npm run check` under Node 24 on the private host.
+
+Verified at `a24596d`: 147 Radar tests, ESLint, build, 19 Chromium
+checks; at `3e50a22` the Python analysis suite was not re-run (no Python
+change since 16/16 at `8cc4a3d`). Crosswalk: 208 rows, P = 0/47,
+X = 0/47, remaining 47/47; 103 TESTED_CONTROLLED, 42 IN_PROGRESS,
+37 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED.

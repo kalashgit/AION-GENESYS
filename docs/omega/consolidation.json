@@ -1940,7 +1940,7 @@
     "Production Sentinel and OIB acceptance require the 72-hour soak, a naturally occurring news-to-market response, wider source coverage and independent evaluation. C37 reduced the bounded replay's SQLite bytes by 56.2 percent. Sustained capacity and deployment storage equivalence remain open.",
     "The full pattern taxonomy and additional eligible technologies remain open in the technology register."
   ],
-  "checkpoint": "C77_TECHNOLOGY_STAGE",
+  "checkpoint": "C87_CAPABILITY_SLICES",
   "runtime_verification": {
     "mode": "SYNTHETIC",
     "inherited_terminal_tests": 160,
@@ -2293,7 +2293,7 @@
     "sqlite_single_host": "WAL_RECOVERY_STORAGE_PRESSURE_CRASH_AND_WRITER_FENCING_VERIFIED",
     "postgresql_production_storage": "NATIVE_LOCAL_INVARIANT_COMPARISON_PASSED_PRODUCTION_ENVELOPE_OPEN"
   },
-  "next_action": "Founder: bind the eToro read-only key pair, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer, decide the held/reference dispositions for T11, T17, T18, T19 and T20, provide or decline a permitted Langfuse instance (T03), a rights-cleared secondary venue (T06), hosted TraderWAI terms (T14) and the intended Market Data MCP upstream (T16), and review fast-forwarding PR #103. Engineering: wire capped urgent attention interruptions to the outbox (S07.12), guide Part VIII follow-through and invalidation (S05.04), OIB claim lifecycle and two-source confirmation (I02.02/I03.05).",
+  "next_action": "Founder: provision the eToro read-only key pair and run scripts/etoro-preflight.mjs, set GENESIS_SEC_CONTACT, supply the MCP Blueprint and Drive UX/SLO/eToro documents, designate an independent crosswalk reviewer, decide held/reference dispositions (T11, T17-T20), run the suites under Node 24, and review fast-forwarding PR #103. Engineering: development-keyed alert clustering and correction pushes (I06.08/I06.09), per-opportunity counterevidence (S07.06/S07.12), adversarial release suite (I03.06), traded-at-price volume profile (S05.07).",
   "rollback": "Stop the process. Open detached worktree at last_prior_runnable_commit and use a separate synthetic DB or verified pre-upgrade same-host snapshot. Do not overwrite, downgrade or force-push.",
   "technology_register": {
     "readable": "docs/omega/TECHNOLOGY-REGISTER.md",
@@ -2315,8 +2315,15 @@
   "session_branch": {
     "branch": "claude/oracle-genesis-terminal-resume-baoojd",
     "base": "5e2d20a28cca40a23a99f24fe8e3875ff1181599",
-    "latest_tested": "8cc4a3dff2ef437c1142ffad4b43b57a7050345c",
-    "fast_forward_of_integration": true
+    "latest_tested": "a24596d01afa532d5916391e8a6e79d49574727a",
+    "fast_forward_of_integration": true,
+    "live_runtime": {
+      "commit": "a24596d01afa532d5916391e8a6e79d49574727a",
+      "listen": "127.0.0.1:8814",
+      "schema": 11,
+      "node": "22.23.5",
+      "note": "cloud workspace; not the 72-hour host"
+    }
   },
   "crosswalk": "docs/omega/MVP-CROSSWALK.json",
   "pattern_guide_map": "docs/omega/PATTERN-GUIDE-MAP.json",
