@@ -5,6 +5,7 @@
 import { appendEvidence } from './evidence.js';
 import { RIGHTS_PURPOSES, applyRevocations, providerIds, providerInstruments } from './provider-rights.js';
 import { purgeProvider } from './rights-purge.js';
+import { loadAttestations } from './rights-attestation.js';
 
 export const REVOCATION = Object.freeze({ kind: 'RIGHTS_REVOCATION', source: 'founder-rights', version: 'rights-revocation/1',
   rightsProfile: 'founder-local-control/1', actions: ['REVOKE', 'RESTORE'] });
@@ -47,8 +48,11 @@ export function recordRevocation(db, input, recordedAt) {
     producerVersion: REVOCATION.version, rightsProfile: REVOCATION.rightsProfile,
     body: { provider, purposes: [...purposes].sort(), action, reason, actor: 'FOUNDER_LOCAL', recordedAt, sequence, outcome } });
   loadRevocations(db, recordedAt);
+  loadAttestations(db, recordedAt);
   if (action === 'REVOKE' && purposes.includes('retain')) {
-    const purge = purgeProvider(db, provider, { revocationId: id, recordedAt, instruments: providerInstruments(provider) });
+    const listed = providerInstruments(provider);
+    const instruments = listed.length ? listed : db.prepare('SELECT DISTINCT instrument FROM evidence WHERE source_id=? AND instrument IS NOT NULL').all(provider).map(r => r.instrument);
+    const purge = purgeProvider(db, provider, { revocationId: id, recordedAt, instruments });
     outcome.deletion = 'PURGED';
     outcome.purge = { auditId: purge.auditId, counts: purge.counts, deletedEvidenceDigest: purge.deletedEvidenceDigest };
   }

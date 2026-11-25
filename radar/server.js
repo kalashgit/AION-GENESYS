@@ -24,6 +24,8 @@ import { intelligenceBrief } from './intelligence-brief.js';
 import { latestAudits } from './bar-audit.js';
 import { createPairing, guardRemote } from './pairing.js';
 import { loadRevocations, recordRevocation, revocationRegister } from './rights-revocation.js';
+import { loadAttestations, recordAttestation } from './rights-attestation.js';
+import { attestedPurposes } from './provider-rights.js';
 import { hypotheses } from './mechanism-graph.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -49,6 +51,7 @@ async function readJson(request, limit) {
 export function createApp(db, config) {
   const pairing = config.pairing ??= createPairing();
   loadRevocations(db);
+  loadAttestations(db);
   const intelligenceSources = config.officialSources?.filter(item => item.kind === 'news').map(item => item.id) ?? [config.newsSource];
   return createServer(async (request, response) => {
     const json = (status, body) => {
@@ -187,6 +190,18 @@ export function createApp(db, config) {
         const episode = db.prepare(`SELECT start_at, price_change_pct FROM current_episodes WHERE instrument=? AND recorded_at<=?
           ORDER BY observed_at DESC LIMIT 1`).get(instrument, cutoff) ?? null;
         return json(200, hypotheses(claimVerification(db, cutoff).developments, instrument, { episode, cutoff }));
+      }
+      if (url.pathname === '/api/rights/attest' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'rights' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON rights header required' });
+        try {
+          const input = await readJson(request, 2048);
+          const result = recordAttestation(db, input, new Date().toISOString());
+          return json(200, { ...result, attested: attestedPurposes(input.provider) });
+        } catch (error) {
+          if (error instanceof RangeError) return json(413, { error: 'Attestation input too large' });
+          if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid attestation' });
+          throw error;
+        }
       }
       if (url.pathname === '/api/rights/revoke' && request.method === 'POST') {
         if (request.headers['x-radar-action'] !== 'rights' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON rights header required' });

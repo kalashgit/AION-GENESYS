@@ -73,6 +73,20 @@ const providers = {
     evidence: ['https://www.sec.gov/search-filings/edgar-application-programming-interfaces'],
     reason: 'Set the SEC fair-access contact to poll public filing identifiers and timestamps.',
   },
+  // Issue #105. Published Alpaca terms: services and content for personal, non-commercial use; no reproduction,
+  // redistribution or sharing of data or derivatives with third parties; access tied to non-professional status.
+  // Local retention and deterministic derivation are not addressed explicitly, so they stay closed until the founder
+  // records an account-specific attestation (append-only, replayed at start). AI, model transfer, training,
+  // redistribution and broker writes are never allowed here.
+  'alpaca-iex': {
+    name: 'Alpaca IEX real-time equities (Basic plan)', status: 'PERSONAL_USE_TERMS_PUBLISHED',
+    approval: 'PUBLISHED_PERSONAL_NONCOMMERCIAL_TERMS',
+    evidence: ['https://docs.alpaca.markets/us/docs/about-market-data-api', 'https://alpaca.markets/disclosures',
+      'https://files.alpaca.markets/disclosures/alpaca_terms_and_conditions.pdf'],
+    instrumentPattern: /^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?\.IEX$/, sampleInstrument: 'SPY.IEX',
+    observe: 'ALLOW', private_display: 'ALLOW', retain: 'FOUNDER_ATTESTATION', derive: 'FOUNDER_ATTESTATION',
+    reason: 'Personal, non-commercial use under the published terms; single venue (IEX), not the consolidated market. Local retention and derived bars need the founder\'s attestation.',
+  },
   etoro: {
     name: 'eToro read-only quotes', status: 'SERVER_BINDING_REQUIRED', evidence: ['https://api-portal.etoro.com/'],
     reason: 'Read entitlement and target instruments verified on the connector. The Terminal uses a separate server-side read-only credential.',
@@ -90,11 +104,23 @@ export function applyRevocations(active) {
 }
 export const revokedPurposes = provider => [...(revocations.get(provider) ?? [])];
 
+// Founder attestations (append-only register, replayed at start) open purposes marked FOUNDER_ATTESTATION only.
+const attestations = new Map(); // provider -> Set(purpose)
+export const attestablePurposes = provider => (Object.hasOwn(providers, provider)
+  ? purposes.filter(purpose => providers[provider][purpose] === 'FOUNDER_ATTESTATION') : []);
+export function applyAttestations(active) {
+  attestations.clear();
+  for (const [provider, set] of active) if (set.size) attestations.set(provider, new Set(set));
+}
+export const attestedPurposes = provider => [...(attestations.get(provider) ?? [])];
+
 export function providerRights(source, purpose, instrument) {
   const entry = Object.hasOwn(providers, source) ? providers[source] : null;
   const revoked = Boolean(revocations.get(source)?.has(purpose));
-  const allowed = !revoked && purposes.includes(purpose) && !restricted.includes(purpose) &&
-    entry && (entry.instruments?.includes(instrument) ?? entry.instrument === instrument) && entry[purpose] === 'ALLOW';
+  const instrumentOk = entry && (entry.instrumentPattern ? entry.instrumentPattern.test(String(instrument ?? ''))
+    : (entry.instruments?.includes(instrument) ?? entry.instrument === instrument));
+  const granted = entry && (entry[purpose] === 'ALLOW' || (entry[purpose] === 'FOUNDER_ATTESTATION' && Boolean(attestations.get(source)?.has(purpose))));
+  const allowed = !revoked && purposes.includes(purpose) && !restricted.includes(purpose) && instrumentOk && granted;
   return { policy: RIGHTS_VERSION, source, purpose, instrument, allowed: Boolean(allowed), ...(revoked ? { revoked: true } : {}) };
 }
 
@@ -102,6 +128,7 @@ export function providerStatuses() {
   return Object.entries(providers).map(([id, provider]) => ({
     id, name: provider.name, status: provider.status, reason: provider.reason,
     decision: provider.approval ?? 'UNVERIFIED',
-    purposes: Object.fromEntries(purposes.map(purpose => [purpose, providerRights(id, purpose, (provider.instrument ?? provider.instruments?.[0])).allowed])),
+    purposes: Object.fromEntries(purposes.map(purpose => [purpose, providerRights(id, purpose, (provider.instrument ?? provider.instruments?.[0] ?? provider.sampleInstrument)).allowed])),
+    attestable: attestablePurposes(id).filter(purpose => !attestations.get(id)?.has(purpose)),
   }));
 }
