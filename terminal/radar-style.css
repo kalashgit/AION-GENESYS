@@ -403,3 +403,8 @@ button[aria-label^="Acknowledge "], button[aria-label^="Dismiss "] { min-height:
 @media (max-width: 700px), (pointer: coarse) { .brand-mark { min-width: 44px; } button[aria-label^="Acknowledge "], button[aria-label^="Dismiss "] { min-height: 44px; } }
 .pair-pin { font: 700 3.2rem var(--mono); letter-spacing: 0.12em; margin: 0.4rem 1rem; }
 #pair-enter { margin: 0 1rem 0.8rem; }
+
+/* Issue #105: founder rights attestation (Sources → Rights) */
+.attest-control { display: grid; gap: 4px; margin-top: 6px; }
+.attest-statement { max-width: 46ch; color: var(--text-muted, var(--text)); opacity: 0.85; line-height: 1.35; white-space: normal; }
+.attest-statement:empty { display: none; }

@@ -9,7 +9,7 @@ import { initIntelligence } from './radar-intelligence.js';
 import { initSources } from './radar-sources.js';
 import { initStrategies } from './radar-strategies.js';
 import { initAlerts } from './radar-alerts.js';
-import { bindPicker } from './selection.js';
+import { bindPicker, selectedAsset } from './selection.js';
 import { initPairing } from './radar-pairing.js';
 
 const $ = id => document.getElementById(id);
@@ -368,6 +368,47 @@ function renderSources() {
   $('chart-updated').textContent = `Updated ${utc(market.updated_at)}`;
 }
 
+// Issue #105: the picker lists every live market (Coinbase crypto, Alpaca IEX equities) and the frame list follows the
+// selected instrument, so an equity never offers a 4h or weekly frame it does not have.
+function syncExchangeControls() {
+  const picker = $('exchange-instrument');
+  const available = data.market.availableInstruments ?? [];
+  const groups = data.market.instrumentGroups ?? [{ label: 'Instruments', instruments: available }];
+  const signature = JSON.stringify(groups);
+  if (picker.dataset.groups !== signature) {
+    picker.replaceChildren(...groups.map(group => {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group.label;
+      optgroup.append(...group.instruments.map(instrument => new Option(instrument.endsWith('.IEX') ? `${instrument.slice(0, -4)} · IEX` : instrument, instrument)));
+      return optgroup;
+    }));
+    picker.dataset.groups = signature;
+    picker.value = available.includes(data.instrument) ? data.instrument : available[0] ?? '';
+    const remembered = selectedAsset();
+    if (remembered && remembered !== picker.value && available.includes(remembered)) {
+      picker.value = remembered;
+      picker.dispatchEvent(new Event('change'));
+    }
+  }
+  const history = $('exchange-series').value === 'history';
+  const frames = (history ? data.market.historicalFrames : data.market.frames) ?? [];
+  const interval = $('exchange-interval');
+  if (frames.length && interval.dataset.frames !== `${history}:${frames.join(',')}`) {
+    const previous = Number(interval.value);
+    interval.replaceChildren(...frames.map(seconds => new Option(frameLabels[seconds] ?? `${seconds}s`, seconds)));
+    interval.value = String(frames.includes(previous) ? previous : 60);
+    interval.dataset.frames = `${history}:${frames.join(',')}`;
+  }
+}
+
+function equityEmptyDetail() {
+  if (data.market.rights && !data.market.rights.derive) return 'IEX bars need the founder rights attestation for retain and derive (Sources → Rights). Until then Genesis only counts trades.';
+  const session = data.market.session?.state;
+  if (session === 'CLOSED') return 'The US market is closed; candles appear when IEX trades print in the next session.';
+  if (data.market.streamPhase && data.market.streamPhase !== 'SUBSCRIBED') return `Alpaca stream ${data.market.streamPhase.toLowerCase().replaceAll('_', ' ')}; waiting for the subscription.`;
+  return 'Waiting for IEX trades to close the first candle.';
+}
+
 function render() {
   $('official-search').hidden = data.mode !== 'LIVE_INTELLIGENCE';
   const watched = $('watched-assets');
@@ -396,30 +437,35 @@ function render() {
   }
   renderBroker(data.broker);
   $('exchange-chart-controls').hidden = !data.market;
+  if (data.market) syncExchangeControls();
+  const equity = data.market?.provider === 'ALPACA_IEX';
   $('exchange-series').hidden = !(data.market?.historicalFrames?.length);
   const useExchangeHistory = Boolean(data.market && chartSource === 'exchange' && $('exchange-series').value === 'history');
   const selectedHistory = (!data.market || chartSource === 'broker') &&
     brokerHistory?.instrument.id === Number($('broker-instrument').value) ? brokerHistory : null;
   if (data.market && !selectedHistory) {
     $('chart-title').textContent = data.instrument;
-    $('chart-source').textContent = 'Coinbase Exchange · provisional trade-derived candles';
-    $('chart-empty-detail').textContent = 'Waiting for a later trade to close the first candle.';
+    $('chart-source').textContent = equity
+      ? `Alpaca · IEX single venue · provisional trade-derived candles · ${(data.market.session?.state ?? 'UNKNOWN').toLowerCase()} session`
+      : 'Coinbase Exchange · provisional trade-derived candles';
+    $('chart-source').title = equity ? data.market.coverageNote ?? '' : '';
+    $('chart-empty-detail').textContent = equity ? equityEmptyDetail() : 'Waiting for a later trade to close the first candle.';
     $('market-symbol').textContent = data.instrument;
-    $('market-mode').textContent = 'COINBASE';
-    $('last-price-label').textContent = 'Latest provisional close';
+    $('market-mode').textContent = equity ? 'IEX' : 'COINBASE';
+    $('last-price-label').textContent = equity ? 'Latest provisional IEX close' : 'Latest provisional close';
   }
   if (useExchangeHistory) {
     $('chart-title').textContent = $('exchange-instrument').value;
-    $('chart-source').textContent = 'Coinbase Exchange · historical REST candles';
+    $('chart-source').textContent = equity ? 'Alpaca · provider-aggregated IEX bars · context only, never used for detection' : 'Coinbase Exchange · historical REST candles';
     $('chart-empty-detail').textContent = historyStatus || 'Loading closed historical candles.';
     $('market-symbol').textContent = $('exchange-instrument').value;
-    $('market-mode').textContent = 'COINBASE REST';
+    $('market-mode').textContent = equity ? 'ALPACA REST' : 'COINBASE REST';
     $('last-price-label').textContent = 'Historical candle close';
   }
   const candles = selectedHistory?.candles ?? (useExchangeHistory ? exchangeHistory?.candles ?? [] : data.candles);
   const latest = candles.at(-1);
   const showAnalysis = selectedHistory ? Boolean(data.broker?.technicalAnalysis) :
-    Boolean(data.market?.technicalAnalysis && chartSource === 'exchange');
+    Boolean(data.market?.technicalAnalysis && chartSource === 'exchange' && !(equity && useExchangeHistory));
   $('technical-analysis').hidden = !showAnalysis;
   const analysisKey = showAnalysis && latest
     ? selectedHistory
@@ -460,9 +506,9 @@ function render() {
     selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' }
       : data.market ? { interval: useExchangeHistory ? Number($('exchange-interval').value) : data.interval_seconds,
         symbol: useExchangeHistory ? $('exchange-instrument').value : data.instrument,
-        volumeUnit: $('exchange-instrument').value.split('-')[0] } : undefined);
+        volumeUnit: equity ? 'shares (IEX)' : $('exchange-instrument').value.split('-')[0] } : undefined);
   void syncDrawingKey(selectedHistory ? selectedHistory.instrument.marketInstrument : data.market ? $('exchange-instrument').value : 'BTC-USD',
-    selectedHistory ? 'ETORO_BID' : data.market ? 'COINBASE_TRADE_LAST' : 'SYNTHETIC');
+    selectedHistory ? 'ETORO_BID' : equity ? 'ALPACA_IEX_TRADE_LAST' : data.market ? 'COINBASE_TRADE_LAST' : 'SYNTHETIC');
   for (const [range, label] of [['60', '1H'], ['180', '3H']]) {
     const button = $('range-controls').querySelector(`[data-range="${range}"]`);
     button.textContent = chart.interval === 60 ? label : `${range} BARS`;
@@ -744,7 +790,7 @@ async function loadTechnicalAnalysis(key) {
     if (pendingAnalysis !== key) return;
     analysisResult = result;
     analysisIdentity = key;
-    const basis = { ETORO_BID: 'eToro bid · ', EXCHANGE_REST_OHLC: 'Coinbase REST candles · ' };
+    const basis = { ETORO_BID: 'eToro bid · ', EXCHANGE_REST_OHLC: 'Coinbase REST candles · ', ALPACA_IEX_TRADE_LAST: 'IEX trades (single venue, regular session) · ' };
     $('technical-status').textContent = result
       ? `${basis[result.basis] ?? ''}${result.candlesUsed} contiguous candles · TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`
       : 'Waiting for a closed candle.';
@@ -821,10 +867,10 @@ async function refreshExchangeHistory() {
     const result = await response.json();
     if (sequence !== exchangeRequest) return;
     exchangeHistory = result;
-    if (!result.candles.length) historyStatus = 'Coinbase returned no closed candles in this window.';
+    if (!result.candles.length) historyStatus = `${result.provider === 'ALPACA' ? 'Alpaca' : 'Coinbase'} returned no closed candles in this window.`;
   } catch {
     if (sequence !== exchangeRequest) return;
-    historyStatus = 'Coinbase historical candles are unavailable. Change the timeframe or click Refresh to retry.';
+    historyStatus = `${data?.market?.provider === 'ALPACA_IEX' ? 'Alpaca IEX' : 'Coinbase'} historical candles are unavailable. Change the timeframe or click Refresh to retry.`;
   }
   render();
 }

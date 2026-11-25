@@ -135,7 +135,9 @@ export function createApp(db, config) {
           WHERE source_id = ? ORDER BY id DESC LIMIT 1`).get(`${config.marketSource}:BTC-USD`);
         const marketLive = Boolean(!config.marketRuntime?.storagePressure && marketPoll && marketPoll.status === 'ok' &&
           Date.now() - Date.parse(marketPoll.recorded_at) < marketPollFreshnessMs);
-        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE' });
+        const equity = config.equity ? config.equity.status() : null;
+        return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE',
+          ...(equity ? { equity_live: equity.phase === 'SUBSCRIBED', equity_phase: equity.phase, equity_session: equity.session.state, equity_rights: equity.rights } : {}) });
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
           ['/api/notifications/claim', '/api/notifications/dispatched'].includes(url.pathname)) {
@@ -261,11 +263,32 @@ export function createApp(db, config) {
           const timeline = officialTimeline(db, source, { eventId, cutoff });
           if (url.pathname.endsWith('/timeline')) return json(200, timeline);
           if (!timeline.length) return json(404, { error: 'Intelligence evidence unavailable' });
-          const investigations = liveInvestigations(db, config.coinbaseLive, cutoff, config.brokerQuoteCustody, eventId);
+          const investigations = liveInvestigations(db, config.coinbaseLive, cutoff, config.brokerQuoteCustody, eventId, Boolean(config.equity));
           return json(200, { timeline, investigations });
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           throw error;
+        }
+      }
+      // Issue #105: US equity status (no secrets), provider history and analysis of IEX trade-derived bars.
+      if (url.pathname === '/api/alpaca/status' && request.method === 'GET' && config.equity) return json(200, config.equity.status());
+      if (url.pathname === '/api/market/history' && request.method === 'GET' && config.equity?.instruments.includes(url.searchParams.get('instrument'))) {
+        try {
+          const result = await config.equity.history(url.searchParams.get('instrument'), Number(url.searchParams.get('seconds')));
+          return result.error ? json(503, { error: `Alpaca historical bars unavailable (${result.error})` }) : json(200, result);
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'Alpaca historical bars unavailable' });
+        }
+      }
+      if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.technicalAnalysis &&
+          config.equity?.instruments.includes(url.searchParams.get('instrument'))) {
+        try {
+          const instrument = url.searchParams.get('instrument'), seconds = Number(url.searchParams.get('seconds'));
+          return json(200, await config.technicalAnalysis(db, instrument, seconds, config.equity.bars(instrument, seconds), 'ALPACA_IEX_TRADE_LAST'));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'Technical analysis unavailable' });
         }
       }
       if (url.pathname === '/api/market/history' && request.method === 'GET' && config.marketHistory) {
@@ -332,10 +355,10 @@ export function createApp(db, config) {
           throw error;
         }
       }
-      if (url.pathname === '/api/opportunities' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && config.coinbaseLive) {
+      if (url.pathname === '/api/opportunities' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) {
         return json(200, opportunityBoard(db, config, Date.now()));
       }
-      if (url.pathname === '/api/market/pressure' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && config.coinbaseLive) {
+      if (url.pathname === '/api/market/pressure' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) {
         return json(200, pressureBoard(db, config, Date.now()));
       }
       if (url.pathname === '/api/hurdle' && request.method === 'GET') {

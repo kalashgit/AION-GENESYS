@@ -3,7 +3,9 @@ import { selectAsset, selectedAsset } from './selection.js';
 // No model calls, probabilities, targets or recommendations without a disclosed validated method.
 const $ = id => document.getElementById(id);
 const PHASES = { INITIAL_MOMENTUM: 'Initial momentum', CONTINUATION: 'Continuation', PULLBACK: 'Pullback', POTENTIAL_REVERSAL: 'Potential reversal', QUIET: 'Quiet', UNASSESSED: 'Warming up' };
-const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana', NVDA: 'NVIDIA', AAPL: 'Apple', TSLA: 'Tesla', SPX500: 'S&P 500' };
+const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana', NVDA: 'NVIDIA', AAPL: 'Apple', TSLA: 'Tesla', SPX500: 'S&P 500',
+  SPY: 'SPDR S&P 500 ETF', QQQ: 'Invesco QQQ (Nasdaq-100)', 'NVDA.IEX': 'NVIDIA · IEX', 'AAPL.IEX': 'Apple · IEX', 'TSLA.IEX': 'Tesla · IEX',
+  'SPY.IEX': 'SPDR S&P 500 ETF · IEX', 'QQQ.IEX': 'Invesco QQQ · IEX' };
 let attention;
 let pressure;
 let selected = selectedAsset() ?? 'BTC-USD';

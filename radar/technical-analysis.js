@@ -9,6 +9,9 @@ import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { historicalFrames } from './coinbase-history.js';
 import { analyzeStructure } from './market-structure.js';
 import { priceScenarios } from './price-scenarios.js';
+import { EQUITY_BARS } from './equity-bars.js';
+
+const EQUITY_INSTRUMENT = /^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?\.IEX$/;
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const program = 'scripts.terminal_market_analysis';
@@ -35,13 +38,17 @@ export function createTechnicalAnalysis(python) {
   return async (db, instrument, interval, series, basis = 'COINBASE_TRADE_LAST') => {
     const broker = basis === 'ETORO_BID';
     const historical = basis === 'EXCHANGE_REST_OHLC';
+    // Issue #105: IEX trade-derived equity bars, regular session only (no extended-hours mixing).
+    const equity = basis === 'ALPACA_IEX_TRADE_LAST';
     const valid = broker ? Number.isSafeInteger(instrument) && instrument > 0 && Array.isArray(series) :
-      SENTINEL_PRODUCTS.includes(instrument) && (historical ? Array.isArray(series) : basis === 'COINBASE_TRADE_LAST');
-    if (!valid || !(historical ? historicalFrames : sentinelFrames).includes(interval)) throw new TypeError('Invalid market selection');
+      equity ? EQUITY_INSTRUMENT.test(String(instrument)) && Array.isArray(series) :
+        SENTINEL_PRODUCTS.includes(instrument) && (historical ? Array.isArray(series) : basis === 'COINBASE_TRADE_LAST');
+    if (!valid || !(historical ? historicalFrames : equity ? EQUITY_BARS.frames : sentinelFrames).includes(interval)) throw new TypeError('Invalid market selection');
+    if (equity) series = series.filter(bar => bar.session === 'REGULAR' || bar.session === 'DAY');
     const bars = series ?? sentinelMarketView(db, instrument, interval);
     if (!bars.length) return null;
     const key = `${basis}/${instrument}/${interval}`;
-    const identity = JSON.stringify(bars.map(bar => historical || broker
+    const identity = JSON.stringify(bars.map(bar => historical || broker || equity
       ? [bar.start_ts, bar.open, bar.high, bar.low, bar.close, broker ? null : bar.volume] : [bar.start_ts, bar.revision]));
     const previous = cache.get(key);
     if (previous?.identity === identity) return previous.result;
@@ -66,7 +73,7 @@ export function createTechnicalAnalysis(python) {
           catch { reject(new Error('ANALYSIS_OUTPUT_INVALID')); }
         });
         child.stdin.end(JSON.stringify({
-          interval, marketClass: broker ? 'SESSION_UNVERIFIED' : 'CONTINUOUS_CRYPTO',
+          interval, marketClass: broker || equity ? 'SESSION_UNVERIFIED' : 'CONTINUOUS_CRYPTO',
           bars: bars.map(({ start_ts, open, high, low, close, volume }) => ({
             start_ts, open, high, low, close, volume: broker ? null : volume,
           })),

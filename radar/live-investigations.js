@@ -9,6 +9,9 @@ const publicMetadataProfile = 'oib-official-metadata/1';
 const privateMarketProfile = 'coinbase-founder-private-deterministic/1';
 const brokerMarketProfile = 'etoro-private-deterministic-quotes/1';
 const brokerSource = 'etoro-private-quotes';
+const equitySource = 'alpaca-iex';
+const MACRO = /\b(fomc|monetary policy|federal funds rate|inflation|consumer price|employment|payroll|gdp|gross domestic)\b/i;
+const equityMarketProfile = 'alpaca-iex-personal/1';
 const responseMs = 5 * 60_000;
 const relevanceMs = 30 * 60_000;
 const tracked = Object.freeze(['BTC-USD', 'ETH-USD', 'SOL-USD']);
@@ -22,9 +25,15 @@ export function linkLateOfficialEvidence(db, { caseId, claimId, instruments, tit
     AND json_extract(body,'$.direction')='MARKET_TO_NEWS'
     AND json_extract(body,'$.state') IN ('CONTEXT_ONLY','NO_MATCH')
     ORDER BY event_at DESC, id LIMIT 20`);
-  for (const instrument of instruments) {
-    const exchangeProfile = providerRights(marketSource, 'derive', instrument).allowed ? privateMarketProfile : null;
-    const brokerProfile = brokerEnabled ? brokerMarketProfile : null;
+  // Issue #105: equity market-to-news cases (SYMBOL.IEX) receive late evidence about their issuer, and SPY/QQQ cases
+  // receive late macro releases, under the Alpaca rights profile.
+  const targets = instruments.map(instrument => [instrument, providerRights(marketSource, 'derive', instrument).allowed ? privateMarketProfile : null,
+    brokerEnabled ? brokerMarketProfile : null]);
+  const equityIssuers = [...instruments.filter(instrument => /^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?$/.test(instrument)), ...(MACRO.test(title ?? '') ? ['SPY', 'QQQ'] : [])];
+  for (const issuer of new Set(equityIssuers)) {
+    if (providerRights(equitySource, 'derive', `${issuer}.IEX`).allowed) targets.push([`${issuer}.IEX`, equityMarketProfile, null]);
+  }
+  for (const [instrument, exchangeProfile, brokerProfile] of targets) {
     if (!exchangeProfile && !brokerProfile) continue;
     for (const row of findCases.all(source, instrument, exchangeProfile, brokerProfile, publishedAt, end, receiptAt, receiptAt)) {
       const known = JSON.parse(row.body);
@@ -67,7 +76,7 @@ export function linkMarketEpisode(db, { revisionId, episodeId, instrument, marke
   const relevant = new Map();
   for (const claim of claims) {
     const instruments = claim.instruments ?? eligibleAssets(claim.summary);
-    const macro = issuer && /\b(fomc|monetary policy|federal funds rate|inflation|consumer price|employment|payroll|gdp|gross domestic)\b/i.test(claim.summary ?? '');
+    const macro = issuer && MACRO.test(claim.summary ?? '');
     const matches = claim.instrument === instrument || instruments.includes(instrument) || (issuer && (claim.instrument === issuer || instruments.includes(issuer))) || macro;
     if (relevant.has(claim.eventId) || !matches) continue;
     relevant.set(claim.eventId, claim);
@@ -167,13 +176,14 @@ export function settleMarketObservations(db, cutoffMs, marketEnabled, brokerEnab
   });
 }
 
-export function liveInvestigations(db, marketEnabled, cutoff, brokerEnabled = false, caseId = null) {
+export function liveInvestigations(db, marketEnabled, cutoff, brokerEnabled = false, caseId = null, equityEnabled = false) {
+  const equity = equityEnabled && providerRights(equitySource, 'private_display', 'SPY.IEX').allowed;
   return db.prepare(`SELECT id, body, instrument, first_known_at FROM evidence WHERE source_id = ?
     AND kind IN ('INVESTIGATION', 'MARKET_RESPONSE') AND first_known_at <= ? AND processed_at <= ?
-    AND (rights_profile = ? OR (rights_profile = ? AND ? = 1) OR (rights_profile = ? AND ? = 1))
+    AND (rights_profile = ? OR (rights_profile = ? AND ? = 1) OR (rights_profile = ? AND ? = 1) OR (rights_profile = ? AND ? = 1))
     AND (? IS NULL OR json_extract(body,'$.caseId')=? OR json_extract(body,'$.relatedEventId')=?)
     ORDER BY first_known_at DESC, rowid DESC LIMIT 100`).all(source, cutoff, cutoff, publicMetadataProfile, privateMarketProfile, Number(marketEnabled),
-      brokerMarketProfile, Number(brokerEnabled), caseId, caseId, caseId)
+      brokerMarketProfile, Number(brokerEnabled), equityMarketProfile, Number(equity), caseId, caseId, caseId)
     .map(row => ({ ...row, body: JSON.parse(row.body) }));
 }
 

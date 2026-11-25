@@ -3,7 +3,9 @@ import { selectAsset, selectedAsset } from './selection.js';
 // Presentation only: every value comes from the local runtime; missing evidence is shown as unavailable.
 const $ = id => document.getElementById(id);
 const ROUTES = ['radar', 'charts', 'intelligence', 'portfolio', 'strategies', 'sources', 'alerts', 'calendar', 'settings'];
-const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana', NVDA: 'NVIDIA', AAPL: 'Apple', TSLA: 'Tesla', SPX500: 'S&P 500' };
+const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana', NVDA: 'NVIDIA', AAPL: 'Apple', TSLA: 'Tesla', SPX500: 'S&P 500',
+  SPY: 'SPDR S&P 500 ETF', QQQ: 'Invesco QQQ (Nasdaq-100)', 'NVDA.IEX': 'NVIDIA · IEX', 'AAPL.IEX': 'Apple · IEX', 'TSLA.IEX': 'Tesla · IEX',
+  'SPY.IEX': 'SPDR S&P 500 ETF · IEX', 'QQQ.IEX': 'Invesco QQQ · IEX' };
 const LOGOS = { 'BTC-USD': '₿', 'ETH-USD': 'Ξ', 'SOL-USD': 'S', NVDA: 'N', AAPL: 'A', TSLA: 'T', SPX500: 'S&P' };
 const FRAME_LABELS = { 15: '15s', 60: '1m', 300: '5m', 900: '15m', 3600: '1H', 14400: '4H', 86400: '1D', 604800: '1W' };
 const PHASES = { INITIAL_MOMENTUM: 'Initial momentum', CONTINUATION: 'Continuation', PULLBACK: 'Pullback', POTENTIAL_REVERSAL: 'Potential reversal',
@@ -111,9 +113,9 @@ function renderChips() {
   $('chip-direction').textContent = `Direction: ${direction ? (direction === 'UP' ? 'Up ↑' : 'Down ↓') : '—'}`;
   $('chip-direction').className = `chip${direction === 'UP' ? ' positive' : direction === 'DOWN' ? ' negative' : ''}`;
   $('chip-direction').title = 'Observed attention direction, not a trade instruction or probability';
-  $('asset-logo').textContent = LOGOS[selected] ?? selected.slice(0, 1);
+  $('asset-logo').textContent = LOGOS[selected] ?? LOGOS[selected.replace(/\.IEX$/, '')] ?? selected.slice(0, 1);
   $('dossier-asset').textContent = `— ${selected}`;
-  $('flows-asset').textContent = `— ${selected.replace('-USD', '')}`;
+  $('flows-asset').textContent = `— ${selected.replace('-USD', '').replace(/\.IEX$/, '')}`;
 }
 
 function renderCrossAsset() {
@@ -149,11 +151,17 @@ function renderFooter() {
   $('status-analysis').textContent = snapshot.market?.technicalAnalysis ? 'TA-Lib + talipp analysis on' : 'Technical analysis off';
   $('status-patterns').textContent = chart?.technical?.registry?.length ? String(chart.technical.registry.length) : '—';
   const brokerCount = snapshot.broker?.instruments?.length ?? 0;
-  $('status-assets').textContent = `${snapshot.market?.availableInstruments?.length ?? (snapshot.candles?.length ? 1 : 0)} Coinbase · ${brokerCount} eToro`;
+  const groups = snapshot.market?.instrumentGroups ?? [];
+  const equities = groups.find(group => group.label.startsWith('US equities'))?.instruments.length ?? 0;
+  const crypto = groups.length ? groups.find(group => group.label.startsWith('Crypto'))?.instruments.length ?? 0
+    : snapshot.market?.availableInstruments?.length ?? (snapshot.candles?.length ? 1 : 0);
+  $('status-assets').textContent = `${crypto} Coinbase · ${equities ? `${equities} IEX · ` : ''}${brokerCount} eToro`;
   const official = (snapshot.sources ?? []).filter(source => source.kind === 'news');
   const healthy = official.filter(source => source.status === 'ok' && !source.stale).length;
   $('status-feeds').textContent = official.length ? `${healthy} / ${official.length} healthy` : '—';
-  $('status-data').textContent = live ? `Coinbase ${snapshot.market ? 'live' : 'off'} · eToro ${snapshot.broker ? 'connected' : 'not connected'}` : 'Owned fixture';
+  const cryptoLive = (snapshot.market?.instrumentGroups ?? [{ label: 'Crypto' }]).some(group => group.label.startsWith('Crypto'));
+  const iex = (snapshot.sources ?? []).find(source => source.id === 'alpaca-iex:stream');
+  $('status-data').textContent = live ? `Coinbase ${snapshot.market && cryptoLive ? 'live' : 'off'}${iex ? ` · IEX ${iex.phase === 'SUBSCRIBED' ? 'subscribed' : (iex.phase ?? 'waiting').toLowerCase()}` : ''} · eToro ${snapshot.broker ? 'connected' : 'not connected'}` : 'Owned fixture';
   const stale = (snapshot.sources ?? []).filter(source => source.stale).length;
   $('status-health').textContent = stale ? `${stale} source(s) stale or failing` : 'All configured sources fresh';
   $('status-health').className = stale ? 'caution' : 'up';

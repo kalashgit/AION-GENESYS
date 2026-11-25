@@ -9,7 +9,7 @@ const ROUTES = new Set(['radar', 'charts', 'intelligence', 'portfolio', 'strateg
 const FRAMES = new Set([15, 60, 300, 900, 3600, 14400, 86400, 604800]);
 // Read routes a paired phone may call; every other /api path stays loopback-only.
 const PHONE_READ = new Set(['/api/radar', '/api/opportunities', '/api/market/pressure', '/api/market/analysis', '/api/intelligence/claims',
-  '/api/intelligence/brief', '/api/audit/bars', '/api/health', '/api/pairing/session']);
+  '/api/intelligence/brief', '/api/audit/bars', '/api/health', '/api/pairing/session', '/api/alpaca/status']);
 
 const digest = token => createHash('sha256').update(token).digest();
 const shortId = token => createHash('sha256').update(`device:${token}`).digest('hex').slice(0, 12);

@@ -9,6 +9,22 @@ import { coinbaseSourceId, sentinelMarketView } from './sentinel-live.js';
 import { liveInvestigations } from './live-investigations.js';
 import { providerRights } from './provider-rights.js';
 import { marketPollFreshnessMs } from './coinbase-stream.js';
+import { sessionAt } from './equity-session.js';
+
+// Issue #105: US equities from the Alpaca IEX worker join the same volatility-normalized ranking. They stay a
+// separate basis (one venue's trades, not the consolidated tape, not an eToro quote) and are ineligible outside
+// the regular session or when the stream is not subscribed.
+const EQUITY_SOURCE = 'alpaca-iex';
+const symbolOf = instrument => instrument.slice(0, instrument.lastIndexOf('.'));
+function equityRows(config, nowMs) {
+  const equity = config.equity;
+  if (!equity) return [];
+  const status = equity.status();
+  const session = sessionAt(nowMs);
+  return equity.instruments.map(instrument => ({ instrument, symbol: symbolOf(instrument), session,
+    sourceStale: status.phase !== 'SUBSCRIBED',
+    rightsAllowed: providerRights(EQUITY_SOURCE, 'derive', instrument).allowed && providerRights(EQUITY_SOURCE, 'private_display', instrument).allowed }));
+}
 
 function brokerQuoteFor(config, product) {
   const instrument = config.broker?.snapshot().instruments?.find(item => item.marketInstrument === product);
@@ -24,8 +40,18 @@ export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
     WHERE e.source_id=? AND e.instrument=? AND e.recorded_at<=? AND NOT EXISTS (SELECT 1 FROM episodes n
       WHERE n.id=e.id AND n.revision>e.revision AND n.recorded_at<=?)
     ORDER BY e.observed_at DESC LIMIT 20`);
-  const investigations = liveInvestigations(db, true, asOf, Boolean(config.brokerQuoteCustody));
-  return SENTINEL_PRODUCTS.map(product => {
+  const investigations = liveInvestigations(db, true, asOf, Boolean(config.brokerQuoteCustody), null, Boolean(config.equity));
+  const catalystsOf = instrument => investigations.filter(item => item.instrument === instrument && item.body.supporting?.length)
+    .map(item => ({ id: item.id, at: item.first_known_at, title: String(item.body.supporting[0].title ?? '').slice(0, 160),
+      url: item.body.supporting[0].url ?? null, attribution: item.body.attribution ?? 'ABSTAIN' }));
+  const equities = equityRows(config, nowMs).map(row => ({
+    instrument: row.instrument, basis: 'ALPACA_IEX_TRADE_LAST', sessionState: row.session.state,
+    bars: row.rightsAllowed ? config.equity.bars(row.instrument, model.timeframeSeconds) : [],
+    sourceStale: row.sourceStale, rightsAllowed: row.rightsAllowed,
+    episodes: episodes.all(EQUITY_SOURCE, row.instrument, asOf, asOf), catalysts: catalystsOf(row.instrument),
+    brokerQuote: brokerQuoteFor(config, row.symbol),
+  }));
+  return [...SENTINEL_PRODUCTS.map(product => {
     const poll = lastPoll.get(`${coinbaseSourceId}:${product}`, asOf);
     const catalysts = investigations.filter(item => item.instrument === product && item.body.supporting?.length)
       .map(item => ({ id: item.id, at: item.first_known_at, title: String(item.body.supporting[0].title ?? '').slice(0, 160),
@@ -38,7 +64,7 @@ export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
       episodes: episodes.all(coinbaseSourceId, product, asOf, asOf),
       catalysts, brokerQuote: brokerQuoteFor(config, product),
     };
-  });
+  }), ...equities];
 }
 
 export function opportunityBoard(db, config, nowMs = Date.now(), model = ATTENTION_MODEL) {
@@ -53,7 +79,9 @@ export function opportunityBoard(db, config, nowMs = Date.now(), model = ATTENTI
     counterevidence: counterevidence(item, barsOf(item.instrument), pressure?.rows?.find(row => row.instrument === item.instrument)) });
   const board = { ...ranked, ranked: ranked.ranked.map(withHistory), ineligible: ranked.ineligible.map(withHistory) };
   return { ...board, modelDefinition: model, computeMs: Number(process.hrtime.bigint() - started) / 1e6,
-    universe: { scope: 'COINBASE_SENTINEL_PRODUCTS', instruments: SENTINEL_PRODUCTS, brokerUniverse: config.broker ? 'QUOTES_ONLY' : 'UNAVAILABLE' } };
+    universe: { scope: config.equity ? 'COINBASE_SENTINEL_PRODUCTS+ALPACA_IEX_EQUITIES' : 'COINBASE_SENTINEL_PRODUCTS',
+      instruments: [...SENTINEL_PRODUCTS, ...(config.equity?.instruments ?? [])], brokerUniverse: config.broker ? 'QUOTES_ONLY' : 'UNAVAILABLE',
+      ...(config.equity ? { equityBasis: 'IEX single venue via Alpaca: partial view of US trading, not the consolidated tape', equitySession: sessionAt(nowMs).state } : {}) } };
 }
 
 const hurdleFields = ['capital', 'entryAsk', 'exitBid', 'entryFeeRate', 'exitFeeRate', 'entryFeeFixed', 'exitFeeFixed',
@@ -96,15 +124,20 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
       sourceStale: !poll || nowMs - Date.parse(poll.recorded_at) > marketPollFreshnessMs,
       barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, sentinelMarketView(db, product, frame)])) };
   });
+  for (const row of equityRows(config, nowMs)) {
+    live.push({ instrument: row.instrument, basis: 'ALPACA_IEX_TRADE_LAST', session: row.session.state,
+      ...(row.rightsAllowed ? {} : { unavailableReason: 'RIGHTS_NOT_ALLOWED' }), sourceStale: row.sourceStale,
+      barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, row.rightsAllowed ? config.equity.bars(row.instrument, frame) : []])) });
+  }
   const brokerRows = brokerTargets.map(([instrument]) => ({ instrument, basis: 'ETORO_BID_ASK',
     unavailableReason: config.broker ? 'BROKER_BARS_NOT_IN_SENTINEL_MATRIX' : 'ETORO_CREDENTIAL_PENDING' }));
   const matrix = buildPressureMatrix([...live, ...brokerRows], nowMs, model);
-  const investigations = liveInvestigations(db, true, asOf, Boolean(config.brokerQuoteCustody));
+  const investigations = liveInvestigations(db, true, asOf, Boolean(config.brokerQuoteCustody), null, Boolean(config.equity));
   const dayAgo = nowMs - 86_400_000;
   const context = Object.fromEntries(matrix.rows.map(row => {
     const linked = investigations.filter(item => item.instrument === row.instrument && item.body.supporting?.length &&
       Date.parse(item.first_known_at) >= dayAgo);
-    const quote = brokerQuoteFor(config, row.instrument);
+    const quote = brokerQuoteFor(config, row.instrument.endsWith('.IEX') ? symbolOf(row.instrument) : row.instrument);
     return [row.instrument, {
       marketPressure: row.summary,
       officialInformation: { state: linked.length ? 'LINKED' : 'NONE_LINKED', count: linked.length, attribution: 'ABSTAIN',
@@ -121,7 +154,8 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
   const tickers = [...live.map(item => {
     const bars = minuteBars[item.instrument];
     const last = bars.at(-1), first = bars[0];
-    return { instrument: item.instrument, basis: item.basis, state: !last ? 'UNAVAILABLE' : item.sourceStale ? 'STALE' : 'LIVE',
+    return { instrument: item.instrument, basis: item.basis, ...(item.session ? { session: item.session } : {}),
+      state: !last ? 'UNAVAILABLE' : item.sourceStale ? 'STALE' : item.session && item.session !== 'REGULAR' ? 'SESSION_CLOSED' : 'LIVE',
       last: last?.close ?? null, lastClosedAt: last ? new Date((last.start_ts + 60) * 1000).toISOString() : null,
       change: last && first && first !== last ? last.close / first.open - 1 : null,
       changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null };

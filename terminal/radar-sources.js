@@ -96,7 +96,39 @@ function controlCell(provider) {
   });
   cell.append(button);
   if (isRevoked) cell.append(node('small', '', `revoked: ${revoked[provider.id].join(', ')}`));
+  if ((provider.attestable ?? []).length && !isRevoked) cell.append(attestControl(provider));
   return cell;
+}
+
+// Founder attestation for purposes the provider's published terms leave to the account holder (issue #105: Alpaca
+// retain/derive). The full statement is shown before confirming; the server accepts it from the TV itself only.
+const STATEMENTS = {
+  'alpaca-iex': 'Founder attestation: keeping my own Alpaca IEX market data on this private Genesis host and deriving private charts and signals from it is personal, non-commercial use under my Alpaca market data terms. Nothing is redistributed, shared or sent to AI models.',
+};
+function attestControl(provider) {
+  const wrap = node('div', 'attest-control');
+  const statement = STATEMENTS[provider.id] ?? `Founder attestation: ${provider.attestable.join(' and ')} of ${provider.name} data on this private host is within my own account terms; nothing is redistributed.`;
+  const button = node('button', 'chip', `Attest ${provider.attestable.join(' + ')}`);
+  button.type = 'button';
+  button.setAttribute('aria-label', `Attest ${provider.attestable.join(' and ')} rights for ${provider.name}`);
+  const text = node('small', 'attest-statement', '');
+  button.addEventListener('click', async () => {
+    if (button.dataset.armed !== '1') {
+      button.dataset.armed = '1'; button.textContent = 'Confirm attestation';
+      text.textContent = statement;
+      setTimeout(() => { button.dataset.armed = ''; button.textContent = `Attest ${provider.attestable.join(' + ')}`; text.textContent = ''; }, 20_000);
+      return;
+    }
+    const response = await fetch('/api/rights/attest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'rights' },
+      body: JSON.stringify({ provider: provider.id, purposes: provider.attestable, statement }) }).catch(() => null);
+    const result = response?.ok ? await response.json() : null;
+    $('rights-note').textContent = result ? `${provider.name}: attested ${result.attested.join(', ')} · evidence ${String(result.id ?? '').slice(0, 12)}`
+      : response?.status === 403 ? 'Attestation is accepted only on the TV itself (local browser or Termius), never from a paired phone.' : 'Attestation not recorded.';
+    text.textContent = '';
+    button.dataset.armed = '';
+  });
+  wrap.append(button, text);
+  return wrap;
 }
 
 function renderInspector() {

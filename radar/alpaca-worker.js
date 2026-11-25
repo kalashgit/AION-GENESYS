@@ -34,6 +34,10 @@ export const ALPACA_MARKET = Object.freeze({
 });
 const iso = ms => new Date(ms).toISOString();
 const W = ALPACA_WORKER;
+// Provider-aggregated IEX bars for history context: Alpaca timeframe and look-back per Genesis frame. Shown separately,
+// never mixed with trade-derived bars, never stored, never used by detectors.
+export const EQUITY_HISTORY = Object.freeze({ 60: ['1Min', 2 * 86_400_000], 300: ['5Min', 7 * 86_400_000], 900: ['15Min', 14 * 86_400_000],
+  3600: ['1Hour', 60 * 86_400_000], 86_400: ['1Day', 400 * 86_400_000] });
 
 export function parseSymbols(text) {
   const list = String(text ?? '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
@@ -265,7 +269,34 @@ export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, c
       walMiB: database ? Math.round((size(`${database}-wal`) ?? 0) / 104857.6) / 10 : null, engine: engine.stats() };
   }
 
+  const historyCache = new Map(); // `${instrument}|${seconds}` -> { at, value }, at most 60 entries, 60 s
+  async function history(instrument, seconds) {
+    if (!instruments.includes(instrument) || !EQUITY_HISTORY[seconds]) throw new TypeError('Unsupported equity history window');
+    if (!providerRights(ALPACA_SOURCE, 'private_display', instrument).allowed) throw new TypeError('Equity display not permitted');
+    if (!rest) return { error: 'NOT_CONNECTED' };
+    const key = `${instrument}|${seconds}`, now = clock();
+    const cached = historyCache.get(key);
+    if (cached && now - cached.at < 60_000) return cached.value;
+    const [timeframe, span] = EQUITY_HISTORY[seconds];
+    const symbol = instrument.slice(0, instrument.lastIndexOf('.'));
+    const result = await rest.bars({ symbols: [symbol], timeframe, start: iso(now - span), end: iso(now), limit: 1000 });
+    if (result.error) return { error: result.error };
+    const rows = Array.isArray(result.json?.bars?.[symbol]) ? result.json.bars[symbol] : [];
+    const candles = rows.map(bar => ({ start_ts: Math.floor(Date.parse(bar.t) / 1000), interval_seconds: seconds, open: bar.o, high: bar.h, low: bar.l, close: bar.c,
+      volume: bar.v, count: bar.n ?? null, quality: 'ALPACA_IEX_PROVIDER_AGGREGATE' }))
+      .filter(bar => Number.isSafeInteger(bar.start_ts) && [bar.open, bar.high, bar.low, bar.close].every(v => typeof v === 'number' && v > 0) && bar.low <= Math.min(bar.open, bar.close) && bar.high >= Math.max(bar.open, bar.close))
+      .sort((a, b) => a.start_ts - b.start_ts).slice(-350);
+    const value = { instrument, interval_seconds: seconds, candles, provider: 'ALPACA', feed: 'iex', basis: 'ALPACA_IEX_PROVIDER_BARS', retained: false,
+      truncated: Boolean(result.json?.next_page_token), receivedAt: iso(now), contentHash: hash(JSON.stringify(candles)),
+      note: 'Provider-aggregated IEX bars (Alpaca rules): context only, never mixed with Genesis trade-derived bars or used for detection.' };
+    if (historyCache.size >= 60) historyCache.delete(historyCache.keys().next().value);
+    historyCache.set(key, { at: now, value });
+    return value;
+  }
+
   return {
+    history,
+    historyFrames: Object.keys(EQUITY_HISTORY).map(Number),
     status() {
       const sorted = [...latencies].sort((a, b) => a - b);
       const pct = p => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] : null);

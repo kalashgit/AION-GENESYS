@@ -116,6 +116,8 @@ export function assessInstrument(input, asOfMs, model = ATTENTION_MODEL) {
   const base = { instrument: input.instrument, basis: input.basis ?? null, timeframeSeconds: seconds };
   if (input.sourceStale) reasons.push('SOURCE_STALE');
   if (input.rightsAllowed === false) reasons.push('RIGHTS_NOT_ALLOWED');
+  // Equities rank only inside the verified regular session (S07: session behaviour only with a verified basis).
+  if (input.sessionState !== undefined && input.sessionState !== 'REGULAR') reasons.push('OUTSIDE_REGULAR_SESSION');
   const last = bars.at(-1);
   if (!last) return { ...base, eligible: false, reasons: [...reasons, 'NO_CLOSED_BARS'], missing: ['bars'] };
   const lastCloseMs = (last.start_ts + seconds) * 1000;
@@ -123,7 +125,7 @@ export function assessInstrument(input, asOfMs, model = ATTENTION_MODEL) {
   const expected = model.volatilityBars + 1;
   const spanStart = last.start_ts - model.volatilityBars * seconds;
   const present = bars.filter(bar => bar.start_ts >= spanStart);
-  const contiguous = present.filter(bar => bar.quality !== 'PROVISIONAL_ID_GAP').length;
+  const contiguous = present.filter(bar => bar.quality !== 'PROVISIONAL_ID_GAP' && !String(bar.quality ?? '').includes('COVERAGE_GAP')).length;
   const coverage = contiguous / expected;
   if (coverage < model.minCoverage) reasons.push('INSUFFICIENT_COVERAGE');
   const window = present;

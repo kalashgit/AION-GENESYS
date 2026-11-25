@@ -20,6 +20,9 @@ import { brokerWatchlist, setBrokerWatch } from '../radar/watchlist.js';
 import { runAttentionRecorder } from '../radar/attention-history.js';
 import { runBarAudits } from '../radar/bar-audit.js';
 import { opportunityBoard } from '../radar/opportunities.js';
+import { ALPACA } from '../radar/alpaca-client.js';
+import { ALPACA_MARKET, createAlpacaWorker, parseSymbols } from '../radar/alpaca-worker.js';
+import { correctMarketEpisodes, evaluateMarketMinute } from '../radar/sentinel-live.js';
 
 const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
 accessSync(fileURLToPath(new URL('../terminal/dist/genesis/radar.html', import.meta.url)));
@@ -52,6 +55,15 @@ if (mode === 'LIVE_INTELLIGENCE') {
       interval_ms: 15_000,
     })), ...officialSources];
   }
+  // Issue #105: Alpaca IEX US equities (read-only market data). Rights decide what is retained or derived.
+  if (process.env.GENESIS_ALPACA_LIVE === '1') {
+    config.equitySymbols = parseSymbols(process.env.GENESIS_ALPACA_SYMBOLS);
+    config.alpacaCredentialFile = resolve(process.env.GENESIS_ALPACA_CREDENTIAL_FILE ?? ALPACA.defaultCredentialFile);
+    config.maxEvidenceMiB ??= Number(process.env.GENESIS_EVIDENCE_MAX_MIB ?? '2048');
+    if (!Number.isSafeInteger(config.maxEvidenceMiB) || config.maxEvidenceMiB < 1) throw new Error('GENESIS_EVIDENCE_MAX_MIB_INVALID');
+    config.sources = [...config.sources.filter(source => source.id !== 'market-not-configured'),
+      { id: 'alpaca-iex:stream', kind: 'market', name: `Alpaca · IEX US equities (single venue, ${config.equitySymbols.length} symbols)`, interval_ms: 15_000 }];
+  }
 }
 const db = openGenesisDatabase(config.database, config.fixtureMode);
 try {
@@ -80,6 +92,14 @@ try {
     });
   }
   if (config.coinbaseLive) config.marketHistory = createCoinbaseHistory({ db, database: config.database, maxMiB: config.maxEvidenceMiB });
+  if (config.equitySymbols) {
+    // Shared Sentinel detectors and OIB links run on each live closed regular-session minute; revisions re-check episodes.
+    const guarded = (label, fn) => (...args) => { try { fn(...args); } catch (error) { console.error(`${label} failed:`, error.message); } };
+    config.equity = createAlpacaWorker({ db, database: config.database, symbols: config.equitySymbols, credentialFile: config.alpacaCredentialFile,
+      maxMiB: config.maxEvidenceMiB,
+      onMinuteClosed: guarded('Equity Sentinel evaluation', (instrument, startMs, id, at) => evaluateMarketMinute(db, ALPACA_MARKET, instrument, startMs, id, at)),
+      onMinuteRevised: guarded('Equity Sentinel correction', (instrument, startMs, at) => correctMarketEpisodes(db, ALPACA_MARKET, instrument, new Set([startMs]), at)) });
+  }
   const server = createApp(db, config);
   const controller = new AbortController();
   const workers = [];
@@ -115,9 +135,10 @@ try {
     if (config.broker) workers.push(config.broker.run(controller.signal));
     if (config.etoroOAuth) workers.push(config.etoroOAuth.run(controller.signal));
     if (config.coinbaseLive && config.technicalAnalysis) workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
-    if (config.coinbaseLive) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
+    if (config.coinbaseLive || config.equity) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
     if (config.coinbaseLive && process.env.GENESIS_AUDIT_PYTHON) workers.push(runBarAudits(db, { python: resolve(process.env.GENESIS_AUDIT_PYTHON), database: config.database }, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
+    if (config.equity) workers.push(config.equity.run(controller.signal));
   });
 } catch (error) {
   db.close();
