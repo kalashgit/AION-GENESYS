@@ -3,6 +3,8 @@
 // exists, was first known at or before the cutoff, and carries a display-permitted rights profile; every
 // number in the text must occur in the cited evidence; times go in `at`, not in prose; forecast language
 // is rejected. Rejected statements are never shown, only counted with their reason.
+import { revokedPurposes } from './provider-rights.js';
+
 export const GROUNDING = Object.freeze({ version: 'evidence-grounding/1', maxStatements: 20, maxCitations: 8, maxLength: 400 });
 
 // Profiles whose provider policy allows private display (see radar/provider-rights.js). Unknown fails closed.
@@ -34,7 +36,7 @@ function grounded(token, evidence) {
 
 export function validateGroundedNote(db, statements, cutoff) {
   const accepted = [], rejected = [];
-  const lookup = db.prepare('SELECT id, first_known_at, rights_profile, body FROM evidence WHERE id = ?');
+  const lookup = db.prepare('SELECT id, source_id, first_known_at, rights_profile, body FROM evidence WHERE id = ?');
   for (const [index, statement] of (Array.isArray(statements) ? statements : []).slice(0, GROUNDING.maxStatements).entries()) {
     const reject = reason => rejected.push({ index, reason });
     const { text, evidenceIds } = statement ?? {};
@@ -46,7 +48,7 @@ export function validateGroundedNote(db, statements, cutoff) {
     const rows = evidenceIds.map(id => lookup.get(id));
     if (rows.some(row => !row)) { reject('UNKNOWN_EVIDENCE'); continue; }
     if (rows.some(row => row.first_known_at > cutoff)) { reject('EVIDENCE_AFTER_CUTOFF'); continue; }
-    if (rows.some(row => !DISPLAY_PROFILES.has(row.rights_profile))) { reject('DISPLAY_NOT_PERMITTED'); continue; }
+    if (rows.some(row => !DISPLAY_PROFILES.has(row.rights_profile) || revokedPurposes(String(row.source_id).split(':')[0]).includes('private_display'))) { reject('DISPLAY_NOT_PERMITTED'); continue; }
     const evidence = rows.map(row => leaves(JSON.parse(row.body)));
     const ungrounded = (text.match(NUMBER) ?? []).filter(token => !grounded(token, evidence));
     if (ungrounded.length) { reject('UNGROUNDED_NUMBER'); continue; }

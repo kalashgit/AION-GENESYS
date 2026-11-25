@@ -2,6 +2,8 @@
 // INTELLIGENCE_CLAIM evidence first known at or before the cutoff: links claims into developments, compares
 // structured facts across independent origins, separates vintage revisions from disputes, and replays the
 // lifecycle so every earlier state stays visible. Summaries are tokenized only; source text grants no authority.
+import { revokedPurposes } from './provider-rights.js';
+
 export const CLAIM_MODEL = Object.freeze({
   version: 'oib-claims/1',
   linkWindowMs: 36 * 3_600_000, // publication proximity for text-linked claims
@@ -155,7 +157,9 @@ export function verifyClaims(rows, cutoff) {
 export function claimVerification(db, cutoff) {
   const rows = db.prepare(`SELECT id, source_id, instrument, published_at, first_known_at, body FROM evidence
     WHERE kind='INTELLIGENCE_CLAIM' AND first_known_at <= ? ORDER BY first_known_at DESC LIMIT 500`).all(cutoff);
-  const result = verifyClaims(rows, cutoff);
+  const visible = rows.filter(row => !revokedPurposes(String(row.source_id).split(':')[0]).includes('private_display'));
+  const result = verifyClaims(visible, cutoff);
+  result.hiddenByRevocation = rows.length - visible.length;
   const reviews = reviewState(db, cutoff);
   for (const development of result.developments) {
     const review = reviews.get(development.id) ?? null;

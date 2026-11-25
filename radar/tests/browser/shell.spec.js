@@ -75,9 +75,14 @@ test('Sources shows the registry, purpose-specific rights and the twenty technol
   await expect(page.locator('#source-inspector')).toContainText('Identifier');
   await page.getByRole('button', { name: 'Rights' }).click();
   await expect(page.locator('#rights-table tr').first()).toBeVisible();
-  const brokerWrites = await page.locator('#rights-table tr td:last-child').allTextContents();
+  const brokerWrites = await page.locator('#rights-table tr td:nth-child(11)').allTextContents();
   expect(brokerWrites.length).toBeGreaterThan(0);
   expect(brokerWrites.every(value => value === 'DENY')).toBe(true);
+  const control = page.locator('#rights-table tr td:last-child button').first();
+  await expect(control).toHaveText('Revoke');
+  await control.click();
+  await expect(control).toHaveText('Confirm revoke');
+  await expect(page.locator('#rights-note')).toContainText('Retained records are not deleted');
   await page.getByRole('button', { name: 'Technology' }).click();
   await expect(page.locator('#tech-table tr')).toHaveCount(20);
   await expect(page.locator('#tech-note')).toContainText('not an active package');

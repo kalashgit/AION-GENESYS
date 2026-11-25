@@ -48,7 +48,7 @@ function renderRegistry() {
     const tr = node('tr');
     const name = node('td', '', provider.name); name.append(node('small', '', provider.status));
     tr.append(name, node('td', '', provider.decision.toLowerCase().replaceAll('_', ' ')),
-      ...PURPOSES.map(purpose => node('td', provider.purposes[purpose] ? 'up' : 'muted', provider.purposes[purpose] ? 'ALLOW' : 'DENY')));
+      ...PURPOSES.map(purpose => node('td', provider.purposes[purpose] ? 'up' : 'muted', provider.purposes[purpose] ? 'ALLOW' : 'DENY')), controlCell(provider));
     return tr;
   }));
   if (technology) {
@@ -68,6 +68,35 @@ function renderRegistry() {
       return tr;
     }));
   }
+}
+
+const ACTIVE = ['observe', 'retain', 'derive', 'private_display'];
+let revoked = {};
+async function loadRevocations() {
+  try { revoked = (await (await fetch('/api/rights/revocations', { signal: AbortSignal.timeout(5000) })).json()).active ?? {}; render(); } catch { /* keep last */ }
+}
+// Two-step founder control: the first press arms, the second within five seconds records the revocation or restoration.
+function controlCell(provider) {
+  const cell = node('td');
+  const isRevoked = (revoked[provider.id] ?? []).length > 0;
+  const button = node('button', 'chip', isRevoked ? 'Restore' : 'Revoke');
+  button.type = 'button';
+  button.setAttribute('aria-label', `${isRevoked ? 'Restore' : 'Revoke'} rights for ${provider.name}`);
+  button.addEventListener('click', async () => {
+    if (button.dataset.armed !== '1') {
+      button.dataset.armed = '1'; button.textContent = isRevoked ? 'Confirm restore' : 'Confirm revoke';
+      setTimeout(() => { button.dataset.armed = ''; button.textContent = isRevoked ? 'Restore' : 'Revoke'; }, 5000);
+      return;
+    }
+    const response = await fetch('/api/rights/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'rights' },
+      body: JSON.stringify({ provider: provider.id, action: isRevoked ? 'RESTORE' : 'REVOKE', purposes: isRevoked ? revoked[provider.id] : ACTIVE }) });
+    const result = response.ok ? await response.json() : null;
+    $('rights-note').textContent = result ? `${provider.name}: ${isRevoked ? 'restored' : 'revoked'} · ${Object.entries(result.outcome).map(([k, v]) => `${k} ${v}`).join(' · ')}` : 'Rights change not recorded.';
+    await loadRevocations();
+  });
+  cell.append(button);
+  if (isRevoked) cell.append(node('small', '', `revoked: ${revoked[provider.id].join(', ')}`));
+  return cell;
 }
 
 function renderInspector() {
@@ -100,6 +129,7 @@ async function loadAudit() {
 }
 
 export function initSources() {
+  void loadRevocations();
   void loadAudit();
   setInterval(() => { if (!document.hidden) void loadAudit(); }, 120_000);
   document.addEventListener('genesis:snapshot', event => { snapshot = event.detail; render(); });

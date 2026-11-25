@@ -23,6 +23,7 @@ import { appendEvidence } from './evidence.js';
 import { intelligenceBrief } from './intelligence-brief.js';
 import { latestAudits } from './bar-audit.js';
 import { createPairing, guardRemote } from './pairing.js';
+import { loadRevocations, recordRevocation, revocationRegister } from './rights-revocation.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -46,6 +47,7 @@ async function readJson(request, limit) {
 
 export function createApp(db, config) {
   const pairing = config.pairing ??= createPairing();
+  loadRevocations(db);
   const intelligenceSources = config.officialSources?.filter(item => item.kind === 'news').map(item => item.id) ?? [config.newsSource];
   return createServer(async (request, response) => {
     const json = (status, body) => {
@@ -148,6 +150,16 @@ export function createApp(db, config) {
           return id ? json(200, { recorded: id }) : json(404, { error: 'Development not found' });
         } catch (error) {
           if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid development review' });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/rights/revocations' && request.method === 'GET') return json(200, revocationRegister(db));
+      if (url.pathname === '/api/rights/revoke' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'rights' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON rights header required' });
+        try { return json(200, recordRevocation(db, await readJson(request, 2048), new Date().toISOString())); }
+        catch (error) {
+          if (error instanceof RangeError) return json(413, { error: 'Revocation input too large' });
+          if (error instanceof TypeError || error instanceof SyntaxError) return json(400, { error: 'Invalid revocation' });
           throw error;
         }
       }

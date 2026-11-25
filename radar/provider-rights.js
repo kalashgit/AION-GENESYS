@@ -79,11 +79,22 @@ const providers = {
   },
 };
 
+// S02.05: founder revocations replayed from the append-only register override every ALLOW, fail closed.
+const revocations = new Map(); // provider -> Set(purpose)
+export const RIGHTS_PURPOSES = Object.freeze([...purposes]);
+export const providerIds = () => Object.keys(providers);
+export function applyRevocations(active) {
+  revocations.clear();
+  for (const [provider, set] of active) if (set.size) revocations.set(provider, new Set(set));
+}
+export const revokedPurposes = provider => [...(revocations.get(provider) ?? [])];
+
 export function providerRights(source, purpose, instrument) {
   const entry = Object.hasOwn(providers, source) ? providers[source] : null;
-  const allowed = purposes.includes(purpose) && !restricted.includes(purpose) &&
+  const revoked = Boolean(revocations.get(source)?.has(purpose));
+  const allowed = !revoked && purposes.includes(purpose) && !restricted.includes(purpose) &&
     entry && (entry.instruments?.includes(instrument) ?? entry.instrument === instrument) && entry[purpose] === 'ALLOW';
-  return { policy: RIGHTS_VERSION, source, purpose, instrument, allowed: Boolean(allowed) };
+  return { policy: RIGHTS_VERSION, source, purpose, instrument, allowed: Boolean(allowed), ...(revoked ? { revoked: true } : {}) };
 }
 
 export function providerStatuses() {
