@@ -63,9 +63,12 @@ function renderDetail(item) {
   add('Swing highs', [level(swings.confirmed?.high), level(swings.tentative?.high)].filter(Boolean).join(' · ') || 'None in window');
   const catalysts = (item.catalysts ?? []).map(catalyst => catalyst.title || 'official source');
   add('Catalysts', catalysts.length ? `${catalysts.join('; ')} (attribution abstains)` : 'None linked');
-  add('Counterevidence', up && swings.confirmed?.low ? `Close below ${swings.confirmed.low.price.toPrecision(8)} breaks the confirmed swing low`
+  add('Invalidation', up && swings.confirmed?.low ? `Close below ${swings.confirmed.low.price.toPrecision(8)} breaks the confirmed swing low`
     : down && swings.confirmed?.high ? `Close above ${swings.confirmed.high.price.toPrecision(8)} breaks the confirmed swing high`
       : 'No confirmed opposing swing yet');
+  const counter = item.counterevidence;
+  if (counter) add('Counterevidence', [...counter.items.map(entry => entry.detail), ...(counter.notAssessed ?? []).filter(code => code !== 'NO_DIRECTION').map(code => `not assessed: ${code.toLowerCase().replaceAll('_', ' ')}`)].join(' · ')
+    || 'None found by the recorded checks (higher-frame pressure, structure ahead, value-area extension, invalidation)');
   add('Next confirmation', up && swings.confirmed?.high ? `1m close above ${swings.confirmed.high.price.toPrecision(8)}`
     : down && swings.confirmed?.low ? `1m close below ${swings.confirmed.low.price.toPrecision(8)}` : 'Not defined without a confirmed swing');
   if (item.contributions && item.eligible) add('Attention factors', Object.entries(item.contributions).map(([key, value]) => `${key} ${value.toFixed(3)}`).join(' · '));

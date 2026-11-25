@@ -1,4 +1,5 @@
 // Live S07 leaderboard and U04 hurdle projection over the canonical evidence store (read-only).
+import { counterevidence } from './counterevidence.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { ATTENTION_MODEL, rankAttention } from './opportunity-attention.js';
 import { solveNetHurdle } from './net-hurdle.js';
@@ -42,9 +43,14 @@ export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
 
 export function opportunityBoard(db, config, nowMs = Date.now(), model = ATTENTION_MODEL) {
   const started = process.hrtime.bigint();
-  const ranked = rankAttention(opportunityInputs(db, config, nowMs, model), nowMs, model);
+  const inputs = opportunityInputs(db, config, nowMs, model);
+  const ranked = rankAttention(inputs, nowMs, model);
   const asOf = new Date(nowMs).toISOString();
-  const withHistory = item => ({ ...item, history: attentionHistory(db, item.instrument, asOf, 6) });
+  let pressure = null;
+  try { pressure = pressureBoard(db, config, nowMs); } catch { pressure = null; }
+  const barsOf = instrument => inputs.find(input => input.instrument === instrument)?.bars ?? [];
+  const withHistory = item => ({ ...item, history: attentionHistory(db, item.instrument, asOf, 6),
+    counterevidence: counterevidence(item, barsOf(item.instrument), pressure?.rows?.find(row => row.instrument === item.instrument)) });
   const board = { ...ranked, ranked: ranked.ranked.map(withHistory), ineligible: ranked.ineligible.map(withHistory) };
   return { ...board, modelDefinition: model, computeMs: Number(process.hrtime.bigint() - started) / 1e6,
     universe: { scope: 'COINBASE_SENTINEL_PRODUCTS', instruments: SENTINEL_PRODUCTS, brokerUniverse: config.broker ? 'QUOTES_ONLY' : 'UNAVAILABLE' } };
