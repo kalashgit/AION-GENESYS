@@ -24,6 +24,7 @@ import { intelligenceBrief } from './intelligence-brief.js';
 import { latestAudits } from './bar-audit.js';
 import { createPairing, guardRemote } from './pairing.js';
 import { loadRevocations, recordRevocation, revocationRegister } from './rights-revocation.js';
+import { hypotheses } from './mechanism-graph.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -154,6 +155,14 @@ export function createApp(db, config) {
         }
       }
       if (url.pathname === '/api/rights/revocations' && request.method === 'GET') return json(200, revocationRegister(db));
+      if (url.pathname === '/api/intelligence/hypotheses' && request.method === 'GET') {
+        const instrument = url.searchParams.get('instrument');
+        if (typeof instrument !== 'string' || !/^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(instrument)) return json(400, { error: 'Invalid instrument' });
+        const cutoff = new Date().toISOString();
+        const episode = db.prepare(`SELECT start_at, price_change_pct FROM current_episodes WHERE instrument=? AND recorded_at<=?
+          ORDER BY observed_at DESC LIMIT 1`).get(instrument, cutoff) ?? null;
+        return json(200, hypotheses(claimVerification(db, cutoff).developments, instrument, { episode, cutoff }));
+      }
       if (url.pathname === '/api/rights/revoke' && request.method === 'POST') {
         if (request.headers['x-radar-action'] !== 'rights' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON rights header required' });
         try { return json(200, recordRevocation(db, await readJson(request, 2048), new Date().toISOString())); }

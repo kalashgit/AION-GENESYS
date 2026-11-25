@@ -38,6 +38,10 @@ test('Intelligence shows a deterministic investigation with no fabricated probab
   await page.route('**/api/market/pressure', route => route.fulfill({ json: pressure }));
   await page.setViewportSize({ width: 1536, height: 864 });
   await page.route('**/api/intelligence/brief?*', route => route.fulfill({ json: { validator: 'evidence-grounding/1', accepted: [{ text: 'Attention for BTC-USD is attention.', evidenceIds: ['a'.repeat(64)], at: '2026-11-24T14:00:00.000Z' }], rejected: [{ index: 1, reason: 'UNGROUNDED_NUMBER' }] } }));
+  await page.route('**/api/intelligence/hypotheses?*', route => route.fulfill({ json: { hypotheses: [{ development: 'b', title: 'Federal Reserve issues FOMC statement', eventType: 'FOMC_POLICY',
+    mechanismLabel: 'Expected policy rate and real yields', conditionalDirection: ['hawkish → down', 'dovish → up'], observedDirection: 'DOWN',
+    temporalOrder: { state: 'MOVE_PRECEDED_PUBLICATION', lagMinutes: -12 }, status: 'EXCLUDED_BY_TEMPORAL_ORDER', contradictedBy: 'x', competing: 0 }],
+    note: 'None is ranked, scored or called causal.', surprise: 'UNMEASURED', baseRates: 'UNMEASURED' } }));
   await page.route('**/api/intelligence/claims', route => route.fulfill({ json: claims }));
   await page.goto('/#intelligence');
   await expect(page.locator('#intel-direction')).toHaveText('Continuation · Up ↑');
@@ -65,6 +69,9 @@ test('Intelligence shows a deterministic investigation with no fabricated probab
   await expect(page.locator('#intel-brief li')).toHaveCount(1);
   await expect(page.locator('#intel-brief .cite')).toHaveAttribute('href', `/api/trace?evidence=${'a'.repeat(64)}`);
   await expect(page.locator('#intel-brief-note')).toContainText('1 statement(s) passed evidence-grounding/1; 1 withheld');
+  await expect(page.locator('#intel-hypotheses tr')).toHaveCount(1);
+  await expect(page.locator('#intel-hypotheses')).toContainText('excluded by temporal order');
+  await expect(page.locator('#intel-hyp-note')).toContainText('called causal');
   await expect(page.locator('#intel-claims tr')).toHaveCount(2);
   await expect(page.locator('#intel-claims-count')).toContainText('1 confirmed · 1 tentative');
   await expect(page.locator('#intel-claims tr').first()).toContainText('macro cross asset');

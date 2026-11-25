@@ -205,6 +205,26 @@ function renderClaims() {
   }));
   if (!rows.length) { const tr = node('tr'); const td = node('td', 'muted', 'No claims recorded.'); td.colSpan = 9; tr.append(td); $('intel-claims').append(tr); }
 }
+let hypothesisRequest = 0;
+async function loadHypotheses() {
+  const ticket = ++hypothesisRequest, asset = selected;
+  try {
+    const result = await (await fetch(`/api/intelligence/hypotheses?instrument=${encodeURIComponent(asset)}`, { signal: AbortSignal.timeout(5000) })).json();
+    if (ticket !== hypothesisRequest) return;
+    $('intel-hyp-asset').textContent = `— ${asset}`;
+    $('intel-hypotheses').replaceChildren(...result.hypotheses.map(h => {
+      const tr = node('tr');
+      tr.append(node('td', '', h.title), node('td', '', `${words(h.eventType)} → ${h.mechanismLabel} → ${asset}`), node('td', '', h.conditionalDirection.join('; ')),
+        node('td', '', h.observedDirection ? h.observedDirection.toLowerCase() : 'no move'),
+        node('td', '', h.temporalOrder ? `${words(h.temporalOrder.state)} (${h.temporalOrder.lagMinutes} min)` : '—'),
+        node('td', h.status === 'EXCLUDED_BY_TEMPORAL_ORDER' ? 'caution' : '', words(h.status)), node('td', '', h.contradictedBy));
+      return tr;
+    }));
+    if (!result.hypotheses.length) { const tr = node('tr'); const td = node('td', 'muted', 'No classified development in the last 24 hours reaches this asset.'); td.colSpan = 7; tr.append(td); $('intel-hypotheses').append(tr); }
+    $('intel-hyp-note').textContent = `${result.note} Surprise: ${result.surprise}. Base rates: ${result.baseRates}.`;
+  } catch { if (ticket === hypothesisRequest) $('intel-hyp-note').textContent = 'Hypotheses unavailable.'; }
+}
+
 let briefRequest = 0;
 async function loadBrief() {
   const ticket = ++briefRequest, asset = selected;
@@ -238,10 +258,11 @@ async function loadClaims() {
 export function initIntelligence() {
   void loadClaims();
   void loadBrief();
-  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); } }, 60_000);
+  void loadHypotheses();
+  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); void loadHypotheses(); } }, 60_000);
   document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
-  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); });
+  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); });
   $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
   $('intel-plan').addEventListener('input', () => {
     const form = $('intel-plan');
