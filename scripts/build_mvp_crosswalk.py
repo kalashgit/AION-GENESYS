@@ -44,14 +44,18 @@ CRED = 'GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned o
 GUIDE = 'Original 100+ pattern guide attachment absent from repository, Drive search and this workspace'
 LABELS = 'Independently curated, predeclared event labels and reviewer not yet designated'
 SOAK = 'Requires uninterrupted version-pinned 72-hour private host; cloud workspace is ephemeral'
+ALP = ['radar/tests/alpaca-client.test.js', 'radar/tests/alpaca-worker.test.js', 'radar/tests/alpaca-api.test.js', 'radar/tests/equity-bars.test.js', 'radar/tests/browser/equities.spec.js']
+TV = 'Founder TV run with the provisioned 0600 Alpaca key and the founder retain/derive attestation; no Alpaca receipt observed by the agent (keys only on the TV; host not reachable from the cloud session)'
+def live_at(cp, note): return {'basis': 'OBSERVED_LIVE_THIS_SESSION', 'pointer': f'docs/omega/CHECKPOINT.md {cp}; {note}'}
 
 # ---- S01 Universe and feed
-r('S01.01', 'Real authorized Coinbase BTC, ETH and SOL live feed', ['live'], 'VERIFIED_LIVE', ['radar/coinbase-stream.js', 'radar/sentinel-live.js'], [SL], live('14,463 BTC/ETH/SOL trade receipts in the first ~5 minutes; 54 healthy polls'))
+r('S01.01', 'Real authorized Coinbase BTC, ETH and SOL live feed', ['live'], 'VERIFIED_LIVE', ['radar/coinbase-stream.js', 'radar/sentinel-live.js'], [SL], live_at('C110 live smoke', 'pinned a695290 on the existing private store: 2,749 BTC/ETH/SOL trade receipts in the first ~3 minutes with healthy stream and REST polls; SIGTERM restart live again within ~20 s (644 trades in the next ~50 s); earlier C54: 14,463 receipts in ~5 minutes'))
 r('S01.02', 'Authorized eToro universe including eligible NVIDIA, Apple, Tesla and S&P 500 instruments monitored live', ['live'], 'BLOCKED', ['radar/etoro-runtime.js'], [ET], reported('C44'), CRED)
 r('S01.03', 'Add eligible forex, commodities, ETFs and other liquid instruments', ['live'], 'BLOCKED', ['radar/etoro-runtime.js', 'radar/watchlist.js'], [ET], reported('C44/C52 connector reads only'), CRED)
-r('S01.04', 'Discover and continuously scan the largest sustainable authorized universe beyond the watchlist cap by measured capacity', ['live', 'controlled'], 'OPEN', [], [], None, 'Capacity envelope and broker discovery not measured')
-r('S01.05', 'Per-instrument venue, currency, price basis, session constraints and provider IDs', ['controlled', 'live'], 'IN_PROGRESS', ['radar/etoro-runtime.js', 'radar/broker-evidence.js', 'radar/api.js'], [ET], rep('session constraints absent: no public eToro schedule route'))
-r('S01.06', 'Coverage reported as actual eligible/monitored/stale/unavailable counts', ['controlled', 'live'], 'IN_PROGRESS', ['radar/opportunity-attention.js', 'radar/opportunities.js'], [ATT, OPP], rep('Coinbase products only; broker universe counts open'))
+r('S01.04', 'Discover and continuously scan the largest sustainable authorized universe beyond the watchlist cap by measured capacity', ['live', 'controlled'], 'IN_PROGRESS', ['scripts/alpaca-resource-probe.mjs', 'radar/alpaca-worker.js'], ALP[:2], rep('issue #105 equity expansion: predeclared TV envelope and 5/10/20/30 resource probe implemented, not yet run on the TV'), 'Resource probe on the founder TV during the US regular session; broker discovery not measured')
+r('S01.05', 'Per-instrument venue, currency, price basis, session constraints and provider IDs', ['controlled', 'live'], 'IN_PROGRESS', ['radar/etoro-runtime.js', 'radar/broker-evidence.js', 'radar/api.js', 'radar/equity-session.js', 'radar/equity-bars.js'], [ET, *ALP[2:4]], rep('Alpaca equities carry IEX venue, USD, single-venue trade basis, NYSE 2026-2027 session state and SYMBOL.IEX ids; eToro session constraints absent: no public schedule route'))
+r('S01.06', 'Coverage reported as actual eligible/monitored/stale/unavailable counts', ['controlled', 'live'], 'IN_PROGRESS', ['radar/opportunity-attention.js', 'radar/opportunities.js'], [ATT, OPP, ALP[2]], rep('Coinbase products and IEX equities (rights, session and stream gated); broker universe counts open'))
+r('S01.07', 'Authorized Alpaca IEX US-equity trade feed (founder issue #105): NVDA, AAPL, TSLA, SPY, QQQ first, measured expansion towards the 30-symbol plan limit; labelled single venue, never the consolidated tape or an eToro quote', ['controlled', 'live'], 'TESTED_CONTROLLED', ['radar/alpaca-client.js', 'radar/alpaca-worker.js', 'radar/equity-bars.js', 'radar/equity-conditions.js', 'radar/equity-session.js', 'scripts/termux/genesis.sh', 'scripts/alpaca-preflight.mjs'], ALP, rep('owned synthetic prints, scripted socket and fake fetch; founder probe on the TV authenticated and subscribed five symbols with zero trades in 30 s'), TV, doc='FREE_SOURCES')
 
 # ---- S02 Time and rights
 r('S02.01', 'Immutable source event ID, provider time at full precision, first-observed, receipt and processing time, provenance hash', ['controlled'], 'TESTED_CONTROLLED', ['radar/sentinel-live.js', 'radar/evidence.js', 'radar/market-receipt-chain.js'], [SL], rep())
@@ -69,7 +73,7 @@ r('S03.04', 'Future/late timestamp quarantine', ['controlled'], 'TESTED_CONTROLL
 r('S03.05', 'Rate limiting, REST recovery, reconnect and backpressure; no silent gap filling or cross-venue substitution', ['controlled', 'live'], 'IN_PROGRESS', ['radar/coinbase-stream.js', 'radar/etoro-client.js'], [SL, ET], rep('10/10 injected disconnect target (SLO B4) not measured'), threshold='SLO B4: 10/10 injected disconnects recover or become STALE/OFFLINE')
 
 # ---- S04 Causal bars
-r('S04.01', 'Shared event-time engine for 15s, 1m, 5m, 15m, 1h, 4h, daily, weekly', ['controlled'], 'TESTED_CONTROLLED', ['radar/sentinel-live.js'], [SL], rep())
+r('S04.01', 'Shared event-time engine for 15s, 1m, 5m, 15m, 1h, 4h, daily, weekly', ['controlled'], 'TESTED_CONTROLLED', ['radar/sentinel-live.js', 'radar/equity-bars.js'], [SL, 'radar/tests/equity-bars.test.js'], rep('equities: 15s, 1m, 5m, 15m, 1h and the ET trading day from one engine; no 4h or weekly frame is claimed for equities'))
 r('S04.02', 'Provisional/confirmed labels, missing coverage and correction revisions', ['controlled'], 'TESTED_CONTROLLED', ['radar/sentinel-live.js'], [SL, 'radar/tests/market-context.test.js'], rep())
 r('S04.03', 'Never invent ticks, volume or sessions; warmup and contiguous data required', ['controlled'], 'TESTED_CONTROLLED', ['radar/sentinel-live.js', 'radar/opportunity-attention.js'], [SL, ATT], rep())
 r('S04.04', 'Historical charts cannot create retrospective live alerts', ['controlled'], 'TESTED_CONTROLLED', ['radar/coinbase-history.js'], ['radar/tests/market.test.js'], rep())
@@ -91,7 +95,7 @@ r('S06.04', 'Early developing indication never retrospectively promoted to an ea
 r('S06.05', 'Venue-qualified confirmation distinguished from universal market truth', ['controlled'], 'IMPLEMENTED_UNVERIFIED', ['radar/sentinel-live.js', 'radar/broker-evidence.js'], [ET], None, 'No cross-venue confirmation rule')
 
 # ---- S07 Opportunity intelligence
-r('S07.01', 'Cross-asset live movers and evolving attention leaderboard ranked by disclosed versioned factors', ['controlled', 'live'], 'TESTED_CONTROLLED', ['radar/opportunity-attention.js', 'radar/opportunities.js', 'terminal/radar-opportunities.js'], [ATT, OPP], rep('live board observation recorded at C54; eligibility needs 61 contiguous closed 1m bars'))
+r('S07.01', 'Cross-asset live movers and evolving attention leaderboard ranked by disclosed versioned factors', ['controlled', 'live'], 'TESTED_CONTROLLED', ['radar/opportunity-attention.js', 'radar/opportunities.js', 'terminal/radar-opportunities.js'], [ATT, OPP, ALP[2]], rep('live board observation recorded at C54; eligibility needs 61 contiguous closed 1m bars; IEX equities ranked on the same model and ineligible outside the regular session'))
 r('S07.02', 'Reject stale/invalid/unavailable inputs; missing data never rewarded', ['controlled'], 'TESTED_CONTROLLED', ['radar/opportunity-attention.js'], [ATT, OPP], rep())
 r('S07.03', 'Surface initial momentum, pullbacks and potential reversals; distinguish confirmed from tentative swing lows', ['controlled'], 'TESTED_CONTROLLED', ['radar/opportunity-attention.js'], [ATT], rep())
 r('S07.04', 'No signal quota; explicit no-qualified-opportunities state', ['controlled'], 'TESTED_CONTROLLED', ['radar/opportunity-attention.js'], [ATT], rep())
@@ -146,7 +150,7 @@ r('I03.03', 'Alternative explanations, evidence gaps and explicit abstention', [
 r('I03.04', 'Untrusted content grants no permissions or prompt authority; injection, misinformation, incomplete release and temporal-leak guards', ['controlled'], 'TESTED_CONTROLLED', ['radar/news.js', 'radar/official-intelligence.js', 'radar/evidence-grounding.js'], [LI, EG, 'radar/tests/adversarial-intelligence.test.js'], rep())
 
 # ---- I04 Market to news
-r('I04.01', 'Meaningful Sentinel episodes trigger bounded contextual investigation', ['controlled', 'live'], 'TESTED_CONTROLLED', ['radar/live-investigations.js'], [SL], rep('live natural cases reported at C32'))
+r('I04.01', 'Meaningful Sentinel episodes trigger bounded contextual investigation', ['controlled', 'live'], 'TESTED_CONTROLLED', ['radar/live-investigations.js'], [SL, ALP[1], ALP[2]], rep('live natural cases reported at C32; equity episodes link issuer and macro claims under the Alpaca rights profile'))
 r('I04.02', 'Link relevant claims without implying causation from correlation', ['controlled'], 'TESTED_CONTROLLED', ['radar/live-investigations.js'], [SL, LI], rep())
 r('I04.03', 'Relevant cross-asset effects and competing hypotheses displayed', ['controlled'], 'IN_PROGRESS', ['radar/claim-verification.js', 'terminal/radar-intelligence.js'], [CV, 'radar/tests/browser/intelligence.spec.js'], rep('competing catalysts within 24 h (macro competes for all assets) shown per development; mechanism graph absent'))
 r('I04.04', 'Versioned directed mechanism/hypothesis graph with expected direction, assumptions, competing events, temporal order, contradictory outcomes and explicit unmeasured base rates', ['controlled'], 'TESTED_CONTROLLED', ['radar/mechanism-graph.js', 'terminal/radar-intelligence.js'], ['radar/tests/mechanism-graph.test.js', 'radar/tests/browser/intelligence.spec.js'], rep('mechanism-graph/1; surprise and base rates declared UNMEASURED; nothing scored or causal'))
@@ -193,7 +197,7 @@ r('U02.03', 'Remote/focus navigation, accessible labels, touch targets, reconnec
 r('U02.04', 'Actual TV and iPhone acceptance beyond Chromium emulation', ['physical_device'], 'BLOCKED', [], [], None, 'Physical founder devices required', doc='DRIVE_UX', threshold='SLO B2 p95 <=150 ms on >=2,000 candles; B3 p95 <=500 ms')
 
 # ---- U03 Session lifecycle
-r('U03.01', 'Reproducible private startup', ['live'], 'VERIFIED_LIVE', ['scripts/unified-radar.js'], [BR], live('LIVE_INTELLIGENCE startup in an isolated container with a private DB; two SIGTERM restarts onto pinned worktrees f7e08c9 and fc12c29 with quick_check ok and 45,476 trades retained'), doc='DRIVE_UX')
+r('U03.01', 'Reproducible private startup', ['live'], 'VERIFIED_LIVE', ['scripts/unified-radar.js'], [BR], live_at('C110 live smoke', 'LIVE_INTELLIGENCE startup of pinned worktree a695290 on the existing private store (schema 11, 191,035 evidence records); SIGTERM exit 0, quick_check ok, no evidence lost, restart live within ~20 s; Alpaca enabled without a key stayed CREDENTIALS_UNAVAILABLE with rights closed; earlier C54 restarts onto f7e08c9 and fc12c29'), doc='DRIVE_UX')
 r('U03.02', 'Recover and validate authoritative state; restart without duplication', ['controlled'], 'TESTED_CONTROLLED', ['radar/recovery.js', 'radar/fixture.js'], [BR, 'radar/tests/fixture.test.js'], rep(), doc='DRIVE_UX')
 r('U03.03', 'Eligible backfill without fake continuity', ['controlled'], 'TESTED_CONTROLLED', ['radar/coinbase-stream.js'], [SL], rep(), doc='DRIVE_UX')
 r('U03.04', 'Stale/offline when the runtime stops; safe shutdown and restore', ['controlled'], 'IN_PROGRESS', ['scripts/unified-radar.js', 'terminal/radar-app.js'], [BR], rep('client shows API unavailable; stale label not asserted'), doc='DRIVE_UX')
@@ -255,7 +259,7 @@ r('T21.02', 'Preserve 16 imported Lab skills and integrity checks', ['controlled
 
 
 V4 = 'SENTINEL_V4'; O2 = 'OIB_V2'; TR = 'TECH_REGISTER'
-r('U01.09', 'Multi-timeframe market pressure matrix and selected-asset context from real closed bars, with unconnected sources explicit', ['controlled', 'live'], 'VERIFIED_LIVE', ['radar/pressure-matrix.js', 'radar/opportunities.js', 'terminal/radar-pressure.js'], ['radar/tests/pressure-matrix.test.js', 'radar/tests/browser/pressure.spec.js'], live('mtf-pressure/1 served real BTC/ETH/SOL 15s and 1m classes at fc12c29; eToro rows unavailable pending credential'), doc='BENCHMARK')
+r('U01.09', 'Multi-timeframe market pressure matrix and selected-asset context from real closed bars, with unconnected sources explicit', ['controlled', 'live'], 'VERIFIED_LIVE', ['radar/pressure-matrix.js', 'radar/opportunities.js', 'terminal/radar-pressure.js'], ['radar/tests/pressure-matrix.test.js', 'radar/tests/browser/pressure.spec.js'], live_at('C110 live smoke', 'mtf-pressure/1 at a695290 served real BTC/ETH/SOL 15s classes from closed bars after the idle-gap warm-up (1m bars contiguous across the SIGTERM restart, still warming up), IEX rows explicit RIGHTS_NOT_ALLOWED and eToro rows pending credential; 1m classes previously observed at fc12c29 (C54)'), doc='BENCHMARK')
 r('U01.11', 'GUI pack: one design system with light/dark/system themes sharing identical layout, inventory, text and chart geometry', ['controlled'], 'TESTED_CONTROLLED', ['terminal/radar-style.css', 'terminal/radar-shell.js', 'terminal/radar-chart.js'], ['radar/tests/browser/shell.spec.js'], rep('parity within 1 CSS px at 1536x864, 1920x1080 and 390x844 (6bb7593 onward)'), doc='BENCHMARK')
 r('U01.12', 'GUI pack: Radar, Charts, Intelligence and Strategies follow the founder visual masters with real data or explicit unavailable states', ['controlled', 'founder_disposition'], 'IN_PROGRESS', ['terminal/radar.html', 'terminal/radar-intelligence.js', 'terminal/radar-strategies.js'], ['radar/tests/browser/intelligence.spec.js', 'radar/tests/browser/shell.spec.js'], rep('live renders at eca4306; probabilities, targets and validated-strategy figures replaced by Not evaluated or recorded evidence'), 'Founder visual review and region-tolerance overlay against the masters pending')
 r('U01.13', 'GUI pack: Portfolio, Sources, alerts, calendar and settings pages within the same shell', ['controlled', 'live'], 'IN_PROGRESS', ['terminal/radar-sources.js', 'terminal/radar.html'], ['radar/tests/browser/shell.spec.js'], rep('Sources registry, rights and technology tabs, alert inbox with receipts and official calendar timeline tested (76a6ec5); Portfolio shows the disconnected state; settings beyond theme pending'), CRED)
@@ -346,6 +350,13 @@ for row in rows:
   loc = LOC.get(row['id']) or (TECH_LOC.get(row['gate']) if row['id'].endswith('.01') else ('04 Required record for each technology' if row['gate'] in TECH_LOC else None))
   if loc and True:
     row['source']['original_section'] = loc
+
+# Isolated technology evaluations that were not re-run at this candidate keep their earlier reproduction, labelled as such.
+NOT_RERUN = {'scripts/benchmark_wickra_parity.mjs': 'c2a152d', 'scripts/evaluate_agent_frameworks.py': 'c2a152d', 'scripts/setup_backtrader_mcp.py': 'c2a152d'}
+for row in rows:
+  stale = sorted({NOT_RERUN[t] for t in row['tests'] if t in NOT_RERUN})
+  if stale and row['evidence'] and row['evidence'].get('basis') == 'REPRODUCED_CONTROLLED':
+    row['evidence']['pointer'] = row['evidence']['pointer'].replace(REP, f'Reproduced at {stale[0]} (isolated tool environment; not re-run at {CAND}, the cited script is unchanged since)', 1)
 
 baseline = json.load(open('docs/omega/MVP-GATE-BASELINE.json'))
 gates = [g['id'] for g in baseline['gates']]

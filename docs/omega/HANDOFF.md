@@ -2,7 +2,35 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C54–C104 (24–25 November 2026)
+## Latest session: C106–C111 (25 November 2026)
+
+- **Latest tested application checkpoint:** C110 `00d26fb`. C111 is documentation and the crosswalk only.
+  - Branch `claude/oracle-genesis-terminal-resume-baoojd`. It still fast-forwards from PR #103.
+  - Do not merge to main.
+- **Live runtime here:** pinned worktree `a695290` on 127.0.0.1:8814, using the private store at schema 11. The
+  application code is identical to `00d26fb`; the later commits changed only `scripts/termux/genesis.sh`.
+  - Coinbase is live.
+  - Alpaca is enabled with no key, so it stays `CREDENTIALS_UNAVAILABLE` with rights closed.
+- **eToro OAuth (C106 `e9d47ef`):** built, not live. It waits for the founder's private virtual desktop. The API-key
+  path is unchanged.
+- **Issue #105 (Alpaca IEX US equities):** built and tested under controlled conditions. It is not live-verified.
+  - Runbook and copy-paste Termius commands: [ALPACA-105.md](ALPACA-105.md).
+  - Founder actions, in order:
+    1. Pin `00d26fb` on the TV.
+    2. Run `genesis.sh update 00d26fb…`.
+    3. Run the preflight with `--online`.
+    4. Run `genesis.sh attest`. This is your rights decision; only you can make it.
+    5. Open the Terminal and use the IEX picker during 14:30–21:00 UTC.
+    6. Pair the iPhone.
+    7. Run the probe at 5 symbols before adding more.
+- **Next slices, by dependency:**
+  1. Live #105 evidence from the TV: receipts, closed bars, a recorded gap, the probe.
+  2. News-to-market (I05) equity response windows on IEX bars.
+  3. Official condition-code matrix review.
+  4. Calendar years after 2027.
+  5. eToro OAuth live check once the founder has the desktop.
+
+## Previous session: C54–C104 (24–25 November 2026)
 
 - Latest tested application checkpoint: C103 `c2a152d`. C104 only
   regenerated the crosswalk; it is a documentation commit.

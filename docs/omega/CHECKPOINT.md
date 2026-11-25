@@ -1480,3 +1480,69 @@ checks (Node 22.23.5). The live runtime serves a six-digit pairing code.
 Crosswalk: 208 rows, P = 0/47, X = 0/47, remaining 47/47; 117
 TESTED_CONTROLLED, 35 IN_PROGRESS, 30 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE,
 4 IMPLEMENTED_UNVERIFIED.
+
+## C106–C111 eToro OAuth and issue #105 Alpaca IEX equities (25 November 2026)
+
+Constitution v1.1. Founder directives: the eToro OAuth registration (Authorization Code + PKCE, callback
+`http://localhost:8814/auth/etoro/callback`, permissions 230/260/211) and "GENESIS LIVE DEPLOYMENT" (issue #105:
+Alpaca IEX equities on the Android TV under Termux, Node 24.17.0, ARMv7, 1.7 GiB).
+
+| Checkpoint | Commit | Slice | Gates |
+| --- | --- | --- | --- |
+| C106 | `e9d47ef` | eToro OAuth 2.0 Authorization Code + PKCE connection, Sources › Connect, relay callback; API-key path kept as fallback. Built, not live: client-authentication method, scope format, ID-token signature and Bearer acceptance on REST remain unverified | B01, B05 |
+| C107 | `0d07da8` | Founder fixture replay for #105 (kept as an independent oracle) | S04 |
+| C108 | `0ba088c` | NYSE 2026–2027 session calendar, provisional condition policy, causal 15 s equity bar engine, Alpaca rights entry, founder attestation register | S02.03, S04.01, S04.02 |
+| C109 | `35323c7` | Read-only Alpaca IEX client, continuous worker, Sentinel and OIB shared across venues (Coinbase golden digest unchanged) | S01.07, S03, S06, I04.01 |
+| C110 | `4f5b9e2`, `a695290`, `f94b06b`, `00d26fb` | Equities in the running Terminal (chart, provider history, analysis, ranking, pressure, dossiers, rights control); Termux control script (built-commit tracking, `lan --enable`), preflight and TV resource probe | S01.04–S01.07, S07.01, U01, U03 |
+| C111 | this commit | Crosswalk regenerated at `00d26fb`; [ALPACA-105.md](ALPACA-105.md) runbook | all |
+
+Rights:
+- Alpaca's published market-data terms allow personal, non-commercial use and forbid redistribution. They do not
+  settle local retention. So `observe` and `private_display` are ALLOW, and `retain` and `derive` are
+  FOUNDER_ATTESTATION (closed).
+- The founder's own attestation (`genesis.sh attest`, or Sources › Rights on the TV) is the only way to open them.
+  It is append-only evidence, and a revocation deletes the data.
+- No equity data has been retained or derived anywhere yet.
+
+Controlled evidence at `00d26fb`, re-run after the last commit:
+- `npm run check`: 226 tests and ESLint. `npm --prefix terminal test`: 160 tests. Chromium: 26 checks, including
+  three new equity picker and label checks.
+- New suites: alpaca-client (7), alpaca-worker (8), alpaca-api (5), equity-bars (11) and rights-attestation (2).
+- Node 22.23.5, not the pinned Node 24.
+- The TV update flow ran in a scratch clone. `start` refused a missing build. `update` installed, built, passed 34
+  focused tests and started. A second `update` did not rebuild.
+
+Live evidence (this cloud session):
+- The pinned worktree at `a695290` ran on the existing private store: schema 11, 191,035 evidence records before
+  start, `quick_check` ok.
+- Coinbase:
+  - 2,749 real BTC, ETH and SOL trade receipts arrived in the first ~3 minutes, with healthy stream and REST
+    reconciliation polls.
+  - BTC, ETH and SOL 15 s pressure cells classified from real closed bars after the 4.6 h idle-gap warm-up. The 1 m
+    bars stayed contiguous across the restart and were still warming up (10–11 of 21 bars).
+  - SIGTERM gave exit 0 and `quick_check` ok, with no evidence lost. The restart was live within ~20 s, and 644 new
+    trades arrived in the next ~50 s, with no identity conflicts.
+- Alpaca was enabled without a key and stayed `CREDENTIALS_UNAVAILABLE`, with rights closed, no evidence, and
+  equities ineligible (`SOURCE_STALE`, `RIGHTS_NOT_ALLOWED`, `OUTSIDE_REGULAR_SESSION`, `NO_CLOSED_BARS`).
+- Alpaca hosts are not reachable from this session, and the key exists only on the TV. No Alpaca receipt has been
+  observed by the agent.
+
+Open for #105 (founder TV):
+- First managed start.
+- The founder's rights decision.
+- A regular-session run with received IEX trades, closed `PROVISIONAL_IEX_SINGLE_VENUE` bars and a recorded
+  disconnect gap.
+- The 5-symbol resource probe before expansion.
+- Physical TV and iPhone pairing.
+
+Not claimed: the consolidated tape, calibrated equity thresholds, a 72-hour soak, or eToro data.
+
+Crosswalk at `00d26fb` (C111):
+- 209 rows; S01.07 was added for the Alpaca IEX feed.
+- P = 0/47, X = 0/47, remaining 47/47.
+- By status: 118 TESTED_CONTROLLED, 36 IN_PROGRESS, 29 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED.
+- Re-verified live at `a695290`: S01.01, U03.01 and U01.09, whose code changed in this slice.
+- Reproduced at `00d26fb`: the Radar, Terminal and Chromium suites, `tests/terminal_analysis` (16, unittest) and the
+  two skill checks.
+- Not re-run: T08, T09, T10 and T12 isolated tool evaluations. They keep their `c2a152d` reproduction, labelled as
+  such; their scripts are unchanged.
