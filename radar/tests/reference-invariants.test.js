@@ -32,8 +32,11 @@ test(`NautilusTrader ${NAUTILUS.trade}: provider event time and local receipt ti
     'BTC-USD', event + 250, 'WS_MATCHES');
   assert.equal(trade.eventMs, event, 'event time comes from the provider');
   assert.equal(trade.receivedMs, event + 250, 'receipt time comes from the local clock');
-  assert.equal(normalizeCoinbaseTrade({ trade_id: 8, time: '2026-11-24T12:00:01.000Z', price: '100.00', size: '0.1', sequence: 10, product_id: 'BTC-USD' },
-    'BTC-USD', event, 'WS_MATCHES'), null, 'an event stamped after its receipt is rejected rather than backdated');
+  const ahead = normalizeCoinbaseTrade({ trade_id: 8, time: '2026-11-24T12:00:01.000Z', price: '100.00', size: '0.1', sequence: 10, product_id: 'BTC-USD' },
+    'BTC-USD', event, 'WS_MATCHES');
+  assert.deepEqual([ahead.eventMs, ahead.receivedMs], [event + 1000, event], 'within the 2 s host-clock tolerance both times are kept as observed, never clamped');
+  assert.equal(normalizeCoinbaseTrade({ trade_id: 9, time: '2026-11-24T12:00:03.000Z', price: '100.00', size: '0.1', sequence: 11, product_id: 'BTC-USD' },
+    'BTC-USD', event, 'WS_MATCHES'), null, 'an event stamped beyond the tolerance after its receipt is rejected rather than backdated');
 });
 
 test('reference citations name exact upstream commits', () => {

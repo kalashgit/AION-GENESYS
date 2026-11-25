@@ -25,6 +25,10 @@ function bucketStart(eventMs, seconds) {
 const allowed = instrument => ['observe', 'retain', 'derive', 'private_display']
   .every(purpose => providerRights(coinbaseSourceId, purpose, instrument).allowed);
 
+// Host clock uncertainty: a source time up to 2 s ahead of this host's receipt clock is accepted (the same bound as
+// equities); anything further ahead is still rejected. The founder's TV clock ran about 1 s behind Coinbase, and the
+// former zero tolerance rejected every live message there.
+export const COINBASE_FUTURE_TOLERANCE_MS = 2000;
 export function normalizeCoinbaseTrade(row, product, receivedMs, channel) {
   if (!SENTINEL_PRODUCTS.includes(product) || !Number.isSafeInteger(receivedMs) ||
       !['REST_TRADES', 'WS_MATCHES'].includes(channel) ||
@@ -32,7 +36,7 @@ export function normalizeCoinbaseTrade(row, product, receivedMs, channel) {
   const eventMs = Date.parse(row.time);
   if (typeof row.time !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(row.time) ||
       !Number.isSafeInteger(eventMs) ||
-      eventMs > receivedMs || receivedMs - eventMs > (channel === 'REST_TRADES' ? 600_000 : 30_000)) return null;
+      eventMs > receivedMs + COINBASE_FUTURE_TOLERANCE_MS || receivedMs - eventMs > (channel === 'REST_TRADES' ? 600_000 : 30_000)) return null;
   const numeric = value => typeof value === 'string' && /^\d{1,18}(\.\d{1,12})?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 0;
   if (!Number.isSafeInteger(row.trade_id) || row.trade_id < 1 || !numeric(row.price) || !numeric(row.size) ||
       (channel === 'WS_MATCHES' && (!Number.isSafeInteger(row.sequence) || row.sequence < 1))) return null;

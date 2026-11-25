@@ -166,13 +166,30 @@ test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and li
     data: JSON.stringify({ type: 'heartbeat', sequence, last_trade_id: 2,
       product_id: instrument, time: new Date(time).toISOString() }),
   }));
-  sendBeat(product, clock + 1, 116);
+  sendBeat(product, clock + 2001, 116); // beyond the 2 s host-clock tolerance: still rejected
   assert.equal(stream.status(), 'STALE');
   sendBeat(product, clock);
   assert.equal(stream.status(), 'PARTIAL_STALE');
   sendBeat('ETH-USD', clock);
   sendBeat('SOL-USD', clock);
   assert.equal(stream.status(), 'OPEN');
+  stream.close();
+});
+
+test('a host clock up to 2 s behind the provider is tolerated; further ahead is still rejected (founder TV, 25 Nov)', () => {
+  assert.ok(trade(1, 1_500, '100', 0), 'source time 1.5 s ahead of receipt is accepted');
+  assert.equal(trade(2, 2_001, '100', 0), null, 'source time over 2 s ahead is rejected');
+  let socket, clock = epoch + 20_000;
+  class Socket extends EventTarget {
+    constructor() { super(); socket = this; }
+    send() {}
+    close() { this.dispatchEvent(new Event('close')); }
+  }
+  const stream = openCoinbaseStream({ Socket, clock: () => clock });
+  socket.dispatchEvent(new Event('open'));
+  socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'heartbeat', sequence: 5, last_trade_id: 2,
+    product_id: product, time: new Date(clock + 1_200).toISOString() }) }));
+  assert.equal(stream.heartbeat(product).highTrade, 2, 'a heartbeat 1.2 s ahead counts as progress');
   stream.close();
 });
 

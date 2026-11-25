@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { readFeed } from './poller.js';
 import { appendEvidence, evidenceId } from './evidence.js';
-import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades } from './sentinel-live.js';
+import { COINBASE_FUTURE_TOLERANCE_MS, coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades } from './sentinel-live.js';
 import { providerRights } from './provider-rights.js';
 import { tradeContinuity } from './trade-continuity.js';
 import { transaction } from './store.js';
@@ -55,7 +55,7 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
         Number.isSafeInteger(body.last_trade_id) && body.last_trade_id >= 0) {
       const old = heartbeats.get(product);
       const eventAt = typeof body.time === 'string' && /Z$/.test(body.time) ? Date.parse(body.time) : NaN;
-      if (!Number.isFinite(eventAt) || eventAt > now || now - eventAt > 15_000) return;
+      if (!Number.isFinite(eventAt) || eventAt > now + COINBASE_FUTURE_TOLERANCE_MS || now - eventAt > 15_000) return;
       const advances = !old || body.sequence >= old.sequence && body.last_trade_id >= old.highTrade &&
         eventAt > old.eventAt;
       if (advances) {
