@@ -341,6 +341,7 @@ export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, c
       }, W.pruneMs);
       try {
         try { restore(restoreNow); } catch (error) { status.restored = { error: error.message }; }
+        try { health(clock()); } catch { /* first sample on the next tick */ }
         while (!signal.aborted) {
           if (!rights().observe) { status.phase = 'RIGHTS_BLOCKED'; await wait(60_000, signal, timers); continue; }
           const credentials = await readAlpacaCredentials(credentialFile);

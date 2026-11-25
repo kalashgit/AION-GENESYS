@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# Genesis Terminal control for Termux on the founder's Android TV (issue #105). Read-only market data only: no broker
+# writes, no paid services. Secrets stay in owner-only files under ~/.config/genesis and are never printed.
+#
+#   genesis.sh setup               write ~/.config/genesis/genesis.env (0600) with safe defaults, once
+#   genesis.sh start | stop | restart | status | logs
+#   genesis.sh preflight [--online]   credential, time zone, storage, rights and LAN checks (never prints a key)
+#   genesis.sh attest              founder rights attestation for Alpaca retain + derive (asks you to type ATTEST)
+#   genesis.sh probe [minutes]     resource probe during the US regular session, decides whether to add symbols
+#   genesis.sh update [commit]     stop, fetch the branch, pin a commit, install, build, run focused tests, start
+#   genesis.sh rollback            go back to the commit that ran before the last update
+#   genesis.sh lan                 show the TV's private address for pairing the iPhone
+set -euo pipefail
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+CONF_DIR="$HOME/.config/genesis"
+DATA_DIR="$HOME/.local/share/genesis"
+ENV_FILE="$CONF_DIR/genesis.env"
+PID_FILE="$DATA_DIR/genesis.pid"
+LOG_FILE="$DATA_DIR/genesis.log"
+PREVIOUS="$CONF_DIR/previous-commit"
+BRANCH="${GENESIS_BRANCH:-claude/oracle-genesis-terminal-resume-baoojd}"
+mkdir -p "$CONF_DIR" "$DATA_DIR"
+chmod 700 "$CONF_DIR" "$DATA_DIR"
+
+say() { printf '%s\n' "$*"; }
+load_env() { [ -f "$ENV_FILE" ] || setup >/dev/null; set -a; . "$ENV_FILE"; set +a; }
+
+lan_address() {
+  node -e "const os=require('os');const a=Object.values(os.networkInterfaces()).flat().filter(i=>i&&i.family==='IPv4'&&!i.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address));process.stdout.write(a[0]?a[0].address:'')"
+}
+
+setup() {
+  if [ -f "$ENV_FILE" ]; then say "Keeping existing $ENV_FILE"; else
+    cat > "$ENV_FILE" <<EOF
+# Genesis Terminal on this TV. No secrets in this file: keys live in their own 0600 files.
+GENESIS_MODE=LIVE_INTELLIGENCE
+GENESIS_PORT=8814
+GENESIS_DB=$DATA_DIR/genesis-live.sqlite
+GENESIS_COINBASE_LIVE=1
+GENESIS_ALPACA_LIVE=1
+GENESIS_ALPACA_SYMBOLS=NVDA,AAPL,TSLA,SPY,QQQ
+GENESIS_ALPACA_CREDENTIAL_FILE=$CONF_DIR/alpaca.json
+# Provisional evidence cap from issue #105; the runtime also keeps 128 MiB of free space.
+GENESIS_EVIDENCE_MAX_MIB=256
+# Uncomment to let the paired iPhone reach the Terminal on the home Wi-Fi (private address only):
+# GENESIS_LAN_HOST=$(lan_address)
+# Optional: SEC EDGAR requires a contact in its User-Agent; set your own if you want SEC filings.
+# GENESIS_SEC_CONTACT=
+EOF
+    chmod 600 "$ENV_FILE"
+    say "Wrote $ENV_FILE"
+  fi
+}
+
+pid_alive() {
+  [ -f "$PID_FILE" ] || return 1
+  local pid; pid="$(cat "$PID_FILE")"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'unified-radar.js'
+}
+
+health() {
+  node -e "fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/health',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(j=>console.log(JSON.stringify(j))).catch(()=>{console.log('{\"status\":\"down\"}');process.exit(1)})"
+}
+
+start() {
+  load_env
+  if pid_alive; then say "Genesis already running (pid $(cat "$PID_FILE"))"; return 0; fi
+  [ -f "$ROOT/terminal/dist/genesis/radar.html" ] || { say "No Terminal build in $ROOT: run 'genesis.sh update' first."; exit 1; }
+  command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true
+  cd "$ROOT"
+  printf '%s start %s\n' "$(date -u +%FT%TZ)" "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" >> "$LOG_FILE"
+  nohup node scripts/unified-radar.js >> "$LOG_FILE" 2>&1 &
+  echo $! > "$PID_FILE"
+  for _ in $(seq 1 30); do
+    if health >/dev/null 2>&1; then say "Genesis is up: http://127.0.0.1:${GENESIS_PORT:-8814}${GENESIS_LAN_HOST:+  ·  phone: http://$GENESIS_LAN_HOST:${GENESIS_PORT:-8814}}"; return 0; fi
+    pid_alive || { say "Genesis exited during start. Last log lines:"; tail -n 20 "$LOG_FILE"; exit 1; }
+    sleep 1
+  done
+  say "Genesis started (pid $(cat "$PID_FILE")) but health did not answer within 30 s; check 'genesis.sh logs'."
+}
+
+stop() {
+  if pid_alive; then
+    local pid; pid="$(cat "$PID_FILE")"
+    kill -TERM "$pid"
+    for _ in $(seq 1 30); do pid_alive || break; sleep 1; done
+    if pid_alive; then
+      if [ "${1:-}" = "--force" ]; then kill -KILL "$pid"; say "Forced stop (SQLite WAL recovers on next start)."; else
+        say "Genesis did not stop within 30 s (pid $pid). Run 'genesis.sh stop --force' to kill it."; exit 1; fi
+    fi
+    say "Genesis stopped."
+  else say "Genesis is not running."; fi
+  rm -f "$PID_FILE"
+  command -v termux-wake-unlock >/dev/null 2>&1 && termux-wake-unlock || true
+}
+
+status() {
+  load_env
+  if pid_alive; then say "process: running (pid $(cat "$PID_FILE"))"; else say "process: not running"; fi
+  say "commit:  $(cd "$ROOT" && git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  say "health:  $(health || true)"
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/alpaca/status',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(s=>{
+      const r=Object.fromEntries(['rssMiB','cpuPercent','databaseMiB','walMiB'].map(k=>[k,(s.resource||{})[k]??'—']));
+      console.log('equities: '+s.phase+(s.code?' ('+s.code+')':'')+' · session '+(s.session&&s.session.state)+' · '+s.symbols.length+' symbols · trades '+s.trades+' · reconnects '+s.reconnects);
+      console.log('rights:   '+Object.entries(s.rights).map(([k,v])=>k+(v?' ALLOW':' closed')).join(' · '));
+      console.log('resource: rss '+r.rssMiB+' MiB · cpu '+r.cpuPercent+'% · db '+r.databaseMiB+' MiB · wal '+r.walMiB+' MiB · p95 receipt-event '+(s.receiptToEventMs&&s.receiptToEventMs.p95)+' ms'+(s.storagePressure?' · STORAGE PRESSURE':''));
+    }).catch(()=>console.log('equities: status unavailable'))"
+}
+
+attest() {
+  load_env
+  local statement='Founder attestation: keeping my own Alpaca IEX market data on this private Genesis host and deriving private charts and signals from it is personal, non-commercial use under my Alpaca market data terms. Nothing is redistributed, shared or sent to AI models.'
+  say "This records YOUR decision that Alpaca IEX data may be retained and derived on this TV:"
+  say ""
+  say "  $statement"
+  say ""
+  say "Genesis cannot make this decision for you. Revoke later in Sources → Rights (revoking retention deletes the data)."
+  read -r -p "Type ATTEST to record it, anything else to cancel: " answer
+  [ "$answer" = "ATTEST" ] || { say "Cancelled; nothing recorded."; return 0; }
+  STATEMENT="$statement" node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/rights/attest',{method:'POST',headers:{'Content-Type':'application/json','X-Radar-Action':'rights'},
+      body:JSON.stringify({provider:'alpaca-iex',purposes:['retain','derive'],statement:process.env.STATEMENT})})
+      .then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);console.log('Recorded: '+j.attested.join(', ')+' · evidence '+String(j.id).slice(0,12));})
+      .catch(e=>{console.log('Not recorded: '+e.message+' (is Genesis running? start it first)');process.exit(1)})"
+}
+
+update() {
+  load_env
+  cd "$ROOT"
+  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then say "Local changes in $ROOT; not updating. Inspect with: git -C $ROOT status"; exit 1; fi
+  local current target
+  current="$(git rev-parse HEAD)"
+  git fetch origin "$BRANCH"
+  target="${1:-$(git rev-parse FETCH_HEAD)}"
+  git cat-file -e "${target}^{commit}" || { say "Unknown commit $target"; exit 1; }
+  target="$(git rev-parse "$target")"
+  if [ "$target" = "$current" ] && [ -f terminal/dist/genesis/radar.html ]; then say "Already at $target"; pid_alive || start; return 0; fi
+  stop
+  echo "$current" > "$PREVIOUS"
+  git checkout --quiet --detach "$target"
+  install_and_build "$current"
+  say "Running focused regression tests on $target…"
+  if ! node --test radar/tests/alpaca-client.test.js radar/tests/alpaca-worker.test.js radar/tests/alpaca-api.test.js \
+      radar/tests/equity-bars.test.js radar/tests/coinbase-golden.test.js radar/tests/rights-attestation.test.js >> "$LOG_FILE" 2>&1; then
+    say "Tests failed on $target (see 'genesis.sh logs'). Not starting. Return to $current with 'genesis.sh rollback'."; exit 1
+  fi
+  start
+  say "Updated $current → $target"
+}
+
+install_and_build() {
+  local from="$1"
+  if [ ! -d node_modules ] || ! git diff --quiet "$from" HEAD -- package-lock.json; then npm ci --no-audit --no-fund; fi
+  if [ ! -d terminal/node_modules ] || ! git diff --quiet "$from" HEAD -- terminal/package-lock.json; then npm ci --prefix terminal --no-audit --no-fund; fi
+  npm run build
+}
+
+rollback() {
+  [ -f "$PREVIOUS" ] || { say "No previous commit recorded."; exit 1; }
+  local previous current
+  previous="$(cat "$PREVIOUS")"
+  cd "$ROOT"
+  current="$(git rev-parse HEAD)"
+  stop
+  git checkout --quiet --detach "$previous"
+  install_and_build "$current"
+  echo "$current" > "$PREVIOUS"
+  start
+  say "Rolled back $current → $previous"
+}
+
+case "${1:-}" in
+  setup) setup ;;
+  start) start ;;
+  stop) shift; stop "${1:-}" ;;
+  restart) stop; start ;;
+  status) status ;;
+  logs) tail -n "${2:-80}" "$LOG_FILE" ;;
+  preflight) shift; load_env; (cd "$ROOT" && node scripts/alpaca-preflight.mjs "$@") ;;
+  attest) attest ;;
+  probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
+  update) shift; update "${1:-}" ;;
+  rollback) rollback ;;
+  lan) addr="$(lan_address)"; if [ -n "$addr" ]; then say "TV private address: $addr"; say "Set GENESIS_LAN_HOST=$addr in $ENV_FILE, then 'genesis.sh restart'. On the iPhone (same Wi-Fi) open http://$addr:8814 and enter the six-digit code shown on the TV."; else say "No private IPv4 address found (is the TV on Wi-Fi or Ethernet?)."; fi ;;
+  *) sed -n '2,15p' "$0"; exit 2 ;;
+esac

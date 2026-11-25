@@ -1,0 +1,6 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Optional (issue #105): start Genesis when the TV boots. Needs the free Termux:Boot app (F-Droid), opened once.
+# Install: mkdir -p ~/.termux/boot && cp ~/AION-GENESYS/scripts/termux/boot-genesis ~/.termux/boot/ && chmod 700 ~/.termux/boot/boot-genesis
+termux-wake-lock
+sleep 20 # let Wi-Fi come up so the LAN address exists
+exec "$HOME/AION-GENESYS/scripts/termux/genesis.sh" start >> "$HOME/.local/share/genesis/boot.log" 2>&1
