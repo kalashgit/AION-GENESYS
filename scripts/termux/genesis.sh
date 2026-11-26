@@ -185,7 +185,7 @@ rollback() {
   say "Rolled back $current → $previous"
 }
 
-# DEVELOPMENT runtime: a clean environment (no live sources, keys or broker), its own database, port, PID and log.
+# DEVELOPMENT runtime: Genesis variables removed (no live sources, keys or broker), its own database, port, PID and log.
 dev() {
   local action="${1:-start}"
   dev_alive() { [ -f "$DEV_PID" ] && kill -0 "$(cat "$DEV_PID")" 2>/dev/null && tr '\0' ' ' < "/proc/$(cat "$DEV_PID")/cmdline" 2>/dev/null | grep -q 'unified-radar.js'; }
@@ -197,8 +197,15 @@ dev() {
       if dev_alive; then say "DEVELOPMENT already running (pid $(cat "$DEV_PID"))"; return 0; fi
       local lan=""; [ -f "$ENV_FILE" ] && lan="$(sed -n 's/^GENESIS_LAN_HOST=//p' "$ENV_FILE" | tail -n 1)"
       cd "$ROOT"
-      env -i HOME="$HOME" PATH="$PATH" PREFIX="${PREFIX:-}" TMPDIR="${TMPDIR:-/tmp}" GENESIS_MODE=DEVELOPMENT GENESIS_PORT="$DEV_PORT" \
-        GENESIS_DB="$DATA_DIR/genesis-development.sqlite" ${lan:+GENESIS_LAN_HOST="$lan"} nohup node scripts/unified-radar.js >> "$DEV_LOG" 2>&1 &
+      # Keep the Termux environment (its LD_PRELOAD termux-exec is what lets Android run node from app storage; an empty
+      # environment fails with "Permission denied") and remove only Genesis's own variables, so no live source, key or
+      # broker setting can reach DEVELOPMENT. The subshell execs nohup, which execs node, so $! is node's PID.
+      (
+        for name in $(env | sed -n 's/^\(GENESIS_[A-Z0-9_]*\)=.*/\1/p'); do unset "$name"; done
+        export GENESIS_MODE=DEVELOPMENT GENESIS_PORT="$DEV_PORT" GENESIS_DB="$DATA_DIR/genesis-development.sqlite"
+        if [ -n "$lan" ]; then export GENESIS_LAN_HOST="$lan"; fi
+        exec nohup node scripts/unified-radar.js >> "$DEV_LOG" 2>&1
+      ) &
       echo $! > "$DEV_PID"
       for _ in $(seq 1 30); do
         if node -e "fetch('http://127.0.0.1:$DEV_PORT/api/health',{signal:AbortSignal.timeout(2000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
