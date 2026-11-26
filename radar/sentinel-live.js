@@ -1,4 +1,5 @@
 import { appendEvidence, evidenceId } from './evidence.js';
+import { HOST_CLOCK_TOLERANCE_MS } from './clock-tolerance.js';
 import { appendRecord, hash, transaction } from './store.js';
 import { trackTradeIds } from './trade-continuity.js';
 import { appendMarketReceiptBatch } from './market-receipt-chain.js';
@@ -25,10 +26,9 @@ function bucketStart(eventMs, seconds) {
 const allowed = instrument => ['observe', 'retain', 'derive', 'private_display']
   .every(purpose => providerRights(coinbaseSourceId, purpose, instrument).allowed);
 
-// Host clock uncertainty: a source time up to 2 s ahead of this host's receipt clock is accepted (the same bound as
-// equities); anything further ahead is still rejected. The founder's TV clock ran about 1 s behind Coinbase, and the
-// former zero tolerance rejected every live message there.
-export const COINBASE_FUTURE_TOLERANCE_MS = 2000;
+// Host clock uncertainty: a source time up to the shared bound ahead of this host's receipt clock is accepted (the same
+// bound as equities and the evidence store, see clock-tolerance.js); anything further ahead is still rejected.
+export const COINBASE_FUTURE_TOLERANCE_MS = HOST_CLOCK_TOLERANCE_MS;
 export function normalizeCoinbaseTrade(row, product, receivedMs, channel) {
   if (!SENTINEL_PRODUCTS.includes(product) || !Number.isSafeInteger(receivedMs) ||
       !['REST_TRADES', 'WS_MATCHES'].includes(channel) ||

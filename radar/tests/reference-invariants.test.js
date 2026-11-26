@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { solveNetHurdle, parseDecimal, formatDecimal, _exact } from '../net-hurdle.js';
 import { normalizeCoinbaseTrade } from '../sentinel-live.js';
+import { HOST_CLOCK_TOLERANCE_MS } from '../clock-tolerance.js';
 
 const LEAN = { commit: 'adac927f6c94a85b828dff79657bdfe5160c4ad3', fill: 'Common/Orders/Fills/FillModel.cs#L1199 (sha256 b610740c…)', fee: 'Common/Orders/Fees/FeeModel.cs#L33-L37 (sha256 fd271a86…)' };
 const NAUTILUS = { commit: '6702552d2e0653ced9581b0d86701594b165cbc0', trade: 'crates/model/src/data/trade.rs#L55-L58 (sha256 9d468677…)' };
@@ -34,8 +35,9 @@ test(`NautilusTrader ${NAUTILUS.trade}: provider event time and local receipt ti
   assert.equal(trade.receivedMs, event + 250, 'receipt time comes from the local clock');
   const ahead = normalizeCoinbaseTrade({ trade_id: 8, time: '2026-11-24T12:00:01.000Z', price: '100.00', size: '0.1', sequence: 10, product_id: 'BTC-USD' },
     'BTC-USD', event, 'WS_MATCHES');
-  assert.deepEqual([ahead.eventMs, ahead.receivedMs], [event + 1000, event], 'within the 2 s host-clock tolerance both times are kept as observed, never clamped');
-  assert.equal(normalizeCoinbaseTrade({ trade_id: 9, time: '2026-11-24T12:00:03.000Z', price: '100.00', size: '0.1', sequence: 11, product_id: 'BTC-USD' },
+  assert.deepEqual([ahead.eventMs, ahead.receivedMs], [event + 1000, event], 'within the host-clock tolerance both times are kept as observed, never clamped');
+  const beyond = new Date(event + HOST_CLOCK_TOLERANCE_MS + 1000).toISOString();
+  assert.equal(normalizeCoinbaseTrade({ trade_id: 9, time: beyond, price: '100.00', size: '0.1', sequence: 11, product_id: 'BTC-USD' },
     'BTC-USD', event, 'WS_MATCHES'), null, 'an event stamped beyond the tolerance after its receipt is rejected rather than backdated');
 });
 

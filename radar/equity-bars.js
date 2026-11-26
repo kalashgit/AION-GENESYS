@@ -6,10 +6,11 @@
 // rolling window; nothing here talks to the network or the store.
 import { conditionFlags, CONDITION_POLICY } from './equity-conditions.js';
 import { easternParts, easternToUtc, sessionAt } from './equity-session.js';
+import { HOST_CLOCK_TOLERANCE_MS } from './clock-tolerance.js';
 
 export const EQUITY_BARS = Object.freeze({
   version: 'genesis-equity-bars/1', baseFrame: 15, chain: [[60, 15], [300, 60], [900, 300], [3600, 900]], dayFrame: 86_400,
-  frames: [15, 60, 300, 900, 3600, 86_400], graceMs: 2000, windowMs: 2 * 3_600_000, futureToleranceMs: 2000, maxLateMs: 10 * 60_000,
+  frames: [15, 60, 300, 900, 3600, 86_400], graceMs: 2000, windowMs: 2 * 3_600_000, futureToleranceMs: HOST_CLOCK_TOLERANCE_MS, maxLateMs: 10 * 60_000,
 });
 const E = EQUITY_BARS;
 const TIME = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z$/;

@@ -9,6 +9,7 @@ import { verifyMarketReceiptChain } from '../market-receipt-chain.js';
 import { appendEvidence } from '../evidence.js';
 import { providerRights } from '../provider-rights.js';
 import { openCoinbaseStream } from '../coinbase-stream.js';
+import { HOST_CLOCK_TOLERANCE_MS } from '../clock-tolerance.js';
 
 const epoch = Date.parse('2026-11-24T12:00:00Z');
 const product = 'BTC-USD';
@@ -167,7 +168,7 @@ test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and li
     data: JSON.stringify({ type: 'heartbeat', sequence, last_trade_id: 2,
       product_id: instrument, time: new Date(time).toISOString() }),
   }));
-  sendBeat(product, clock + 2001, 116); // beyond the 2 s host-clock tolerance: still rejected
+  sendBeat(product, clock + HOST_CLOCK_TOLERANCE_MS + 1, 116); // beyond the host-clock tolerance: still rejected
   assert.equal(stream.status(), 'STALE');
   sendBeat(product, clock);
   assert.equal(stream.status(), 'PARTIAL_STALE');
@@ -177,9 +178,11 @@ test('Coinbase WebSocket distinguishes filtered sequence gaps, trade IDs, and li
   stream.close();
 });
 
-test('a host clock up to 2 s behind the provider is tolerated; further ahead is still rejected (founder TV, 25 Nov)', () => {
-  assert.ok(trade(1, 1_500, '100', 0), 'source time 1.5 s ahead of receipt is accepted');
-  assert.equal(trade(2, 2_001, '100', 0), null, 'source time over 2 s ahead is rejected');
+test('a host clock up to 5 s behind the provider is tolerated; further ahead is still rejected (founder TV, 25-26 Nov)', () => {
+  assert.equal(HOST_CLOCK_TOLERANCE_MS, 5000);
+  assert.ok(trade(1, 2_900, '100', 0), 'source time 2.9 s ahead of receipt (the TV measured 2.4 s behind plus latency) is accepted');
+  assert.ok(trade(3, HOST_CLOCK_TOLERANCE_MS, '100', 0), 'source time exactly at the bound is accepted');
+  assert.equal(trade(2, HOST_CLOCK_TOLERANCE_MS + 1, '100', 0), null, 'source time over the bound ahead is rejected');
   let socket, clock = epoch + 20_000;
   class Socket extends EventTarget {
     constructor() { super(); socket = this; }
@@ -189,8 +192,8 @@ test('a host clock up to 2 s behind the provider is tolerated; further ahead is 
   const stream = openCoinbaseStream({ Socket, clock: () => clock });
   socket.dispatchEvent(new Event('open'));
   socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'heartbeat', sequence: 5, last_trade_id: 2,
-    product_id: product, time: new Date(clock + 1_200).toISOString() }) }));
-  assert.equal(stream.heartbeat(product).highTrade, 2, 'a heartbeat 1.2 s ahead counts as progress');
+    product_id: product, time: new Date(clock + 2_900).toISOString() }) }));
+  assert.equal(stream.heartbeat(product).highTrade, 2, 'a heartbeat 2.9 s ahead (TV clock 2.4 s behind) counts as progress');
   stream.close();
 });
 
@@ -462,7 +465,7 @@ test('volume-supported range breaks require a causal gap-free window and keep on
   } finally { db.close(); }
 });
 
-test('evidence accepts a provider time up to the 2 s clock tolerance ahead of receipt and refuses more (TV, 26 Nov)', () => {
+test('evidence accepts a provider time up to the shared clock tolerance ahead of receipt and refuses more (TV, 26 Nov)', () => {
   const db = openDatabase(':memory:');
   try {
     const at = ms => new Date(ms).toISOString();
@@ -472,8 +475,8 @@ test('evidence accepts a provider time up to the 2 s clock tolerance ahead of re
       rightsProfile: 'test', producerVersion: 'test', body: { ahead } });
     assert.ok(appendEvidence(db, record(0, 1)));
     assert.ok(appendEvidence(db, record(1000, 2)));
-    assert.ok(appendEvidence(db, record(2000, 3)));
-    assert.throws(() => appendEvidence(db, record(2001, 4)), /EVIDENCE_TIME_ORDER/);
+    assert.ok(appendEvidence(db, record(HOST_CLOCK_TOLERANCE_MS, 3)));
+    assert.throws(() => appendEvidence(db, record(HOST_CLOCK_TOLERANCE_MS + 1, 4)), /EVIDENCE_TIME_ORDER/);
     assert.throws(() => appendEvidence(db, { ...record(0, 5), receivedAt: at(receipt + 1), firstKnownAt: at(receipt) }), /EVIDENCE_TIME_ORDER/);
   } finally { db.close(); }
 });

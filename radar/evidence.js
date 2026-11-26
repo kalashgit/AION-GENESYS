@@ -1,4 +1,5 @@
 import { hash } from './store.js';
+import { HOST_CLOCK_TOLERANCE_MS } from './clock-tolerance.js';
 
 export const ownedRightsProfile = 'owned-synthetic/1';
 
@@ -7,9 +8,10 @@ export function evidenceId(kind, source, key) {
 }
 
 // Callers persist a whole batch in one transaction, including notification intents.
-// A provider clock may run up to this far ahead of the local receipt clock (the same bound as the Coinbase and equity
-// intake). Such an event is stored as observed, with its receipt times unchanged; anything further ahead is refused.
-export const EVENT_CLOCK_TOLERANCE_MS = 2000;
+// A provider clock may run up to this far ahead of the local receipt clock (the shared bound in clock-tolerance.js, the
+// same as the Coinbase and equity intake). Such an event is stored as observed, with its receipt times unchanged;
+// anything further ahead is refused.
+export const EVENT_CLOCK_TOLERANCE_MS = HOST_CLOCK_TOLERANCE_MS;
 export function appendEvidence(db, record) {
   const {
     kind, source, key, instrument = null, eventAt = null, publishedAt = null,

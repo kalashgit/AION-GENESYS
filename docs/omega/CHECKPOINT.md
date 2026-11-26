@@ -1600,7 +1600,10 @@ strategy table, options flow); every one is replaced by an engine output or an e
 | C122 | `c8b570e` | `genesis.sh dev` (DEVELOPMENT beside live, clean environment, port 8815); broker runtime only in live mode | U03.01, U03.04, B01.01 |
 | C123 | `23545c9` | Crosswalk regenerated at `c8b570e` | all |
 | C124 | `f36ba9e` | genesis-memory/1: synthesis history recorded on change with lineage and the source's rights profile; `/api/genesis/history`; Intelligence "Investigation memory" | S06, S07.07, I03.03, S02 |
-| C125 | this commit | Crosswalk regenerated at `f36ba9e` (npm run check 274/274, terminal 160/160, Chromium 31/31) | all |
+| C125 | `d7f2d7d` | Crosswalk regenerated at `f36ba9e` (npm run check 274/274, terminal 160/160, Chromium 31/31) | all |
+| C126 | `b76ebc2` | `genesis.sh update` keeps the TV awake (wake lock re-taken after stop), runs focused tests under a 15-minute limit with progress every 15 s | U03 |
+| C127 | `581afa7` | Coinbase stream logs socket open/error/close with timings to the Genesis log (diagnostic only) | S03 |
+| C128 | this commit | One host clock tolerance (`radar/clock-tolerance.js`, 5 s) shared by Coinbase intake, the evidence store and equity bars. Measured on the founder TV: 2.4 s behind Coinbase (26 Nov), which at the former 2 s bound rejected every heartbeat (STALE) while a direct socket test received 440 matches and 87 heartbeats in 30 s. Not yet confirmed live on the TV after this change; the clock is drifting, so a larger offset would stall the feed again | S02, S03 |
 
 Verification at `c8b570e` (Node 22.23.5 here): `npm run check` 272/272 + ESLint; terminal 160/160; Chromium 31/31
 (two web servers: fixture and DEVELOPMENT); pinned TA-Lib suite `tests/terminal_analysis` 17/17 OK in a venv rebuilt
