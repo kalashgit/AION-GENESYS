@@ -26,6 +26,9 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
   let lastProgress = clock();
   let openedAt = null;
   let closed = false;
+  // Diagnostics for the TV log (genesis.log): when the socket opens, errors or closes, and how long that took.
+  const connectStarted = clock();
+  const note = what => console.log(`${iso(clock())} coinbase stream ${what} after ${clock() - connectStarted} ms`);
   let overflow = false;
   const close = () => {
     closed = true;
@@ -33,14 +36,15 @@ export function openCoinbaseStream({ Socket = WebSocket, clock = Date.now } = {}
   };
   socket.addEventListener('open', () => {
     openedAt = clock();
+    note('opened');
     try {
       socket.send(JSON.stringify({ type: 'subscribe', product_ids: SENTINEL_PRODUCTS, channels: ['matches', 'heartbeat'] }));
     } catch {
       close();
     }
   });
-  socket.addEventListener('close', () => { closed = true; });
-  socket.addEventListener('error', close);
+  socket.addEventListener('close', event => { if (!closed) note(`closed by the server (${event?.code ?? 'no code'})`); closed = true; });
+  socket.addEventListener('error', event => { note(`error ${event?.message ?? event?.type ?? 'unknown'}`); close(); });
   socket.addEventListener('message', event => {
     if (closed || typeof event.data !== 'string' || event.data.length > 4096) return;
     let body;
