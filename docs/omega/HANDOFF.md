@@ -2,7 +2,18 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C106–C111 (25 November 2026)
+## Latest session: C112–C116 (25–26 November 2026)
+
+- **Latest tested application checkpoint:** C115 `2a396a9`. C116 is documentation and the crosswalk.
+- **TV:** the founder runs `01a3705`'s update; its focused tests stalled while Termius was suspended, and a direct
+  rerun was in progress. Next TV step: finish `genesis.sh update 2a396a9…` (includes the 01a3705 fixes) with the iPhone
+  awake and `termux-wake-lock` held, then check `"live":true` for Coinbase and, in the regular session, IEX trades.
+- **Patterns:** `radar/pattern-structures.js` resolves 20 guide entries (map unresolved 52 → 32); the TV now gets a
+  labelled GENESIS_JS analysis panel without Python.
+- **Next slices:** equity gap/ORB rules on the NYSE session basis (S05.06), I05 equity response windows, the remaining
+  rare candle variants, independent review of the 18 convention definitions.
+
+## Previous session: C106–C111 (25 November 2026)
 
 - **Latest tested application checkpoint:** C110 `00d26fb`. C111 is documentation and the crosswalk only.
   - Branch `claude/oracle-genesis-terminal-resume-baoojd`. It still fast-forwards from PR #103.

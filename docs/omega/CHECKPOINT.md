@@ -1546,3 +1546,39 @@ Crosswalk at `00d26fb` (C111):
   two skill checks.
 - Not re-run: T08, T09, T10 and T12 isolated tool evaluations. They keep their `c2a152d` reproduction, labelled as
   such; their scripts are unchanged.
+
+## C112–C116 TV deployment fixes and guide pattern detectors (25–26 November 2026)
+
+Constitution v1.1. Evidence tier: controlled, plus founder-reported TV screenshots; nothing here is live-verified by
+the agent or independently reviewed.
+
+| Checkpoint | Commit | Slice | Requirement IDs |
+| --- | --- | --- | --- |
+| C112 | `ea74940` | Equity bar engine 3x faster (per-minute Eastern-time memo, deferred day-bar refresh) after the TV failed the "bounded cost" test (20,000 prints in 57.8 s); `genesis.sh` installs with `--ignore-scripts` for the TV's newer npm | S04.01, U03.01 |
+| C113 | `69545d7` | Coinbase intake tolerates a provider clock up to 2 s ahead of the host (the TV ran ~1 s behind; every message was dropped) | S02.01, S03.06 |
+| C114 | `01a3705` | Evidence store accepts the same 2 s tolerance (C113 alone made every write throw `EVIDENCE_TIME_ORDER`: "Coinbase observation could not be persisted") | S02.01, S08 |
+| C115 | `2a396a9` | `radar/pattern-structures.js`: structure, harmonic, tape, combo and Sakata detectors; pattern-extreme invalidation; Python-free GENESIS_JS analysis engine; guide map unresolved 52 → 32 | S05.01, S05.02, S05.05, T21.04, U01.01 |
+| C116 | this commit | Crosswalk regenerated at `2a396a9` | all |
+
+Founder-reported from the TV (Termux, Node 24.17, ARMv7):
+- `ea74940`: install, build and all 34 focused tests passed; first Node 24 / Android ARMv7 run. Attestation recorded
+  (retain, derive). Alpaca `SUBSCRIBED` in the extended session with 0 trades; RSS 63 MiB.
+- `69545d7` / `01a3705`: Coinbase still cycled `CONNECTING`/`STALE` with "could not be persisted" until `01a3705`; the
+  TV opened the Coinbase WebSocket directly (`OPEN`). The `01a3705` focused-test run stalled for over 40 minutes while
+  the Termius session was suspended; a direct rerun was in progress at this checkpoint.
+
+C115 detail:
+- One causal forward pass; a detection at bar t uses bars 0..t and pivots confirmed by t and is never revised. Prefix
+  invariance tested on a 900-bar seeded walk and the fixtures; coverage gaps restart detection.
+- Definitions the guide does not give are cited published conventions with declared thresholds (status
+  `MAPPED_CONVENTION`, 18 entries), kept separate from guide-defined rules (RSI divergence is `MAPPED`).
+- Real stored Coinbase bars (read-only): BTC-USD 1m (125 bars) produced 2B, ABCD, RSI divergence, wedge, Darvas, key
+  reversal, flag and BB squeeze matches, each lifecycled; ~9 ms per 350-bar window on this host.
+- Still unresolved (32): rare candle variants, gap/ORB rules on a verified session basis, alternative-chart transforms,
+  hook reversal (conflicting definitions), the 0-100 composite score and regime routing.
+
+Tests at `2a396a9`: `npm run check` 244/244 + ESLint; terminal 160/160; Chromium 26/26; map contract tests 2 OK; TA-Lib
+registry tests skipped (pinned venv absent in this container; the Python worker is unchanged). Node 22.23.5.
+
+Crosswalk at `2a396a9` (C116): 209 rows; P = 0/47, X = 0/47, remaining 47/47. 118 TESTED_CONTROLLED, 38 IN_PROGRESS,
+27 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED. S05.05 and T21.04 moved OPEN → IN_PROGRESS.

@@ -2,7 +2,7 @@
  "schema": "GenesisMvpCrosswalk/1",
  "constitution_version": "1.1",
  "gate_baseline": "docs/omega/MVP-GATE-BASELINE.json",
- "candidate_commit": "00d26fb52d566d46e8aa13457a77ebafc1904758",
+ "candidate_commit": "2a396a9686a6b3adb4754e31194fc468bfb49621",
  "roster_state": "DRAFT_SOURCE_MAPPED_UNREVIEWED",
  "source_custody": {
   "state": "MOSTLY_RESTORED",
@@ -183,7 +183,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); issue #105 equity expansion: predeclared TV envelope and 5/10/20/30 resource probe implemented, not yet run on the TV"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); issue #105 equity expansion: predeclared TV envelope and 5/10/20/30 resource probe implemented, not yet run on the TV"
    },
    "status": "IN_PROGRESS",
    "blocker": "Resource probe on the founder TV during the US regular session; broker discovery not measured",
@@ -218,7 +218,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); Alpaca equities carry IEX venue, USD, single-venue trade basis, NYSE 2026-2027 session state and SYMBOL.IEX ids; eToro session constraints absent: no public schedule route"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); Alpaca equities carry IEX venue, USD, single-venue trade basis, NYSE 2026-2027 session state and SYMBOL.IEX ids; eToro session constraints absent: no public schedule route"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -250,7 +250,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); Coinbase products and IEX equities (rights, session and stream gated); broker universe counts open"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); Coinbase products and IEX equities (rights, session and stream gated); broker universe counts open"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -289,7 +289,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); owned synthetic prints, scripted socket and fake fetch; founder probe on the TV authenticated and subscribed five symbols with zero trades in 30 s"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); owned synthetic prints, scripted socket and fake fetch; founder probe on the TV authenticated and subscribed five symbols with zero trades in 30 s"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder TV run with the provisioned 0600 Alpaca key and the founder retain/derive attestation; no Alpaca receipt observed by the agent (keys only on the TV; host not reachable from the cloud session)",
@@ -319,7 +319,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -347,7 +347,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); sub-millisecond disagreement flagged; no clock-uncertainty bound field"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); sub-millisecond disagreement flagged; no clock-uncertainty bound field"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -377,7 +377,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -406,7 +406,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -436,7 +436,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); founder policy 2026-11-25: revoked retention deletes the source and everything derived (lineage closure, profiles, indexes) with secure_delete; triggers restored; audit keeps counts and an id digest only; dry run on a live-store copy deleted 177,579 Coinbase records in 4.6 s with integrity ok"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); founder policy 2026-11-25: revoked retention deletes the source and everything derived (lineage closure, profiles, indexes) with secure_delete; triggers restored; audit keeps counts and an id digest only; dry run on a live-store copy deleted 177,579 Coinbase records in 4.6 s with integrity ok"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -467,7 +467,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -496,7 +496,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -526,7 +526,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -555,7 +555,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); live overlap sample reported at C38"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); live overlap sample reported at C38"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -585,7 +585,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -616,7 +616,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); 10/10 injected disconnect target (SLO B4) not measured"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); 10/10 injected disconnect target (SLO B4) not measured"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -646,7 +646,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); equities: 15s, 1m, 5m, 15m, 1h and the ET trading day from one engine; no 4h or weekly frame is claimed for equities"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); equities: 15s, 1m, 5m, 15m, 1h and the ET trading day from one engine; no 4h or weekly frame is claimed for equities"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -675,7 +675,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -705,7 +705,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -733,7 +733,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -784,17 +784,19 @@
    ],
    "code": [
     "docs/omega/PATTERN-GUIDE-MAP.json",
-    "scripts/terminal_market_analysis.py"
+    "scripts/terminal_market_analysis.py",
+    "radar/pattern-structures.js"
    ],
    "tests": [
-    "tests/terminal_analysis/test_pattern_guide_map.py"
+    "tests/terminal_analysis/test_pattern_guide_map.py",
+    "radar/tests/pattern-structures.test.js"
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); 162 entries: 90 mapped, 15 session-gated, 3 partial, 2 engine, 52 unresolved (e18d93e)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); 162 entries: 91 mapped, 18 mapped from a cited published definition where the guide names the pattern without a rule (radar/pattern-structures.js), 15 session-gated, 3 partial, 3 engine, 32 unresolved"
    },
    "status": "IN_PROGRESS",
-   "blocker": "Per-entry warmup/confirmation/invalidation fields and independent review pending; 52 entries unresolved",
+   "blocker": "Independent review of the 18 convention definitions and per-rule cases pending; 32 entries unresolved (rare variants, gaps/ORB on a verified session basis, alternative-chart transforms, hook reversal, composite score, regime routing)",
    "review": null
   },
   {
@@ -813,18 +815,20 @@
    ],
    "code": [
     "scripts/terminal_market_analysis.py",
-    "radar/opportunity-attention.js"
+    "radar/opportunity-attention.js",
+    "radar/pattern-structures.js"
    ],
    "tests": [
     "tests/terminal_analysis",
-    "radar/tests/opportunity-attention.test.js"
+    "radar/tests/opportunity-attention.test.js",
+    "radar/tests/pattern-structures.test.js"
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); harmonic and chart-pattern families absent"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); harmonic (ABCD, Gartley, Bat, Butterfly, Crab, Cypher, Three Drives), chart-structure (double, head and shoulders, wedges, cup and handle, Darvas, flag/pennant), tape (key reversal, 2B), combo (RSI divergence, BB squeeze expansion) and Sakata families added in radar/pattern-structures.js"
    },
    "status": "IN_PROGRESS",
-   "blocker": null,
+   "blocker": "Gap, opening-range and alternative-chart families open",
    "review": null
   },
   {
@@ -850,7 +854,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); 6 pinned analysis tests"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); 6 pinned analysis tests"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -880,7 +884,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); detectors emit ATR14-normalized body/wick context; lifecycle confirms on a later close beyond the signal extreme with RVOL >= 1.5, invalidates on a close beyond the opposite extreme + 0.25 ATR or a breakout without volume, expires after 3 bars; confluence reported separately; causal prefix test"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); detectors emit ATR14-normalized body/wick context; lifecycle confirms on a later close beyond the signal extreme with RVOL >= 1.5, invalidates on a close beyond the opposite extreme + 0.25 ATR or a breakout without volume, expires after 3 bars; confluence reported separately; causal prefix test"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -900,11 +904,18 @@
    "required_evidence": [
     "controlled"
    ],
-   "code": [],
-   "tests": [],
-   "evidence": null,
-   "status": "OPEN",
-   "blocker": "No independent reviewer; per-rule case set incomplete",
+   "code": [
+    "radar/pattern-structures.js"
+   ],
+   "tests": [
+    "radar/tests/pattern-structures.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); agent-authored positive, near-miss and boundary cases for the structure, harmonic, tape, combo and Sakata detectors; causal prefix invariance on a 900-bar seeded walk and the fixtures"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "No independent reviewer; TA-Lib registry rules lack a per-rule boundary set",
    "review": null
   },
   {
@@ -930,7 +941,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); each unresolved or gated entry names its dependency"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); each unresolved or gated entry names its dependency"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -960,7 +971,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -990,7 +1001,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); REVERSED with two-way links, SUBSIDED, INVALIDATED, EXPIRED, SPLIT by coverage gap with continuation link, MERGED_SIGNAL once per detector; first detection unchanged"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); REVERSED with two-way links, SUBSIDED, INVALIDATED, EXPIRED, SPLIT by coverage gap with continuation link, MERGED_SIGNAL once per detector; first detection unchanged"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1018,7 +1029,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1048,7 +1059,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1114,7 +1125,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); live board observation recorded at C54; eligibility needs 61 contiguous closed 1m bars; IEX equities ranked on the same model and ineligible outside the regular session"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); live board observation recorded at C54; eligibility needs 61 contiguous closed 1m bars; IEX equities ranked on the same model and ineligible outside the regular session"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1143,7 +1154,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1171,7 +1182,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1199,7 +1210,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1227,7 +1238,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); sentinel-attention/1 frozen 2026-11-24"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); sentinel-attention/1 frozen 2026-11-24"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1255,7 +1266,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); per-board budget; not yet wired to the notification outbox"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); per-board budget; not yet wired to the notification outbox"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1283,7 +1294,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); one urgent interruption per instrument per 30 minutes with REPEAT_INTERRUPTION_CAP preserved (57be86e); not yet wired to the outbox"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); one urgent interruption per instrument per 30 minutes with REPEAT_INTERRUPTION_CAP preserved (57be86e); not yet wired to the outbox"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1333,7 +1344,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); volatility normalization done; session and liquidity factors absent; Coinbase-only universe"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); volatility normalization done; session and liquidity factors absent; Coinbase-only universe"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -1363,7 +1374,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); live broker feasibility blocked"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); live broker feasibility blocked"
    },
    "status": "IN_PROGRESS",
    "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
@@ -1398,7 +1409,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1434,7 +1445,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); controlled parts done incl. counterevidence; live observation waits for an eligible directional opportunity after warm-up"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); controlled parts done incl. counterevidence; live observation waits for an eligible directional opportunity after warm-up"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -1465,7 +1476,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1495,7 +1506,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1525,7 +1536,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1640,7 +1651,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -1696,7 +1707,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); clock, revocation and overload cases absent"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); clock, revocation and overload cases absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -2077,7 +2088,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2105,7 +2116,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); replayed per-arrival history keeps earlier states; correction, withdrawal, stale and closed transitions tested"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); replayed per-arrival history keeps earlier states; correction, withdrawal, stale and closed transitions tested"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2134,7 +2145,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); vintages tested; embargo constraints absent"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); vintages tested; embargo constraints absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -2163,7 +2174,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2192,7 +2203,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); every served statement cites existing, pre-cutoff, display-permitted evidence and only grounded numbers; no reasoning model is connected, the gate applies to the deterministic brief"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); every served statement cites existing, pre-cutoff, display-permitted evidence and only grounded numbers; no reasoning model is connected, the gate applies to the deterministic brief"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2220,7 +2231,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); authority from the registry only; syndicated copies count as one origin"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); authority from the registry only; syndicated copies count as one origin"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2248,7 +2259,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); metric/period conflicts, vintage revisions, official refutation of secondary claims, content types; only official sources exist live"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); metric/period conflicts, vintage revisions, official refutation of secondary claims, content types; only official sources exist live"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2281,7 +2292,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); competing catalysts, counterevidence with not-assessed gaps, attribution abstains"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); competing catalysts, counterevidence with not-assessed gaps, attribution abstains"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2313,7 +2324,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2344,7 +2355,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); live natural cases reported at C32; equity episodes link issuer and macro claims under the Alpaca rights profile"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); live natural cases reported at C32; equity episodes link issuer and macro claims under the Alpaca rights profile"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2373,7 +2384,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2403,7 +2414,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); competing catalysts within 24 h (macro competes for all assets) shown per development; mechanism graph absent"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); competing catalysts within 24 h (macro competes for all assets) shown per development; mechanism graph absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -2433,7 +2444,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); mechanism-graph/1; surprise and base rates declared UNMEASURED; nothing scored or causal"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); mechanism-graph/1; surprise and base rates declared UNMEASURED; nothing scored or causal"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2462,7 +2473,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2490,7 +2501,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2545,7 +2556,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2573,7 +2584,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); relevance is recency priority"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); relevance is recency priority"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2602,7 +2613,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); append-only founder reviews beside the unchanged machine status; withdrawn developments raise no alert"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); append-only founder reviews beside the unchanged machine status; withdrawn developments raise no alert"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2631,7 +2642,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); device-level receipt open"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); device-level receipt open"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2928,7 +2939,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); Chromium widths only"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); Chromium widths only"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -2958,7 +2969,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); leaderboard added C54"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); leaderboard added C54"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3016,7 +3027,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); wheel/+/- zoom, drag/arrow pan, Home return, price crosshair tag; c34ea6f"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); wheel/+/- zoom, drag/arrow pan, Home return, price crosshair tag; c34ea6f"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3047,7 +3058,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); levels, Fibonacci and trendlines persist per instrument and basis with undo"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); levels, Fibonacci and trendlines persist per instrument and basis with undo"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3078,7 +3089,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); account strip needs live broker"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); account strip needs live broker"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3106,7 +3117,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); delayed/replay labels not verified"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); delayed/replay labels not verified"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3135,7 +3146,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3167,7 +3178,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); founder disposition 2026-11-25 (session message): QR not usable; six-digit single-use two-minute code with a five-failure lockout replaces it; HttpOnly sessions, cap, revoke, expiry, least-privilege remote guard, zero commands after revocation"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); founder disposition 2026-11-25 (session message): QR not usable; six-digit single-use two-minute code with a five-failure lockout replaces it; HttpOnly sessions, cap, revoke, expiry, least-privilege remote guard, zero commands after revocation"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder sign-off of the QR-to-code disposition in the crosswalk review",
@@ -3196,7 +3207,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); selection drives chart and hurdle card"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); selection drives chart and hurdle card"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3227,7 +3238,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all nine pages at phone and TV widths: names, 44/24 px targets, arrow-key roving nav, visible focus; physical devices pending under U02.02"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all nine pages at phone and TV widths: names, 44/24 px targets, arrow-key roving nav, visible focus; physical devices pending under U02.02"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3306,7 +3317,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3334,7 +3345,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3363,7 +3374,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); client shows API unavailable; stale label not asserted"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); client shows API unavailable; stale label not asserted"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3393,7 +3404,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3422,7 +3433,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); exact rational reconciliation"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); exact rational reconciliation"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3453,7 +3464,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); live eToro quote blocked"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); live eToro quote blocked"
    },
    "status": "IN_PROGRESS",
    "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
@@ -3481,7 +3492,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3512,7 +3523,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); account constraints need live broker"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); account constraints need live broker"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3541,7 +3552,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3571,7 +3582,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); preflight maps each read operation to its scope and gates and refuses non-read scopes; live verification needs the key pair"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); preflight maps each read operation to its scope and gates and refuses non-read scopes; live verification needs the key pair"
    },
    "status": "IN_PROGRESS",
    "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
@@ -3624,7 +3635,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3678,7 +3689,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); owned upstream; live open"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); owned upstream; live open"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3762,7 +3773,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3924,7 +3935,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); entitlement matrix reports ENTITLED / NOT_ENTITLED / NEEDS_KEY_PAIR per operation"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); entitlement matrix reports ENTITLED / NOT_ENTITLED / NEEDS_KEY_PAIR per operation"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -3954,7 +3965,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); 71,190 values within 3.9e-15 of independent references; live worker wrote TECHNICAL_OBSERVATION evidence in the C54 smoke"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); 71,190 values within 3.9e-15 of independent references; live worker wrote TECHNICAL_OBSERVATION evidence in the C54 smoke"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -3984,7 +3995,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4014,7 +4025,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); incremental update ~45 us vs talipp rebuild ~4.5 ms; native TA-Lib batch ~25 us is faster (negative speed result kept)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); incremental update ~45 us vs talipp rebuild ~4.5 ms; native TA-Lib batch ~25 us is faster (negative speed result kept)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4044,7 +4055,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4072,7 +4083,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); local redacted lineage trace served at /api/trace; Langfuse-format batch generated and never transmitted"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); local redacted lineage trace served at /api/trace; Langfuse-format batch generated and never transmitted"
    },
    "status": "BLOCKED",
    "blocker": "No permitted local or existing zero-cost Langfuse instance; a real receipt is required",
@@ -4102,7 +4113,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4132,7 +4143,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); FinanceToolkit 2.3.5 formulas equal native ratios on owned matched fact sets"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); FinanceToolkit 2.3.5 formulas equal native ratios on owned matched fact sets"
    },
    "status": "BLOCKED",
    "blocker": "Live issuer facts need the GENESIS_SEC_CONTACT fair-access identity",
@@ -4162,7 +4173,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4193,7 +4204,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); bounded runtime audit every 15 min in a low-priority process; live run 41/41 closed bars matched; earlier 201/201 and the extraction-path negative result kept"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); bounded runtime audit every 15 min in a low-priority process; live run 41/41 closed bars matched; earlier 201/201 and the extraction-path negative result kept"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4223,7 +4234,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4249,7 +4260,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); registry identity only (4.5.94, MIT); not installed"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); registry identity only (4.5.94, MIT); not installed"
    },
    "status": "BLOCKED",
    "blocker": "No rights-cleared secondary venue; founder approval of a venue market-data agreement required",
@@ -4279,7 +4290,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4308,7 +4319,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); frame-tied pan p95 33.5 vs 34.1 ms headless at 2,000 candles; Canvas kept for Fibonacci, persisted drawings and episode semantics"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); frame-tied pan p95 33.5 vs 34.1 ms headless at 2,000 candles; Canvas kept for Fibonacci, persisted drawings and episode semantics"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4338,7 +4349,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4368,7 +4379,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 00d26fb52d566d46e8aa13457a77ebafc1904758, the cited script is unchanged since); the gap it exposed is now closed natively and stricter (existence, cutoff, rights, numeric grounding) in the live brief; package not adopted"
+    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 2a396a9686a6b3adb4754e31194fc468bfb49621, the cited script is unchanged since); the gap it exposed is now closed natively and stricter (existence, cutoff, rights, numeric grounding) in the live brief; package not adopted"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4398,7 +4409,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4426,7 +4437,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 00d26fb52d566d46e8aa13457a77ebafc1904758, the cited script is unchanged since); isolated install and doctor passed at pinned server ad6312a and runtime 3c967ed; no backtests"
+    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 2a396a9686a6b3adb4754e31194fc468bfb49621, the cited script is unchanged since); isolated install and doctor passed at pinned server ad6312a and runtime 3c967ed; no backtests"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4456,7 +4467,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4484,7 +4495,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 00d26fb52d566d46e8aa13457a77ebafc1904758, the cited script is unchanged since); interrupt/resume reproduced; not adopted: a checkpointer would be a second state authority"
+    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 2a396a9686a6b3adb4754e31194fc468bfb49621, the cited script is unchanged since); interrupt/resume reproduced; not adopted: a checkpointer would be a second state authority"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4514,7 +4525,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4541,7 +4552,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); MIT licence at 5f3ec40; no eligible depth data"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); MIT licence at 5f3ec40; no eligible depth data"
    },
    "status": "IN_PROGRESS",
    "blocker": "Founder approval of the held/reference disposition",
@@ -4571,7 +4582,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4599,7 +4610,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 00d26fb52d566d46e8aa13457a77ebafc1904758, the cited script is unchanged since); SMA/EMA/RSI parity with TA-Lib; ATR seed convention differs; not adopted"
+    "pointer": "Reproduced at c2a152d (isolated tool environment; not re-run at 2a396a9686a6b3adb4754e31194fc468bfb49621, the cited script is unchanged since); SMA/EMA/RSI parity with TA-Lib; ATR seed convention differs; not adopted"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4629,7 +4640,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4658,7 +4669,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); bid/ask-sided fills and separate fee amounts traced to LEAN adac927"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); bid/ask-sided fills and separate fee amounts traced to LEAN adac927"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4688,7 +4699,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4715,7 +4726,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); repository CC-BY-4.0 at fd1ce1d; hosted terms unverified"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); repository CC-BY-4.0 at fd1ce1d; hosted terms unverified"
    },
    "status": "BLOCKED",
    "blocker": "Hosted TraderWAI terms, rights and fees unverified; founder confirmation required",
@@ -4745,7 +4756,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4774,7 +4785,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); 9 tools return popularity metadata, no commit SHA or licence hash, and need a GitHub token; not adopted as duplicative"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); 9 tools return popularity metadata, no commit SHA or licence hash, and need a GitHub token; not adopted as duplicative"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -4804,7 +4815,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4831,7 +4842,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); only a name-matched PyPI package found; identity unverified"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); only a name-matched PyPI package found; identity unverified"
    },
    "status": "BLOCKED",
    "blocker": "Upstream identity and data rights unverified; founder must identify the intended server",
@@ -4861,7 +4872,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4890,7 +4901,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); event versus init time separation traced to 6702552; LGPL-3.0, not imported"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); event versus init time separation traced to 6702552; LGPL-3.0, not imported"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder approval of the held/reference disposition",
@@ -4920,7 +4931,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -4947,7 +4958,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); GPL-3.0 at 7fcb509; not activated"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); GPL-3.0 at 7fcb509; not activated"
    },
    "status": "IN_PROGRESS",
    "blocker": "Founder approval of the held/reference disposition",
@@ -4977,7 +4988,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -5004,7 +5015,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); AGPL-3.0 at ca2e261; not activated"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); AGPL-3.0 at ca2e261; not activated"
    },
    "status": "IN_PROGRESS",
    "blocker": "Founder approval of the held/reference disposition",
@@ -5034,7 +5045,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -5061,7 +5072,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); Apache-2.0 with Commons Clause at 9ac1b69; not imported"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); Apache-2.0 with Commons Clause at 9ac1b69; not imported"
    },
    "status": "IN_PROGRESS",
    "blocker": "Founder approval of the held/reference disposition",
@@ -5091,7 +5102,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); all T21 fields present and evidence files exist"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": "Founder or independent acceptance of the recorded decision pending",
@@ -5124,7 +5135,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); 20 recorded decisions: 10 resolved pending review, 5 awaiting founder disposition, 5 blocked; 2 active packages, 2 reference invariants, 2 isolated tooling, 5 not adopted, 4 held"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); 20 recorded decisions: 10 resolved pending review, 5 awaiting founder disposition, 5 blocked; 2 active packages, 2 reference invariants, 2 isolated tooling, 5 not adopted, 4 held"
    },
    "status": "IN_PROGRESS",
    "blocker": "Five founder dispositions, five external blockers and independent review",
@@ -5154,7 +5165,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); 16 skills, 0 errors; 16 installed, 0 missing or mismatched"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); 16 skills, 0 errors; 16 installed, 0 missing or mismatched"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5216,7 +5227,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); parity within 1 CSS px at 1536x864, 1920x1080 and 390x844 (6bb7593 onward)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); parity within 1 CSS px at 1536x864, 1920x1080 and 390x844 (6bb7593 onward)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5248,7 +5259,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); live renders at eca4306; probabilities, targets and validated-strategy figures replaced by Not evaluated or recorded evidence"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); live renders at eca4306; probabilities, targets and validated-strategy figures replaced by Not evaluated or recorded evidence"
    },
    "status": "IN_PROGRESS",
    "blocker": "Founder visual review and region-tolerance overlay against the masters pending",
@@ -5278,7 +5289,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); Sources registry, rights and technology tabs, alert inbox with receipts and official calendar timeline tested (76a6ec5); Portfolio shows the disconnected state; settings beyond theme pending"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); Sources registry, rights and technology tabs, alert inbox with receipts and official calendar timeline tested (76a6ec5); Portfolio shows the disconnected state; settings beyond theme pending"
    },
    "status": "IN_PROGRESS",
    "blocker": "GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host",
@@ -5308,7 +5319,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); phase, catalysts, invalidation and feasibility shown; contradictory evidence and investigation state absent"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); phase, catalysts, invalidation and feasibility shown; contradictory evidence and investigation state absent"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -5338,7 +5349,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5367,7 +5378,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); no complete boolean in radar/ or the Terminal; bounded wording not asserted by a test"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); no complete boolean in radar/ or the Terminal; bounded wording not asserted by a test"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5395,7 +5406,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); future event time rejected; lag bound 30 s WebSocket, 600 s REST"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); future event time rejected; lag bound 30 s WebSocket, 600 s REST"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5423,7 +5434,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); identity uses provider, product, direction, version and bar start (plus detector); inception trade ID not used"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); identity uses provider, product, direction, version and bar start (plus detector); inception trade ID not used"
    },
    "status": "IN_PROGRESS",
    "blocker": "Deviation: bar-start anchor instead of inception trade ID",
@@ -5454,7 +5465,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); migration 011 adds destination and policy; attention keys hash destination, policy, kind and revision row; pre-011 receipts keep deduplicating; rollback tested"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); migration 011 adds destination and policy; attention keys hash destination, policy, kind and revision row; pre-011 receipts keep deduplicating; rollback tested"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5484,7 +5495,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5513,7 +5524,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); fixture path only; live Genesis invocation correctly denied"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); fixture path only; live Genesis invocation correctly denied"
    },
    "status": "IN_PROGRESS",
    "blocker": null,
@@ -5613,7 +5624,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); same event, shared metric and period, or text overlap within 36 h with compatible entities; live store: 60 official claims, no cross-source links"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); same event, shared metric and period, or text overlap within 36 h with compatible entities; live store: 60 official claims, no cross-source links"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5643,7 +5654,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); as-of reconstruction and causal linking"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); as-of reconstruction and causal linking"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5671,7 +5682,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5700,7 +5711,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); spoofed hosts rejected, injected instructions inert, rumours refuted, temporal leaks excluded, 8-K/A linked as correction"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); spoofed hosts rejected, injected instructions inert, rumours refuted, temporal leaks excluded, 8-K/A linked as correction"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5753,7 +5764,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); moves that began before publication are EXCLUDED_BY_TEMPORAL_ORDER with the lag in minutes"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); moves that began before publication are EXCLUDED_BY_TEMPORAL_ORDER with the lag in minutes"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5804,7 +5815,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); unresolved developments become STALE_UNRESOLVED after 12 h; corrections, disputes and withdrawals always alert"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); unresolved developments become STALE_UNRESOLVED after 12 h; corrections, disputes and withdrawals always alert"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5833,7 +5844,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); one alert per development; one receipt acknowledges the cluster; later reports in an alerted development are held"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); one alert per development; one receipt acknowledges the cluster; later reports in an alerted development are held"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5892,7 +5903,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); markers at publication time with first-receipt readout and late-intake flag"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); markers at publication time with first-receipt readout and late-intake flag"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5924,7 +5935,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); traded-at-price profile from deduplicated Coinbase trades in the exact contiguous window (live probe: 11,510 trades, 41 ms); OHLC approximation declared as fallback"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); traded-at-price profile from deduplicated Coinbase trades in the exact contiguous window (live probe: 11,510 trades, 41 ms); OHLC approximation declared as fallback"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5954,7 +5965,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine)"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine)"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -5982,7 +5993,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); selection persists per viewer; Intelligence and picker changes now reach every view"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); selection persists per viewer; Intelligence and picker changes now reach every view"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -6010,7 +6021,7 @@
    ],
    "evidence": {
     "basis": "REPRODUCED_CONTROLLED",
-    "pointer": "Reproduced locally this session at 00d26fb52d566d46e8aa13457a77ebafc1904758 (Node 22.23.5, not the pinned Node 24 engine); full vocabulary; CONNECTED limited to TA-Lib and talipp, whose values reach the Terminal"
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); full vocabulary; CONNECTED limited to TA-Lib and talipp, whose values reach the Terminal"
    },
    "status": "TESTED_CONTROLLED",
    "blocker": null,
@@ -6030,11 +6041,20 @@
    "required_evidence": [
     "controlled"
    ],
-   "code": [],
-   "tests": [],
-   "evidence": null,
-   "status": "OPEN",
-   "blocker": "Seven-source reference collection not restored; Original 100+ pattern guide attachment absent from repository, Drive search and this workspace",
+   "code": [
+    "radar/pattern-structures.js",
+    "radar/technical-analysis.js",
+    "docs/omega/PATTERN-GUIDE-MAP.json"
+   ],
+   "tests": [
+    "radar/tests/pattern-structures.test.js"
+   ],
+   "evidence": {
+    "basis": "REPRODUCED_CONTROLLED",
+    "pointer": "Reproduced locally this session at 2a396a9686a6b3adb4754e31194fc468bfb49621 (Node 22.23.5, not the pinned Node 24 engine); harmonic and chart-structure detectors implemented and controlled-tested, mapped against the guide text in the project source library (parsed from the original attachment, sha256 ad6ec6e4 recorded in the map); also served by the Python-free Genesis JS engine"
+   },
+   "status": "IN_PROGRESS",
+   "blocker": "Microstructure (order-flow) detectors need authorized depth data; the seven-source reference collection is not restored; independent review pending",
    "review": null
   }
  ]
