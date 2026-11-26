@@ -31,6 +31,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['TV', {
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /120 closed candles/);
     await expect(page.locator('#detail-controls [data-detail="clean"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#btc-chart')).not.toHaveAttribute('aria-label', /projected step/); // Clean: no projection band
+    await expect(page.locator('#btc-chart')).not.toHaveAttribute('aria-label', /left out for lack of space/); // Clean: every label has its place
     await page.locator('#detail-controls [data-detail="full"]').click();
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /projected step\(s\) of past move dispersion.*not candles or a forecast/);
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /120 closed candles/);

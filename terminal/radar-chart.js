@@ -1,4 +1,4 @@
-import { clampOffset, fibLevels, priceAtY, releaseMarkers, timeAtX, visibleBars, zoomRange } from './chart-geometry.js';
+import { clampOffset, fibLevels, freeLabelSlot, priceAtY, releaseMarkers, timeAtX, visibleBars, zoomRange } from './chart-geometry.js';
 
 const fallback = { grid: '#e8ebed', muted: '#62686c', up: '#087c29', down: '#c5262b', text: '#121516', level: '#53616c', fib: '#3b6ea8',
   release: '#a76a08', episode: '#087c29', crosshair: '#62686c', tag: '#121516', tagText: '#ffffff', pattern: '#3b6ea8', ema: '#a76a08',
@@ -150,22 +150,12 @@ export class PriceChart {
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
     ctx.font = '11px ui-monospace, monospace';
-    // Labels never overlap: each is nudged down (up to four rows) or skipped, so dense overlays stay legible on a TV.
-    const placed = [];
-    this.placeLabel = (text, x, y, color) => {
-      const w = ctx.measureText(text).width + 4, h = 12;
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        const ty = y + attempt * h;
-        if (!placed.some(box => x < box.x + box.w && box.x < x + w && ty - h < box.y && box.y - h < ty)) {
-          placed.push({ x, y: ty, w });
-          ctx.fillStyle = color; ctx.fillText(text, x, ty);
-          return true;
-        }
-      }
-      return false;
-    };
     const left = 12, right = width - 77, top = 20, bottom = height - 87, axisBottom = height - 25;
-    const plotWidth = right - left;
+    // Labels live in a column right of the last candle and every horizontal line stops at its edge, so no text is ever drawn over
+    // candles, lines or other chart information.
+    const gutter = Math.round(Math.min(170, Math.max(112, (right - left) * 0.16)));
+    const gutterLeft = right - gutter;
+    const plotWidth = gutterLeft - left;
     this.offset = clampOffset(this.offset, this.bars.length);
     const bars = visibleBars(this.bars, this.range, interval, this.offset);
     for (let i = 0; i <= 5; i++) {
@@ -192,7 +182,25 @@ export class PriceChart {
     const xAt = seconds => left + ((seconds - firstTime + interval / 2) / span) * plotWidth;
     const yAt = value => top + (ceiling - value) / (ceiling - floor) * (bottom - top);
     const candleWidth = Math.max(1, Math.min(9, plotWidth * interval * 2 / (3 * span)));
-    this.geometry = { left, right, top, bottom, floor, ceiling, barSpacing: Math.max(1, plotWidth * interval / span), plotWidth, span, firstTime, interval };
+    this.geometry = { left, right, top, bottom, floor, ceiling, barSpacing: Math.max(1, plotWidth * interval / span), plotWidth, span, firstTime, interval, gutterLeft };
+    // Gutter labels: wrapped at ' · ', truncated to the column, stacked at their price (nearest free slot) and never over the current
+    // price line; a label with no free slot is not drawn and is counted in the chart's accessible description.
+    const blocks = [], lineH = 12, textW = gutter - 10, textX = gutterLeft + 5;
+    const latestBand = yAt(bars.at(-1).close);
+    blocks.push({ top: latestBand - 9, bottom: latestBand + 9 });
+    const fit = text => { let out = text; while (out.length > 1 && ctx.measureText(out).width > textW) out = `${out.slice(0, -2)}…`; return out; };
+    this.hiddenLabels = 0;
+    this.placeLabel = (text, _x, y, color) => {
+      const lines = text.replace(' (', ' · (').split(' · ').map(fit), heightPx = lines.length * lineH, want = y - lineH + 3;
+      const topPx = freeLabelSlot(blocks, { want, heightPx, top, bottom, lineHeight: lineH });
+      if (topPx === null) { this.hiddenLabels += 1; return false; }
+      blocks.push({ top: topPx, bottom: topPx + heightPx });
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(gutterLeft + 1, topPx, gutter - 2, heightPx); ctx.restore();
+      if (topPx !== want) { ctx.strokeStyle = color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(gutterLeft - 2, y + 3); ctx.lineTo(gutterLeft + 4, topPx + 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = color;
+      lines.forEach((line, i) => ctx.fillText(line, textX, topPx + 10 + i * lineH));
+      return true;
+    };
     for (let i = 0; i <= 5; i++) {
       const y = top + (bottom - top) * i / 5;
       ctx.fillStyle = colors.muted;
@@ -216,7 +224,9 @@ export class PriceChart {
       ctx.fillStyle = colors.episode;
       ctx.fillText('EPISODE ACTIVE', Math.min(start + 6, right - 90), 11);
     }
-    const structureView = { ctx, colors, bars, left, right, top, bottom, xAt, yAt, floor, ceiling, interval, projected };
+    const structureView = { ctx, colors, bars, left, right, gutterLeft, top, bottom, xAt, yAt, floor, ceiling, interval, projected };
+    // The projection note is an honesty label: it is placed first so no other label can take its slot.
+    if (projected.length) this.placeLabel('PROJECTION · past dispersion · NOT A FORECAST', 0, top + 11, colors.muted);
     if (structure?.status === 'OK') this.drawStructure(structure, structureView);
     if (this.technical) this.drawIntelligence(structureView);
     const maxVolume = Math.max(...bars.map(b => b.volume), 1);
@@ -270,12 +280,12 @@ export class PriceChart {
       }
     }
     const inView = value => value >= floor && value <= ceiling;
-    const tag = (y, text, color) => { ctx.fillStyle = color; ctx.fillText(text, right - ctx.measureText(text).width - 4, y - 3); };
+    const tag = (y, text, color) => this.placeLabel(text, 0, y - 3, color);
     for (const drawing of this.show.drawings ? this.drawings : []) {
       if (drawing.type === 'LEVEL' && inView(drawing.price)) {
         const y = yAt(drawing.price);
         ctx.strokeStyle = colors.level; ctx.setLineDash([6, 3]);
-        ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(gutterLeft, y); ctx.stroke(); ctx.setLineDash([]);
         tag(y, `S/R ${price(drawing.price)}`, colors.level);
       } else if (drawing.type === 'TREND') {
         const [a, b] = drawing.t1 < drawing.t2 ? [[drawing.t1, drawing.p1], [drawing.t2, drawing.p2]] : [[drawing.t2, drawing.p2], [drawing.t1, drawing.p1]];
@@ -290,7 +300,7 @@ export class PriceChart {
           if (!inView(level.price)) continue;
           const y = yAt(level.price);
           ctx.strokeStyle = colors.fib; ctx.globalAlpha = level.ratio === 0 || level.ratio === 1 ? 0.9 : 0.55;
-          ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(gutterLeft, y); ctx.stroke(); ctx.globalAlpha = 1;
           tag(y, `${(level.ratio * 100).toFixed(1)}% ${price(level.price)}`, colors.fib);
         }
       }
@@ -302,7 +312,7 @@ export class PriceChart {
     if (this.pendingFib !== null && inView(this.pendingFib)) {
       const y = yAt(this.pendingFib);
       ctx.strokeStyle = colors.fib; ctx.setLineDash([2, 3]);
-      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(gutterLeft, y); ctx.stroke(); ctx.setLineDash([]);
       tag(y, 'FIB ANCHOR · select second point', colors.fib);
     }
     const markers = this.show.releases ? releaseMarkers(this.releases, bars[0].start_ts, bars.at(-1).start_ts + interval) : [];
@@ -346,12 +356,12 @@ export class PriceChart {
     } else this.readout.textContent = `${labelTime(focused.start_ts)} UTC   O ${price(focused.open)}   H ${price(focused.high)}   L ${price(focused.low)}   C ${price(focused.close)}   VOL ${focused.volume == null ? '—' : focused.volume.toFixed(3)} ${this.volumeUnit}`;
     const structureNote = structure?.status === 'OK' ? ` Structure: ${structure.levels.levels?.length ?? 0} auto level(s), ${structure.zones.filter(z => z.status !== 'BROKEN').length} zone(s)${structure.profile.status === 'OK' ? `, POC ${price(structure.profile.poc)}` : ''}.` : '';
     const projectionNote = projected.length ? ` ${projected.length} projected step(s) of past move dispersion are drawn right of the last candle; they are not candles or a forecast.` : '';
-    canvas.setAttribute('aria-label', `${this.symbol}: ${bars.length} closed candles${this.offset ? `, panned ${this.offset} bars back` : ''}. Latest visible close ${price(latest.close)} at ${labelTime(latest.start_ts + interval)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'} ${this.drawings.length} drawing(s). ${this.markers.length} official release marker(s) in view${this.markers.some(marker => marker.late) ? `, ${this.markers.filter(marker => marker.late).length} late intake` : ''}. Arrow keys pan, plus and minus zoom, Home returns to the latest bar.${structureNote}${projectionNote}`);
+    canvas.setAttribute('aria-label', `${this.symbol}: ${bars.length} closed candles${this.offset ? `, panned ${this.offset} bars back` : ''}. Latest visible close ${price(latest.close)} at ${labelTime(latest.start_ts + interval)} UTC. ${this.overlays ? 'Active episodes are shaded from detection time.' : 'Episode overlays are hidden.'} ${this.drawings.length} drawing(s). ${this.markers.length} official release marker(s) in view${this.markers.some(marker => marker.late) ? `, ${this.markers.filter(marker => marker.late).length} late intake` : ''}. Arrow keys pan, plus and minus zoom, Home returns to the latest bar.${structureNote}${projectionNote}${this.hiddenLabels ? ` ${this.hiddenLabels} label(s) left out for lack of space.` : ''}`);
   }
 
-  drawStructure(structure, { ctx, colors, bars, left, right, top, bottom, xAt, yAt, floor, ceiling, interval, projected }) {
+  drawStructure(structure, { ctx, colors, bars, left, gutterLeft, xAt, yAt, floor, ceiling, interval, projected }) {
     const inView = value => value >= floor && value <= ceiling;
-    const edge = projected.length ? xAt(bars.at(-1).start_ts + interval) : right;
+    const edge = projected.length ? xAt(bars.at(-1).start_ts + interval) : gutterLeft;
     const label = (y, text, color) => this.placeLabel(text, left + 4, y - 3, color);
     const profile = structure.profile;
     if (this.show.profile && profile?.status === 'OK') {
@@ -410,10 +420,10 @@ export class PriceChart {
 
   // Formations (completed: solid, by implication; emerging: dashed caution), session VWAP with its 1-sigma band and
   // equal-highs/lows liquidity. Geometry comes from the engines; nothing here is a forecast.
-  drawIntelligence({ ctx, colors, bars, left, right, xAt, yAt, floor, ceiling, interval, projected }) {
+  drawIntelligence({ ctx, colors, bars, left, gutterLeft, xAt, yAt, floor, ceiling, interval, projected }) {
     const technical = this.technical;
     const first = bars[0].start_ts, last = bars.at(-1).start_ts;
-    const edge = projected.length ? xAt(last + interval) : right;
+    const edge = projected.length ? xAt(last + interval) : gutterLeft;
     const clampX = x => Math.max(left, Math.min(edge, x));
     const inView = value => value >= floor && value <= ceiling;
     const segment = (line, color, dash) => {
@@ -473,9 +483,9 @@ export class PriceChart {
   }
 
   // Projection area: hatched separator, dashed past-dispersion band and conditional levels. Never candle-shaped.
-  drawProjection(points, scenarios, { ctx, colors, bars, right, top, bottom, xAt, yAt, floor, ceiling, interval }) {
+  drawProjection(points, scenarios, { ctx, colors, bars, gutterLeft, top, bottom, xAt, yAt, floor, ceiling, interval }) {
     const start = xAt(bars.at(-1).start_ts + interval);
-    ctx.fillStyle = colors.muted; ctx.globalAlpha = 0.05; ctx.fillRect(start, top, right - start, bottom - top); ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.muted; ctx.globalAlpha = 0.05; ctx.fillRect(start, top, gutterLeft - start, bottom - top); ctx.globalAlpha = 1;
     ctx.strokeStyle = colors.muted; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(start, top); ctx.lineTo(start, bottom); ctx.stroke(); ctx.setLineDash([]);
     const anchor = bars.at(-1).close;
     const path = key => [[start, yAt(anchor)], ...points.map(p => [xAt(p.time + interval), yAt(p[key])])];
@@ -485,12 +495,11 @@ export class PriceChart {
       path(key).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
     }
     ctx.globalAlpha = 1; ctx.setLineDash([]);
-    ctx.fillStyle = colors.muted; ctx.fillText('PROJECTION · PAST DISPERSION', start + 4, top + 11); ctx.fillText('NOT A FORECAST', start + 4, top + 22);
     for (const scenario of scenarios.scenarios ?? []) {
       if (scenario.level < floor || scenario.level > ceiling) continue;
       const y = yAt(scenario.level);
       ctx.strokeStyle = scenario.kind.includes('INVALIDATION') || scenario.kind.startsWith('DOWNSIDE') ? colors.down : colors.up;
-      ctx.globalAlpha = 0.6; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(start, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.6; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(start, y); ctx.lineTo(gutterLeft, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
   }
 }

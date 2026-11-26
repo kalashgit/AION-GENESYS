@@ -65,3 +65,16 @@ export function releaseMarkers(events, firstSec, lastSec) {
   }).filter(marker => Number.isFinite(marker.atSec) && marker.atSec >= firstSec && marker.atSec <= lastSec)
     .sort((a, b) => a.atSec - b.atSec || a.id.localeCompare(b.id));
 }
+
+// Vertical slot for a label in the chart's label column: the free position nearest to `want` (the top it would like), trying
+// 0, +1, -1, +2, -2 ... rows, kept inside [top, bottom] and clear of every block already used (earlier labels and the current
+// price line). Returns the top of the slot, or null when there is none, in which case the label is left out, never overlapped.
+export function freeLabelSlot(blocks, { want, heightPx, top, bottom, lineHeight = 12, tries = 17 }) {
+  for (let attempt = 0; attempt < tries; attempt += 1) {
+    const slot = want + Math.ceil(attempt / 2) * lineHeight * (attempt % 2 ? 1 : -1);
+    if (slot < top || slot + heightPx > bottom) continue;
+    if (blocks.some(block => slot < block.bottom && block.top < slot + heightPx)) continue;
+    return slot;
+  }
+  return null;
+}
