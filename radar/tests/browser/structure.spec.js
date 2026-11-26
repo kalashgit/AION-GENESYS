@@ -28,6 +28,10 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['TV', {
     });
     await page.route('**/api/market/analysis?*', route => route.fulfill({ json: analysis }));
     await page.goto('/#charts');
+    await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /120 closed candles/);
+    await expect(page.locator('#detail-controls [data-detail="clean"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#btc-chart')).not.toHaveAttribute('aria-label', /projected step/); // Clean: no projection band
+    await page.locator('#detail-controls [data-detail="full"]').click();
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /projected step\(s\) of past move dispersion.*not candles or a forecast/);
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /120 closed candles/);
     await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /POC/);
@@ -41,3 +45,36 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['TV', {
     expect(errors).toEqual([]);
   });
 }
+
+test('overlays stay drawn while the analysis for the next bar loads (TV flashing, 26 Nov)', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  let radarCalls = 0, analysisCalls = 0, release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/api/radar?*', async route => {
+    const body = await (await route.fetch()).json();
+    const sourceId = body.sources.find(source => source.kind === 'market')?.id;
+    radarCalls += 1;
+    // From the second snapshot on, one more closed bar exists: the analysis key changes, as it does every bar live.
+    const rows = radarCalls === 1 ? candles
+      : [...candles.slice(1), { ...candles.at(-1), start_ts: candles.at(-1).start_ts + 60, revision: 1 }];
+    await route.fulfill({ json: { ...body, candles: rows, instrument: 'BTC-USD', interval_seconds: 60,
+      market: { technicalByFrame: [], provider: 'COINBASE_EXCHANGE', availableInstruments: ['BTC-USD'], frames: [60], basis: 'TRADE_LAST',
+        seriesQuality: 'PROVISIONAL', historicalFrames: [], technicalAnalysis: true, sourceId } } });
+  });
+  await page.route('**/api/market/analysis?*', async route => {
+    analysisCalls += 1;
+    if (analysisCalls > 1) await gate; // the next bar's analysis is slow, as on the TV
+    await route.fulfill({ json: analysis });
+  });
+  await page.goto('/#charts');
+  await page.locator('#detail-controls [data-detail="full"]').click();
+  await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /POC/);
+  await page.locator('#refresh').click();
+  await expect.poll(() => analysisCalls).toBeGreaterThanOrEqual(2); // the new bar's analysis was requested and is being held
+  await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /POC/); // overlays did not drop to the plain chart
+  release();
+  await expect(page.locator('#btc-chart')).toHaveAttribute('aria-label', /POC/);
+  expect(errors).toEqual([]);
+});

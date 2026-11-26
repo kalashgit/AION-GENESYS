@@ -29,7 +29,9 @@ export class PriceChart {
     this.drawings = [];       // [{ type: 'LEVEL', price } | { type: 'FIB', from, to }]
     this.releases = [];       // official release rows (published_at, recorded_at, source_id, summary)
     this.markers = [];
-    this.show = { volume: true, drawings: true, patterns: true, releases: true, levels: true, profile: true, zones: true, scenarios: true,
+    // 'clean' (default) draws candles, volume, the nearest auto support/resistance and the latest formation; 'full' every layer.
+    this.detail = 'clean';
+    this.show = { volume: true, drawings: true, patterns: true, releases: true, levels: true, profile: false, zones: false, scenarios: false,
       formations: true, vwap: false, liquidity: false };
     this.tool = 'none';       // 'none' | 'level' | 'fib' | 'trend'
     this.pendingFib = null;
@@ -378,14 +380,23 @@ export class PriceChart {
       ctx.strokeStyle = color; ctx.globalAlpha = 0.5; ctx.strokeRect(x, y1, edge - x, Math.max(2, y2 - y1)); ctx.globalAlpha = 1;
       this.placeLabel(`${zone.kind} · ${zone.status.toLowerCase()}`, Math.min(x + 4, edge - 110), y1 + 11, color);
     }
-    if (this.show.levels) for (const level of structure.levels.levels ?? []) {
+    const allLevels = structure.levels.levels ?? [], lastClose = bars.at(-1).close;
+    const nearest = list => [...list].sort((a, b) => Math.abs(a.price - lastClose) - Math.abs(b.price - lastClose)).slice(0, 2);
+    const levels = this.detail === 'full' ? allLevels : [...nearest(allLevels.filter(l => l.price <= lastClose)), ...nearest(allLevels.filter(l => l.price > lastClose))];
+    if (this.show.levels) for (const level of levels) {
       if (!inView(level.price)) continue;
       const y = yAt(level.price);
       ctx.strokeStyle = colors.level; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(edge, y); ctx.stroke(); ctx.setLineDash([]);
       this.placeLabel(`${level.role === 'SUPPORT' ? 'S' : 'R'} ${level.touches}× ${price(level.price)}`, edge - 92, y - 3, colors.level);
     }
-    if (this.show.patterns) for (const setup of structure.setups ?? []) {
-      if (!['PENDING', 'CONFIRMED'].includes(setup.state)) continue;
+    const liveSetups = (structure.setups ?? []).filter(setup => ['PENDING', 'CONFIRMED'].includes(setup.state));
+    // Clean: one label per structure. A pending setup of a formation that is already labelled as completed or emerging is that same
+    // structure and is not drawn twice.
+    const labelled = new Set([...(this.technical?.patterns ?? []).filter(p => p.engine === 'GENESIS_STRUCTURE').map(p => p.name),
+      ...(this.technical?.structurePatterns?.emerging ?? []).map(f => f.name)]);
+    const setups = this.detail === 'full' ? liveSetups
+      : [...liveSetups].filter(setup => !labelled.has(setup.name)).sort((a, b) => b.time - a.time).slice(0, 1);
+    if (this.show.patterns) for (const setup of setups) {
       const x = xAt(setup.time + interval);
       if (x < left || x > edge) continue;
       for (const [value, dash] of [[setup.triggerLevel, []], [setup.invalidationLevel, [4, 3]]]) {
@@ -417,14 +428,14 @@ export class PriceChart {
       // The three most recent distinct completed structures (repeats of one pattern would bury the chart).
       const seen = new Set();
       const completed = (technical.patterns ?? []).filter(p => p.engine === 'GENESIS_STRUCTURE' && p.lines?.length && p.time >= first)
-        .filter(p => !seen.has(p.key) && seen.add(p.key)).slice(0, 3);
+        .filter(p => !seen.has(p.key) && seen.add(p.key)).slice(0, this.detail === 'full' ? 3 : 1);
       for (const pattern of completed) {
         const color = pattern.direction === 'BULLISH' ? colors.up : pattern.direction === 'BEARISH' ? colors.down : colors.pattern;
         let end = null;
         for (const line of pattern.lines) end = segment(line, color, []) ?? end;
         if (end) this.placeLabel(`${pattern.name} · completed`, Math.min(end.x + 4, edge - 150), end.y - 4, color);
       }
-      for (const formation of technical.structurePatterns?.emerging ?? []) {
+      for (const formation of (technical.structurePatterns?.emerging ?? []).slice(0, this.detail === 'full' ? 8 : 1)) {
         let end = null;
         for (const line of formation.lines ?? []) end = segment(line, colors.caution, [6, 4]) ?? end;
         if (end) this.placeLabel(`${formation.name} (emerging)`, Math.min(end.x + 4, edge - 150), end.y + 12, colors.caution);

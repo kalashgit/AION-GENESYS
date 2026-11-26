@@ -2,6 +2,7 @@ import './radar-style.css';
 import { renderBroker } from './radar-broker.js';
 import { PriceChart } from './radar-chart.js';
 import { refreshOpportunities } from './radar-opportunities.js';
+import { reusePreviousAnalysis } from './analysis-identity.js';
 import { attachDrawings, syncDrawingKey } from './radar-drawings.js';
 import { refreshPressure } from './radar-pressure.js';
 import { initShell, updateShell } from './radar-shell.js';
@@ -483,7 +484,8 @@ function render() {
         : `coinbase/${data.instrument}/${data.interval_seconds}/${latest.start_ts}/${latest.revision}`
     : null;
   const selectedPattern = $('technical-pattern-filter').value;
-  chart.technical = analysisKey && analysisIdentity === analysisKey && analysisResult
+  // Overlays of the bar before stay drawn while this bar's analysis loads (reusePreviousAnalysis explains the bound).
+  chart.technical = analysisKey && analysisResult && (analysisIdentity === analysisKey || reusePreviousAnalysis(analysisIdentity, analysisKey))
     ? { ...analysisResult, patterns: selectedPattern ? analysisResult.patterns.filter(pattern => pattern.key === selectedPattern) : analysisResult.patterns }
     : null;
   const structureWanted = ['levels', 'profile', 'zones', 'scenarios', 'formations', 'vwap', 'liquidity'].some(name => chart.show[name]);
@@ -789,11 +791,13 @@ function renderStructure(result) {
 async function loadTechnicalAnalysis(key) {
   if (pendingAnalysis === key) return;
   pendingAnalysis = key;
-  $('technical-status').textContent = 'Calculating from closed candles…';
-  $('technical-output').replaceChildren();
-  $('technical-patterns').replaceChildren();
   const filter = $('technical-pattern-filter');
-  filter.hidden = true;
+  if (!reusePreviousAnalysis(analysisIdentity, key)) { // the next bar of the same series keeps its panel until the result arrives
+    $('technical-status').textContent = 'Calculating from closed candles…';
+    $('technical-output').replaceChildren();
+    $('technical-patterns').replaceChildren();
+    filter.hidden = true;
+  }
   const [venue, instrument, interval, history] = key.split('/');
   try {
     const broker = venue === 'etoro';

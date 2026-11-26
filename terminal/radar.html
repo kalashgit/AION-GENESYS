@@ -68,6 +68,7 @@
                 <div class="chart-readout" id="chart-readout"></div>
                 <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="Closed candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for closed candles</b><p id="chart-empty-detail">Only closed provider candles are drawn.</p></div></div>
                 <div class="overlay-toggles" id="overlay-toggles" aria-label="Chart overlays">
+                  <div class="segmented" id="detail-controls" aria-label="Chart detail"><button type="button" data-detail="clean" class="active" aria-pressed="true" title="Candles, volume, the two nearest support and resistance levels each side and the latest formation">Clean</button><button type="button" data-detail="full" aria-pressed="false" title="Every structure layer: all levels and formations, value area, zones and the projection band">Full</button></div>
                   <label><input type="checkbox" data-overlay="volume" checked /> Volume</label>
                   <label><input type="checkbox" data-overlay="drawings" checked /> S/R &amp; Fibonacci</label>
                   <label><input type="checkbox" data-overlay="patterns" checked /> Patterns</label>
@@ -77,9 +78,9 @@
                   <label id="vwap-toggle" title="Session-anchored VWAP with a 1-sigma band: NYSE regular session for equities, UTC day for crypto (a convention); needs real traded volume"><input type="checkbox" data-overlay="vwap" /> VWAP</label>
                   <label title="Equal highs and lows where resting orders are plausible; × marks a sweep (wick through, close back)"><input type="checkbox" data-overlay="liquidity" /> Liquidity</label>
                   <label title="Swing-cluster support and resistance from confirmed closed-bar swings"><input type="checkbox" data-overlay="levels" checked /> Auto S/R</label>
-                  <label title="Volume profile from closed bars (bar volume spread across each range): POC and 70% value area"><input type="checkbox" data-overlay="profile" checked /> POC / Value area</label>
-                  <label title="Base-and-impulse supply and demand zones; broken zones are hidden"><input type="checkbox" data-overlay="zones" checked /> Zones</label>
-                  <label title="Past move dispersion and conditional levels, drawn right of the last candle; never a forecast or candle"><input type="checkbox" data-overlay="scenarios" checked /> Scenarios</label>
+                  <label title="Volume profile from closed bars (bar volume spread across each range): POC and 70% value area"><input type="checkbox" data-overlay="profile" /> POC / Value area</label>
+                  <label title="Base-and-impulse supply and demand zones; broken zones are hidden"><input type="checkbox" data-overlay="zones" /> Zones</label>
+                  <label title="Past move dispersion and conditional levels, drawn right of the last candle; never a forecast or candle"><input type="checkbox" data-overlay="scenarios" /> Scenarios</label>
                 </div>
                 <details class="radar-details" id="technical-analysis" hidden><summary>Indicators and candlestick patterns</summary>
                   <p id="technical-status" role="status"></p><ul id="technical-output"></ul>

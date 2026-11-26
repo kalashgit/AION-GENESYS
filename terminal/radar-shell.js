@@ -237,6 +237,26 @@ export function initShell(target) {
   for (const input of document.querySelectorAll('[data-overlay]')) {
     input.addEventListener('change', () => { chart.show[input.dataset.overlay] = input.checked; chart.draw(); });
   }
+  // Detail preset: Clean (default) or Full. VWAP and Liquidity stay the viewer's own choice.
+  const presets = { clean: { profile: false, zones: false, scenarios: false }, full: { profile: true, zones: true, scenarios: true } };
+  const applyDetail = name => {
+    const detail = name === 'full' ? 'full' : 'clean';
+    chart.detail = detail;
+    for (const [layer, on] of Object.entries(presets[detail])) {
+      chart.show[layer] = on;
+      const input = document.querySelector(`[data-overlay="${layer}"]`);
+      if (input) input.checked = on;
+    }
+    for (const button of document.querySelectorAll('#detail-controls button')) {
+      button.classList.toggle('active', button.dataset.detail === detail);
+      button.setAttribute('aria-pressed', String(button.dataset.detail === detail));
+    }
+    chart.draw();
+  };
+  for (const button of document.querySelectorAll('#detail-controls button')) {
+    button.addEventListener('click', () => { storage.set('genesis-chart-detail', button.dataset.detail); applyDetail(button.dataset.detail); });
+  }
+  applyDetail(storage.get('genesis-chart-detail'));
   $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
   document.addEventListener('genesis:select', event => { if (event.detail !== selected) { selected = event.detail; render(); } });
