@@ -22,6 +22,7 @@ import { runBarAudits } from '../radar/bar-audit.js';
 import { opportunityBoard } from '../radar/opportunities.js';
 import { ALPACA } from '../radar/alpaca-client.js';
 import { ALPACA_MARKET, createAlpacaWorker, parseSymbols } from '../radar/alpaca-worker.js';
+import { createClockMonitor } from '../radar/clock-monitor.js';
 import { correctMarketEpisodes, evaluateMarketMinute } from '../radar/sentinel-live.js';
 import { DEVELOPMENT_MARKET, createDevelopmentMarket } from '../radar/development-market.js';
 import { runGenesisMemory } from '../radar/genesis-memory.js';
@@ -160,6 +161,7 @@ try {
     if (config.coinbaseLive || config.equity || config.development) workers.push(runGenesisMemory(db, config, controller.signal));
     if (config.coinbaseLive || config.equity || config.development) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
     if (config.coinbaseLive && process.env.GENESIS_AUDIT_PYTHON) workers.push(runBarAudits(db, { python: resolve(process.env.GENESIS_AUDIT_PYTHON), database: config.database }, controller.signal, config.marketRuntime));
+    if (config.coinbaseLive) { config.clockMonitor = createClockMonitor({ db }); workers.push(config.clockMonitor.run(controller.signal)); }
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
     if (config.equity) workers.push(config.equity.run(controller.signal));
   });

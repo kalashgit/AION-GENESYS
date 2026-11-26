@@ -122,6 +122,13 @@ status() {
       const f=s=>s.samples?('p50 '+s.p50+' · p95 '+s.p95+' · p99 '+s.p99+' ms ('+s.samples+')'):'no samples yet';
       console.log('push:     receipt→sent '+f(l.receiptToSendMs)+' | arrival→screen '+f(l.arrivalToPaintMs));
     }).catch(()=>console.log('push:     latency unavailable'))"
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/health',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(h=>{
+      const c=h.clock; if(!c){console.log('clock:    not measured in this mode');return;}
+      if(c.behindMs===undefined){console.log('clock:    '+c.state+(c.lastError?' ('+c.lastError+')':''));return;}
+      const s=v=>(Math.abs(v)/1000).toFixed(2)+' s';
+      console.log('clock:    TV '+s(c.behindMs)+(c.behindMs>=0?' behind':' ahead of')+' Coinbase ±'+s(c.uncertaintyMs)+' · tolerance '+(c.toleranceMs/1000)+' s · '+c.state+' · '+c.measuredAt);
+    }).catch(()=>console.log('clock:    unavailable'))"
 }
 
 attest() {

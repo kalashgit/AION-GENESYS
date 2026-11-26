@@ -141,6 +141,7 @@ export function createApp(db, config) {
         const equity = config.equity ? config.equity.status() : null;
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE',
           ...(config.development ? { development: config.development.status() } : {}),
+          ...(config.clockMonitor ? { clock: config.clockMonitor.status() } : {}),
           ...(equity ? { equity_live: equity.phase === 'SUBSCRIBED', equity_phase: equity.phase, equity_session: equity.session.state, equity_rights: equity.rights } : {}) });
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
