@@ -182,7 +182,11 @@ export function setupLifecycle(bars, atrs, pattern) {
   if (!finite(atr) || atr <= 0) return { ...base, state: 'INSUFFICIENT_WARMUP' };
   const signal = bars[index];
   const trigger = direction === 'BULLISH' ? signal.high : signal.low;
-  const invalidation = direction === 'BULLISH' ? signal.low - M.invalidationAtrBuffer * atr : signal.high + M.invalidationAtrBuffer * atr;
+  // Guide Part VIII.4: invalidate beyond the pattern's extreme wick; multi-bar structures supply their own extreme.
+  const patternExtreme = finite(pattern.extreme) && (direction === 'BULLISH' ? pattern.extreme <= signal.low : pattern.extreme >= signal.high);
+  const extreme = patternExtreme ? pattern.extreme : direction === 'BULLISH' ? signal.low : signal.high;
+  const invalidation = direction === 'BULLISH' ? extreme - M.invalidationAtrBuffer * atr : extreme + M.invalidationAtrBuffer * atr;
+  if (patternExtreme) base.extremeBasis = 'PATTERN_EXTREME';
   const out = { ...base, atr: round(atr), triggerLevel: round(trigger), invalidationLevel: round(invalidation), barsElapsed: 0,
     confirmedAt: null, invalidatedAt: null, relativeVolume: null, reason: null };
   const beyond = (bar, level, up) => (up ? bar.close > level : bar.close < level);
@@ -220,13 +224,18 @@ function confluence(setup, structure, atr) {
   ];
 }
 
+// The contiguous tail of a bar list: analysis never bridges a coverage gap.
+export function contiguousTail(input) {
+  if (!validBars(input) || !input.length) return { bars: [], excluded: Array.isArray(input) ? input.length : 0 };
+  let tail = input.length - 1;
+  while (tail > 0 && contiguous(input, tail - 1, tail)) tail -= 1;
+  return { bars: input.slice(tail), excluded: tail };
+}
+
 export function analyzeStructure(input, patterns = [], { trades = null } = {}) {
   if (!validBars(input)) return { model: M.version, status: 'INVALID_BARS', bars: Array.isArray(input) ? input.length : 0 };
   // Only the contiguous tail is analysed: ATR, swings, zones and the profile never bridge a coverage gap.
-  let tail = input.length - 1;
-  while (tail > 0 && contiguous(input, tail - 1, tail)) tail -= 1;
-  const bars = input.slice(tail);
-  const excluded = input.length - bars.length;
+  const { bars, excluded } = contiguousTail(input);
   if (bars.length < M.atrPeriod + 2) return { model: M.version, status: 'INSUFFICIENT_CONTIGUOUS_BARS', bars: bars.length, required: M.atrPeriod + 2, excludedBeforeGap: excluded };
   const atrs = atrSeries(bars);
   const atr = atrs.at(-1);

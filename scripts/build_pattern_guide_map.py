@@ -5,7 +5,9 @@ Holds entry titles and mapping decisions only; no guide text. Usage:
     python3 scripts/build_pattern_guide_map.py docs/omega/PATTERN-GUIDE-MAP.json
 """
 import json
+import re
 import sys
+from pathlib import Path
 
 GUIDE = {"title": "Comprehensive Guide to 100+ Bullish & Bearish Candlestick Patterns",
          "sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c"}
@@ -19,6 +21,8 @@ DEF = "QUANTITATIVE_DEFINITION_ABSENT"
 LOCATION = "LOCATION_QUALIFIER_NOT_EVALUATED"
 COMBO = "INDICATOR_COMBINATION_NOT_IMPLEMENTED"
 ENGINE = "ENGINE_SPEC_NOT_IMPLEMENTED"
+CONV = "PUBLISHED_CONVENTION"     # guide names the pattern without a rule; implemented from a cited published definition (radar/pattern-structures.js)
+JS = "radar/pattern-structures.js"
 
 # (part, group, name, candles, type, keys, sign, gap) ; sign +1 bullish, -1 bearish, 0 either; gap = unresolved category
 E = []
@@ -169,8 +173,8 @@ add(P4, "Modern price action", [
     ("Imbalance / Fair Value Gap (FVG) Candle", "3", "Continuation", ["FVG"]),
 ])
 add(P4, "Rare Japanese / Sakata", [
-    ("Squeeze Alert", "3", "Volatility Setup", [], DEF),
-    ("Eight / Ten New Price Lines", "8-10", "Reversal", [], DEF, "candidate native rule: eight or more consecutive new closing highs or lows"),
+    ("Squeeze Alert", "3", "Volatility Setup", ["SQUEEZE_ALERT"], CONV, "Nison/Bulkowski: two successive inside bars; no direction"),
+    ("Eight / Ten New Price Lines", "8-10", "Reversal", ["NEW_PRICE_LINES"], CONV, "8th and 10th consecutive new bar high (low); the closing-basis variant is not implemented"),
     ("High-Price / Low-Price Gapping Plays", "5+", "Continuation", [], GAP),
 ])
 add(P4, "Volume and bar-type", [
@@ -178,10 +182,10 @@ add(P4, "Volume and bar-type", [
     ("Heikin-Ashi Trend-Continuation Structures", "3+", "Continuation", ["HEIKIN_ASHI_CONTINUATION"]),
 ])
 add(P4, "Macro chart patterns", [
-    ("Flags & Pennants", "5+", "Continuation", [], STRUCT),
-    ("Wedges (Rising & Falling)", "5+", "Reversal", [], STRUCT),
-    ("Double Tops / Double Bottoms", "5+", "Reversal", [], STRUCT),
-    ("Head & Shoulders", "5+", "Reversal", [], STRUCT),
+    ("Flags & Pennants", "5+", "Continuation", ["FLAG_PENNANT"], CONV, "ATR-normalised pole and <= 50% retrace consolidation"),
+    ("Wedges (Rising & Falling)", "5+", "Reversal", ["RISING_WEDGE", "FALLING_WEDGE"], CONV, "two highs and two lows, converging; completes on a trendline close"),
+    ("Double Tops / Double Bottoms", "5+", "Reversal", ["DOUBLE_TOP", "DOUBLE_BOTTOM"], CONV, "completes on a close beyond the intervening pivot"),
+    ("Head & Shoulders", "5+", "Reversal", ["HEAD_AND_SHOULDERS", "INVERSE_HEAD_AND_SHOULDERS"], CONV, "completes on a neckline close"),
 ])
 add(P5, "Gap and opening range", [
     ("Breakaway Gap", "1+", "Continuation", [], GAP),
@@ -191,23 +195,24 @@ add(P5, "Gap and opening range", [
     ("Opening Range Breakout (ORB)", "1+", "Continuation", [], GAP, "requires a verified session open"),
 ])
 add(P5, "Harmonic and geometric", [
-    (name, "4-leg" if name == "ABCD Pattern" else "5-point", "Reversal", [], HARM)
-    for name in ("ABCD Pattern", "Gartley Pattern", "Bat Pattern", "Butterfly Pattern", "Crab Pattern", "Cypher Pattern", "Three Drives")
+    (name, "4-leg" if name == "ABCD Pattern" else "5-point", "Reversal", [key], CONV, "Carney ratio bands +/- 0.03 on confirmed pivots" if key != "CYPHER" else "Oglesbee convention as commonly published")
+    for name, key in (("ABCD Pattern", "ABCD"), ("Gartley Pattern", "GARTLEY"), ("Bat Pattern", "BAT"), ("Butterfly Pattern", "BUTTERFLY"),
+                      ("Crab Pattern", "CRAB"), ("Cypher Pattern", "CYPHER"), ("Three Drives", "THREE_DRIVES"))
 ])
 add(P5, "Alternative charts", [
     (name, "N/A (Price)", kind, [], ALT) for name, kind in (("Renko Bricks", "Neutral / Cont."), ("Kagi Charts", "Neutral / Rev."),
                                                        ("Range Bars", "Volatility Setup"), ("Point & Figure (P&F)", "Neutral / Rev."))
 ])
 add(P5, "Tape-reading and breakout", [
-    ("Hook Reversal", "2", "Reversal", [], DEF),
-    ("Key Reversal Bar", "1", "Reversal", [], DEF),
-    ("2B Reversal", "2+", "Reversal", [], DEF),
-    ("Cup and Handle", "5+", "Continuation", [], STRUCT),
-    ("Darvas Box (Rectangle)", "5+", "Continuation", [], STRUCT),
+    ("Hook Reversal", "2", "Reversal", [], DEF, "published hook-reversal definitions conflict; a founder or independent choice of definition is required"),
+    ("Key Reversal Bar", "1", "Reversal", ["KEY_REVERSAL_BAR"], CONV, "Murphy: new 20-bar extreme closing back beyond the prior close"),
+    ("2B Reversal", "2+", "Reversal", ["TWO_B_REVERSAL"], CONV, "Sperandeo: break of the last confirmed pivot failing within 3 bars"),
+    ("Cup and Handle", "5+", "Continuation", ["CUP_AND_HANDLE"], CONV, "O'Neil, ATR-normalised; bullish form only"),
+    ("Darvas Box (Rectangle)", "5+", "Continuation", ["DARVAS_BOX"], CONV, "Darvas 3-bar hold rules; downside break by the rectangle convention"),
 ])
 add(P6, "Indicator combos", [
-    ("RSI Divergence + Reversal Candle", "n/a", "Combo", [], COMBO),
-    ("Bollinger Band Squeeze + Expansion Bar", "n/a", "Combo", [], COMBO),
+    ("RSI Divergence + Reversal Candle", "n/a", "Combo", ["RSI_DIVERGENCE_REVERSAL"]),
+    ("Bollinger Band Squeeze + Expansion Bar", "n/a", "Combo", ["BB_SQUEEZE_EXPANSION"], CONV, "guide rule; 'multi-week lows' read as the 60-bar width low (Genesis)"),
     ("VWAP Rejection + Pin Bar (Intraday)", "n/a", "Combo", [], GAP, "VWAP anchor requires a verified session"),
     ("Moving Average Confluence", "n/a", "Combo", ["DAILY_EMA_CONFLUENCE"], VARIANT, "bullish daily EMA50/200 only; bearish and intraday forms absent"),
 ])
@@ -224,13 +229,15 @@ add(P8, "Engine specification", [
     ("Asset-class and session tagging", "n/a", "Engine", [], VARIANT, "marketClass contract exists; per-instrument verified session basis absent"),
     ("Composite opportunity score (30/25/20/15/10)", "n/a", "Engine", [], ENGINE, "S07 attention model uses different disclosed factors; a 0-100 composite is not a probability"),
     ("Regime-adaptive signal routing", "n/a", "Engine", [], ENGINE),
-    ("Next-candle confirmation, wick + 0.25-0.50 ATR invalidation, 3-5 bar time decay", "n/a", "Engine", [], ENGINE, "S05.04 follow-through interpretation"),
+    ("Next-candle confirmation, wick + 0.25-0.50 ATR invalidation, 3-5 bar time decay", "n/a", "Engine", [], None, "implemented by setupLifecycle in radar/market-structure.js (0.25 ATR, 3 bars; pattern-extreme basis for multi-bar structures)"),
 ])
 
 
 def status(entry):
     if entry["keys"] and entry["unresolved"] is None:
         return "MAPPED"
+    if entry["keys"] and entry["unresolved"] == CONV:
+        return "MAPPED_CONVENTION"
     if entry["keys"] and entry["unresolved"] == GAP:
         return "MAPPED_SESSION_GATED"
     if entry["keys"]:
@@ -240,21 +247,29 @@ def status(entry):
     return "UNRESOLVED"
 
 
+def structure_keys():
+    """Detector keys defined in radar/pattern-structures.js (DEFINITIONS)."""
+    source = (Path(__file__).resolve().parents[1] / JS).read_text(encoding="utf-8")
+    return sorted(re.findall(r"^  ([A-Z0-9_]+): \{ name: ", source, flags=re.M))
+
+
 def main(out):
+    js_keys = structure_keys()
     for entry in E:
         entry["status"] = status(entry)
     counts = {}
     for entry in E:
         counts[entry["status"]] = counts.get(entry["status"], 0) + 1
     doc = {"schema": "GenesisPatternGuideMap/1", "guide": GUIDE, "requirement": "S05.01",
-           "registry_source": "scripts/terminal_market_analysis.py (85 entries at C55)",
+           "registry_source": "scripts/terminal_market_analysis.py (85 entries at C55) and radar/pattern-structures.js (genesis-pattern-structures/1)",
            "statuses": {"MAPPED": "engine keys implement the named closed-candle geometry",
+                        "MAPPED_CONVENTION": "the guide names the entry without a rule; implemented from the cited published definition in radar/pattern-structures.js, definition choice pending independent review",
                         "MAPPED_SESSION_GATED": "engine keys exist but stay gated until a verified session/gap basis applies",
                         "MAPPED_PARTIAL": "keys cover part of the entry; the named qualifier or variant is open",
                         "IMPLEMENTED_OUTSIDE_REGISTRY": "engine capability implemented outside the pattern registry",
                         "UNRESOLVED": "no implementation; the named dependency must be resolved"},
            "caveat": "Mapping is a closed-candle geometric match, not a context-qualified or follow-through-confirmed signal, and carries no calibrated reliability. Independent review is pending.",
-           "counts": counts, "entries": E}
+           "structureEngineKeys": js_keys, "counts": counts, "entries": E}
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(doc, handle, indent=1, ensure_ascii=False)
         handle.write("\n")

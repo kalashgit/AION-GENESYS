@@ -5,21 +5,47 @@
   "sha256": "ad6ec6e48e0cc9c251337c4ae17cab63fdaf5083b4d5aabdbb8fc56495ca274c"
  },
  "requirement": "S05.01",
- "registry_source": "scripts/terminal_market_analysis.py (85 entries at C55)",
+ "registry_source": "scripts/terminal_market_analysis.py (85 entries at C55) and radar/pattern-structures.js (genesis-pattern-structures/1)",
  "statuses": {
   "MAPPED": "engine keys implement the named closed-candle geometry",
+  "MAPPED_CONVENTION": "the guide names the entry without a rule; implemented from the cited published definition in radar/pattern-structures.js, definition choice pending independent review",
   "MAPPED_SESSION_GATED": "engine keys exist but stay gated until a verified session/gap basis applies",
   "MAPPED_PARTIAL": "keys cover part of the entry; the named qualifier or variant is open",
   "IMPLEMENTED_OUTSIDE_REGISTRY": "engine capability implemented outside the pattern registry",
   "UNRESOLVED": "no implementation; the named dependency must be resolved"
  },
  "caveat": "Mapping is a closed-candle geometric match, not a context-qualified or follow-through-confirmed signal, and carries no calibrated reliability. Independent review is pending.",
+ "structureEngineKeys": [
+  "ABCD",
+  "BAT",
+  "BB_SQUEEZE_EXPANSION",
+  "BUTTERFLY",
+  "CRAB",
+  "CUP_AND_HANDLE",
+  "CYPHER",
+  "DARVAS_BOX",
+  "DOUBLE_BOTTOM",
+  "DOUBLE_TOP",
+  "FALLING_WEDGE",
+  "FLAG_PENNANT",
+  "GARTLEY",
+  "HEAD_AND_SHOULDERS",
+  "INVERSE_HEAD_AND_SHOULDERS",
+  "KEY_REVERSAL_BAR",
+  "NEW_PRICE_LINES",
+  "RISING_WEDGE",
+  "RSI_DIVERGENCE_REVERSAL",
+  "SQUEEZE_ALERT",
+  "THREE_DRIVES",
+  "TWO_B_REVERSAL"
+ ],
  "counts": {
-  "MAPPED": 90,
+  "MAPPED": 91,
   "MAPPED_PARTIAL": 3,
   "MAPPED_SESSION_GATED": 15,
-  "UNRESOLVED": 52,
-  "IMPLEMENTED_OUTSIDE_REGISTRY": 2
+  "UNRESOLVED": 32,
+  "MAPPED_CONVENTION": 18,
+  "IMPLEMENTED_OUTSIDE_REGISTRY": 3
  },
  "entries": [
   {
@@ -1523,10 +1549,12 @@
    "name": "Squeeze Alert",
    "candles": "3",
    "type": "Volatility Setup",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "SQUEEZE_ALERT"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Nison/Bulkowski: two successive inside bars; no direction",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "IV Advanced",
@@ -1534,10 +1562,12 @@
    "name": "Eight / Ten New Price Lines",
    "candles": "8-10",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": "candidate native rule: eight or more consecutive new closing highs or lows",
-   "status": "UNRESOLVED"
+   "keys": [
+    "NEW_PRICE_LINES"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "8th and 10th consecutive new bar high (low); the closing-basis variant is not implemented",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "IV Advanced",
@@ -1582,10 +1612,12 @@
    "name": "Flags & Pennants",
    "candles": "5+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "FLAG_PENNANT"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "ATR-normalised pole and <= 50% retrace consolidation",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "IV Advanced",
@@ -1593,10 +1625,13 @@
    "name": "Wedges (Rising & Falling)",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "RISING_WEDGE",
+    "FALLING_WEDGE"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "two highs and two lows, converging; completes on a trendline close",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "IV Advanced",
@@ -1604,10 +1639,13 @@
    "name": "Double Tops / Double Bottoms",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "DOUBLE_TOP",
+    "DOUBLE_BOTTOM"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "completes on a close beyond the intervening pivot",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "IV Advanced",
@@ -1615,10 +1653,13 @@
    "name": "Head & Shoulders",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "HEAD_AND_SHOULDERS",
+    "INVERSE_HEAD_AND_SHOULDERS"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "completes on a neckline close",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1681,10 +1722,12 @@
    "name": "ABCD Pattern",
    "candles": "4-leg",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "ABCD"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Carney ratio bands +/- 0.03 on confirmed pivots",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1692,10 +1735,12 @@
    "name": "Gartley Pattern",
    "candles": "5-point",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "GARTLEY"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Carney ratio bands +/- 0.03 on confirmed pivots",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1703,10 +1748,12 @@
    "name": "Bat Pattern",
    "candles": "5-point",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "BAT"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Carney ratio bands +/- 0.03 on confirmed pivots",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1714,10 +1761,12 @@
    "name": "Butterfly Pattern",
    "candles": "5-point",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "BUTTERFLY"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Carney ratio bands +/- 0.03 on confirmed pivots",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1725,10 +1774,12 @@
    "name": "Crab Pattern",
    "candles": "5-point",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "CRAB"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Carney ratio bands +/- 0.03 on confirmed pivots",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1736,10 +1787,12 @@
    "name": "Cypher Pattern",
    "candles": "5-point",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "CYPHER"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Oglesbee convention as commonly published",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1747,10 +1800,12 @@
    "name": "Three Drives",
    "candles": "5-point",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "HARMONIC_PIVOT_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "THREE_DRIVES"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Carney ratio bands +/- 0.03 on confirmed pivots",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1804,7 +1859,7 @@
    "type": "Reversal",
    "keys": [],
    "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": null,
+   "note": "published hook-reversal definitions conflict; a founder or independent choice of definition is required",
    "status": "UNRESOLVED"
   },
   {
@@ -1813,10 +1868,12 @@
    "name": "Key Reversal Bar",
    "candles": "1",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "KEY_REVERSAL_BAR"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Murphy: new 20-bar extreme closing back beyond the prior close",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1824,10 +1881,12 @@
    "name": "2B Reversal",
    "candles": "2+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "TWO_B_REVERSAL"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Sperandeo: break of the last confirmed pivot failing within 3 bars",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1835,10 +1894,12 @@
    "name": "Cup and Handle",
    "candles": "5+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "CUP_AND_HANDLE"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "O'Neil, ATR-normalised; bullish form only",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1846,10 +1907,12 @@
    "name": "Darvas Box (Rectangle)",
    "candles": "5+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "DARVAS_BOX"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Darvas 3-bar hold rules; downside break by the rectangle convention",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "VI Combos and scan rules",
@@ -1857,10 +1920,12 @@
    "name": "RSI Divergence + Reversal Candle",
    "candles": "n/a",
    "type": "Combo",
-   "keys": [],
-   "unresolved": "INDICATOR_COMBINATION_NOT_IMPLEMENTED",
+   "keys": [
+    "RSI_DIVERGENCE_REVERSAL"
+   ],
+   "unresolved": null,
    "note": null,
-   "status": "UNRESOLVED"
+   "status": "MAPPED"
   },
   {
    "part": "VI Combos and scan rules",
@@ -1868,10 +1933,12 @@
    "name": "Bollinger Band Squeeze + Expansion Bar",
    "candles": "n/a",
    "type": "Combo",
-   "keys": [],
-   "unresolved": "INDICATOR_COMBINATION_NOT_IMPLEMENTED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "BB_SQUEEZE_EXPANSION"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "guide rule; 'multi-week lows' read as the 60-bar width low (Genesis)",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "VI Combos and scan rules",
@@ -2024,9 +2091,9 @@
    "candles": "n/a",
    "type": "Engine",
    "keys": [],
-   "unresolved": "ENGINE_SPEC_NOT_IMPLEMENTED",
-   "note": "S05.04 follow-through interpretation",
-   "status": "UNRESOLVED"
+   "unresolved": null,
+   "note": "implemented by setupLifecycle in radar/market-structure.js (0.25 ATR, 3 bars; pattern-extreme basis for multi-bar structures)",
+   "status": "IMPLEMENTED_OUTSIDE_REGISTRY"
   }
  ]
 }

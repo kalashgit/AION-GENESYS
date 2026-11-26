@@ -727,6 +727,8 @@ function renderTechnicalPatterns(result) {
   $('technical-patterns').replaceChildren(...matches.map(pattern => {
     const context = pattern.context;
     const details = [utc(pattern.time * 1000), pattern.name, pattern.engine];
+    if (pattern.direction) details.push(`${pattern.direction.toLowerCase()} implication · geometric match`);
+    if (pattern.points?.length) details.push(pattern.points.map(point => `${point.label} ${formatTechnical(point.price)}`).join(' '));
     if (context?.precedingTrend) details.push(`prior trend ${context.precedingTrend.toLowerCase()}`);
     if (context?.priorVolumeRatio) details.push(`${formatTechnical(context.priorVolumeRatio)}× prior volume`);
     if (context?.emaPeriods) details.push(context.emaPeriods.map(period => `EMA${period}`).join(', '));
@@ -792,13 +794,13 @@ async function loadTechnicalAnalysis(key) {
     analysisIdentity = key;
     const basis = { ETORO_BID: 'eToro bid · ', EXCHANGE_REST_OHLC: 'Coinbase REST candles · ', ALPACA_IEX_TRADE_LAST: 'IEX trades (single venue, regular session) · ' };
     $('technical-status').textContent = result
-      ? `${basis[result.basis] ?? ''}${result.candlesUsed} contiguous candles · TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`
+      ? `${basis[result.basis] ?? ''}${result.candlesUsed} contiguous candles · ${result.engine === 'GENESIS_JS' ? 'Genesis JS engine (TA-Lib not installed on this host)' : `TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`}`
       : 'Waiting for a closed candle.';
     if (!result) return;
     const values = Object.entries(result.indicators).flatMap(([name, outputs]) =>
       Object.entries(outputs).map(([field, value]) => node('li', '', `${name} ${field} · ${formatTechnical(value)}`)));
     $('technical-output').replaceChildren(...[
-      node('li', '', `talipp SMA5 (violet) · ${formatTechnical(result.incremental.at(-1)?.SMA5)} · EMA5 (amber) · ${formatTechnical(result.incremental.at(-1)?.EMA5)}`),
+      node('li', '', `${result.engine === 'GENESIS_JS' ? 'Genesis JS' : 'talipp'} SMA5 (violet) · ${formatTechnical(result.incremental.at(-1)?.SMA5)} · EMA5 (amber) · ${formatTechnical(result.incremental.at(-1)?.EMA5)}`),
       node('li', '', `Prior range · ${formatTechnical(result.structure.priorLow)} to ${formatTechnical(result.structure.priorHigh)}`),
       ...values,
     ]);

@@ -27,6 +27,16 @@ class PatternGuideMapContractTest(unittest.TestCase):
             counts[entry["status"]] = counts.get(entry["status"], 0) + 1
         self.assertEqual(counts, MAP["counts"])
 
+    def test_structure_engine_keys_match_the_js_detectors(self):
+        source = (Path(__file__).resolve().parents[2] / "radar/pattern-structures.js").read_text(encoding="utf-8")
+        import re
+        self.assertEqual(sorted(re.findall(r"^  ([A-Z0-9_]+): \{ name: ", source, flags=re.M)), MAP["structureEngineKeys"])
+        js = set(MAP["structureEngineKeys"])
+        for entry in MAP["entries"]:
+            if entry["status"] == "MAPPED_CONVENTION":
+                self.assertTrue(set(entry["keys"]) <= js, entry["name"])
+                self.assertTrue(entry["note"], entry["name"])
+
 
 @unittest.skipUnless(analyze, "Terminal analysis packages are optional")
 class PatternGuideMapRegistryTest(unittest.TestCase):
@@ -37,6 +47,8 @@ class PatternGuideMapRegistryTest(unittest.TestCase):
         gated = SESSION_GAP_PATTERNS | {"BEARISH_MAT_HOLD"}
         for entry in MAP["entries"]:
             for key in entry["keys"]:
+                if key in MAP["structureEngineKeys"]:
+                    continue  # implemented by radar/pattern-structures.js, checked above
                 self.assertIn(key, registry, f"{entry['name']} maps to unknown key {key}")
             if entry["status"] == "MAPPED_SESSION_GATED":
                 self.assertTrue(set(entry["keys"]) & gated, entry["name"])

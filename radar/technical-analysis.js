@@ -7,7 +7,8 @@ import { providerRights } from './provider-rights.js';
 import { coinbaseSourceId, sentinelMarketView, sentinelFrames } from './sentinel-live.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { historicalFrames } from './coinbase-history.js';
-import { analyzeStructure } from './market-structure.js';
+import { analyzeStructure, atrSeries, contiguousTail } from './market-structure.js';
+import { bollingerSeries, detectStructurePatterns, rsiSeries } from './pattern-structures.js';
 import { priceScenarios } from './price-scenarios.js';
 import { EQUITY_BARS } from './equity-bars.js';
 
@@ -30,6 +31,31 @@ export function windowTrades(db, instrument, fromSec, toSec) {
     if (!seen.has(t.id)) seen.set(t.id, { price: Number(t.price), size: Number(t.size) });
   }
   return [...seen.values()];
+}
+
+// Python-free analysis for hosts without TA-Lib (the founder's Termux TV): the same result shape with indicators
+// computed in JS, labelled GENESIS_JS so the UI never presents it as TA-Lib or talipp output.
+export function jsMarketAnalysis(input, interval, marketClass) {
+  const { bars } = contiguousTail(input);
+  if (bars.length < 5) return null;
+  const closes = bars.map(bar => bar.close);
+  const last = values => { const v = values.at(-1); return Number.isFinite(v) ? v : null; };
+  const band = bollingerSeries(closes).at(-1);
+  const incremental = [];
+  let ema = null;
+  for (let i = 0; i < bars.length; i += 1) {
+    const sma = i >= 4 ? closes.slice(i - 4, i + 1).reduce((a, b) => a + b, 0) / 5 : null;
+    ema = i === 4 ? sma : i > 4 ? ema + (2 / 6) * (closes[i] - ema) : null; // talipp convention: seeded by SMA5
+    incremental.push({ time: bars[i].start_ts, SMA5: sma, EMA5: ema });
+  }
+  const prior = bars.slice(-21, -1);
+  return { schema: 'GenesisMarketAnalysis/1', engine: 'GENESIS_JS', asOfBar: bars.at(-1).start_ts, candlesUsed: bars.length,
+    taLibVersion: null, talippVersion: null, intervalSeconds: interval, marketClass,
+    volumeAvailable: bars.every(bar => Number.isFinite(bar.volume)),
+    indicators: { RSI: { real: last(rsiSeries(closes)) }, ATR: { real: last(atrSeries(bars)) },
+      ...(band ? { BBANDS: { upperband: band.upper, middleband: band.middle, lowerband: band.lower } } : {}) },
+    structure: { priorHigh: prior.length === 20 ? Math.max(...prior.map(bar => bar.high)) : null, priorLow: prior.length === 20 ? Math.min(...prior.map(bar => bar.low)) : null },
+    incremental: incremental.slice(-80), patterns: [], registry: [] };
 }
 
 export function createTechnicalAnalysis(python) {
@@ -55,7 +81,8 @@ export function createTechnicalAnalysis(python) {
     if (running) throw new Error('ANALYSIS_BUSY');
     running = true;
     try {
-      const result = await new Promise((resolve, reject) => {
+      const marketClass = broker || equity ? 'SESSION_UNVERIFIED' : 'CONTINUOUS_CRYPTO';
+      const result = !python ? jsMarketAnalysis(bars, interval, marketClass) : await new Promise((resolve, reject) => {
         const child = spawn(python, ['-m', program], {
           cwd: root, env: { LC_ALL: 'C.UTF-8', OPENBLAS_NUM_THREADS: '1' },
           stdio: ['pipe', 'pipe', 'ignore'], timeout: 8000, killSignal: 'SIGKILL',
@@ -73,7 +100,7 @@ export function createTechnicalAnalysis(python) {
           catch { reject(new Error('ANALYSIS_OUTPUT_INVALID')); }
         });
         child.stdin.end(JSON.stringify({
-          interval, marketClass: broker || equity ? 'SESSION_UNVERIFIED' : 'CONTINUOUS_CRYPTO',
+          interval, marketClass,
           bars: bars.map(({ start_ts, open, high, low, close, volume }) => ({
             start_ts, open, high, low, close, volume: broker ? null : volume,
           })),
@@ -81,8 +108,12 @@ export function createTechnicalAnalysis(python) {
       });
       // Structure, setup lifecycle and conditional scenarios use the same closed bars the worker saw.
       const trades = basis === 'COINBASE_TRADE_LAST' ? (from, to) => windowTrades(db, instrument, from, to) : null;
-      const structureAnalysis = analyzeStructure(bars, result?.patterns ?? [], { trades });
-      const scoped = result ? { ...result, basis, structureAnalysis, scenarios: priceScenarios(bars, structureAnalysis) } : result;
+      // Guide structure, harmonic, tape and combo detectors (S05.01 / T21.04) join the registry patterns.
+      const detected = detectStructurePatterns(bars);
+      const patterns = [...(result?.patterns ?? []), ...detected.detections].sort((a, b) => b.time - a.time || a.key.localeCompare(b.key));
+      const structureAnalysis = analyzeStructure(bars, patterns, { trades });
+      const structurePatterns = { model: detected.model, status: detected.status, counts: detected.counts ?? {}, pivots: detected.pivots ?? 0 };
+      const scoped = result ? { ...result, patterns, basis, structureAnalysis, structurePatterns, scenarios: priceScenarios(bars, structureAnalysis) } : result;
       cache.set(key, { identity, result: scoped });
       return scoped;
     } finally {
