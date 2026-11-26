@@ -6,6 +6,10 @@ const fallback = { grid: '#e8ebed', muted: '#62686c', up: '#087c29', down: '#c52
 const tokenNames = { grid: '--chart-grid', muted: '--chart-text', up: '--chart-up', down: '--chart-down', text: '--text', level: '--chart-level',
   fib: '--chart-fib', release: '--chart-release', episode: '--chart-episode', crosshair: '--chart-crosshair', tag: '--chart-tag', tagText: '--chart-tag-text',
   pattern: '--chart-fib', ema: '--chart-release', caution: '--chart-emerging', vwap: '--chart-vwap', liquidity: '--chart-liquidity' };
+const pillPath = (ctx, x, y, w, h, r) => {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+};
 const price = value => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const time = seconds => new Date(seconds * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });
 
@@ -190,15 +194,18 @@ export class PriceChart {
     blocks.push({ top: latestBand - 9, bottom: latestBand + 9 });
     const fit = text => { let out = text; while (out.length > 1 && ctx.measureText(out).width > textW) out = `${out.slice(0, -2)}…`; return out; };
     this.hiddenLabels = 0;
-    this.placeLabel = (text, _x, y, color) => {
-      const lines = text.replace(' (', ' · (').split(' · ').map(fit), heightPx = lines.length * lineH, want = y - lineH + 3;
-      const topPx = freeLabelSlot(blocks, { want, heightPx, top, bottom, lineHeight: lineH });
+    // style 'solid': dark tag with light text (levels, POC); 'soft': tinted tag with coloured text (formations, zones, others).
+    this.placeLabel = (text, _x, y, color, style = 'soft') => {
+      const lines = text.replace(' (', ' · (').split(' · ').map(fit), heightPx = lines.length * lineH + 4, lineY = y + 3;
+      const topPx = freeLabelSlot(blocks, { want: lineY - heightPx / 2, heightPx, top, bottom, lineHeight: 6, tries: 31 });
       if (topPx === null) { this.hiddenLabels += 1; return false; }
       blocks.push({ top: topPx, bottom: topPx + heightPx });
-      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(gutterLeft + 1, topPx, gutter - 2, heightPx); ctx.restore();
-      if (topPx !== want) { ctx.strokeStyle = color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(gutterLeft - 2, y + 3); ctx.lineTo(gutterLeft + 4, topPx + 7); ctx.stroke(); ctx.globalAlpha = 1; }
-      ctx.fillStyle = color;
-      lines.forEach((line, i) => ctx.fillText(line, textX, topPx + 10 + i * lineH));
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(gutterLeft + 1, topPx - 1, gutter - 2, heightPx + 2); ctx.restore();
+      if (Math.abs(topPx + heightPx / 2 - lineY) > 3) { ctx.strokeStyle = color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(gutterLeft - 2, lineY); ctx.lineTo(gutterLeft + 3, topPx + heightPx / 2); ctx.stroke(); ctx.globalAlpha = 1; }
+      pillPath(ctx, gutterLeft + 3, topPx, gutter - 8, heightPx, 4);
+      if (style === 'solid') { ctx.fillStyle = colors.tag; ctx.fill(); ctx.fillStyle = colors.tagText; }
+      else { ctx.fillStyle = color; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = color; }
+      lines.forEach((line, i) => ctx.fillText(line, textX, topPx + 12 + i * lineH));
       return true;
     };
     for (let i = 0; i <= 5; i++) {
@@ -280,7 +287,7 @@ export class PriceChart {
       }
     }
     const inView = value => value >= floor && value <= ceiling;
-    const tag = (y, text, color) => this.placeLabel(text, 0, y - 3, color);
+    const tag = (y, text, color) => this.placeLabel(text, 0, y - 3, color, 'solid');
     for (const drawing of this.show.drawings ? this.drawings : []) {
       if (drawing.type === 'LEVEL' && inView(drawing.price)) {
         const y = yAt(drawing.price);
@@ -362,7 +369,7 @@ export class PriceChart {
   drawStructure(structure, { ctx, colors, bars, left, gutterLeft, xAt, yAt, floor, ceiling, interval, projected }) {
     const inView = value => value >= floor && value <= ceiling;
     const edge = projected.length ? xAt(bars.at(-1).start_ts + interval) : gutterLeft;
-    const label = (y, text, color) => this.placeLabel(text, left + 4, y - 3, color);
+    const label = (y, text, color, style) => this.placeLabel(text, left + 4, y - 3, color, style);
     const profile = structure.profile;
     if (this.show.profile && profile?.status === 'OK') {
       const hi = yAt(Math.min(profile.valueAreaHigh, ceiling)), lo = yAt(Math.max(profile.valueAreaLow, floor));
@@ -370,7 +377,7 @@ export class PriceChart {
       if (inView(profile.poc)) {
         const y = yAt(profile.poc);
         ctx.strokeStyle = colors.level; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(edge, y); ctx.stroke(); ctx.lineWidth = 1;
-        label(y, `POC ${price(profile.poc)} · VA ${price(profile.valueAreaLow)}–${price(profile.valueAreaHigh)}`, colors.level);
+        label(y, `POC ${price(profile.poc)} · VA ${price(profile.valueAreaLow)}–${price(profile.valueAreaHigh)}`, colors.level, 'solid');
       }
       // Horizontal profile histogram on the left edge, scaled to the largest bin.
       const peak = Math.max(...profile.bins.map(b => b.share));
@@ -388,7 +395,7 @@ export class PriceChart {
       const color = zone.kind === 'DEMAND' ? colors.up : colors.down;
       ctx.fillStyle = color; ctx.globalAlpha = 0.08; ctx.fillRect(x, y1, edge - x, Math.max(2, y2 - y1)); ctx.globalAlpha = 1;
       ctx.strokeStyle = color; ctx.globalAlpha = 0.5; ctx.strokeRect(x, y1, edge - x, Math.max(2, y2 - y1)); ctx.globalAlpha = 1;
-      this.placeLabel(`${zone.kind} · ${zone.status.toLowerCase()}`, Math.min(x + 4, edge - 110), y1 + 11, color);
+      this.placeLabel(`${zone.kind === 'DEMAND' ? 'Demand' : 'Supply'} zone · ${price(zone.low)}–${price(zone.high)} · ${zone.status.toLowerCase()}`, Math.min(x + 4, edge - 110), (y1 + y2) / 2 - 3, color);
     }
     const allLevels = structure.levels.levels ?? [], lastClose = bars.at(-1).close;
     const nearest = list => [...list].sort((a, b) => Math.abs(a.price - lastClose) - Math.abs(b.price - lastClose)).slice(0, 2);
@@ -397,7 +404,7 @@ export class PriceChart {
       if (!inView(level.price)) continue;
       const y = yAt(level.price);
       ctx.strokeStyle = colors.level; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(edge, y); ctx.stroke(); ctx.setLineDash([]);
-      this.placeLabel(`${level.role === 'SUPPORT' ? 'S' : 'R'} ${level.touches}× ${price(level.price)}`, edge - 92, y - 3, colors.level);
+      this.placeLabel(`${level.role === 'SUPPORT' ? 'S' : 'R'} ${level.touches}× ${price(level.price)}`, edge - 92, y - 3, colors.level, 'solid');
     }
     const liveSetups = (structure.setups ?? []).filter(setup => ['PENDING', 'CONFIRMED'].includes(setup.state));
     // Clean: one label per structure. A pending setup of a formation that is already labelled as completed or emerging is that same
