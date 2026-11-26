@@ -1582,3 +1582,31 @@ registry tests skipped (pinned venv absent in this container; the Python worker 
 
 Crosswalk at `2a396a9` (C116): 209 rows; P = 0/47, X = 0/47, remaining 47/47. 118 TESTED_CONTROLLED, 38 IN_PROGRESS,
 27 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED. S05.05 and T21.04 moved OPEN → IN_PROGRESS.
+
+## C117–C123 Founder executive directive: intelligence, synthesis, DEVELOPMENT mode, terminal (26 November 2026)
+
+Constitution v1.1, founder executive directive "uninterrupted MVP development". Evidence tier: controlled
+(deterministic fixtures and the DEVELOPMENT synthetic market). Nothing here is live-verified, independently reviewed
+or a scientific result. The founder's mockups carried invented figures (probabilities, expected returns, a validated
+strategy table, options flow); every one is replaced by an engine output or an explicit "not evaluated/unavailable".
+
+| Checkpoint | Commit | Slice | Requirement IDs |
+| --- | --- | --- | --- |
+| C117 | `6857049` | Emerging formations, classical triangles, drawable trendline geometry; genesis-market-intelligence/1 (EMA20/50, Wilder ADX/DMI, session VWAP, HH/HL/LH/LL with BOS/CHoCH, liquidity pools and sweeps, trend state, multi-timeframe agreement); cross-asset beta, Fisher interval, lead-lag; JS–TA-Lib parity fixture (≤ 1e-9; observed ≤ 3e-14) | S05.01, S05.02, S05.04, S07.01, I04.02, T01, T21.04 |
+| C118 | `86d6f70` | genesis-synthesis/1: per-instrument evidence investigation (trend, structure, formations, VWAP, liquidity, attention, counterevidence, pressure, cross-asset, developments, releases, scenarios, feasibility, freshness) with cited lineage, count-based stance, abstention, counter-trend rule and deterministic conclusion; `GET /api/genesis/investigation` | S07.01, S07.12, I03.03, I04.01, I04.02, U04 |
+| C119 | `c21ece9` | DEVELOPMENT mode: deterministic synthetic .SIM market (crypto 24/7, equities on the NYSE calendar) through the same engines, own database type, honest labels; IEX drawing basis fix | U01.01, U03, S07.01 |
+| C120 | `9b52f4c` | Terminal: formation/VWAP/liquidity overlays with label placement, emerging-pattern chip, Intelligence page on the synthesis, Charts workspace sizing, SIMULATED tickers | U01.01, U01.03, S05.04, I03.03 |
+| C121 | `523ae05` | genesis-session-patterns/1: breakaway, runaway, exhaustion gaps, island reversal, three-gap downside, gapping plays, 15-minute ORB on the verified session; guide map unresolved 32 → 25 | S05.01, S05.02, S05.06, T21.04 |
+| C122 | `c8b570e` | `genesis.sh dev` (DEVELOPMENT beside live, clean environment, port 8815); broker runtime only in live mode | U03.01, U03.04, B01.01 |
+| C123 | this commit | Crosswalk regenerated at `c8b570e` | all |
+
+Verification at `c8b570e` (Node 22.23.5 here): `npm run check` 272/272 + ESLint; terminal 160/160; Chromium 31/31
+(two web servers: fixture and DEVELOPMENT); pinned TA-Lib suite `tests/terminal_analysis` 17/17 OK in a venv rebuilt
+from `requirements/terminal-analysis.txt` (Python 3.12, TA-Lib 0.6.8). DEVELOPMENT smoke: health, snapshot,
+opportunities (3 ranked, equities ineligible outside the session), pressure, analysis (GENESIS_JS) and synthesis
+served; screenshots reviewed in light and dark at 1920×1080.
+
+Open: live TV evidence for `01a3705`+ (Coinbase persistence, IEX trades in a regular session), the 25 unresolved
+guide entries, independent review of convention definitions and synthesis rules, persistence of synthesis history,
+eToro credentials, physical devices, 72-hour soak. Crosswalk at `c8b570e`: 209 rows; P = 0/47, X = 0/47, remaining
+47/47 (118 TESTED_CONTROLLED, 38 IN_PROGRESS, 27 OPEN, 17 BLOCKED, 5 VERIFIED_LIVE, 4 IMPLEMENTED_UNVERIFIED).

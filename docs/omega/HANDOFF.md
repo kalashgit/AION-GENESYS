@@ -2,7 +2,19 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C112–C116 (25–26 November 2026)
+## Latest session: C117–C123 (26 November 2026)
+
+- **Latest tested application checkpoint:** C122 `c8b570e`. C123 is documentation and the crosswalk.
+- **New capability:** genesis-market-intelligence/1, genesis-synthesis/1 (`/api/genesis/investigation`),
+  genesis-session-patterns/1, emerging formations and triangles, chart overlays (formations, VWAP, liquidity), the
+  Intelligence page on the synthesis, and DEVELOPMENT mode (`GENESIS_MODE=DEVELOPMENT`, or `genesis.sh dev` on port
+  8815 beside live).
+- **TV:** deploy `c8b570e` with `genesis.sh update c8b570e…` (it includes the `01a3705` Coinbase persistence fix).
+- **Next slices:** persist synthesis history (stance changes as evidence) and show it in the dossier; the remaining
+  25 guide entries (rare candle variants first, in the Python registry and the JS engine); I05 equity response windows;
+  independent review of the convention definitions and synthesis thresholds.
+
+## Previous session: C112–C116 (25–26 November 2026)
 
 - **Latest tested application checkpoint:** C115 `2a396a9`. C116 is documentation and the crosswalk.
 - **TV:** the founder runs `01a3705`'s update; its focused tests stalled while Termius was suspended, and a direct
