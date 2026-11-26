@@ -1598,7 +1598,9 @@ strategy table, options flow); every one is replaced by an engine output or an e
 | C120 | `9b52f4c` | Terminal: formation/VWAP/liquidity overlays with label placement, emerging-pattern chip, Intelligence page on the synthesis, Charts workspace sizing, SIMULATED tickers | U01.01, U01.03, S05.04, I03.03 |
 | C121 | `523ae05` | genesis-session-patterns/1: breakaway, runaway, exhaustion gaps, island reversal, three-gap downside, gapping plays, 15-minute ORB on the verified session; guide map unresolved 32 → 25 | S05.01, S05.02, S05.06, T21.04 |
 | C122 | `c8b570e` | `genesis.sh dev` (DEVELOPMENT beside live, clean environment, port 8815); broker runtime only in live mode | U03.01, U03.04, B01.01 |
-| C123 | this commit | Crosswalk regenerated at `c8b570e` | all |
+| C123 | `23545c9` | Crosswalk regenerated at `c8b570e` | all |
+| C124 | `f36ba9e` | genesis-memory/1: synthesis history recorded on change with lineage and the source's rights profile; `/api/genesis/history`; Intelligence "Investigation memory" | S06, S07.07, I03.03, S02 |
+| C125 | this commit | Crosswalk regenerated at `f36ba9e` (npm run check 274/274, terminal 160/160, Chromium 31/31) | all |
 
 Verification at `c8b570e` (Node 22.23.5 here): `npm run check` 272/272 + ESLint; terminal 160/160; Chromium 31/31
 (two web servers: fixture and DEVELOPMENT); pinned TA-Lib suite `tests/terminal_analysis` 17/17 OK in a venv rebuilt
