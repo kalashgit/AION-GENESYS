@@ -27,6 +27,7 @@ import { loadRevocations, recordRevocation, revocationRegister } from './rights-
 import { loadAttestations, recordAttestation } from './rights-attestation.js';
 import { attestedPurposes } from './provider-rights.js';
 import { hypotheses } from './mechanism-graph.js';
+import { genesisInvestigation } from './genesis-investigation.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -360,6 +361,15 @@ export function createApp(db, config) {
       }
       if (url.pathname === '/api/market/pressure' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) {
         return json(200, pressureBoard(db, config, Date.now()));
+      }
+      if (url.pathname === '/api/genesis/investigation' && request.method === 'GET' &&
+          ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {
+        try {
+          return json(200, genesisInvestigation(db, config, url.searchParams.get('instrument'), Date.now()));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
       }
       if (url.pathname === '/api/hurdle' && request.method === 'GET') {
         try {

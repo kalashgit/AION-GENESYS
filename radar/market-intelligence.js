@@ -200,7 +200,8 @@ export function analyzeIntelligence(bars, { anchor = VWAP_ANCHORS.UTC_DAY, volum
   const vwap = volumeEligible && tail.length ? vwapSeries(tail, anchor) : [];
   const lastVwap = vwap.at(-1) ?? null;
   return { model: M.version, trend: trendState(bars), structure: marketStructure(bars), liquidity: liquidityPools(bars),
-    vwap: !volumeEligible ? { status: 'VOLUME_NOT_ELIGIBLE' } : lastVwap ? { status: 'OK', anchor: anchor.label, ...Object.fromEntries(Object.entries(lastVwap).map(([k, v]) => [k, typeof v === 'number' ? round(v) : v])),
+    vwap: !volumeEligible ? { status: 'VOLUME_NOT_ELIGIBLE' } : lastVwap ? { status: 'OK', vwap: round(lastVwap.vwap), upper: round(lastVwap.upper), lower: round(lastVwap.lower),
+      anchor: anchor.label, anchorKey: lastVwap.anchor,
       series: tail.map((bar, i) => (vwap[i] ? { time: bar.start_ts, vwap: round(vwap[i].vwap), upper: round(vwap[i].upper), lower: round(vwap[i].lower) } : null)).filter(Boolean).slice(-350) }
       : { status: 'NO_ANCHORED_VOLUME', anchor: anchor.label } };
 }
