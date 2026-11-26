@@ -28,6 +28,7 @@ import { loadAttestations, recordAttestation } from './rights-attestation.js';
 import { attestedPurposes } from './provider-rights.js';
 import { hypotheses } from './mechanism-graph.js';
 import { genesisInvestigation } from './genesis-investigation.js';
+import { memoryHistory } from './genesis-memory.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -377,6 +378,15 @@ export function createApp(db, config) {
           ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {
         try {
           return json(200, genesisInvestigation(db, config, url.searchParams.get('instrument'), Date.now()));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/genesis/history' && request.method === 'GET' &&
+          ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {
+        try {
+          return json(200, memoryHistory(db, url.searchParams.get('instrument'), new Date().toISOString()));
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           throw error;

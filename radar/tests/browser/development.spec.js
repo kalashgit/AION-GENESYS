@@ -53,6 +53,7 @@ test('Intelligence renders the Genesis synthesis as an evidence count with condi
   await expect(page.locator('#intel-summary')).toContainText('not a probability, forecast or instruction');
   await expect(page.locator('#intel-pulse')).toContainText('Trend 1h');
   await expect(page.locator('#intel-drivers li').first()).toHaveAttribute('title', /genesis-|sentinel-|pressure|attention/);
+  await expect(page.locator('#intel-memory li').first()).toContainText(/UTC · (Evidence leans|No qualified direction|Genesis abstains)/);
   expect(errors).toEqual([]);
 });
 

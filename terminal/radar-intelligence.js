@@ -227,6 +227,23 @@ function renderInvestigation(inv) {
   }
 }
 
+let memoryRequest = 0;
+async function loadMemory() {
+  const ticket = ++memoryRequest, asset = selected;
+  try {
+    const response = await fetch(`/api/genesis/history?instrument=${encodeURIComponent(asset)}`, { signal: AbortSignal.timeout(5000) });
+    if (ticket !== memoryRequest) return;
+    if (!response.ok) { $('intel-memory').replaceChildren(node('li', 'muted', 'Investigation memory is recorded in live and DEVELOPMENT runtimes.')); return; }
+    const history = await response.json();
+    $('intel-memory').replaceChildren(...(history.entries.length ? history.entries.slice(0, 6).map(entry => {
+      const [label] = STANCES[entry.stance] ?? [words(entry.stance)];
+      const li = node('li', '', `${entry.at.slice(5, 16).replace('T', ' ')} UTC · ${label} (${entry.counts.up} up · ${entry.counts.down} down) · ${words(entry.change)} · r${entry.revision}`);
+      li.title = `${entry.conclusion} — ${entry.citations} cited evidence record(s)`;
+      return li;
+    }) : [node('li', 'muted', 'No recorded synthesis yet (recorded every five minutes when the stance or its conditions change).')]));
+  } catch { if (ticket === memoryRequest) $('intel-memory').replaceChildren(node('li', 'muted', 'Investigation memory unavailable.')); }
+}
+
 let investigationRequest = 0;
 async function loadInvestigation() {
   const ticket = ++investigationRequest, asset = selected;
@@ -337,11 +354,12 @@ export function initIntelligence() {
   void loadBrief();
   void loadHypotheses();
   void loadInvestigation();
-  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); } }, 60_000);
+  void loadMemory();
+  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); void loadMemory(); } }, 60_000);
   document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
-  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); });
-  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); void loadInvestigation(); });
+  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); void loadMemory(); });
+  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); void loadInvestigation(); void loadMemory(); });
   $('intel-plan').addEventListener('input', () => {
     const form = $('intel-plan');
     storage.set(`genesis-plan:${selected}`, Object.fromEntries(['entry', 't1', 't2', 'stop'].map(name => [name, form.elements[name].value])));

@@ -24,6 +24,7 @@ import { ALPACA } from '../radar/alpaca-client.js';
 import { ALPACA_MARKET, createAlpacaWorker, parseSymbols } from '../radar/alpaca-worker.js';
 import { correctMarketEpisodes, evaluateMarketMinute } from '../radar/sentinel-live.js';
 import { DEVELOPMENT_MARKET, createDevelopmentMarket } from '../radar/development-market.js';
+import { runGenesisMemory } from '../radar/genesis-memory.js';
 import { fixtureRights } from '../radar/fixture.js';
 import { ingestNews } from '../radar/news.js';
 import { readFileSync } from 'node:fs';
@@ -155,6 +156,8 @@ try {
     if (config.broker) workers.push(config.broker.run(controller.signal));
     if (config.etoroOAuth) workers.push(config.etoroOAuth.run(controller.signal));
     if (config.coinbaseLive && config.technicalEngine === 'TALIB') workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
+    // Investigation memory: one synthesis per instrument every five minutes, recorded only on change (bounded CPU on the TV).
+    if (config.coinbaseLive || config.equity || config.development) workers.push(runGenesisMemory(db, config, controller.signal));
     if (config.coinbaseLive || config.equity || config.development) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
     if (config.coinbaseLive && process.env.GENESIS_AUDIT_PYTHON) workers.push(runBarAudits(db, { python: resolve(process.env.GENESIS_AUDIT_PYTHON), database: config.database }, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
