@@ -8,6 +8,7 @@ const NAMES = { 'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana'
   'SPY.IEX': 'SPDR S&P 500 ETF · IEX', 'QQQ.IEX': 'Invesco QQQ · IEX' };
 let attention;
 let pressure;
+let investigation = null; // genesis-synthesis/1 for the selected instrument, when the runtime serves it
 let selected = selectedAsset() ?? 'BTC-USD';
 
 function node(tag, className, text) {
@@ -38,7 +39,8 @@ function kv(target, rows) {
 
 function renderWorkflow(entry, tick) {
   const steps = [
-    ['Observe', tick?.state === 'LIVE' ? 'done' : tick ? 'partial' : 'open', tick?.state === 'LIVE' ? 'Live closed bars' : tick ? tick.state.toLowerCase().replaceAll('_', ' ') : 'No data'],
+    ['Observe', tick?.state === 'LIVE' || tick?.state === 'SIMULATED' ? 'done' : tick ? 'partial' : 'open',
+      tick?.state === 'LIVE' ? 'Live closed bars' : tick?.state === 'SIMULATED' ? 'Synthetic closed bars' : tick ? tick.state.toLowerCase().replaceAll('_', ' ') : 'No data'],
     ['Investigate', entry?.eligible ? 'done' : entry ? 'partial' : 'open', entry?.eligible ? 'Attention record' : entry ? 'Warming up' : 'No record'],
     ['Synthesize', entry ? 'done' : 'open', entry ? 'Deterministic summary' : 'Waiting'],
     ['Propose', 'withheld', 'Not evaluated'],
@@ -162,6 +164,78 @@ function render() {
     return tr;
   }));
   renderScenarios(entry);
+  if (investigation?.instrument === selected) renderInvestigation(investigation);
+}
+
+const STANCES = { EVIDENCE_LEANS_UP: ['Evidence leans up ↑', 'up'], EVIDENCE_LEANS_DOWN: ['Evidence leans down ↓', 'down'],
+  NO_QUALIFIED_DIRECTION: ['No qualified direction', ''], ABSTAIN: ['Genesis abstains', ''] };
+const FRAME_NAMES = { 60: '1m', 300: '5m', 900: '15m', 3600: '1h' };
+const arrow = side => (side === 'UP' ? '↑ ' : side === 'DOWN' ? '↓ ' : '');
+const lineageText = lineage => !lineage ? '' : lineage.basis === 'DERIVED_FROM_BARS'
+  ? `${lineage.model} · ${FRAME_NAMES[lineage.frame] ?? lineage.frame} · ${lineage.bars} closed bars${lineage.from ? ` ${new Date(lineage.from * 1000).toISOString().slice(5, 16).replace('T', ' ')}–${new Date(lineage.to * 1000).toISOString().slice(11, 16)} UTC` : ''}${lineage.evidenceIds ? ` · evidence ${lineage.evidenceIds.map(id => id.slice(0, 7)).join(', ')}` : ''}`
+  : `${words(lineage.basis)} · ${lineage.model ?? ''}`;
+function cited(text, item) {
+  const li = node('li', item.side === 'UP' ? 'up-item' : item.side === 'DOWN' ? 'down-item' : '', `${arrow(item.side)}${text}`);
+  li.title = lineageText(item.lineage);
+  if (item.category) li.prepend(node('span', 'tag', words(item.category)), ' ');
+  return li;
+}
+
+// Genesis synthesis: a count of cited observations with conditions, never a probability or instruction.
+function renderInvestigation(inv) {
+  const [label, tone] = STANCES[inv.stance] ?? [words(inv.stance), ''];
+  $('intel-direction').textContent = label;
+  $('intel-direction').className = `direction-call ${tone}`;
+  $('intel-probability').textContent = 'Not evaluated (no calibration)';
+  $('intel-target').textContent = `${inv.counts.up} up · ${inv.counts.down} down`;
+  $('intel-conditions').replaceChildren(...[
+    ...inv.conditions.confirmation.slice(0, 2).map(c => node('li', '', `Confirmation: ${c.text}`)),
+    ...inv.conditions.invalidation.slice(0, 2).map(c => node('li', 'caution', `Invalidation: ${c.text}`)),
+    ...(inv.stance === 'ABSTAIN' ? [node('li', 'caution', `Abstains: ${words(inv.stanceReason)}`)] : []),
+  ]);
+  $('intel-summary').textContent = inv.conclusion;
+  const leaning = inv.stance === 'EVIDENCE_LEANS_UP' ? 'UP' : inv.stance === 'EVIDENCE_LEANS_DOWN' ? 'DOWN' : null;
+  const drivers = leaning ? inv.evidence.filter(e => e.side === leaning) : inv.evidence;
+  $('intel-drivers').replaceChildren(...(drivers.length ? drivers.slice(0, 8).map(e => cited(e.text, e)) : [node('li', '', 'None recorded.')]));
+  const against = [...(leaning ? inv.evidence.filter(e => e.side && e.side !== leaning) : []), ...inv.counterevidence];
+  const stale = inv.freshness.filter(f => f.state === 'STALE' || f.state === 'NO_BARS').map(f => `${FRAME_NAMES[f.frame] ?? f.frame} bars ${words(f.state)}`);
+  $('intel-risks').replaceChildren(...[
+    ...against.slice(0, 6).map(c => cited(c.text, c)),
+    ...stale.map(text => node('li', 'caution', text)),
+    ...inv.notAssessed.slice(0, 4).map(text => node('li', 'muted', `Not assessed: ${words(text)}`)),
+    ...(inv.feasibility?.state && inv.feasibility.state !== 'QUOTED' ? [node('li', '', `Broker feasibility: ${words(inv.feasibility.state)} (costs and hurdle unknown)`)] : []),
+  ]);
+  $('intel-context').replaceChildren(...[
+    ...inv.crossAsset.map(pair => node('li', pair.strength === 'WEAK' ? 'muted' : '', `${pair.other}: ${(pair.strength ?? '').toLowerCase()} co-movement ρ ${pair.rho.toFixed(2)}${pair.ci95 ? ` (95% ${pair.ci95[0].toFixed(2)}…${pair.ci95[1].toFixed(2)})` : ''}${pair.beta !== null && pair.beta !== undefined ? ` · β ${pair.beta.toFixed(2)}` : ''}${pair.leadLag?.lag ? ` · lead-lag ${pair.leadLag.lag > 0 ? '+' : ''}${pair.leadLag.lag} min (descriptive)` : ''} · ${pair.samples} × 1m`)),
+    ...inv.news.map(item => node('li', '', `${item.title} · ${words(item.lifecycle)} · no market effect attributed`)),
+    ...inv.upcoming.map(event => node('li', '', `Scheduled: ${event.title} · ${event.scheduledAt.slice(5, 16).replace('T', ' ')} UTC${event.publisher ? ` · ${event.publisher}` : ''}`)),
+    ...(!inv.crossAsset.length && !inv.news.length && !inv.upcoming.length ? [node('li', 'muted', 'No measured co-movement, linked development or scheduled release.')] : []),
+  ]);
+  const mtf = inv.multiTimeframe;
+  kv($('intel-pulse'), [
+    ...mtf.frames.map(f => [`Trend ${FRAME_NAMES[f.frame] ?? f.frame}`, f.status === 'OK' ? `${words(f.direction)} · ${words(f.strength)}${f.adx !== null ? ` (ADX ${f.adx.toFixed(0)})` : ''}` : words(f.status),
+      f.direction === 'UP' ? 'up' : f.direction === 'DOWN' ? 'down' : 'muted']),
+    ['Alignment', `${words(mtf.alignment)}${mtf.agreement !== null ? ` (${mtf.agreement >= 0 ? '+' : ''}${mtf.agreement.toFixed(2)})` : ''}`],
+    ['Structure (5m)', inv.structure ? `${words(inv.structure.trend)}${inv.structure.bias ? ` · bias ${words(inv.structure.bias)}` : ''}` : 'Unavailable', 'muted'],
+    ['VWAP', inv.vwap?.status === 'OK' ? `${fmt(inv.vwap.vwap)} (${(inv.vwap.anchor ?? '').split(' (')[0]})` : words(inv.vwap?.status ?? 'unavailable'), 'muted'],
+  ]);
+  const workflow = $('intel-workflow').children;
+  if (workflow.length === 4) {
+    workflow[1].querySelector('small').textContent = `${inv.evidence.length + inv.counterevidence.length} cited items`;
+    workflow[2].className = 'step done';
+    workflow[2].querySelector('small').textContent = label;
+  }
+}
+
+let investigationRequest = 0;
+async function loadInvestigation() {
+  const ticket = ++investigationRequest, asset = selected;
+  try {
+    const response = await fetch(`/api/genesis/investigation?instrument=${encodeURIComponent(asset)}`, { signal: AbortSignal.timeout(10_000) });
+    if (ticket !== investigationRequest) return;
+    investigation = response.ok ? await response.json() : null;
+  } catch { if (ticket === investigationRequest) investigation = null; }
+  render();
 }
 
 let claims;
@@ -262,11 +336,12 @@ export function initIntelligence() {
   void loadClaims();
   void loadBrief();
   void loadHypotheses();
-  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); void loadHypotheses(); } }, 60_000);
+  void loadInvestigation();
+  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); } }, 60_000);
   document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
-  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); });
-  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
+  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); });
+  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); void loadInvestigation(); });
   $('intel-plan').addEventListener('input', () => {
     const form = $('intel-plan');
     storage.set(`genesis-plan:${selected}`, Object.fromEntries(['entry', 't1', 't2', 'stop'].map(name => [name, form.elements[name].value])));

@@ -73,7 +73,9 @@
                   <label><input type="checkbox" data-overlay="patterns" checked /> Patterns</label>
                   <label><input type="checkbox" data-overlay="releases" checked /> Releases</label>
                   <label><input id="overlay-toggle" type="checkbox" checked /> Episodes</label>
-                  <label class="unavailable" title="Unavailable: needs a verified session anchor and eligible volume method"><input type="checkbox" disabled /> VWAP</label>
+                  <label title="Completed (solid) and emerging (dashed) chart structures from closed bars: geometric matches, not forecasts"><input type="checkbox" data-overlay="formations" checked /> Formations</label>
+                  <label id="vwap-toggle" title="Session-anchored VWAP with a 1-sigma band: NYSE regular session for equities, UTC day for crypto (a convention); needs real traded volume"><input type="checkbox" data-overlay="vwap" /> VWAP</label>
+                  <label title="Equal highs and lows where resting orders are plausible; × marks a sweep (wick through, close back)"><input type="checkbox" data-overlay="liquidity" /> Liquidity</label>
                   <label title="Swing-cluster support and resistance from confirmed closed-bar swings"><input type="checkbox" data-overlay="levels" checked /> Auto S/R</label>
                   <label title="Volume profile from closed bars (bar volume spread across each range): POC and 70% value area"><input type="checkbox" data-overlay="profile" checked /> POC / Value area</label>
                   <label title="Base-and-impulse supply and demand zones; broken zones are hidden"><input type="checkbox" data-overlay="zones" checked /> Zones</label>
@@ -182,7 +184,8 @@
             <section class="panel intel-asset" aria-labelledby="intel-asset-name"><div class="panel-header"><h2 id="intel-asset-name">—</h2><span class="count-tag" id="intel-asset-state">—</span></div><p class="intel-price" id="intel-price">—</p><p class="panel-note" id="intel-price-note"></p></section>
             <section class="panel intel-direction" aria-labelledby="intel-direction-title"><div class="panel-header"><h2 id="intel-direction-title">Genesis direction</h2></div>
               <p class="direction-call" id="intel-direction">—</p>
-              <dl class="kv three"><dt>Probability</dt><dd id="intel-probability">Not evaluated</dd><dt>Target</dt><dd id="intel-target">Not evaluated</dd><dt>Risk / reward</dt><dd id="intel-rr">From your plan only</dd></dl>
+              <dl class="kv three"><dt>Probability</dt><dd id="intel-probability">Not evaluated</dd><dt>Evidence</dt><dd id="intel-target">Not evaluated</dd><dt>Risk / reward</dt><dd id="intel-rr">From your plan only</dd></dl>
+              <ul class="plain-list conditions" id="intel-conditions" aria-label="Confirmation and invalidation conditions"></ul>
               <p class="panel-note">Attention direction from observed structure, not a forecast or instruction.</p></section>
             <section class="panel intel-plan" aria-labelledby="intel-plan-title"><div class="panel-header"><h2 id="intel-plan-title">Execution plan <span class="muted">(founder, local)</span></h2></div>
               <form id="intel-plan" class="plan-grid">

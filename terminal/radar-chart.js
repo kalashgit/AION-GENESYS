@@ -1,10 +1,11 @@
 import { clampOffset, fibLevels, priceAtY, releaseMarkers, timeAtX, visibleBars, zoomRange } from './chart-geometry.js';
 
 const fallback = { grid: '#e8ebed', muted: '#62686c', up: '#087c29', down: '#c5262b', text: '#121516', level: '#53616c', fib: '#3b6ea8',
-  release: '#a76a08', episode: '#087c29', crosshair: '#62686c', tag: '#121516', tagText: '#ffffff', pattern: '#3b6ea8', ema: '#a76a08' };
+  release: '#a76a08', episode: '#087c29', crosshair: '#62686c', tag: '#121516', tagText: '#ffffff', pattern: '#3b6ea8', ema: '#a76a08',
+  caution: '#a76a08', vwap: '#7a3fbf', liquidity: '#0b7f86' };
 const tokenNames = { grid: '--chart-grid', muted: '--chart-text', up: '--chart-up', down: '--chart-down', text: '--text', level: '--chart-level',
   fib: '--chart-fib', release: '--chart-release', episode: '--chart-episode', crosshair: '--chart-crosshair', tag: '--chart-tag', tagText: '--chart-tag-text',
-  pattern: '--chart-fib', ema: '--chart-release' };
+  pattern: '--chart-fib', ema: '--chart-release', caution: '--chart-emerging', vwap: '--chart-vwap', liquidity: '--chart-liquidity' };
 const price = value => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const time = seconds => new Date(seconds * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });
 
@@ -28,7 +29,8 @@ export class PriceChart {
     this.drawings = [];       // [{ type: 'LEVEL', price } | { type: 'FIB', from, to }]
     this.releases = [];       // official release rows (published_at, recorded_at, source_id, summary)
     this.markers = [];
-    this.show = { volume: true, drawings: true, patterns: true, releases: true, levels: true, profile: true, zones: true, scenarios: true };
+    this.show = { volume: true, drawings: true, patterns: true, releases: true, levels: true, profile: true, zones: true, scenarios: true,
+      formations: true, vwap: false, liquidity: false };
     this.tool = 'none';       // 'none' | 'level' | 'fib' | 'trend'
     this.pendingFib = null;
     this.pendingTrend = null;
@@ -146,6 +148,20 @@ export class PriceChart {
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
     ctx.font = '11px ui-monospace, monospace';
+    // Labels never overlap: each is nudged down (up to four rows) or skipped, so dense overlays stay legible on a TV.
+    const placed = [];
+    this.placeLabel = (text, x, y, color) => {
+      const w = ctx.measureText(text).width + 4, h = 12;
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const ty = y + attempt * h;
+        if (!placed.some(box => x < box.x + box.w && box.x < x + w && ty - h < box.y && box.y - h < ty)) {
+          placed.push({ x, y: ty, w });
+          ctx.fillStyle = color; ctx.fillText(text, x, ty);
+          return true;
+        }
+      }
+      return false;
+    };
     const left = 12, right = width - 77, top = 20, bottom = height - 87, axisBottom = height - 25;
     const plotWidth = right - left;
     this.offset = clampOffset(this.offset, this.bars.length);
@@ -200,6 +216,7 @@ export class PriceChart {
     }
     const structureView = { ctx, colors, bars, left, right, top, bottom, xAt, yAt, floor, ceiling, interval, projected };
     if (structure?.status === 'OK') this.drawStructure(structure, structureView);
+    if (this.technical) this.drawIntelligence(structureView);
     const maxVolume = Math.max(...bars.map(b => b.volume), 1);
     let previous;
     for (const bar of bars) {
@@ -333,7 +350,7 @@ export class PriceChart {
   drawStructure(structure, { ctx, colors, bars, left, right, top, bottom, xAt, yAt, floor, ceiling, interval, projected }) {
     const inView = value => value >= floor && value <= ceiling;
     const edge = projected.length ? xAt(bars.at(-1).start_ts + interval) : right;
-    const label = (y, text, color) => { ctx.fillStyle = color; ctx.fillText(text, left + 4, y - 3); };
+    const label = (y, text, color) => this.placeLabel(text, left + 4, y - 3, color);
     const profile = structure.profile;
     if (this.show.profile && profile?.status === 'OK') {
       const hi = yAt(Math.min(profile.valueAreaHigh, ceiling)), lo = yAt(Math.max(profile.valueAreaLow, floor));
@@ -359,13 +376,13 @@ export class PriceChart {
       const color = zone.kind === 'DEMAND' ? colors.up : colors.down;
       ctx.fillStyle = color; ctx.globalAlpha = 0.08; ctx.fillRect(x, y1, edge - x, Math.max(2, y2 - y1)); ctx.globalAlpha = 1;
       ctx.strokeStyle = color; ctx.globalAlpha = 0.5; ctx.strokeRect(x, y1, edge - x, Math.max(2, y2 - y1)); ctx.globalAlpha = 1;
-      ctx.fillStyle = color; ctx.fillText(`${zone.kind} · ${zone.status.toLowerCase()}`, Math.min(x + 4, edge - 110), y1 + 11);
+      this.placeLabel(`${zone.kind} · ${zone.status.toLowerCase()}`, Math.min(x + 4, edge - 110), y1 + 11, color);
     }
     if (this.show.levels) for (const level of structure.levels.levels ?? []) {
       if (!inView(level.price)) continue;
       const y = yAt(level.price);
       ctx.strokeStyle = colors.level; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(edge, y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = colors.level; ctx.fillText(`${level.role === 'SUPPORT' ? 'S' : 'R'} ${level.touches}× ${price(level.price)}`, edge - 92, y - 3);
+      this.placeLabel(`${level.role === 'SUPPORT' ? 'S' : 'R'} ${level.touches}× ${price(level.price)}`, edge - 92, y - 3, colors.level);
     }
     if (this.show.patterns) for (const setup of structure.setups ?? []) {
       if (!['PENDING', 'CONFIRMED'].includes(setup.state)) continue;
@@ -376,7 +393,71 @@ export class PriceChart {
         const y = yAt(value);
         ctx.strokeStyle = colors.pattern; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(Math.min(edge, x + 60), y); ctx.stroke(); ctx.setLineDash([]);
       }
-      ctx.fillStyle = colors.pattern; ctx.fillText(setup.state === 'PENDING' ? `${setup.name} · pending ${setup.barsRemaining}` : `${setup.name} · confirmed`, Math.min(x + 4, edge - 120), yAt(setup.triggerLevel) - 4);
+      this.placeLabel(setup.state === 'PENDING' ? `${setup.name} · pending ${setup.barsRemaining}` : `${setup.name} · confirmed`, Math.min(x + 4, edge - 120), yAt(setup.triggerLevel) - 4, colors.pattern);
+    }
+  }
+
+  // Formations (completed: solid, by implication; emerging: dashed caution), session VWAP with its 1-sigma band and
+  // equal-highs/lows liquidity. Geometry comes from the engines; nothing here is a forecast.
+  drawIntelligence({ ctx, colors, bars, left, right, xAt, yAt, floor, ceiling, interval, projected }) {
+    const technical = this.technical;
+    const first = bars[0].start_ts, last = bars.at(-1).start_ts;
+    const edge = projected.length ? xAt(last + interval) : right;
+    const clampX = x => Math.max(left, Math.min(edge, x));
+    const inView = value => value >= floor && value <= ceiling;
+    const segment = (line, color, dash) => {
+      if (line.to.time < first || line.from.time > last + interval) return null;
+      const x1 = clampX(xAt(line.from.time + interval)), x2 = clampX(xAt(line.to.time + interval));
+      const y1 = yAt(Math.min(ceiling, Math.max(floor, line.from.price))), y2 = yAt(Math.min(ceiling, Math.max(floor, line.to.price)));
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+      return { x: x2, y: y2 };
+    };
+    if (this.show.formations) {
+      // The three most recent distinct completed structures (repeats of one pattern would bury the chart).
+      const seen = new Set();
+      const completed = (technical.patterns ?? []).filter(p => p.engine === 'GENESIS_STRUCTURE' && p.lines?.length && p.time >= first)
+        .filter(p => !seen.has(p.key) && seen.add(p.key)).slice(0, 3);
+      for (const pattern of completed) {
+        const color = pattern.direction === 'BULLISH' ? colors.up : pattern.direction === 'BEARISH' ? colors.down : colors.pattern;
+        let end = null;
+        for (const line of pattern.lines) end = segment(line, color, []) ?? end;
+        if (end) this.placeLabel(`${pattern.name} · completed`, Math.min(end.x + 4, edge - 150), end.y - 4, color);
+      }
+      for (const formation of technical.structurePatterns?.emerging ?? []) {
+        let end = null;
+        for (const line of formation.lines ?? []) end = segment(line, colors.caution, [6, 4]) ?? end;
+        if (end) this.placeLabel(`${formation.name} (emerging)`, Math.min(end.x + 4, edge - 150), end.y + 12, colors.caution);
+      }
+    }
+    const vwap = technical.intelligence?.vwap;
+    if (this.show.vwap && vwap?.status === 'OK' && vwap.series?.length) {
+      const points = vwap.series.filter(p => p.time >= first && p.time <= last);
+      for (const [key, dash, alpha] of [['vwap', [], 0.9], ['upper', [2, 3], 0.5], ['lower', [2, 3], 0.5]]) {
+        ctx.strokeStyle = colors.vwap; ctx.globalAlpha = alpha; ctx.setLineDash(dash); ctx.beginPath();
+        let started = false, previous = null;
+        for (const point of points) {
+          const x = xAt(point.time + interval), y = yAt(point[key]);
+          if (!inView(point[key])) { started = false; continue; }
+          // A new session anchor restarts the line: the reset is not a price move.
+          if (started && previous && point.time - previous.time === interval && point.anchor === previous.anchor) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+          started = true; previous = point;
+        }
+        ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      }
+      const lastPoint = points.at(-1);
+      if (lastPoint && inView(lastPoint.vwap)) this.placeLabel(`VWAP ${price(lastPoint.vwap)}`, edge - 92, yAt(lastPoint.vwap) - 3, colors.vwap);
+    }
+    // Resting pools and sweeps only: a pool closed through is no longer resting liquidity.
+    if (this.show.liquidity) for (const pool of (technical.intelligence?.liquidity?.pools ?? []).filter(p => p.status !== 'BROKEN').slice(0, 4)) {
+      if (!inView(pool.level)) continue;
+      const y = yAt(pool.level), x = clampX(xAt(pool.formedAt + interval) - 40);
+      ctx.strokeStyle = colors.liquidity; ctx.setLineDash([1, 2]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(edge, y); ctx.stroke(); ctx.setLineDash([]);
+      this.placeLabel(`${pool.side === 'EQUAL_HIGHS' ? 'Equal highs' : 'Equal lows'} · ${pool.status.toLowerCase()}`, Math.min(x + 4, edge - 140), y - 3, colors.liquidity);
+      if (pool.status === 'SWEPT' && pool.eventAt >= first) {
+        const sx = xAt(pool.eventAt + interval);
+        ctx.strokeStyle = colors.liquidity; ctx.beginPath(); ctx.moveTo(sx - 4, y - 4); ctx.lineTo(sx + 4, y + 4); ctx.moveTo(sx + 4, y - 4); ctx.lineTo(sx - 4, y + 4); ctx.stroke();
+      }
     }
   }
 

@@ -39,3 +39,28 @@ test('the development API serves the synthesis and refuses live-only actions', a
   expect(analysis.basis).toBe('DEVELOPMENT_SYNTHETIC');
   expect(analysis.intelligence.trend.status).toBe('OK');
 });
+
+test('Intelligence renders the Genesis synthesis as an evidence count with conditions, never a probability', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#radar`);
+  await page.locator('#exchange-instrument').selectOption('ETH-USD.SIM');
+  await page.goto(`${DEV}/#intelligence`);
+  await expect(page.locator('#intel-direction')).toHaveText(/^(Evidence leans up ↑|Evidence leans down ↓|No qualified direction|Genesis abstains)$/);
+  await expect(page.locator('#intel-probability')).toHaveText('Not evaluated (no calibration)');
+  await expect(page.locator('#intel-target')).toHaveText(/^\d+ up · \d+ down$/);
+  await expect(page.locator('#intel-summary')).toContainText('not a probability, forecast or instruction');
+  await expect(page.locator('#intel-pulse')).toContainText('Trend 1h');
+  await expect(page.locator('#intel-drivers li').first()).toHaveAttribute('title', /genesis-|sentinel-|pressure|attention/);
+  expect(errors).toEqual([]);
+});
+
+test('Charts offers formation, VWAP and liquidity overlays with an engine-backed VWAP in DEVELOPMENT', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#charts`);
+  for (const overlay of ['formations', 'vwap', 'liquidity']) await expect(page.locator(`[data-overlay="${overlay}"]`)).toHaveCount(1);
+  await page.locator('[data-overlay="vwap"]').check();
+  await expect(page.locator('#vwap-toggle')).toHaveAttribute('title', /^VWAP: (UTC-day|NYSE)/);
+  await expect(page.locator('#vwap-toggle')).not.toHaveClass(/unavailable/);
+});

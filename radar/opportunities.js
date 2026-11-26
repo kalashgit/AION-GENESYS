@@ -171,7 +171,8 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
     const bars = minuteBars[item.instrument];
     const last = bars.at(-1), first = bars[0];
     return { instrument: item.instrument, basis: item.basis, ...(item.session ? { session: item.session } : {}),
-      state: !last ? 'UNAVAILABLE' : item.sourceStale ? 'STALE' : item.session && item.session !== 'REGULAR' ? 'SESSION_CLOSED' : 'LIVE',
+      state: !last ? 'UNAVAILABLE' : item.sourceStale ? 'STALE' : item.session && item.session !== 'REGULAR' ? 'SESSION_CLOSED'
+        : item.basis === 'DEVELOPMENT_SYNTHETIC' ? 'SIMULATED' : 'LIVE',
       last: last?.close ?? null, lastClosedAt: last ? new Date((last.start_ts + 60) * 1000).toISOString() : null,
       change: last && first && first !== last ? last.close / first.open - 1 : null,
       changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null };

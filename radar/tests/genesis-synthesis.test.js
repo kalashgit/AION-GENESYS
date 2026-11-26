@@ -58,14 +58,14 @@ test('recorded attention, counterevidence, pressure, cross-asset and official de
       counterevidence: { items: [{ code: 'OVERHEAD_RESISTANCE', detail: '2-touch level 104.2 within 0.5 ATR' }] } },
     pressureRow: { summary: { label: 'POSITIVE', up: 4, down: 1, available: 6 } },
     crossAsset: { pairs: [{ a: 'BTC-USD', b: 'ETH-USD', rho: 0.82, samples: 60, ci95: [0.71, 0.89], betaAonB: 0.7, leadLag: { lag: 0, rho: 0.82, samples: 60 } },
-      { a: 'BTC-USD', b: 'SOL-USD', rho: 0.2, samples: 60 }] },
+      { a: 'BTC-USD', b: 'SOL-USD', rho: 0.25, samples: 60 }, { a: 'BTC-USD', b: 'XRP-USD', rho: 0.1, samples: 60 }] },
     developments: [{ title: 'FOMC statement', lifecycle: 'CONFIRMED', status: 'CONFIRMED', basis: 'OFFICIAL_DOCUMENT', scope: 'MACRO_CROSS_ASSET',
       members: [{ id: 'ev-1', firstKnownAt: '2026-11-26T11:00:00Z' }] }],
     calendar: { publisher: 'BLS', events: [{ title: 'Employment Situation', scheduledAt: '2026-11-27T13:30:00Z' }, { title: 'Far release', scheduledAt: '2026-12-20T13:30:00Z' }] } });
   assert.ok(result.evidence.some(item => item.id === 'ATTENTION' && item.lineage.basis === 'COMPUTED_LIVE'));
   assert.ok(result.counterevidence.some(item => item.id === 'COUNTER_OVERHEAD_RESISTANCE' && item.side === 'DOWN'));
   assert.ok(result.evidence.some(item => item.id === 'PRESSURE' && /4 of 6 frames up/.test(item.text)));
-  assert.deepEqual(result.crossAsset.map(pair => pair.other), ['ETH-USD'], 'weak co-movement is not shown as related');
+  assert.deepEqual(result.crossAsset.map(pair => [pair.other, pair.strength]), [['ETH-USD', 'STRONG'], ['SOL-USD', 'WEAK']], 'negligible co-movement is omitted, weak is labelled');
   assert.equal(result.news[0].attribution, 'NO_MARKET_EFFECT_ATTRIBUTED');
   assert.deepEqual(result.news[0].evidenceIds, ['ev-1']);
   assert.deepEqual(result.upcoming.map(event => event.title), ['Employment Situation'], 'only releases within 48 hours');

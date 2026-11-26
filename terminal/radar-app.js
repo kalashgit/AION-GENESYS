@@ -486,7 +486,12 @@ function render() {
   chart.technical = analysisKey && analysisIdentity === analysisKey && analysisResult
     ? { ...analysisResult, patterns: selectedPattern ? analysisResult.patterns.filter(pattern => pattern.key === selectedPattern) : analysisResult.patterns }
     : null;
-  const structureWanted = ['levels', 'profile', 'zones', 'scenarios'].some(name => chart.show[name]);
+  const structureWanted = ['levels', 'profile', 'zones', 'scenarios', 'formations', 'vwap', 'liquidity'].some(name => chart.show[name]);
+  const vwapState = chart.technical?.intelligence?.vwap?.status;
+  $('vwap-toggle').classList.toggle('unavailable', vwapState !== 'OK');
+  $('vwap-toggle').title = !chart.technical ? 'Unavailable: VWAP needs the analysis engine, real traded volume and a declared session anchor'
+    : vwapState === 'VOLUME_NOT_ELIGIBLE' ? 'Unavailable: this series has no real traded volume (broker quotes)'
+      : vwapState !== 'OK' ? 'Unavailable: no bars inside the declared session anchor' : `VWAP: ${chart.technical.intelligence.vwap.anchor}`;
   if (($('technical-analysis').open || structureWanted) && analysisKey && analysisIdentity !== analysisKey) void loadTechnicalAnalysis(analysisKey);
   if (selectedHistory) {
     $('chart-title').textContent = selectedHistory.instrument.name;

@@ -63,7 +63,7 @@ export function synthesizeInvestigation(input) {
     if (f.status !== 'OK') { notAssessed.push(`TREND_${FRAME[f.frame]}_${f.status}`); continue; }
     if (f.direction === 'MIXED') continue;
     add(evidence, { id: `TREND_${f.frame}`, side: f.direction, category: 'TREND',
-      text: `${FRAME[f.frame]} trend ${lower(f.direction)}: EMA20 ${fmt(f.ema20)} ${f.direction === 'UP' ? 'above' : 'below'} EMA50 ${fmt(f.ema50)}, ADX ${fmt(f.adx)} (${lower(f.strength)})`,
+      text: `${FRAME[f.frame]} trend ${lower(f.direction)}: EMA20 ${fmt(f.ema20)} ${f.direction === 'UP' ? 'above' : 'below'} EMA50 ${fmt(f.ema50)}, ADX ${finite(f.adx) ? f.adx.toFixed(1) : '—'} (${lower(f.strength)})`,
       lineage: windowLineage(f.frame, contiguousTail(barsByFrame[f.frame]).bars, 'genesis-market-intelligence/1') });
   }
 
@@ -142,7 +142,7 @@ export function synthesizeInvestigation(input) {
   if (attention) {
     if (attention.eligible && (attention.direction === 'UP' || attention.direction === 'DOWN')) {
       add(evidence, { id: 'ATTENTION', side: attention.direction, category: 'ATTENTION',
-        text: `attention ${lower(attention.tier ?? 'ranked')} in a ${lower(attention.phase)} phase, direction ${lower(attention.direction)} (score ${fmt(attention.score)}, attention priority)`,
+        text: `attention tier ${lower(attention.tier ?? 'ranked')}, ${lower(attention.phase)} phase, direction ${lower(attention.direction)} (score ${finite(attention.score) ? attention.score.toFixed(3) : '—'}, attention priority)`,
         lineage: { basis: 'COMPUTED_LIVE', model: 'sentinel-attention/1' } });
     } else if (!attention.eligible) notAssessed.push(`ATTENTION_INELIGIBLE: ${(attention.reasons ?? []).join(', ')}`);
     for (const item of attention.counterevidence?.items ?? []) add(counter, { id: `COUNTER_${item.code}`, side: attention.direction === 'UP' ? 'DOWN' : 'UP', category: 'COUNTEREVIDENCE',
@@ -157,8 +157,11 @@ export function synthesizeInvestigation(input) {
   }
 
   // 4. Cross-asset co-movement (descriptive), official developments and scheduled releases (no market effect attributed).
-  const related = (crossAsset?.pairs ?? []).filter(pair => (pair.a === instrument || pair.b === instrument) && finite(pair.rho) && Math.abs(pair.rho) >= S.correlationFloor)
+  // Co-movement at or above 0.2 is listed with a strength label; only >= correlationFloor is called related (moves together).
+  const related = (crossAsset?.pairs ?? []).filter(pair => (pair.a === instrument || pair.b === instrument) && finite(pair.rho) && Math.abs(pair.rho) >= 0.2)
+    .sort((x, y) => Math.abs(y.rho) - Math.abs(x.rho))
     .map(pair => ({ other: pair.a === instrument ? pair.b : pair.a, rho: pair.rho, ci95: pair.ci95 ?? null, samples: pair.samples,
+      strength: Math.abs(pair.rho) >= 0.8 ? 'STRONG' : Math.abs(pair.rho) >= S.correlationFloor ? 'MODERATE' : 'WEAK',
       beta: pair.a === instrument ? pair.betaAonB ?? null : null, leadLag: pair.leadLag ?? null }));
   const news = developments.slice(0, 6).map(d => ({ title: d.title, lifecycle: d.lifecycle, status: d.status, basis: d.basis, scope: d.scope,
     knownAt: d.members?.at(-1)?.firstKnownAt ?? null, evidenceIds: (d.members ?? []).slice(-3).map(m => m.id), attribution: 'NO_MARKET_EFFECT_ATTRIBUTED' }));
