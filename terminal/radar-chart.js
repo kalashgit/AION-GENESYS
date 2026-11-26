@@ -157,7 +157,7 @@ export class PriceChart {
     const left = 12, right = width - 77, top = 20, bottom = height - 87, axisBottom = height - 25;
     // Labels live in a column right of the last candle and every horizontal line stops at its edge, so no text is ever drawn over
     // candles, lines or other chart information.
-    const gutter = Math.round(Math.min(170, Math.max(112, (right - left) * 0.16)));
+    const gutter = Math.round(Math.min(190, Math.max(112, (right - left) * 0.17)));
     const gutterLeft = right - gutter;
     const plotWidth = gutterLeft - left;
     this.offset = clampOffset(this.offset, this.bars.length);
@@ -194,6 +194,38 @@ export class PriceChart {
     blocks.push({ top: latestBand - 9, bottom: latestBand + 9 });
     const fit = text => { let out = text; while (out.length > 1 && ctx.measureText(out).width > textW) out = `${out.slice(0, -2)}…`; return out; };
     this.hiddenLabels = 0;
+    this.wideTags = textW >= 118; // wide column: 'Resistance', narrow column: 'R'
+    // Horizontal lines a pattern name must not sit on (levels, POC, the price line, user levels).
+    const hLines = [latestBand];
+    this.noteLine = y => { if (Number.isFinite(y)) hLines.push(y); };
+    for (const drawing of this.show.drawings ? this.drawings : []) {
+      if (drawing.type === 'LEVEL') hLines.push(yAt(drawing.price));
+      else if (drawing.type === 'FIB') for (const level of fibLevels(drawing.from, drawing.to)) hLines.push(yAt(level.price));
+    }
+    // A pattern's name goes above the pattern, in the free space over the candles it spans: higher than every candle high in its
+    // width and than the pattern's own top (topY), clear of horizontal lines and of other names. No room: false, and the caller
+    // falls back to the label column. Drawn before the candles, which it never overlaps.
+    const names = [];
+    this.placeAbove = (text, { x1, x2, topY, color }) => {
+      const w = ctx.measureText(text).width + 12, h = 16;
+      const x = Math.max(left + 2, Math.min(gutterLeft - w - 2, (x1 + x2) / 2 - w / 2));
+      let highest = topY;
+      for (const bar of bars) { const bx = xAt(bar.start_ts + interval); if (bx >= x - 5 && bx <= x + w + 5) highest = Math.min(highest, yAt(bar.high)); }
+      let boxTop = highest - 14 - h;
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        const line = hLines.find(y => y >= boxTop - 3 && y <= boxTop + h + 3);
+        const other = names.find(n => x < n.x2 && n.x1 < x + w && boxTop < n.bottom + 2 && n.top < boxTop + h + 2);
+        if (!line && !other) break;
+        boxTop = (line !== undefined ? line : other.top) - 4 - h;
+        if (attempt === 9) return false;
+      }
+      if (boxTop < top) return false;
+      names.push({ x1: x, x2: x + w, top: boxTop, bottom: boxTop + h });
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(x - 1, boxTop - 1, w + 2, h + 2); ctx.restore();
+      pillPath(ctx, x, boxTop, w, h, 4); ctx.fillStyle = color; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = color; ctx.fillText(text, x + 6, boxTop + 12);
+      return true;
+    };
     // style 'solid': dark tag with light text (levels, POC); 'soft': tinted tag with coloured text (formations, zones, others).
     this.placeLabel = (text, _x, y, color, style = 'soft') => {
       const lines = text.replace(' (', ' · (').split(' · ').map(fit), heightPx = lines.length * lineH + 4, lineY = y + 3;
@@ -377,7 +409,9 @@ export class PriceChart {
       if (inView(profile.poc)) {
         const y = yAt(profile.poc);
         ctx.strokeStyle = colors.level; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(edge, y); ctx.stroke(); ctx.lineWidth = 1;
-        label(y, `POC ${price(profile.poc)} · VA ${price(profile.valueAreaLow)}–${price(profile.valueAreaHigh)}`, colors.level, 'solid');
+        this.noteLine(y);
+        const whole = value => (value >= 1000 ? Math.round(value).toLocaleString('en-US') : price(value));
+        label(y, `Most traded ${price(profile.poc)} · Value area ${whole(profile.valueAreaLow)}–${whole(profile.valueAreaHigh)}`, colors.level, 'solid');
       }
       // Horizontal profile histogram on the left edge, scaled to the largest bin.
       const peak = Math.max(...profile.bins.map(b => b.share));
@@ -404,7 +438,9 @@ export class PriceChart {
       if (!inView(level.price)) continue;
       const y = yAt(level.price);
       ctx.strokeStyle = colors.level; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(edge, y); ctx.stroke(); ctx.setLineDash([]);
-      this.placeLabel(`${level.role === 'SUPPORT' ? 'S' : 'R'} ${level.touches}× ${price(level.price)}`, edge - 92, y - 3, colors.level, 'solid');
+      this.noteLine(y);
+      const word = this.wideTags ? (level.role === 'SUPPORT' ? 'Support' : 'Resistance') : (level.role === 'SUPPORT' ? 'S' : 'R');
+      this.placeLabel(`${word} ${price(level.price)}`, edge - 92, y - 3, colors.level, 'solid');
     }
     const liveSetups = (structure.setups ?? []).filter(setup => ['PENDING', 'CONFIRMED'].includes(setup.state));
     // Clean: one label per structure. A pending setup of a formation that is already labelled as completed or emerging is that same
@@ -441,6 +477,12 @@ export class PriceChart {
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
       return { x: x2, y: y2 };
     };
+    // Horizontal extent and highest point of a pattern's lines as drawn (clamped to the view), for placing its name above it.
+    const spanOf = lines => {
+      const xs = lines.flatMap(line => [line.from, line.to]).map(point => clampX(xAt(point.time + interval)));
+      const ys = lines.flatMap(line => [line.from, line.to]).map(point => yAt(Math.min(ceiling, Math.max(floor, point.price))));
+      return { x1: Math.min(...xs), x2: Math.max(...xs), topY: Math.min(...ys) };
+    };
     if (this.show.formations) {
       // The three most recent distinct completed structures (repeats of one pattern would bury the chart).
       const seen = new Set();
@@ -450,12 +492,14 @@ export class PriceChart {
         const color = pattern.direction === 'BULLISH' ? colors.up : pattern.direction === 'BEARISH' ? colors.down : colors.pattern;
         let end = null;
         for (const line of pattern.lines) end = segment(line, color, []) ?? end;
-        if (end) this.placeLabel(`${pattern.name} · completed`, Math.min(end.x + 4, edge - 150), end.y - 4, color);
+        const name = `${pattern.name} · completed`;
+        if (end && !this.placeAbove(name, { ...spanOf(pattern.lines), color })) this.placeLabel(name, Math.min(end.x + 4, edge - 150), end.y - 4, color);
       }
       for (const formation of (technical.structurePatterns?.emerging ?? []).slice(0, this.detail === 'full' ? 8 : 1)) {
         let end = null;
         for (const line of formation.lines ?? []) end = segment(line, colors.caution, [6, 4]) ?? end;
-        if (end) this.placeLabel(`${formation.name} (emerging)`, Math.min(end.x + 4, edge - 150), end.y + 12, colors.caution);
+        const name = `${formation.name} (emerging)`;
+        if (end && formation.lines?.length && !this.placeAbove(name, { ...spanOf(formation.lines), color: colors.caution })) this.placeLabel(name, Math.min(end.x + 4, edge - 150), end.y + 12, colors.caution);
       }
     }
     const vwap = technical.intelligence?.vwap;
