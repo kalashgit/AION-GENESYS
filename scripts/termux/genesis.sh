@@ -10,6 +10,7 @@
 #   genesis.sh update [commit]     stop, fetch the branch, pin a commit, install, build, run focused tests, start
 #   genesis.sh rollback            go back to the commit that ran before the last update
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
+#   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
 set -euo pipefail
 umask 077
 
@@ -21,6 +22,9 @@ PID_FILE="$DATA_DIR/genesis.pid"
 LOG_FILE="$DATA_DIR/genesis.log"
 PREVIOUS="$CONF_DIR/previous-commit"
 BUILT="$DATA_DIR/built-commit"
+DEV_PID="$DATA_DIR/genesis-dev.pid"
+DEV_LOG="$DATA_DIR/genesis-dev.log"
+DEV_PORT="${GENESIS_DEV_PORT:-8815}"
 BRANCH="${GENESIS_BRANCH:-claude/oracle-genesis-terminal-resume-baoojd}"
 mkdir -p "$CONF_DIR" "$DATA_DIR"
 chmod 700 "$CONF_DIR" "$DATA_DIR"
@@ -181,6 +185,36 @@ rollback() {
   say "Rolled back $current → $previous"
 }
 
+# DEVELOPMENT runtime: a clean environment (no live sources, keys or broker), its own database, port, PID and log.
+dev() {
+  local action="${1:-start}"
+  dev_alive() { [ -f "$DEV_PID" ] && kill -0 "$(cat "$DEV_PID")" 2>/dev/null && tr '\0' ' ' < "/proc/$(cat "$DEV_PID")/cmdline" 2>/dev/null | grep -q 'unified-radar.js'; }
+  case "$action" in
+    start)
+      [ -f "$ROOT/terminal/dist/genesis/radar.html" ] || { say "No Terminal build in $ROOT: run 'genesis.sh update' first."; exit 1; }
+      local head; head="$(cd "$ROOT" && git rev-parse HEAD 2>/dev/null || echo unknown)"
+      [ "$(cat "$BUILT" 2>/dev/null)" = "$head" ] || { say "The build is not from the checked-out commit $head: run 'genesis.sh update $head' first."; exit 1; }
+      if dev_alive; then say "DEVELOPMENT already running (pid $(cat "$DEV_PID"))"; return 0; fi
+      local lan=""; [ -f "$ENV_FILE" ] && lan="$(sed -n 's/^GENESIS_LAN_HOST=//p' "$ENV_FILE" | tail -n 1)"
+      cd "$ROOT"
+      env -i HOME="$HOME" PATH="$PATH" PREFIX="${PREFIX:-}" TMPDIR="${TMPDIR:-/tmp}" GENESIS_MODE=DEVELOPMENT GENESIS_PORT="$DEV_PORT" \
+        GENESIS_DB="$DATA_DIR/genesis-development.sqlite" ${lan:+GENESIS_LAN_HOST="$lan"} nohup node scripts/unified-radar.js >> "$DEV_LOG" 2>&1 &
+      echo $! > "$DEV_PID"
+      for _ in $(seq 1 30); do
+        if node -e "fetch('http://127.0.0.1:$DEV_PORT/api/health',{signal:AbortSignal.timeout(2000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
+          say "DEVELOPMENT is up (synthetic market, not market data): http://127.0.0.1:$DEV_PORT${lan:+  ·  phone: http://$lan:$DEV_PORT}"; return 0; fi
+        dev_alive || { say "DEVELOPMENT exited during start. Last log lines:"; tail -n 20 "$DEV_LOG"; exit 1; }
+        sleep 1
+      done
+      say "DEVELOPMENT started (pid $(cat "$DEV_PID")) but health did not answer within 30 s; see $DEV_LOG." ;;
+    stop)
+      if dev_alive; then kill -TERM "$(cat "$DEV_PID")"; for _ in $(seq 1 30); do dev_alive || break; sleep 1; done; say "DEVELOPMENT stopped."; else say "DEVELOPMENT is not running."; fi
+      rm -f "$DEV_PID" ;;
+    status) if dev_alive; then say "DEVELOPMENT running (pid $(cat "$DEV_PID")) on port $DEV_PORT"; else say "DEVELOPMENT not running"; fi ;;
+    *) say "Usage: genesis.sh dev [start|stop|status]"; exit 2 ;;
+  esac
+}
+
 # Shows the TV's private address; --enable writes GENESIS_LAN_HOST into the env file (private RFC 1918 only), --disable removes it.
 lan() {
   [ -f "$ENV_FILE" ] || setup >/dev/null
@@ -208,5 +242,6 @@ case "${1:-}" in
   update) shift; update "${1:-}" ;;
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
+  dev) dev "${2:-start}" ;;
   *) sed -n '2,15p' "$0"; exit 2 ;;
 esac

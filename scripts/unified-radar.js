@@ -91,7 +91,8 @@ try {
     config.genesisReviewStatus = await persistGenesisFixtureReview(db, config);
   }
   // eToro OAuth (read-only): needs GENESIS_ETORO_OAUTH_CLIENT_FILE (0600 JSON {clientId, clientSecret}) and a token file path.
-  if (process.env.GENESIS_ETORO_OAUTH_CLIENT_FILE && process.env.GENESIS_ETORO_OAUTH_TOKEN_FILE) {
+  // Broker access exists only in live mode: DEVELOPMENT and fixture runtimes never read broker credentials.
+  if (mode === 'LIVE_INTELLIGENCE' && process.env.GENESIS_ETORO_OAUTH_CLIENT_FILE && process.env.GENESIS_ETORO_OAUTH_TOKEN_FILE) {
     config.etoroOAuth = createEtoroOAuth({ clientFile: resolve(process.env.GENESIS_ETORO_OAUTH_CLIENT_FILE), tokenFile: resolve(process.env.GENESIS_ETORO_OAUTH_TOKEN_FILE),
       keyPairFile: config.brokerCredentialFile ? resolve(config.brokerCredentialFile) : null,
       redirectUris: { local: `http://localhost:${config.port}/auth/etoro/callback`, ...(process.env.GENESIS_ETORO_OAUTH_RELAY_URI ? { relay: process.env.GENESIS_ETORO_OAUTH_RELAY_URI } : {}) },
@@ -99,7 +100,7 @@ try {
     config.brokerCredentialFile = purpose => config.etoroOAuth.activeFile(purpose);
     await config.etoroOAuth.status();
   }
-  if (config.brokerCredentialFile) {
+  if (mode === 'LIVE_INTELLIGENCE' && config.brokerCredentialFile) {
     config.brokerQuoteCustody = process.env.GENESIS_ETORO_QUOTE_CUSTODY === 'ALLOW';
     config.broker = createBrokerRuntime(config.brokerCredentialFile, {
       watchlist: { read: () => brokerWatchlist(db), set: (id, symbol, enabled) => setBrokerWatch(db, id, symbol, enabled) },
