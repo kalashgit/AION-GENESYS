@@ -5,7 +5,7 @@ import { parseNews } from './news.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { appendRecord, hash } from './store.js';
 import { NEWS_SOURCE, SOURCES } from './config.js';
-import { eligibleAssets, linkLateOfficialEvidence, requestMarketObservation } from './live-investigations.js';
+import { eligibleAssets, equityObservationTargets, linkLateOfficialEvidence, requestMarketObservation } from './live-investigations.js';
 import { providerRights, RIGHTS_VERSION } from './provider-rights.js';
 
 const version = 'OfficialIntelligence/3';
@@ -180,7 +180,7 @@ export function secSources(contact) {
 }
 
 // The caller owns the transaction so registry, evidence and poll success commit together.
-export function ingestOfficialItems(db, source, items, recordedAt, { brokerEnabled = false } = {}) {
+export function ingestOfficialItems(db, source, items, recordedAt, { brokerEnabled = false, equity = null } = {}) {
   for (const purpose of ['observe', 'retain', 'derive', 'private_display']) {
     if (!providerRights(source.policyId ?? source.id, purpose).allowed) throw new Error('RIGHTS_BLOCKED');
   }
@@ -234,7 +234,7 @@ export function ingestOfficialItems(db, source, items, recordedAt, { brokerEnabl
       },
     });
     if (!source.contextOnly) {
-      requestMarketObservation(db, { caseId: id, claimId, instruments,
+      requestMarketObservation(db, { caseId: id, claimId, instruments: [...instruments, ...equityObservationTargets(item.title, instruments, equity)],
         publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
       linkLateOfficialEvidence(db, { caseId: id, claimId, instruments, title: item.title, url: item.url,
         publishedAt: item.publishedAt, receiptAt: recordedAt, revision, brokerEnabled });

@@ -14,8 +14,9 @@
 - **TV next:** `genesis.sh update <latest>` then `genesis.sh status`: read the `push:` and `clock:` lines (B1 p95 and the
   measured offset) during US hours and while crypto trades.
 - **Next slices:** S07/S09 comparison harness at matched alert burden (needs independent labels from the founder or a
-  reviewer, never the agent); I05 equity response windows; remaining 25 guide entries; eToro once the founder creates a
-  read-only key pair.
+  reviewer, never the agent); remaining 25 guide entries; eToro once the founder creates a read-only key pair. I05 equity
+  windows are implemented (C135): the live I05 demonstration needs a fresh release in US regular hours (e.g. an FOMC
+  statement at 14:00 ET) with the TV running; check Intelligence for SPY.IEX/QQQ.IEX responses.
 
 ## Previous session: C117–C123 (26 November 2026)
 

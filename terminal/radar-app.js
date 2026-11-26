@@ -197,7 +197,8 @@ function renderEvents() {
             if (settled.has(id)) continue;
             const status = body.state.replaceAll('_', ' ').toLowerCase();
             const windowEnd = body.windowEnd ?? body.deadline;
-            const basis = body.basis === 'ETORO_BID' ? ' · eToro bid' : body.basis === 'COINBASE_TRADE_LAST' ? ' · Coinbase trades' : '';
+            const basis = body.basis === 'ETORO_BID' ? ' · eToro bid' : body.basis === 'COINBASE_TRADE_LAST' ? ' · Coinbase trades'
+              : body.basis === 'ALPACA_IEX_TRADE_LAST' ? ' · IEX trades (single venue, 15 s bars)' : '';
             const observed = typeof body.observed === 'number' ? ` · ${pct(body.observed)}` : '';
             const samples = typeof body.count === 'number' ? ` · ${body.count} observations` : '';
             entries.append(node('li', '', `${instrument}${basis} · ${status}${observed}${samples} · ${utc(body.windowStart)} to ${utc(windowEnd)} · causation unestablished`));

@@ -153,7 +153,8 @@ try {
   }
   server.listen(config.port, '127.0.0.1', () => {
     console.log(`Genesis Terminal (${mode}): http://127.0.0.1:${config.port}`);
-    if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources, config.brokerQuoteCustody));
+    if (!config.fixtureMode) workers.push(runIntelligence(db, controller.signal, config.coinbaseLive, config.officialSources, config.brokerQuoteCustody,
+      config.equity ? { symbols: config.equitySymbols } : null));
     if (config.broker) workers.push(config.broker.run(controller.signal));
     if (config.etoroOAuth) workers.push(config.etoroOAuth.run(controller.signal));
     if (config.coinbaseLive && config.technicalEngine === 'TALIB') workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));

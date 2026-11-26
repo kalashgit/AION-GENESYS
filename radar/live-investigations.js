@@ -1,6 +1,7 @@
 import { appendEvidence } from './evidence.js';
 import { providerRights } from './provider-rights.js';
 import { transaction } from './store.js';
+import { sessionAt } from './equity-session.js';
 
 const marketSource = 'coinbase-exchange-private';
 const source = 'oracle-intelligence-bureau';
@@ -50,6 +51,16 @@ export function linkLateOfficialEvidence(db, { caseId, claimId, instruments, tit
       });
     }
   }
+}
+
+// I05 on equities (issue #105): with IEX streaming, a macro release opens observation windows for the index ETFs and an issuer
+// release for that stock, among the configured symbols only. Added to the observation request, never to the claim's content.
+export function equityObservationTargets(title, instruments, equity) {
+  if (!equity?.symbols?.length) return [];
+  const symbols = new Set(equity.symbols), out = new Set();
+  for (const instrument of instruments ?? []) if (symbols.has(instrument)) out.add(`${instrument}.IEX`);
+  if (MACRO.test(title ?? '')) for (const symbol of ['SPY', 'QQQ']) if (symbols.has(symbol)) out.add(`${symbol}.IEX`);
+  return [...out];
 }
 
 export function eligibleAssets(title) {
@@ -109,6 +120,32 @@ export function requestMarketObservation(db, { caseId, claimId, instruments, pub
   }
 }
 
+// Response on stored 15-second IEX bars, causally: only bar revisions known by the deadline; the baseline is the last priced bar
+// that closed before the release entered the store; the end is the last priced bar closed by the deadline. A measurement needs
+// regular-session, connected, correction-free bars with no hole over 90 s; otherwise the coverage state is reported instead.
+const equityBarsKnown = db => db.prepare(`SELECT id, event_at, body FROM evidence WHERE source_id=? AND kind='BAR_REVISION' AND instrument=?
+  AND json_extract(body,'$.interval_seconds')=15 AND event_at>=? AND event_at<? AND first_known_at<=? AND processed_at<=?
+  ORDER BY event_at, json_extract(body,'$.revision')`);
+function measureEquityResponse(db, row, deadline) {
+  const startMs = Date.parse(row.first_known_at), endMs = Date.parse(deadline);
+  if (sessionAt(startMs).state !== 'REGULAR' || sessionAt(endMs).state !== 'REGULAR') return { state: 'SESSION_CLOSED', observed: null, count: 0, lineage: [] };
+  const latest = new Map();
+  for (const bar of equityBarsKnown(db).all(equitySource, row.instrument, asISO(startMs - 120_000), deadline, deadline, deadline)) {
+    latest.set(bar.event_at, { id: bar.id, startMs: Date.parse(bar.event_at), body: JSON.parse(bar.body) }); // later revision wins
+  }
+  const priced = [...latest.values()].filter(bar => bar.body.close !== null && !bar.body.voided).sort((a, b) => a.startMs - b.startMs);
+  const baseline = priced.filter(bar => bar.startMs + 15_000 <= startMs).at(-1);
+  const last = priced.filter(bar => bar.startMs + 15_000 <= endMs).at(-1);
+  const used = baseline && last ? priced.filter(bar => bar.startMs >= baseline.startMs && bar.startMs <= last.startMs) : [];
+  const coverage = { count: used.length - 1 < 0 ? 0 : used.length - 1, firstSampleAt: baseline ? asISO(baseline.startMs) : null, lastSampleAt: last ? asISO(last.startMs) : null };
+  const clean = used.every(bar => bar.body.session === 'REGULAR' && bar.body.coverage === 'CONNECTED' && !bar.body.unresolvedCorrections);
+  const holes = used.slice(1).some((bar, i) => bar.startMs - used[i].startMs > 90_000);
+  if (!baseline || !last || last === baseline || startMs - (baseline.startMs + 15_000) > 90_000 || endMs - (last.startMs + 15_000) > 90_000 || holes || !clean) {
+    return { state: 'INSUFFICIENT_COVERAGE', observed: null, ...coverage, lineage: [] };
+  }
+  return { state: 'OBSERVED_PROVISIONAL_RESPONSE', observed: 100 * (last.body.close / baseline.body.close - 1), ...coverage, lineage: [baseline.id, last.id] };
+}
+
 function measureMarketResponse(db, row, basis, deadline) {
   const coinbase = basis === 'COINBASE_TRADE_LAST';
   const args = [coinbase ? marketSource : brokerSource, row.instrument, coinbase ? 'MARKET_OBSERVATION' : 'BROKER_QUOTE',
@@ -142,7 +179,7 @@ function measureMarketResponse(db, row, basis, deadline) {
   };
 }
 
-export function settleMarketObservations(db, cutoffMs, marketEnabled, brokerEnabled = false) {
+export function settleMarketObservations(db, cutoffMs, marketEnabled, brokerEnabled = false, equity = null) {
   const cutoff = asISO(cutoffMs);
   return transaction(db, () => {
     const open = db.prepare(`SELECT request.id,request.instrument,request.body,request.first_known_at,request.published_at
@@ -155,11 +192,15 @@ export function settleMarketObservations(db, cutoffMs, marketEnabled, brokerEnab
     for (const row of open) {
       const { caseId, deadline } = JSON.parse(row.body);
       const bases = [];
-      if (marketEnabled && providerRights(marketSource, 'derive', row.instrument).allowed) bases.push(['COINBASE_TRADE_LAST', privateMarketProfile]);
-      if (brokerEnabled) bases.push(['ETORO_BID', brokerMarketProfile]);
+      if (row.instrument?.endsWith('.IEX')) {
+        if (equity && providerRights(equitySource, 'derive', row.instrument).allowed) bases.push(['ALPACA_IEX_TRADE_LAST', equityMarketProfile]);
+      } else {
+        if (marketEnabled && providerRights(marketSource, 'derive', row.instrument).allowed) bases.push(['COINBASE_TRADE_LAST', privateMarketProfile]);
+        if (brokerEnabled) bases.push(['ETORO_BID', brokerMarketProfile]);
+      }
       if (!bases.length) bases.push([null, publicMetadataProfile]);
       for (const [basis, rightsProfile] of bases) {
-        const match = basis ? measureMarketResponse(db, row, basis, deadline)
+        const match = basis === 'ALPACA_IEX_TRADE_LAST' ? measureEquityResponse(db, row, deadline) : basis ? measureMarketResponse(db, row, basis, deadline)
           : { state: 'MARKET_UNAVAILABLE', observed: null, count: 0, lineage: [] };
         appendEvidence(db, {
           kind: 'MARKET_RESPONSE', source, key: [row.id, basis], instrument: row.instrument, publishedAt: row.published_at,
