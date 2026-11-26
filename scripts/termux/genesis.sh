@@ -30,6 +30,8 @@ mkdir -p "$CONF_DIR" "$DATA_DIR"
 chmod 700 "$CONF_DIR" "$DATA_DIR"
 
 say() { printf '%s\n' "$*"; }
+# Termux keep-awake lock: stop() releases it, so update and rollback take it again right after stopping Genesis.
+wake_lock() { command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true; }
 load_env() { [ -f "$ENV_FILE" ] || setup >/dev/null; set -a; . "$ENV_FILE"; set +a; }
 
 lan_address() {
@@ -134,6 +136,28 @@ attest() {
       .catch(e=>{console.log('Not recorded: '+e.message+' (is Genesis running? start it first)');process.exit(1)})"
 }
 
+# Runs the focused tests under a 15-minute limit and prints progress every 15 s, so a quiet terminal is never mistaken
+# for a hang. Full output goes to genesis.log. Returns 0 only when every test passes.
+run_focused_tests() {
+  local t0=$SECONDS pid code=0
+  local tests=(radar/tests/alpaca-client.test.js radar/tests/alpaca-worker.test.js radar/tests/alpaca-api.test.js
+    radar/tests/equity-bars.test.js radar/tests/coinbase-golden.test.js radar/tests/rights-attestation.test.js
+    radar/tests/sentinel-live.test.js)
+  local runner=(node --test "${tests[@]}")
+  if command -v timeout >/dev/null 2>&1; then runner=(timeout -k 20 900 "${runner[@]}"); fi
+  "${runner[@]}" >> "$LOG_FILE" 2>&1 < /dev/null &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 15
+    if kill -0 "$pid" 2>/dev/null; then say "  … still testing after $((SECONDS - t0)) s (Genesis starts only after they pass)"; fi
+  done
+  wait "$pid" || code=$?
+  if [ "$code" -eq 0 ]; then say "Focused tests passed in $((SECONDS - t0)) s."; return 0; fi
+  if [ "$code" -eq 124 ]; then say "Focused tests did not finish within 15 minutes; the TV may have dozed. Run 'genesis.sh update' again."
+  else say "Focused tests failed (exit $code); details in 'genesis.sh logs'."; fi
+  return 1
+}
+
 update() {
   load_env
   cd "$ROOT"
@@ -146,12 +170,12 @@ update() {
   target="$(git rev-parse "$target")"
   if [ "$target" = "$current" ] && [ "$(cat "$BUILT" 2>/dev/null)" = "$target" ]; then say "Already built and tested at $target"; pid_alive || start; return 0; fi
   stop
+  wake_lock
   [ "$target" = "$current" ] || echo "$current" > "$PREVIOUS"
   git checkout --quiet --detach "$target"
   install_and_build
   say "Running focused regression tests on $target…"
-  if ! node --test radar/tests/alpaca-client.test.js radar/tests/alpaca-worker.test.js radar/tests/alpaca-api.test.js \
-      radar/tests/equity-bars.test.js radar/tests/coinbase-golden.test.js radar/tests/rights-attestation.test.js >> "$LOG_FILE" 2>&1; then
+  if ! run_focused_tests; then
     say "Tests failed on $target (see 'genesis.sh logs'). Not starting. Return to $current with 'genesis.sh rollback'."; exit 1
   fi
   git rev-parse HEAD > "$BUILT"
@@ -177,6 +201,7 @@ rollback() {
   cd "$ROOT"
   current="$(git rev-parse HEAD)"
   stop
+  wake_lock
   git checkout --quiet --detach "$previous"
   install_and_build
   git rev-parse HEAD > "$BUILT"
