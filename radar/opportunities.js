@@ -190,11 +190,35 @@ export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum =
       continue;
     }
     const x = common.map(time => left.get(time)), y = common.map(time => right.get(time));
-    const mx = x.reduce((sum, v) => sum + v, 0) / x.length, my = y.reduce((sum, v) => sum + v, 0) / y.length;
-    let sxy = 0, sxx = 0, syy = 0;
-    for (let i = 0; i < x.length; i += 1) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
-    pairs.push({ a: names[a], b: names[b], rho: sxx > 0 && syy > 0 ? Number((sxy / Math.sqrt(sxx * syy)).toFixed(3)) : null, samples: common.length,
-      from: new Date(common[0] * 1000).toISOString(), to: new Date((common.at(-1) + 60) * 1000).toISOString(), ...(sxx > 0 && syy > 0 ? {} : { reason: 'ZERO_VARIANCE' }) });
+    const stats = pearson(x, y);
+    const measured = stats && stats.sxx > 0 && stats.syy > 0;
+    const rho = measured ? stats.sxy / Math.sqrt(stats.sxx * stats.syy) : null;
+    // Lead-lag: a at t against b at t + k minutes inside the same window; descriptive only, never a direction of influence.
+    let lead = { lag: 0, rho: rho === null ? null : Number(rho.toFixed(3)), samples: common.length };
+    if (measured) for (const k of [-3, -2, -1, 1, 2, 3]) {
+      const times = common.filter(time => right.has(time + k * 60));
+      if (times.length < minimum) continue;
+      const lagged = pearson(times.map(time => left.get(time)), times.map(time => right.get(time + k * 60)));
+      if (!lagged || !(lagged.sxx > 0 && lagged.syy > 0)) continue;
+      const value = lagged.sxy / Math.sqrt(lagged.sxx * lagged.syy);
+      if (Math.abs(value) > Math.abs(lead.rho) + 0.05) lead = { lag: k, rho: Number(value.toFixed(3)), samples: times.length };
+    }
+    const z = rho === null || Math.abs(rho) >= 1 || common.length <= 3 ? null : Math.atanh(rho), se = 1 / Math.sqrt(common.length - 3);
+    pairs.push({ a: names[a], b: names[b], rho: rho === null ? null : Number(rho.toFixed(3)), samples: common.length,
+      from: new Date(common[0] * 1000).toISOString(), to: new Date((common.at(-1) + 60) * 1000).toISOString(),
+      ...(measured ? { betaAonB: Number((stats.sxy / stats.syy).toFixed(3)),
+        ci95: z === null ? [Number(rho.toFixed(3)), Number(rho.toFixed(3))] : [Number(Math.tanh(z - 1.96 * se).toFixed(3)), Number(Math.tanh(z + 1.96 * se).toFixed(3))],
+        leadLag: lead } : { reason: 'ZERO_VARIANCE' }) });
   }
-  return { method: 'Pearson correlation of aligned closed 1-minute log returns', window, minimum, maxAgeMs, semantics: 'MEASURED_CO_MOVEMENT_NOT_CAUSAL', pairs };
+  return { method: 'Pearson correlation of aligned closed 1-minute log returns', window, minimum, maxAgeMs, semantics: 'MEASURED_CO_MOVEMENT_NOT_CAUSAL',
+    measures: { betaAonB: 'cov(a, b) / var(b) on the same returns', ci95: 'Fisher z interval, assumes independent returns (optimistic for autocorrelated series)',
+      leadLag: 'correlation of a at t with b at t + lag minutes, reported only when 0.05 stronger than lag 0; descriptive, not causal' }, pairs };
+}
+
+function pearson(x, y) {
+  if (!x.length || x.length !== y.length) return null;
+  const mx = x.reduce((sum, v) => sum + v, 0) / x.length, my = y.reduce((sum, v) => sum + v, 0) / y.length;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < x.length; i += 1) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+  return { sxy, sxx, syy };
 }

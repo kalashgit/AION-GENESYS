@@ -17,6 +17,7 @@
  "caveat": "Mapping is a closed-candle geometric match, not a context-qualified or follow-through-confirmed signal, and carries no calibrated reliability. Independent review is pending.",
  "structureEngineKeys": [
   "ABCD",
+  "ASCENDING_TRIANGLE",
   "BAT",
   "BB_SQUEEZE_EXPANSION",
   "BUTTERFLY",
@@ -24,6 +25,7 @@
   "CUP_AND_HANDLE",
   "CYPHER",
   "DARVAS_BOX",
+  "DESCENDING_TRIANGLE",
   "DOUBLE_BOTTOM",
   "DOUBLE_TOP",
   "FALLING_WEDGE",
@@ -36,6 +38,7 @@
   "RISING_WEDGE",
   "RSI_DIVERGENCE_REVERSAL",
   "SQUEEZE_ALERT",
+  "SYMMETRICAL_TRIANGLE",
   "THREE_DRIVES",
   "TWO_B_REVERSAL"
  ],

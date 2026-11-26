@@ -36,12 +36,15 @@ test('the guide map lists exactly these detector keys and maps each one to a gui
   const { readFileSync } = await import('node:fs');
   const map = JSON.parse(readFileSync(new URL('../../docs/omega/PATTERN-GUIDE-MAP.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.structureEngineKeys, Object.keys(DEFINITIONS).sort());
-  for (const key of Object.keys(DEFINITIONS)) assert.ok(map.entries.some(entry => entry.keys.includes(key) && entry.name === DEFINITIONS[key].guide), key);
+  for (const [key, definition] of Object.entries(DEFINITIONS)) {
+    if (definition.classical) assert.ok(!map.entries.some(entry => entry.keys.includes(key)), `${key} is classical, not a guide entry`);
+    else assert.ok(map.entries.some(entry => entry.keys.includes(key) && entry.name === definition.guide), key);
+  }
 });
 
 test('every detector key has a definition naming its guide entry and source', () => {
   for (const [key, definition] of Object.entries(DEFINITIONS)) {
-    assert.ok(definition.name && definition.guide && definition.source && definition.rule, key);
+    assert.ok(definition.name && (definition.guide || definition.classical) && definition.source && definition.rule, key);
   }
   assert.equal(PATTERN_STRUCTURE_MODEL.version, 'genesis-pattern-structures/1');
 });
@@ -191,4 +194,42 @@ test('analyzeStructure lifecycles a structure detection against its pattern extr
   assert.equal(setup.extremeBasis, 'PATTERN_EXTREME');
   assert.ok(setup.invalidationLevel > 100, 'invalidation sits above the higher top plus the ATR buffer');
   assert.equal(setup.direction, 'BEARISH');
+});
+
+test('classical triangles: ascending and descending complete in their implied direction; symmetrical by the break', () => {
+  has(path([96, 100, 95, 100, 97, 103]), 'ASCENDING_TRIANGLE', 'BULLISH');
+  has(path(mirror([96, 100, 95, 100, 97, 103])), 'DESCENDING_TRIANGLE', 'BEARISH');
+  has(path([96, 100, 94, 98.5, 96, 97.5, 92]), 'SYMMETRICAL_TRIANGLE', 'BEARISH');
+  has(path(mirror([96, 100, 94, 98.5, 96, 97.5, 92])), 'SYMMETRICAL_TRIANGLE', 'BULLISH');
+  lacks(path([96, 100, 95, 100, 97, 99, 94]), 'ASCENDING_TRIANGLE'); // closes below the rising lower line before any completion
+  // A flat top over rising lows is a triangle, never also a rising wedge.
+  lacks(path([96, 100, 95, 100, 97, 103]), 'RISING_WEDGE');
+});
+
+test('emerging formations: precondition met, no completion close yet; levels evaluated at the last bar', () => {
+  const result = detectStructurePatterns(path([96, 100, 95, 100, 97, 99]));
+  const triangle = result.emerging.find(e => e.key === 'ASCENDING_TRIANGLE');
+  assert.ok(triangle, `emerging: ${result.emerging.map(e => e.key).join(', ')}`);
+  assert.equal(triangle.state, 'EMERGING');
+  assert.equal(triangle.direction, 'BULLISH');
+  assert.ok(Math.abs(triangle.completionLevel - (100 + WICK)) < 1e-9, 'completion at the flat upper line');
+  assert.ok(triangle.invalidationLevel > 97 && triangle.invalidationLevel < 100, 'invalidation on the rising lower line');
+  assert.deepEqual(triangle.lines.map(line => line.label), ['UPPER', 'LOWER']);
+  assert.ok(!result.detections.some(d => d.key === 'ASCENDING_TRIANGLE'), 'not yet a completed detection');
+  // Once completed it leaves the emerging list and becomes a detection carrying the same geometry.
+  const done = detectStructurePatterns(path([96, 100, 95, 100, 97, 103]));
+  assert.ok(!done.emerging.some(e => e.key === 'ASCENDING_TRIANGLE'));
+  const detection = done.detections.find(d => d.key === 'ASCENDING_TRIANGLE');
+  assert.deepEqual(detection.lines.map(line => line.label), ['UPPER', 'LOWER']);
+  assert.equal(detection.lines[0].to.time, detection.time);
+  const symmetric = detectStructurePatterns(path([96, 100, 94, 98.5, 96, 97])).emerging.find(e => e.key === 'SYMMETRICAL_TRIANGLE');
+  assert.equal(symmetric.direction, 'EITHER');
+  assert.ok(symmetric.completionLevel.upper > symmetric.completionLevel.lower);
+});
+
+test('a Darvas box in force is reported as emerging with both edges', () => {
+  const box = path([[88, 1], [90, 10], [100, 20], [96.5, 7], [99, 5], [98, 3]]);
+  const darvas = detectStructurePatterns(box).emerging.find(e => e.key === 'DARVAS_BOX');
+  assert.ok(darvas);
+  assert.ok(darvas.completionLevel.upper > darvas.completionLevel.lower);
 });

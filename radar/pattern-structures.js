@@ -28,6 +28,7 @@ export const PATTERN_STRUCTURE_MODEL = Object.freeze({
   marubozuBodyShare: 0.90,        // GUIDE Part VI.3 scan rule
   darvasHighLookback: 20, darvasHoldBars: 3, // Darvas: 3-bar hold; Genesis 20-bar new high (Darvas used 52-week highs)
   flagPoleBars: [2, 8], flagPoleMinAtr: 3.0, flagBars: [3, 12], flagMaxRetrace: 0.5, // Genesis
+  triangleFlatAtr: 0.25, triangleMinHeightAtr: 1.5, // Genesis: a side is flat within 0.25 ATR; opening height >= 1.5 ATR
 });
 const P = PATTERN_STRUCTURE_MODEL;
 
@@ -49,6 +50,9 @@ export const DEFINITIONS = Object.freeze({
   CRAB: { name: 'Crab', guide: 'Crab Pattern', source: CARNEY, rule: 'B 0.382-0.618 XA, C 0.382-0.886 AB, D 1.618 XA, CD 2.24-3.618 of BC' },
   CYPHER: { name: 'Cypher', guide: 'Cypher Pattern', source: 'Oglesbee convention as commonly published', rule: 'B 0.382-0.618 XA, C 1.13-1.414 of XA beyond A, D 0.786 of XC' },
   THREE_DRIVES: { name: 'Three drives', guide: 'Three Drives', source: CARNEY, rule: 'three drives with 0.618-0.786 corrections and 1.27-1.618 extensions; completes when the third drive is a confirmed pivot' },
+  ASCENDING_TRIANGLE: { name: 'Ascending triangle', guide: null, classical: true, source: 'Edwards & Magee / Bulkowski convention (classical; not a guide entry)', rule: 'flat highs (within 0.25 ATR) over rising lows; completes on a close above the upper line before the apex' },
+  DESCENDING_TRIANGLE: { name: 'Descending triangle', guide: null, classical: true, source: 'Edwards & Magee / Bulkowski convention (classical; not a guide entry)', rule: 'flat lows under falling highs; completes on a close below the lower line before the apex' },
+  SYMMETRICAL_TRIANGLE: { name: 'Symmetrical triangle', guide: null, classical: true, source: 'Edwards & Magee / Bulkowski convention (classical; not a guide entry)', rule: 'falling highs and rising lows; completes on a close beyond either line before the apex, in the direction of the break' },
   KEY_REVERSAL_BAR: { name: 'Key reversal bar', guide: 'Key Reversal Bar', source: 'Murphy, Technical Analysis of the Financial Markets', rule: 'a new 20-bar high (low) that closes below (above) the prior close' },
   TWO_B_REVERSAL: { name: '2B reversal', guide: '2B Reversal', source: 'Sperandeo, Trader Vic', rule: 'in an up (down) sequence of confirmed highs (lows), price exceeds the last one and closes back beyond it within 3 bars' },
   RSI_DIVERGENCE_REVERSAL: { name: 'RSI divergence + reversal candle', guide: 'RSI Divergence + Reversal Candle', source: 'GUIDE Part VI.1', rule: 'lower low (higher high) between consecutive confirmed pivots with a higher (lower) RSI14, capped at the pivot or the next bar by a guide Hammer or Engulfing (Shooting Star or Engulfing)' },
@@ -142,8 +146,14 @@ export function detectStructurePatterns(input) {
       engine: 'GENESIS_STRUCTURE', family: extra.family, direction, value: direction === 'BULLISH' ? 100 : direction === 'BEARISH' ? -100 : 0,
       time: bars[t].start_ts, points: (extra.points ?? []).map(p => ({ label: p.label, time: bars[p.index].start_ts, price: round(p.price) })),
       measures: Object.fromEntries(Object.entries(extra.measures ?? {}).map(([k, v]) => [k, typeof v === 'number' ? round(v) : v])),
+      ...(extra.lines ? { lines: extra.lines.map(line => drawLine(line, t)) } : {}),
       extreme: round(extra.extreme), interpretation: 'GEOMETRIC_MATCH', definitionSource: definition.source });
   };
+  // A trendline from its first anchor extended to bar `to` (or projected past the last bar for emerging structures).
+  const interval = bars.length > 1 ? bars[1].start_ts - bars[0].start_ts : 60;
+  const timeAt = index => (index < n ? bars[index].start_ts : bars[n - 1].start_ts + (index - (n - 1)) * interval);
+  const drawLine = (line, to) => ({ label: line.label, from: { time: bars[line.a.index].start_ts, price: round(line.a.price) },
+    to: { time: timeAt(to), price: round(lineAt(line.a, line.b, to)) } });
 
   // Alternating pivot sequence (zigzag) built only from confirmed swings.
   const zz = [];
@@ -234,7 +244,8 @@ export function detectStructurePatterns(input) {
       if (P2.index - P1.index >= P.minPatternBars && depth >= P.doubleMinDepthAtr * atr && Math.abs(P1.price - P2.price) <= P.doublePeakTolerance * depth) {
         candidates.push({ key: sign > 0 ? 'DOUBLE_BOTTOM' : 'DOUBLE_TOP', direction: dir, family: 'STRUCTURE', anchor: `${P1.index}:${P2.index}`,
           level: () => V.price, extreme: sign > 0 ? Math.min(P1.price, P2.price) : Math.max(P1.price, P2.price), expires: P2.index + (P2.index - P1.index),
-          points: label(['P1', 'V', 'P2']), measures: { depthAtr: depth / atr } });
+          points: label(['P1', 'V', 'P2']), measures: { depthAtr: depth / atr }, registeredAt: t,
+          lines: [{ label: 'NECKLINE', a: { index: P1.index, price: V.price }, b: { index: P2.index, price: V.price } }] });
       }
     }
     if (zz.length >= 5) {
@@ -245,7 +256,8 @@ export function detectStructurePatterns(input) {
           RS.index - LS.index >= P.minPatternBars + 1) {
         candidates.push({ key: sign > 0 ? 'INVERSE_HEAD_AND_SHOULDERS' : 'HEAD_AND_SHOULDERS', direction: dir, family: 'STRUCTURE', anchor: `${LS.index}:${RS.index}`,
           level: k => lineAt(N1, N2, k), extreme: H.price, expires: RS.index + (RS.index - LS.index),
-          points: label(['LS', 'N1', 'H', 'N2', 'RS']), measures: { headHeightAtr: height / atr } });
+          points: label(['LS', 'N1', 'H', 'N2', 'RS']), measures: { headHeightAtr: height / atr }, registeredAt: t,
+          lines: [{ label: 'NECKLINE', a: N1, b: N2 }] });
       }
     }
     if (zz.length >= 4) {
@@ -255,14 +267,21 @@ export function detectStructurePatterns(input) {
         const slope = ([a, b]) => (b.price - a.price) / (b.index - a.index);
         const sh = slope(highs), sl = slope(lows);
         const apex = sl !== sh ? highs[0].index + (lows[0].price + sl * (highs[0].index - lows[0].index) - highs[0].price) / (sh - sl) : Infinity;
-        const rising = sh > 0 && sl > sh, falling = sl < 0 && sh < sl;
-        if ((rising || falling) && apex > four[3].index) {
-          candidates.push({ key: rising ? 'RISING_WEDGE' : 'FALLING_WEDGE', direction: rising ? 'BEARISH' : 'BULLISH', family: 'STRUCTURE',
-            anchor: `${four[0].index}:${four[3].index}`, level: k => (rising ? lineAt(lows[0], lows[1], k) : lineAt(highs[0], highs[1], k)),
-            stop: k => (rising ? lineAt(highs[0], highs[1], k) : lineAt(lows[0], lows[1], k)),
-            extreme: rising ? Math.max(highs[0].price, highs[1].price) : Math.min(lows[0].price, lows[1].price),
+        const dh = highs[1].price - highs[0].price, dl = lows[1].price - lows[0].price, flat = P.triangleFlatAtr * atr;
+        const height = lineAt(highs[0], highs[1], four[0].index) - lineAt(lows[0], lows[1], four[0].index);
+        const shape = Math.abs(dh) <= flat && dl > flat ? 'ASCENDING_TRIANGLE' : Math.abs(dl) <= flat && dh < -flat ? 'DESCENDING_TRIANGLE'
+          : dh < -flat && dl > flat ? 'SYMMETRICAL_TRIANGLE' : dh > flat && dl > flat && sl > sh ? 'RISING_WEDGE' : dh < -flat && dl < -flat && sh < sl ? 'FALLING_WEDGE' : null;
+        const triangle = shape?.endsWith('TRIANGLE');
+        if (shape && apex > four[3].index && (!triangle || height >= P.triangleMinHeightAtr * atr)) {
+          const upper = k => lineAt(highs[0], highs[1], k), lower = k => lineAt(lows[0], lows[1], k);
+          const direction = { RISING_WEDGE: 'BEARISH', FALLING_WEDGE: 'BULLISH', ASCENDING_TRIANGLE: 'BULLISH', DESCENDING_TRIANGLE: 'BEARISH', SYMMETRICAL_TRIANGLE: 'EITHER' }[shape];
+          candidates.push({ key: shape, direction, family: 'STRUCTURE', anchor: `${four[0].index}:${four[3].index}`, registeredAt: t,
+            level: direction === 'BULLISH' ? upper : direction === 'BEARISH' ? lower : null, upper, lower,
+            stop: direction === 'BULLISH' ? lower : direction === 'BEARISH' ? upper : null,
+            extreme: direction === 'BULLISH' ? Math.min(lows[0].price, lows[1].price) : direction === 'BEARISH' ? Math.max(highs[0].price, highs[1].price) : null,
             expires: Math.min(Math.floor(apex), four[3].index + (four[3].index - four[0].index)), points: label(four.map(p => (p.kind === 'HIGH' ? 'H' : 'L'))),
-            measures: { highSlopeAtrPerBar: sh / atr, lowSlopeAtrPerBar: sl / atr } });
+            lines: [{ label: 'UPPER', a: highs[0], b: highs[1] }, { label: 'LOWER', a: lows[0], b: lows[1] }],
+            measures: { highSlopeAtrPerBar: sh / atr, lowSlopeAtrPerBar: sl / atr, heightAtr: height / atr } });
         }
       }
       const [A, B, C, D] = four;
@@ -273,7 +292,8 @@ export function detectStructurePatterns(input) {
             B.index >= A.index + 0.2 * cupBars && B.index <= C.index - 0.2 * cupBars && roundBars >= P.cupRoundBars &&
             C.price - D.price <= 0.5 * (C.price - B.price) && D.index - C.index <= cupBars / 2) {
           candidates.push({ key: 'CUP_AND_HANDLE', direction: 'BULLISH', family: 'STRUCTURE', anchor: `${A.index}:${D.index}`, level: () => C.price,
-            stop: () => D.price, extreme: D.price, expires: D.index + Math.ceil(cupBars / 2), points: label(['A', 'B', 'C', 'D']),
+            stop: () => D.price, extreme: D.price, expires: D.index + Math.ceil(cupBars / 2), points: label(['A', 'B', 'C', 'D']), registeredAt: t,
+            lines: [{ label: 'RIM', a: { index: A.index, price: C.price }, b: { index: C.index, price: C.price } }],
             measures: { cupDepthAtr: depth / atr, cupBars, handleRetrace: (C.price - D.price) / (C.price - B.price) } });
         }
       }
@@ -294,9 +314,18 @@ export function detectStructurePatterns(input) {
     // 2. Candidates complete on a close beyond their level; they lapse on a close beyond the stop or extreme, or on expiry.
     for (let i = candidates.length - 1; i >= 0; i -= 1) {
       const c = candidates[i];
+      if (c.direction === 'EITHER') { // symmetrical: the break decides the implication; the opposite line is the extreme
+        const up = bar.close > c.upper(t), down = bar.close < c.lower(t);
+        if (up || down) {
+          emit(t, c.key, up ? 'BULLISH' : 'BEARISH', c.anchor, { family: c.family, points: c.points, lines: c.lines,
+            measures: { ...c.measures, completionLevel: up ? c.upper(t) : c.lower(t) }, extreme: up ? c.lower(t) : c.upper(t) });
+          candidates.splice(i, 1);
+        } else if (t > c.expires) candidates.splice(i, 1);
+        continue;
+      }
       const up = c.direction === 'BULLISH', level = c.level(t), stop = c.stop ? c.stop(t) : c.extreme;
       if (up ? bar.close > level : bar.close < level) {
-        emit(t, c.key, c.direction, c.anchor, { family: c.family, points: c.points, measures: { ...c.measures, completionLevel: level }, extreme: c.extreme });
+        emit(t, c.key, c.direction, c.anchor, { family: c.family, points: c.points, lines: c.lines, measures: { ...c.measures, completionLevel: level }, extreme: c.extreme });
         candidates.splice(i, 1);
       } else if ((up ? bar.close < stop : bar.close > stop) || t > c.expires) candidates.splice(i, 1);
     }
@@ -358,6 +387,8 @@ export function detectStructurePatterns(input) {
       if (breakout || breakdown) {
         emit(t, 'DARVAS_BOX', breakout ? 'BULLISH' : 'BEARISH', darvas.topIndex, { family: 'STRUCTURE', extreme: breakout ? darvas.bottom : darvas.top,
           points: [{ label: 'TOP', index: darvas.topIndex, price: darvas.top }, { label: 'BOTTOM', index: darvas.bottomIndex, price: darvas.bottom }],
+          lines: [{ label: 'BOX_TOP', a: { index: darvas.topIndex, price: darvas.top }, b: { index: darvas.topIndex + 1, price: darvas.top } },
+            { label: 'BOX_BOTTOM', a: { index: darvas.topIndex, price: darvas.bottom }, b: { index: darvas.topIndex + 1, price: darvas.bottom } }],
           measures: { heightAtr: atr ? (darvas.top - darvas.bottom) / atr : null } });
         Object.assign(darvas, { state: 'SEEK_TOP', top: null, topIndex: null, bottom: null });
       }
@@ -389,6 +420,28 @@ export function detectStructurePatterns(input) {
   }
   const counts = {};
   for (const d of detections) counts[d.key] = (counts[d.key] ?? 0) + 1;
-  return { ...base, status: 'OK', bars: n, asOfBar: bars.at(-1).start_ts, pivots: zz.length, detections, counts,
+  // Emerging: the geometric precondition holds at the last closed bar but no completion close has occurred yet.
+  // Latest candidate per key; levels are evaluated at the last bar. Never a forecast that the formation will complete.
+  const last = n - 1;
+  const latest = new Map();
+  for (const c of candidates) if (!latest.has(c.key) || latest.get(c.key).registeredAt <= c.registeredAt) latest.set(c.key, c);
+  const emerging = [...latest.values()].map(c => ({ key: c.key, name: DEFINITIONS[c.key].name, guideEntry: DEFINITIONS[c.key].guide, family: c.family,
+    state: 'EMERGING', direction: c.direction, since: bars[c.registeredAt].start_ts,
+    completionLevel: c.direction === 'EITHER' ? { upper: round(c.upper(last)), lower: round(c.lower(last)) } : round(c.level(last)),
+    invalidationLevel: c.direction === 'EITHER' ? null : round(c.stop ? c.stop(last) : c.extreme),
+    expiresAt: timeAt(c.expires), points: c.points.map(p => ({ label: p.label, time: bars[p.index].start_ts, price: round(p.price) })),
+    lines: (c.lines ?? []).map(line => drawLine(line, last)), measures: Object.fromEntries(Object.entries(c.measures).map(([k, v]) => [k, typeof v === 'number' ? round(v) : v])),
+    definitionSource: DEFINITIONS[c.key].source }));
+  if (darvas.state === 'BOX') {
+    emerging.push({ key: 'DARVAS_BOX', name: DEFINITIONS.DARVAS_BOX.name, guideEntry: DEFINITIONS.DARVAS_BOX.guide, family: 'STRUCTURE', state: 'EMERGING',
+      direction: 'EITHER', since: bars[darvas.bottomIndex + P.darvasHoldBars].start_ts, completionLevel: { upper: round(darvas.top), lower: round(darvas.bottom) },
+      invalidationLevel: null, expiresAt: null, points: [{ label: 'TOP', time: bars[darvas.topIndex].start_ts, price: round(darvas.top) },
+        { label: 'BOTTOM', time: bars[darvas.bottomIndex].start_ts, price: round(darvas.bottom) }],
+      lines: [{ label: 'BOX_TOP', from: { time: bars[darvas.topIndex].start_ts, price: round(darvas.top) }, to: { time: bars[last].start_ts, price: round(darvas.top) } },
+        { label: 'BOX_BOTTOM', from: { time: bars[darvas.topIndex].start_ts, price: round(darvas.bottom) }, to: { time: bars[last].start_ts, price: round(darvas.bottom) } }],
+      measures: {}, definitionSource: DEFINITIONS.DARVAS_BOX.source });
+  }
+  emerging.sort((a, b) => b.since - a.since || a.key.localeCompare(b.key));
+  return { ...base, status: 'OK', bars: n, asOfBar: bars.at(-1).start_ts, pivots: zz.length, detections, emerging, counts,
     note: 'Geometric matches on closed contiguous bars with a directional implication; not probabilities and not independently reviewed.' };
 }

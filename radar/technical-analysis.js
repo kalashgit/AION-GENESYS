@@ -9,6 +9,7 @@ import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { historicalFrames } from './coinbase-history.js';
 import { analyzeStructure, atrSeries, contiguousTail } from './market-structure.js';
 import { bollingerSeries, detectStructurePatterns, rsiSeries } from './pattern-structures.js';
+import { VWAP_ANCHORS, analyzeIntelligence } from './market-intelligence.js';
 import { priceScenarios } from './price-scenarios.js';
 import { EQUITY_BARS } from './equity-bars.js';
 
@@ -112,8 +113,11 @@ export function createTechnicalAnalysis(python) {
       const detected = detectStructurePatterns(bars);
       const patterns = [...(result?.patterns ?? []), ...detected.detections].sort((a, b) => b.time - a.time || a.key.localeCompare(b.key));
       const structureAnalysis = analyzeStructure(bars, patterns, { trades });
-      const structurePatterns = { model: detected.model, status: detected.status, counts: detected.counts ?? {}, pivots: detected.pivots ?? 0 };
-      const scoped = result ? { ...result, patterns, basis, structureAnalysis, structurePatterns, scenarios: priceScenarios(bars, structureAnalysis) } : result;
+      const structurePatterns = { model: detected.model, status: detected.status, counts: detected.counts ?? {}, pivots: detected.pivots ?? 0,
+        emerging: detected.emerging ?? [] };
+      // Trend strength, structure, liquidity and VWAP on the same bars; VWAP needs real traded volume and a declared anchor.
+      const intelligence = analyzeIntelligence(bars, { anchor: equity ? VWAP_ANCHORS.NYSE_REGULAR : VWAP_ANCHORS.UTC_DAY, volumeEligible: !broker });
+      const scoped = result ? { ...result, patterns, basis, structureAnalysis, structurePatterns, intelligence, scenarios: priceScenarios(bars, structureAnalysis) } : result;
       cache.set(key, { identity, result: scoped });
       return scoped;
     } finally {

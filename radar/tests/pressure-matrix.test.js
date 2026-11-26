@@ -131,4 +131,12 @@ test('cross-asset correlation uses only aligned contiguous closed returns and ab
   assert.equal(gapped.samples, 9);
   const flat = crossAssetCorrelation({ A: series(61, () => 0), B: series(61, wave) });
   assert.equal(flat.pairs[0].reason, 'ZERO_VARIANCE');
+  // Beta, Fisher interval and lead-lag on the same aligned returns.
+  assert.equal(pair('A', 'B').betaAonB, 0.5, 'A moves half as much as B');
+  assert.deepEqual(pair('A', 'B').ci95, [1, 1]);
+  const noise = i => 0.001 * Math.sin(i * 2.7 + 0.4) + 0.0004 * Math.cos(i * 5.1);
+  const leader = crossAssetCorrelation({ A: series(61, noise), B: series(61, i => noise(i - 2)) }).pairs[0];
+  assert.equal(leader.leadLag.lag, 2, 'A at t matches B at t + 2 minutes');
+  assert.ok(leader.leadLag.rho > 0.95 && leader.leadLag.samples >= 30);
+  assert.ok(leader.ci95[0] <= leader.rho && leader.rho <= leader.ci95[1]);
 });
