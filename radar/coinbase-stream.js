@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { readFeed } from './poller.js';
 import { appendEvidence, evidenceId } from './evidence.js';
+import { publishTrade } from './market-events.js';
 import { COINBASE_FUTURE_TOLERANCE_MS, coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades } from './sentinel-live.js';
 import { providerRights } from './provider-rights.js';
 import { tradeContinuity } from './trade-continuity.js';
@@ -13,6 +14,8 @@ import { transaction } from './store.js';
 const restOrigin = 'https://api.exchange.coinbase.com';
 const wsUrl = 'wss://ws-feed.exchange.coinbase.com';
 const pauseMs = 3000;
+// While healthy the socket queue is drained (persisted, then pushed to the Terminal) every second; failures back off from pauseMs.
+const healthyDrainMs = 1000;
 const maxQueue = 750;
 const iso = ms => new Date(ms).toISOString();
 
@@ -171,7 +174,12 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
         const status = stream.status();
         for (const product of SENTINEL_PRODUCTS) {
           const trades = stream.drain(product);
-          if (trades.length) persistSentinelTrades(db, product, trades, Date.now(), ownsLease);
+          if (trades.length) {
+            persistSentinelTrades(db, product, trades, Date.now(), ownsLease);
+            const last = trades.reduce((a, b) => (b.eventMs >= a.eventMs ? b : a));
+            publishTrade({ venue: 'COINBASE', instrument: product, price: Number(last.price), eventMs: last.eventMs,
+              receivedMs: Math.max(...trades.map(t => t.receivedMs)), count: trades.length });
+          }
           const beat = stream.heartbeat(product);
           const current = Date.now();
           if (current - (lastPoll.get(product) ?? 0) >= 15_000) {
@@ -233,7 +241,7 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
         console.error('Coinbase observation could not be persisted');
       }
       try {
-        await delay(Math.min(60_000, pauseMs * 2 ** Math.min(failures, 5)), undefined, { signal });
+        await delay(failures ? Math.min(60_000, pauseMs * 2 ** Math.min(failures, 5)) : healthyDrainMs, undefined, { signal });
       } catch (error) {
         if (error.name !== 'AbortError') throw error;
       }

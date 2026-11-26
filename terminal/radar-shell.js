@@ -71,19 +71,26 @@ function formatPrice(value) {
   return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: value < 10 ? 4 : 2 });
 }
 
+// Pushed stored trades (radar-app's live stream): the strip shows the newest one while it is under a minute old.
+const liveTicks = new Map();
+const liveTick = instrument => { const tick = liveTicks.get(instrument); return tick && Date.now() - tick.arrivedAt < 60_000 ? tick : null; };
+
 function renderTickers() {
   const rows = pressure?.tickers ?? (snapshot?.candles?.length ? [{ instrument: snapshot.instrument ?? 'BTC-USD', state: 'FIXTURE',
     last: snapshot.candles.at(-1).close, change: snapshot.candles.at(-1).close / snapshot.candles[0].open - 1, changeSince: null }] : []);
   $('watch-tickers').replaceChildren(...rows.map(row => {
-    const item = node('button', `ticker${row.instrument === selected ? ' selected' : ''}${row.last === null ? ' unavailable' : ''}`);
+    const tick = liveTick(row.instrument);
+    const last = tick ? tick.price : row.last;
+    const item = node('button', `ticker${row.instrument === selected ? ' selected' : ''}${last === null ? ' unavailable' : ''}`);
+    item.dataset.instrument = row.instrument;
     item.type = 'button';
     item.setAttribute('role', 'listitem');
     const since = row.changeSince ? ` since ${row.changeSince.slice(11, 16)} UTC` : '';
     const state = { ETORO_CREDENTIAL_PENDING: 'eToro credential pending', NO_QUOTE: 'no broker quote', UNAVAILABLE: 'no closed bars yet', STALE: 'stale', FIXTURE: 'owned fixture', LIVE: 'live closed bar' }[row.state] ?? row.state;
-    item.title = row.last === null ? `${row.instrument}: unavailable (${state})` : `${row.instrument}: ${state}${row.change !== null ? `, change${since}` : ''}`;
+    item.title = last === null ? `${row.instrument}: unavailable (${state})` : `${row.instrument}: ${tick ? 'last stored trade, pushed live' : state}${row.change !== null ? `, change${since}` : ''}`;
     item.setAttribute('aria-label', item.title);
     const change = node('span', row.change === null ? '' : row.change >= 0 ? 'up' : 'down', row.change === null ? '' : `${row.change >= 0 ? '+' : ''}${(row.change * 100).toFixed(2)}%`);
-    item.append(node('b', '', row.instrument.replace('-USD', '')), node('span', 'price', row.last === null ? '—' : formatPrice(row.last)), change);
+    item.append(node('b', '', row.instrument.replace('-USD', '')), node('span', 'price', last === null ? '—' : formatPrice(last)), change);
     item.addEventListener('click', () => selectInstrument(row.instrument));
     return item;
   }));
@@ -259,6 +266,11 @@ export function initShell(target) {
   applyDetail(storage.get('genesis-chart-detail'));
   $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
+  document.addEventListener('genesis:tick', event => {
+    liveTicks.set(event.detail.instrument, event.detail);
+    const price = [...document.querySelectorAll('#watch-tickers .ticker')].find(item => item.dataset.instrument === event.detail.instrument)?.querySelector('.price');
+    if (price) price.textContent = formatPrice(event.detail.price);
+  });
   document.addEventListener('genesis:select', event => { if (event.detail !== selected) { selected = event.detail; render(); } });
   document.addEventListener('genesis:attention', event => { attention = event.detail; renderChips(); });
   $('global-search-form').addEventListener('submit', event => {

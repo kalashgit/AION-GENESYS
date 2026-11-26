@@ -38,6 +38,12 @@ let exchangeRequest = 0;
 const frameLabels = { 15: '15s', 60: '1m', 300: '5m', 900: '15m', 3600: '1h', 14400: '4h', 21600: '6h', 86400: '1d', 604800: '1w' };
 let analysisResult;
 let analysisIdentity;
+// Live push (/api/stream): the newest stored trade per instrument, stamped with this browser's arrival time.
+let liveStream = null;
+const liveTicks = new Map();
+const paintSamples = [];
+let barRefresh = { start: null, at: 0 };
+const liveTickFor = instrument => { const tick = liveTicks.get(instrument); return tick && Date.now() - tick.arrivedAt < 60_000 ? tick : null; };
 let pendingAnalysis;
 let officialQuery;
 let officialResults;
@@ -502,7 +508,11 @@ function render() {
     $('market-mode').textContent = 'ETORO BID';
     $('last-price-label').textContent = 'Closed broker bid candle';
   }
-  $('last-price').textContent = latest ? (selectedHistory ? latest.close.toLocaleString('en-US') : money(latest.close)) : '—';
+  const pushed = data.market && !selectedHistory && !useExchangeHistory && !development ? liveTickFor(data.instrument) : null;
+  if (pushed && (!latest || pushed.eventMs >= latest.start_ts * 1000)) {
+    $('last-price').textContent = money(pushed.price);
+    $('last-price-label').textContent = equity ? 'Last IEX trade · pushed when stored' : 'Last trade · pushed when stored';
+  } else $('last-price').textContent = latest ? (selectedHistory ? latest.close.toLocaleString('en-US') : money(latest.close)) : '—';
   $('active-count').textContent = data.counts.active;
   $('pending-count').textContent = data.counts.pending;
   $('threshold-label').textContent = data.detector.structural ? 'Range / displacement' : `|move| > ${data.detector.threshold_pct.toFixed(2)}%`;
@@ -639,6 +649,49 @@ function updateWindowChange() {
   $('window-change').className = `metric-change ${change >= 0 ? 'up' : 'down'}`;
 }
 
+// Header price from the newest pushed stored trade, only on the live exchange series and only when it is newer than the last candle.
+function paintLivePrice() {
+  const tick = liveTickFor(data?.instrument);
+  if (!tick || !data.market || chartSource !== 'exchange' || $('exchange-series').value === 'history' || data.market.provider === 'GENESIS_DEVELOPMENT') return;
+  const newest = data.candles?.at(-1);
+  if (newest && tick.eventMs < newest.start_ts * 1000) return;
+  $('last-price').textContent = money(tick.price);
+  $('last-price-label').textContent = data.market.provider === 'ALPACA_IEX' ? 'Last IEX trade · pushed when stored' : 'Last trade · pushed when stored';
+}
+
+function connectLiveStream() {
+  if (liveStream || typeof EventSource === 'undefined' || data?.mode !== 'LIVE_INTELLIGENCE' || !data.market) return;
+  liveStream = new EventSource('/api/stream'); // reconnects by itself; the 15 s poll continues regardless
+  liveStream.addEventListener('trades', event => {
+    const arrival = performance.now();
+    let tick;
+    try { tick = JSON.parse(event.data); } catch { return; }
+    if (typeof tick?.instrument !== 'string' || !Number.isFinite(tick.price) || !Number.isSafeInteger(tick.eventMs)) return;
+    tick.arrivedAt = Date.now();
+    liveTicks.set(tick.instrument, tick);
+    document.dispatchEvent(new CustomEvent('genesis:tick', { detail: tick }));
+    if (tick.instrument !== data?.instrument) return;
+    paintLivePrice(); // text only: the chart itself redraws when a candle closes
+    requestAnimationFrame(() => { if (paintSamples.length < 1000) paintSamples.push(performance.now() - arrival); });
+    // A stored trade a whole bar after the newest candle means that candle's successor has closed: refresh now, not at the poll.
+    const newest = data.candles?.at(-1), seconds = data.interval_seconds;
+    if (newest && seconds && tick.eventMs >= (newest.start_ts + 2 * seconds) * 1000 &&
+        (barRefresh.start !== newest.start_ts || Date.now() - barRefresh.at > 5000)) {
+      barRefresh = { start: newest.start_ts, at: Date.now() };
+      // Coinbase closes a bar when the later trade is stored; IEX bars close after the engine's 2 s grace.
+      setTimeout(() => void refresh(), tick.venue === 'ALPACA_IEX' ? 2500 : 400);
+    }
+  });
+}
+
+// Browser half of the display latency (arrival to paint), sent in bounded batches; the host keeps the percentiles.
+setInterval(() => {
+  if (!paintSamples.length) return;
+  const batch = paintSamples.splice(0, 200);
+  void fetch('/api/stream/latency', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Radar-Action': 'latency' },
+    body: JSON.stringify({ arrivalToPaintMs: batch }) }).catch(() => {});
+}, 30_000);
+
 async function refresh() {
   if (refreshing) return;
   refreshing = true;
@@ -651,6 +704,7 @@ async function refresh() {
     if (officialQuery) await loadOfficialEvents();
     $('connection-error').hidden = true;
     render();
+    connectLiveStream();
     const engines = (data.mode === 'LIVE_INTELLIGENCE' || data.mode === 'DEVELOPMENT') && Boolean(data.market);
     void refreshOpportunities(engines);
     void refreshPressure(engines);

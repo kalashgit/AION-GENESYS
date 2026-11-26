@@ -347,3 +347,29 @@ test('equities share the Sentinel detectors and OIB link: an IEX minute displace
   assert.equal(correction.voidedMinute, true);
   assert.equal(correction.change, null, 'no percentage is invented for a voided minute');
 });
+
+test('live push: after a receipt batch is stored, the newest price-eligible stream print per symbol is published', async () => {
+  const { subscribeTrades } = await import('../market-events.js');
+  attest();
+  const db = openDatabase(':memory:');
+  let now = T0 + 1000;
+  const events = [];
+  const off = subscribeTrades(event => events.push(event));
+  try {
+    const w = createAlpacaWorker({ db, symbols: ['NVDA', 'AAPL'], clock: () => now });
+    w.ingestForTest(trade(1, 100, 10, T0 + 200), now);
+    w.ingestForTest(trade(2, 100.5, 10, T0 + 400), now);
+    w.ingestForTest(trade(3, 150, 3, T0 + 600, 'NVDA', ['@', 'I']), now); // odd lot: volume only, never the last price
+    w.ingestForTest(trade(4, 190, 10, T0 + 500, 'AAPL'), now);
+    w.ingestForTest(trade(5, 99, 10, T0 + 300, 'NVDA'), now, 'REST'); // backfill is history, not a live push
+    assert.equal(events.length, 0, 'nothing is pushed before it is stored');
+    now = T0 + 2000;
+    w.step(now);
+    const byInstrument = Object.fromEntries(events.map(event => [event.instrument, event]));
+    assert.deepEqual(Object.keys(byInstrument).sort(), ['AAPL.IEX', 'NVDA.IEX']);
+    assert.equal(byInstrument['NVDA.IEX'].price, 100.5, 'the odd lot and the backfill print do not set the pushed price');
+    assert.equal(byInstrument['NVDA.IEX'].venue, 'ALPACA_IEX');
+    assert.equal(byInstrument['AAPL.IEX'].price, 190);
+    assert.equal(count(db, 'EQUITY_RECEIPT_BATCH'), 1);
+  } finally { off(); }
+});

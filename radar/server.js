@@ -29,6 +29,7 @@ import { attestedPurposes } from './provider-rights.js';
 import { hypotheses } from './mechanism-graph.js';
 import { genesisInvestigation } from './genesis-investigation.js';
 import { memoryHistory } from './genesis-memory.js';
+import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -459,6 +460,40 @@ export function createApp(db, config) {
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           if (error instanceof BrokerUnavailable) return json(503, { error: error.code });
+          throw error;
+        }
+      }
+      // Live push (B1): stored trades as server-sent events, at most one per instrument per flush interval. Polling stays the fallback.
+      if (url.pathname === '/api/stream' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) {
+        const pending = new Map();
+        const unsubscribe = subscribeTrades(event => pending.set(event.instrument, event));
+        if (!unsubscribe) return json(503, { error: 'Too many live streams; the Terminal keeps polling' });
+        response.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });
+        response.write('retry: 3000\n\n');
+        const flush = setInterval(() => {
+          if (!pending.size) return;
+          const sentMs = Date.now();
+          for (const event of pending.values()) {
+            displayLatency.sent(event.receivedMs, sentMs);
+            response.write(`event: trades\ndata: ${JSON.stringify({ ...event, sentMs })}\n\n`);
+          }
+          pending.clear();
+        }, MARKET_EVENTS.flushMs);
+        const keepAlive = setInterval(() => response.write(': keep-alive\n\n'), MARKET_EVENTS.keepAliveMs);
+        const stop = () => { clearInterval(flush); clearInterval(keepAlive); unsubscribe(); };
+        request.on('close', stop);
+        response.on('error', stop);
+        return;
+      }
+      if (url.pathname === '/api/stream/latency' && request.method === 'GET') return json(200, displayLatency.summary());
+      if (url.pathname === '/api/stream/latency' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'latency' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON latency header required' });
+        try {
+          const input = await readJson(request, 8192);
+          return displayLatency.painted(input?.arrivalToPaintMs) ? json(200, { accepted: input.arrivalToPaintMs.length }) : json(400, { error: 'Invalid latency samples' });
+        } catch (error) {
+          if (error instanceof RangeError) return json(413, { error: 'Latency input too large' });
+          if (error instanceof SyntaxError) return json(400, { error: 'Invalid latency samples' });
           throw error;
         }
       }

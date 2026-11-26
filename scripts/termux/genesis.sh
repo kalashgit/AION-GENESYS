@@ -117,6 +117,11 @@ status() {
       console.log('rights:   '+Object.entries(s.rights).map(([k,v])=>k+(v?' ALLOW':' closed')).join(' · '));
       console.log('resource: rss '+r.rssMiB+' MiB · cpu '+r.cpuPercent+'% · db '+r.databaseMiB+' MiB · wal '+r.walMiB+' MiB · p95 receipt-event '+(s.receiptToEventMs&&s.receiptToEventMs.p95)+' ms'+(s.storagePressure?' · STORAGE PRESSURE':''));
     }).catch(()=>console.log('equities: status unavailable'))"
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/stream/latency',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(l=>{
+      const f=s=>s.samples?('p50 '+s.p50+' · p95 '+s.p95+' · p99 '+s.p99+' ms ('+s.samples+')'):'no samples yet';
+      console.log('push:     receipt→sent '+f(l.receiptToSendMs)+' | arrival→screen '+f(l.arrivalToPaintMs));
+    }).catch(()=>console.log('push:     latency unavailable'))"
 }
 
 attest() {

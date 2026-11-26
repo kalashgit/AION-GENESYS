@@ -13,6 +13,8 @@ import { providerRights } from './provider-rights.js';
 import { ALPACA, SYMBOL, createAlpacaRest, openAlpacaStream, readAlpacaCredentials } from './alpaca-client.js';
 import { EQUITY_BARS, createEquityBarEngine } from './equity-bars.js';
 import { sessionAt } from './equity-session.js';
+import { conditionFlags } from './equity-conditions.js';
+import { publishTrade } from './market-events.js';
 import { marketStorageAvailable } from './coinbase-stream.js';
 
 export const ALPACA_SOURCE = 'alpaca-iex';
@@ -121,6 +123,20 @@ export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, c
       receivedAt: iso(batch[0].at(-2)), processedAt: iso(nowMs), producerVersion: W.version, rightsProfile: ALPACA_PROFILE,
       lineage: lastBatch ? [lastBatch.id] : [], body: { digest, previousId: lastBatch?.id ?? null, previousDigest: lastBatchDigest, count: batch.length, rows: batch } }));
     lastBatch = { id }; lastBatchDigest = digest;
+    if (rights().display) {
+      const latest = new Map();
+      for (const row of batch) {
+        const [message, receivedMs, channel] = fromRow(row);
+        const eventMs = Date.parse(message.t);
+        if (message.T !== 't' || channel !== 'STREAM' || !Number.isSafeInteger(eventMs)) continue;
+        if (!conditionFlags(message.c, sessionAt(eventMs).state).last) continue; // the pushed price follows the chart's last-price rule
+        const previous = latest.get(message.S);
+        const count = (previous?.count ?? 0) + 1;
+        if (!previous || eventMs >= previous.eventMs) latest.set(message.S, { venue: 'ALPACA_IEX', instrument: instrumentOf(message.S), price: Number(message.p), eventMs, receivedMs, count });
+        else previous.count = count;
+      }
+      for (const event of latest.values()) publishTrade(event);
+    }
     for (const row of batch) {
       const [message] = fromRow(row);
       const ms = Date.parse(message.t);
