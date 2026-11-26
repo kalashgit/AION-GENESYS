@@ -156,7 +156,7 @@ add(P2, "Four+ candle", [
     ("Downside Gap Three Methods", "3+", "Continuation", ["CDLXSIDEGAP3METHODS"], GAP),
     ("Dumpling Top", "5+", "Reversal", [], STRUCT),
     ("Bearish Slow Downtrend", "4+", "Continuation", [], DEF),
-    ("Three-Gap Downside", "4+", "Continuation", [], GAP, "gap-dependent; no engine rule"),
+    ("Three-Gap Downside", "4+", "Continuation", ["THREE_GAP_DOWNSIDE"], CONV, "session instruments only (NYSE calendar); guide continuation type used, Nison reads exhaustion"),
     ("Bearish Concealing Baby Swallow", "4", "Reversal", [], VARIANT, "CDLCONCEALBABYSWALL detects only the bullish form"),
 ])
 add(P3, "Neutral / context", [
@@ -175,7 +175,7 @@ add(P4, "Modern price action", [
 add(P4, "Rare Japanese / Sakata", [
     ("Squeeze Alert", "3", "Volatility Setup", ["SQUEEZE_ALERT"], CONV, "Nison/Bulkowski: two successive inside bars; no direction"),
     ("Eight / Ten New Price Lines", "8-10", "Reversal", ["NEW_PRICE_LINES"], CONV, "8th and 10th consecutive new bar high (low); the closing-basis variant is not implemented"),
-    ("High-Price / Low-Price Gapping Plays", "5+", "Continuation", [], GAP),
+    ("High-Price / Low-Price Gapping Plays", "5+", "Continuation", ["GAPPING_PLAY"], CONV, "Nison; session instruments only (NYSE calendar)"),
 ])
 add(P4, "Volume and bar-type", [
     ("Volume Climax / Exhaustion Bar", "1", "Reversal", ["VOLUME_CLIMAX_REVERSAL"]),
@@ -188,11 +188,11 @@ add(P4, "Macro chart patterns", [
     ("Head & Shoulders", "5+", "Reversal", ["HEAD_AND_SHOULDERS", "INVERSE_HEAD_AND_SHOULDERS"], CONV, "completes on a neckline close"),
 ])
 add(P5, "Gap and opening range", [
-    ("Breakaway Gap", "1+", "Continuation", [], GAP),
-    ("Runaway (Measuring) Gap", "1+", "Continuation", [], GAP),
-    ("Exhaustion Gap", "1+", "Reversal", [], GAP),
-    ("Island Reversal", "3+", "Reversal", [], GAP),
-    ("Opening Range Breakout (ORB)", "1+", "Continuation", [], GAP, "requires a verified session open"),
+    ("Breakaway Gap", "1+", "Continuation", ["BREAKAWAY_GAP"], CONV, "Edwards & Magee; session instruments only (NYSE calendar); not applicable to continuous crypto"),
+    ("Runaway (Measuring) Gap", "1+", "Continuation", ["RUNAWAY_GAP"], CONV, "Edwards & Magee; session instruments only"),
+    ("Exhaustion Gap", "1+", "Reversal", ["EXHAUSTION_GAP"], CONV, "Edwards & Magee; confirmed only by a later fill; session instruments only"),
+    ("Island Reversal", "3+", "Reversal", ["ISLAND_REVERSAL"], CONV, "Edwards & Magee; session instruments only"),
+    ("Opening Range Breakout (ORB)", "1+", "Continuation", ["OPENING_RANGE_BREAKOUT"], CONV, "Crabel-style 15-minute range on the verified NYSE session open"),
 ])
 add(P5, "Harmonic and geometric", [
     (name, "4-leg" if name == "ABCD Pattern" else "5-point", "Reversal", [key], CONV, "Carney ratio bands +/- 0.03 on confirmed pivots" if key != "CYPHER" else "Oglesbee convention as commonly published")
@@ -248,8 +248,9 @@ def status(entry):
 
 
 def structure_keys():
-    """Detector keys defined in radar/pattern-structures.js (DEFINITIONS)."""
-    source = (Path(__file__).resolve().parents[1] / JS).read_text(encoding="utf-8")
+    """Detector keys defined in radar/pattern-structures.js (DEFINITIONS) and radar/session-patterns.js (SESSION_DEFINITIONS)."""
+    root = Path(__file__).resolve().parents[1]
+    source = "".join((root / name).read_text(encoding="utf-8") for name in (JS, "radar/session-patterns.js"))
     return sorted(re.findall(r"^  ([A-Z0-9_]+): \{ name: ", source, flags=re.M))
 
 

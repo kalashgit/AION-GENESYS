@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFINITIONS, PATTERN_STRUCTURE_MODEL, detectStructurePatterns, rsiSeries } from '../pattern-structures.js';
+import { DEFINITIONS as STRUCTURE_DEFINITIONS, PATTERN_STRUCTURE_MODEL, detectStructurePatterns, rsiSeries } from '../pattern-structures.js';
+import { SESSION_DEFINITIONS } from '../session-patterns.js';
+const DEFINITIONS = { ...STRUCTURE_DEFINITIONS, ...SESSION_DEFINITIONS };
 import { analyzeStructure } from '../market-structure.js';
 
 // Owned synthetic fixtures (no provider data). A path visits each pivot price exactly; a pivot bar's wick is the

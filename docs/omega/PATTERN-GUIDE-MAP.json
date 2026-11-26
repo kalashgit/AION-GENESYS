@@ -20,6 +20,7 @@
   "ASCENDING_TRIANGLE",
   "BAT",
   "BB_SQUEEZE_EXPANSION",
+  "BREAKAWAY_GAP",
   "BUTTERFLY",
   "CRAB",
   "CUP_AND_HANDLE",
@@ -28,26 +29,32 @@
   "DESCENDING_TRIANGLE",
   "DOUBLE_BOTTOM",
   "DOUBLE_TOP",
+  "EXHAUSTION_GAP",
   "FALLING_WEDGE",
   "FLAG_PENNANT",
+  "GAPPING_PLAY",
   "GARTLEY",
   "HEAD_AND_SHOULDERS",
   "INVERSE_HEAD_AND_SHOULDERS",
+  "ISLAND_REVERSAL",
   "KEY_REVERSAL_BAR",
   "NEW_PRICE_LINES",
+  "OPENING_RANGE_BREAKOUT",
   "RISING_WEDGE",
   "RSI_DIVERGENCE_REVERSAL",
+  "RUNAWAY_GAP",
   "SQUEEZE_ALERT",
   "SYMMETRICAL_TRIANGLE",
   "THREE_DRIVES",
+  "THREE_GAP_DOWNSIDE",
   "TWO_B_REVERSAL"
  ],
  "counts": {
   "MAPPED": 91,
   "MAPPED_PARTIAL": 3,
   "MAPPED_SESSION_GATED": 15,
-  "UNRESOLVED": 32,
-  "MAPPED_CONVENTION": 18,
+  "UNRESOLVED": 25,
+  "MAPPED_CONVENTION": 25,
   "IMPLEMENTED_OUTSIDE_REGISTRY": 3
  },
  "entries": [
@@ -1411,10 +1418,12 @@
    "name": "Three-Gap Downside",
    "candles": "4+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": "gap-dependent; no engine rule",
-   "status": "UNRESOLVED"
+   "keys": [
+    "THREE_GAP_DOWNSIDE"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "session instruments only (NYSE calendar); guide continuation type used, Nison reads exhaustion",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "II Bearish",
@@ -1578,10 +1587,12 @@
    "name": "High-Price / Low-Price Gapping Plays",
    "candles": "5+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "GAPPING_PLAY"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Nison; session instruments only (NYSE calendar)",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "IV Advanced",
@@ -1670,10 +1681,12 @@
    "name": "Breakaway Gap",
    "candles": "1+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "BREAKAWAY_GAP"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Edwards & Magee; session instruments only (NYSE calendar); not applicable to continuous crypto",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1681,10 +1694,12 @@
    "name": "Runaway (Measuring) Gap",
    "candles": "1+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "RUNAWAY_GAP"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Edwards & Magee; session instruments only",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1692,10 +1707,12 @@
    "name": "Exhaustion Gap",
    "candles": "1+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "EXHAUSTION_GAP"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Edwards & Magee; confirmed only by a later fill; session instruments only",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1703,10 +1720,12 @@
    "name": "Island Reversal",
    "candles": "3+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "ISLAND_REVERSAL"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Edwards & Magee; session instruments only",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1714,10 +1733,12 @@
    "name": "Opening Range Breakout (ORB)",
    "candles": "1+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": "requires a verified session open",
-   "status": "UNRESOLVED"
+   "keys": [
+    "OPENING_RANGE_BREAKOUT"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Crabel-style 15-minute range on the verified NYSE session open",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",

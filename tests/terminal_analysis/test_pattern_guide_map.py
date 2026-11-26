@@ -28,7 +28,8 @@ class PatternGuideMapContractTest(unittest.TestCase):
         self.assertEqual(counts, MAP["counts"])
 
     def test_structure_engine_keys_match_the_js_detectors(self):
-        source = (Path(__file__).resolve().parents[2] / "radar/pattern-structures.js").read_text(encoding="utf-8")
+        root = Path(__file__).resolve().parents[2]
+        source = "".join((root / name).read_text(encoding="utf-8") for name in ("radar/pattern-structures.js", "radar/session-patterns.js"))
         import re
         self.assertEqual(sorted(re.findall(r"^  ([A-Z0-9_]+): \{ name: ", source, flags=re.M)), MAP["structureEngineKeys"])
         js = set(MAP["structureEngineKeys"])

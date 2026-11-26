@@ -10,6 +10,7 @@ import { historicalFrames } from './coinbase-history.js';
 import { analyzeStructure, atrSeries, contiguousTail } from './market-structure.js';
 import { bollingerSeries, detectStructurePatterns, rsiSeries } from './pattern-structures.js';
 import { VWAP_ANCHORS, analyzeIntelligence } from './market-intelligence.js';
+import { detectSessionPatterns } from './session-patterns.js';
 import { priceScenarios } from './price-scenarios.js';
 import { EQUITY_BARS } from './equity-bars.js';
 import { DEVELOPMENT_MARKET } from './development-market.js';
@@ -115,10 +116,12 @@ export function createTechnicalAnalysis(python) {
       const trades = basis === 'COINBASE_TRADE_LAST' ? (from, to) => windowTrades(db, instrument, from, to) : null;
       // Guide structure, harmonic, tape and combo detectors (S05.01 / T21.04) join the registry patterns.
       const detected = detectStructurePatterns(bars);
-      const patterns = [...(result?.patterns ?? []), ...detected.detections].sort((a, b) => b.time - a.time || a.key.localeCompare(b.key));
+      // Gap and opening-range rules need a verified session: US equities (IEX or synthetic .SIM); crypto is continuous.
+      const sessionPatterns = detectSessionPatterns(bars, { frame: interval, continuous: !(equity || developmentSession) });
+      const patterns = [...(result?.patterns ?? []), ...detected.detections, ...sessionPatterns.detections].sort((a, b) => b.time - a.time || a.key.localeCompare(b.key));
       const structureAnalysis = analyzeStructure(bars, patterns, { trades });
       const structurePatterns = { model: detected.model, status: detected.status, counts: detected.counts ?? {}, pivots: detected.pivots ?? 0,
-        emerging: detected.emerging ?? [] };
+        emerging: detected.emerging ?? [], session: { model: sessionPatterns.model, status: sessionPatterns.status } };
       // Trend strength, structure, liquidity and VWAP on the same bars; VWAP needs real traded volume and a declared anchor.
       const intelligence = analyzeIntelligence(bars, { anchor: equity || developmentSession ? VWAP_ANCHORS.NYSE_REGULAR : VWAP_ANCHORS.UTC_DAY, volumeEligible: !broker });
       const scoped = result ? { ...result, patterns, basis, structureAnalysis, structurePatterns, intelligence, scenarios: priceScenarios(bars, structureAnalysis) } : result;
