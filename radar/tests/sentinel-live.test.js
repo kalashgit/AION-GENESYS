@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { openDatabase } from '../migrate.js';
 import { coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades, sentinelMarketView, verifySentinelBarWindow } from '../sentinel-live.js';
 import { verifyMarketReceiptChain } from '../market-receipt-chain.js';
+import { appendEvidence } from '../evidence.js';
 import { providerRights } from '../provider-rights.js';
 import { openCoinbaseStream } from '../coinbase-stream.js';
 
@@ -458,5 +459,21 @@ test('volume-supported range breaks require a causal gap-free window and keep on
     assert.equal(latest.revision, 2);
     assert.equal(latest.id, episode.episodeId);
     assert.equal(latest.status, 'resolved');
+  } finally { db.close(); }
+});
+
+test('evidence accepts a provider time up to the 2 s clock tolerance ahead of receipt and refuses more (TV, 26 Nov)', () => {
+  const db = openDatabase(':memory:');
+  try {
+    const at = ms => new Date(ms).toISOString();
+    const receipt = Date.parse('2026-11-26T14:30:00Z');
+    const record = (ahead, key) => ({ kind: 'MARKET_OBSERVATION', source: 'clock-test', key: ['BTC-USD', key], instrument: 'BTC-USD',
+      eventAt: at(receipt + ahead), receivedAt: at(receipt), firstKnownAt: at(receipt), processedAt: at(receipt),
+      rightsProfile: 'test', producerVersion: 'test', body: { ahead } });
+    assert.ok(appendEvidence(db, record(0, 1)));
+    assert.ok(appendEvidence(db, record(1000, 2)));
+    assert.ok(appendEvidence(db, record(2000, 3)));
+    assert.throws(() => appendEvidence(db, record(2001, 4)), /EVIDENCE_TIME_ORDER/);
+    assert.throws(() => appendEvidence(db, { ...record(0, 5), receivedAt: at(receipt + 1), firstKnownAt: at(receipt) }), /EVIDENCE_TIME_ORDER/);
   } finally { db.close(); }
 });

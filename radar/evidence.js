@@ -7,6 +7,9 @@ export function evidenceId(kind, source, key) {
 }
 
 // Callers persist a whole batch in one transaction, including notification intents.
+// A provider clock may run up to this far ahead of the local receipt clock (the same bound as the Coinbase and equity
+// intake). Such an event is stored as observed, with its receipt times unchanged; anything further ahead is refused.
+export const EVENT_CLOCK_TOLERANCE_MS = 2000;
 export function appendEvidence(db, record) {
   const {
     kind, source, key, instrument = null, eventAt = null, publishedAt = null,
@@ -16,7 +19,7 @@ export function appendEvidence(db, record) {
   const times = [eventAt, publishedAt, receivedAt, firstKnownAt, processedAt];
   if (times.some(time => time !== null && (!time || new Date(time).toISOString() !== time)) ||
       !receivedAt || !firstKnownAt || !processedAt || receivedAt > firstKnownAt || firstKnownAt > processedAt ||
-      (eventAt && eventAt > firstKnownAt) || (publishedAt && publishedAt > firstKnownAt)) {
+      (eventAt && Date.parse(eventAt) > Date.parse(firstKnownAt) + EVENT_CLOCK_TOLERANCE_MS) || (publishedAt && publishedAt > firstKnownAt)) {
     throw new Error('EVIDENCE_TIME_ORDER');
   }
   for (const id of lineage) {
