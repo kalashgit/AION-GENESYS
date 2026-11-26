@@ -23,12 +23,24 @@ import { opportunityBoard } from '../radar/opportunities.js';
 import { ALPACA } from '../radar/alpaca-client.js';
 import { ALPACA_MARKET, createAlpacaWorker, parseSymbols } from '../radar/alpaca-worker.js';
 import { correctMarketEpisodes, evaluateMarketMinute } from '../radar/sentinel-live.js';
+import { DEVELOPMENT_MARKET, createDevelopmentMarket } from '../radar/development-market.js';
+import { fixtureRights } from '../radar/fixture.js';
+import { ingestNews } from '../radar/news.js';
+import { readFileSync } from 'node:fs';
 
 const staticRoot = fileURLToPath(new URL('../terminal/dist/genesis', import.meta.url));
 accessSync(fileURLToPath(new URL('../terminal/dist/genesis/radar.html', import.meta.url)));
 const mode = process.env.GENESIS_MODE ?? 'SYNTHETIC';
-if (!['SYNTHETIC', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsupported GENESIS_MODE');
+if (!['SYNTHETIC', 'DEVELOPMENT', 'LIVE_INTELLIGENCE'].includes(mode)) throw new Error('Unsupported GENESIS_MODE');
 const config = { ...fixtureConfig(), staticRoot, mode };
+// DEVELOPMENT: deterministic synthetic market through the same engines, in its own database type; no network sources.
+if (mode === 'DEVELOPMENT') {
+  process.umask(0o077);
+  Object.assign(config, { fixtureMode: false, database: resolve(process.env.GENESIS_DB ?? 'data/genesis-development.sqlite'),
+    marketSource: DEVELOPMENT_MARKET.source, development: createDevelopmentMarket({ seed: Number(process.env.GENESIS_DEVELOPMENT_SEED ?? 1) || 1 }),
+    sources: [{ id: DEVELOPMENT_MARKET.source, kind: 'market', name: 'Genesis development market · deterministic synthetic', interval_ms: 60_000 },
+      { id: 'owned-synthetic-release', kind: 'news', name: 'Owned release fixtures (synthetic)', interval_ms: 3_600_000 }] });
+}
 if (mode === 'LIVE_INTELLIGENCE') {
   process.umask(0o077);
   const officialSources = [fedSource, secPressSource, ecbSource, beaSource, blsCalendarSource, blsIndicatorSource,
@@ -41,9 +53,6 @@ if (mode === 'LIVE_INTELLIGENCE') {
     newsSource: fedSource.id,
     brokerCredentialFile: process.env.GENESIS_ETORO_CREDENTIAL_FILE,
   });
-  // TA-Lib/talipp through the pinned Python worker when configured; otherwise the labelled Genesis JS engine.
-  config.technicalEngine = process.env.GENESIS_ANALYSIS_PYTHON ? 'TALIB' : 'GENESIS_JS';
-  config.technicalAnalysis = createTechnicalAnalysis(process.env.GENESIS_ANALYSIS_PYTHON ? resolve(process.env.GENESIS_ANALYSIS_PYTHON) : null);
   if (process.env.GENESIS_COINBASE_LIVE === '1') {
     config.coinbaseLive = true;
     config.marketRuntime = { storagePressure: false };
@@ -65,8 +74,18 @@ if (mode === 'LIVE_INTELLIGENCE') {
       { id: 'alpaca-iex:stream', kind: 'market', name: `Alpaca · IEX US equities (single venue, ${config.equitySymbols.length} symbols)`, interval_ms: 15_000 }];
   }
 }
-const db = openGenesisDatabase(config.database, config.fixtureMode);
+// TA-Lib/talipp through the pinned Python worker when configured; otherwise the labelled Genesis JS engine (live and DEVELOPMENT).
+if (!config.fixtureMode) {
+  config.technicalEngine = process.env.GENESIS_ANALYSIS_PYTHON ? 'TALIB' : 'GENESIS_JS';
+  config.technicalAnalysis = createTechnicalAnalysis(process.env.GENESIS_ANALYSIS_PYTHON ? resolve(process.env.GENESIS_ANALYSIS_PYTHON) : null);
+}
+const db = openGenesisDatabase(config.database, config.fixtureMode ? 'SYNTHETIC' : mode === 'DEVELOPMENT' ? 'DEVELOPMENT' : 'LIVE');
 try {
+  if (config.development) {
+    // Owned release fixtures give the news desk labelled synthetic content; idempotent by content hash.
+    ingestNews(db, readFileSync(new URL('../radar/tests/fixtures/fed.xml', import.meta.url), 'utf8'),
+      { sourceId: 'owned-synthetic-release', nowMs: Date.now(), recordedAt: new Date().toISOString(), rightsTag: fixtureRights });
+  }
   if (config.fixtureMode) {
     loadOwnedFixtures(db, config);
     config.genesisReviewStatus = await persistGenesisFixtureReview(db, config);
@@ -135,7 +154,7 @@ try {
     if (config.broker) workers.push(config.broker.run(controller.signal));
     if (config.etoroOAuth) workers.push(config.etoroOAuth.run(controller.signal));
     if (config.coinbaseLive && config.technicalEngine === 'TALIB') workers.push(runTechnicalObservations(db, config.technicalAnalysis, controller.signal, config.marketRuntime));
-    if (config.coinbaseLive || config.equity) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
+    if (config.coinbaseLive || config.equity || config.development) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
     if (config.coinbaseLive && process.env.GENESIS_AUDIT_PYTHON) workers.push(runBarAudits(db, { python: resolve(process.env.GENESIS_AUDIT_PYTHON), database: config.database }, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
     if (config.equity) workers.push(config.equity.run(controller.signal));

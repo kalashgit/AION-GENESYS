@@ -15,9 +15,14 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:8789',
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   },
-  webServer: {
+  webServer: [{
     command: 'npm start', url: 'http://127.0.0.1:8789/api/health',
     env: { GENESIS_PORT: '8789', GENESIS_DB: join(work, 'fixture.sqlite') },
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
-  },
+  }, {
+    // DEVELOPMENT mode: the deterministic synthetic market through the same engines (radar/tests/browser/development.spec.js).
+    command: 'npm start', url: 'http://127.0.0.1:8792/api/health',
+    env: { GENESIS_PORT: '8792', GENESIS_MODE: 'DEVELOPMENT', GENESIS_DB: join(work, 'development.sqlite') },
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+  }],
 });

@@ -11,6 +11,7 @@ import { persistSentinelFixture } from './sentinel-fixture.js';
 
 export const fixtureApplicationId = 0x47454e53;
 const liveApplicationId = 0x47454e4c;
+export const developmentApplicationId = 0x47454e44; // 'GEND': DEVELOPMENT synthetic market; never a live database
 const fixtureCutoff = '2026-01-03T00:00:00.000Z';
 export const fixtureRights = Object.freeze({
   profile: 'owned-synthetic/1', observe: true, retain: true, derive: true,
@@ -38,8 +39,11 @@ export function openFixtureDatabase(path) {
   return openGenesisDatabase(path, true);
 }
 
-export function openGenesisDatabase(path, fixtureMode) {
-  const applicationId = fixtureMode ? fixtureApplicationId : liveApplicationId;
+// kind: true/'SYNTHETIC' (owned fixtures), 'DEVELOPMENT' (synthetic market) or false/'LIVE'. Each refuses the others' databases.
+export function openGenesisDatabase(path, kind) {
+  const fixtureMode = kind === true || kind === 'SYNTHETIC';
+  const development = kind === 'DEVELOPMENT';
+  const applicationId = fixtureMode ? fixtureApplicationId : development ? developmentApplicationId : liveApplicationId;
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(path);
   try {
@@ -47,7 +51,7 @@ export function openGenesisDatabase(path, fixtureMode) {
     const id = db.prepare('PRAGMA application_id').get().application_id;
     const occupied = db.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' LIMIT 1").get();
     if (id !== applicationId && (id !== 0 || occupied)) {
-      throw new Error(fixtureMode ? 'GENESIS_SYNTHETIC_DATABASE_REQUIRED' : 'GENESIS_LIVE_DATABASE_REQUIRED');
+      throw new Error(fixtureMode ? 'GENESIS_SYNTHETIC_DATABASE_REQUIRED' : development ? 'GENESIS_DEVELOPMENT_DATABASE_REQUIRED' : 'GENESIS_LIVE_DATABASE_REQUIRED');
     }
     db.exec(`PRAGMA application_id = ${applicationId}; COMMIT;`);
     db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON;');

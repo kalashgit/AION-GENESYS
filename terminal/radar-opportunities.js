@@ -106,11 +106,17 @@ function selectInstrument(instrument) {
 function render() {
   if (!board) return;
   const all = [...board.ranked, ...board.ineligible];
-  if (!selected) selected = board.ranked[0]?.instrument ?? all[0]?.instrument;
+  const known = new Set(all.map(item => item.instrument));
+  if (!selected || !known.has(selected)) { // follow the chart's instrument when the remembered one is not in this runtime
+    const picker = $('exchange-instrument')?.value;
+    selected = known.has(picker) ? picker : board.ranked[0]?.instrument ?? all[0]?.instrument;
+  }
   $('opportunity-list').replaceChildren(...all.map(renderRow));
   $('opportunity-status').textContent = board.message ?? `${board.qualified} qualified · ${board.urgentCandidates.length} urgent candidate(s) · model ${board.model}`;
   $('opportunity-coverage').textContent = `${board.coverage.eligible} / ${board.coverage.requested}`;
-  $('opportunity-footer').textContent = `Attention priority, not probability · closed 1m Coinbase bars · as of ${board.asOf.slice(11, 19)} UTC · ${board.computeMs.toFixed(1)} ms`;
+  const basis = board.universe?.scope === 'DEVELOPMENT_SYNTHETIC' ? 'closed 1m synthetic bars (DEVELOPMENT, not market data)'
+    : board.universe?.scope?.includes('ALPACA') ? 'closed 1m Coinbase and IEX bars' : 'closed 1m Coinbase bars';
+  $('opportunity-footer').textContent = `Attention priority, not probability · ${basis} · as of ${board.asOf.slice(11, 19)} UTC · ${board.computeMs.toFixed(1)} ms`;
   $('hurdle-instrument').textContent = selected ?? '—';
   renderDetail(all.find(item => item.instrument === selected));
 }

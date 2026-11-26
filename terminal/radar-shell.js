@@ -124,8 +124,8 @@ function renderCrossAsset() {
   const center = node('div', 'node', selected.replace('-USD', ''));
   if (!pairs.length) {
     target.replaceChildren(node('p', 'panel-note', snapshot?.mode === 'LIVE_INTELLIGENCE'
-      ? `No measured relationships for ${selected}: only Coinbase BTC, ETH and SOL closed bars are available; eToro instruments need the credential.`
-      : 'Unavailable in fixture mode.'));
+      ? `No measured relationships for ${selected}: fewer than 30 aligned closed 1-minute returns with another live instrument.`
+      : snapshot?.mode === 'DEVELOPMENT' ? `No measured relationships for ${selected} yet (synthetic equities only print in NYSE sessions).` : 'Unavailable in fixture mode.'));
     return;
   }
   const items = pairs.map(pair => {
@@ -138,30 +138,35 @@ function renderCrossAsset() {
   });
   const left = node('ul'), right = node('ul');
   items.forEach((li, index) => (index % 2 ? right : left).append(li));
-  const unavailable = ['NVDA', 'AAPL', 'TSLA', 'SPX500'].map(symbol => { const li = node('li'); li.title = 'eToro credential pending'; li.append(node('span', '', symbol), node('b', '', '—')); return li; });
-  right.append(...unavailable.slice(0, Math.max(0, left.children.length - right.children.length + 1)));
+  if (snapshot?.mode === 'LIVE_INTELLIGENCE' && !snapshot?.broker) {
+    const unavailable = ['NVDA', 'AAPL', 'TSLA', 'SPX500'].map(symbol => { const li = node('li'); li.title = 'eToro credential pending'; li.append(node('span', '', `${symbol} eToro`), node('b', '', '—')); return li; });
+    right.append(...unavailable.slice(0, Math.max(0, left.children.length - right.children.length + 1)));
+  }
   target.replaceChildren(left, center, right, node('p', 'panel-note', `${pressure.crossAsset.method}; up to ${pressure.crossAsset.window} samples. Measured co-movement, not causation.`));
 }
 
 function renderFooter() {
   if (!snapshot) return;
-  const live = snapshot.mode === 'LIVE_INTELLIGENCE';
-  $('engine-mode').textContent = live ? 'Live intelligence · read-only' : 'Synthetic fixture · read-only';
+  const live = snapshot.mode === 'LIVE_INTELLIGENCE', development = snapshot.mode === 'DEVELOPMENT';
+  $('engine-mode').textContent = live ? 'Live intelligence · read-only' : development ? 'DEVELOPMENT · synthetic market · read-only' : 'Synthetic fixture · read-only';
   $('runtime-mode').classList.toggle('live', live);
-  $('status-analysis').textContent = snapshot.market?.technicalAnalysis ? 'TA-Lib + talipp analysis on' : 'Technical analysis off';
+  $('runtime-mode').classList.toggle('development', development);
+  $('status-analysis').textContent = !snapshot.market?.technicalAnalysis ? 'Technical analysis off'
+    : snapshot.market.technicalEngine === 'GENESIS_JS' ? 'Genesis JS analysis on (TA-Lib not installed here)' : 'TA-Lib + talipp analysis on';
   $('status-patterns').textContent = chart?.technical?.registry?.length ? String(chart.technical.registry.length) : '—';
   const brokerCount = snapshot.broker?.instruments?.length ?? 0;
   const groups = snapshot.market?.instrumentGroups ?? [];
   const equities = groups.find(group => group.label.startsWith('US equities'))?.instruments.length ?? 0;
   const crypto = groups.length ? groups.find(group => group.label.startsWith('Crypto'))?.instruments.length ?? 0
     : snapshot.market?.availableInstruments?.length ?? (snapshot.candles?.length ? 1 : 0);
-  $('status-assets').textContent = `${crypto} Coinbase · ${equities ? `${equities} IEX · ` : ''}${brokerCount} eToro`;
+  $('status-assets').textContent = development ? `${snapshot.market?.availableInstruments?.length ?? 0} synthetic (.SIM) · 0 live`
+    : `${crypto} Coinbase · ${equities ? `${equities} IEX · ` : ''}${brokerCount} eToro`;
   const official = (snapshot.sources ?? []).filter(source => source.kind === 'news');
   const healthy = official.filter(source => source.status === 'ok' && !source.stale).length;
   $('status-feeds').textContent = official.length ? `${healthy} / ${official.length} healthy` : '—';
   const cryptoLive = (snapshot.market?.instrumentGroups ?? [{ label: 'Crypto' }]).some(group => group.label.startsWith('Crypto'));
   const iex = (snapshot.sources ?? []).find(source => source.id === 'alpaca-iex:stream');
-  $('status-data').textContent = live ? `Coinbase ${snapshot.market && cryptoLive ? 'live' : 'off'}${iex ? ` · IEX ${iex.phase === 'SUBSCRIBED' ? 'subscribed' : (iex.phase ?? 'waiting').toLowerCase()}` : ''} · eToro ${snapshot.broker ? 'connected' : 'not connected'}` : 'Owned fixture';
+  $('status-data').textContent = development ? 'Synthetic development market (deterministic)' : live ? `Coinbase ${snapshot.market && cryptoLive ? 'live' : 'off'}${iex ? ` · IEX ${iex.phase === 'SUBSCRIBED' ? 'subscribed' : (iex.phase ?? 'waiting').toLowerCase()}` : ''} · eToro ${snapshot.broker ? 'connected' : 'not connected'}` : 'Owned fixture';
   const stale = (snapshot.sources ?? []).filter(source => source.stale).length;
   $('status-health').textContent = stale ? `${stale} source(s) stale or failing` : 'All configured sources fresh';
   $('status-health').className = stale ? 'caution' : 'up';

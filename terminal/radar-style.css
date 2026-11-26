@@ -64,6 +64,8 @@ h1, h2, h3 { margin: 0; }
 .mode-pill { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.8rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 .mode-pill i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--unknown); }
 .mode-pill.live i { background: var(--positive); }
+/* DEVELOPMENT: caution colour, because nothing on screen is market data. */
+.mode-pill.development { border-color: var(--caution); background: var(--caution-tint); color: var(--text); }
 .clock { font-family: var(--mono); font-size: 0.9rem; white-space: nowrap; }
 .icon-button { display: inline-grid; place-items: center; min-width: 2.3rem; min-height: 2.3rem; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); text-decoration: none; }
 .watch-strip { height: var(--strip); display: flex; align-items: center; gap: 1rem; padding: 0 1.4rem; background: var(--panel); border-bottom: 1px solid var(--border); overflow: hidden; }

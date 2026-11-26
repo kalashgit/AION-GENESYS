@@ -145,7 +145,8 @@ function render() {
   list('intel-context', [
     ...(pressure?.crossAsset?.pairs ?? []).filter(pair => pair.a === selected || pair.b === selected)
       .map(pair => `${pair.a === selected ? pair.b : pair.a}: ${pair.rho === null ? `n/a (${(pair.reason ?? '').toLowerCase().replaceAll('_', ' ')})` : `ρ ${pair.rho.toFixed(2)} over ${pair.samples} × 1m`}`),
-    'NVIDIA, Apple, Tesla, S&P 500: unavailable until the eToro credential is bound',
+    ...((pressure?.tickers ?? []).some(ticker => /\.(IEX|SIM)$/.test(ticker.instrument)) ? [] : ['US equities: not configured in this runtime (Alpaca IEX or DEVELOPMENT)']),
+    ...(pressure?.brokerTargets?.length && !(pressure?.tickers ?? []).some(ticker => ticker.basis === 'ETORO_BID_ASK' && ticker.state === 'LIVE') ? ['eToro instruments: quotes need the eToro credential'] : []),
   ]);
   const rows = [...(attention?.ranked ?? []), ...(attention?.ineligible ?? [])];
   $('intel-opps').replaceChildren(...rows.map(entryRow => {

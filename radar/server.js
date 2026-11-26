@@ -128,7 +128,7 @@ export function createApp(db, config) {
           throw error;
         }
       }
-      if (url.pathname === '/api/health' && request.method === 'GET' && (config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE')) {
+      if (url.pathname === '/api/health' && request.method === 'GET' && (config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE' || config.development)) {
         db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get();
         const poll = config.fixtureMode ? null : db.prepare('SELECT status, recorded_at FROM source_polls WHERE source_id = ? ORDER BY id DESC LIMIT 1').get(config.newsSource);
         const intelligenceLive = poll?.status === 'ok' && Date.now() - Date.parse(poll.recorded_at) < 300_000;
@@ -138,6 +138,7 @@ export function createApp(db, config) {
           Date.now() - Date.parse(marketPoll.recorded_at) < marketPollFreshnessMs);
         const equity = config.equity ? config.equity.status() : null;
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE',
+          ...(config.development ? { development: config.development.status() } : {}),
           ...(equity ? { equity_live: equity.phase === 'SUBSCRIBED', equity_phase: equity.phase, equity_session: equity.session.state, equity_rights: equity.rights } : {}) });
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
@@ -283,6 +284,16 @@ export function createApp(db, config) {
         }
       }
       if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.technicalAnalysis &&
+          config.development?.instruments.includes(url.searchParams.get('instrument'))) {
+        try {
+          const instrument = url.searchParams.get('instrument'), seconds = Number(url.searchParams.get('seconds'));
+          return json(200, await config.technicalAnalysis(db, instrument, seconds, config.development.bars(instrument, seconds), 'DEVELOPMENT_SYNTHETIC'));
+        } catch (error) {
+          if (error instanceof TypeError) return json(400, { error: error.message });
+          return json(503, { error: 'Technical analysis unavailable' });
+        }
+      }
+      if (url.pathname === '/api/market/analysis' && request.method === 'GET' && config.technicalAnalysis &&
           config.equity?.instruments.includes(url.searchParams.get('instrument'))) {
         try {
           const instrument = url.searchParams.get('instrument'), seconds = Number(url.searchParams.get('seconds'));
@@ -356,10 +367,10 @@ export function createApp(db, config) {
           throw error;
         }
       }
-      if (url.pathname === '/api/opportunities' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) {
+      if (url.pathname === '/api/opportunities' && request.method === 'GET' && ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {
         return json(200, opportunityBoard(db, config, Date.now()));
       }
-      if (url.pathname === '/api/market/pressure' && request.method === 'GET' && config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) {
+      if (url.pathname === '/api/market/pressure' && request.method === 'GET' && ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {
         return json(200, pressureBoard(db, config, Date.now()));
       }
       if (url.pathname === '/api/genesis/investigation' && request.method === 'GET' &&
@@ -467,7 +478,7 @@ export function createApp(db, config) {
       if (url.pathname.startsWith('/api/')) return json(404, { error: 'Unknown read-only radar route' });
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: 'Method not allowed' });
       const staticRoot = config.staticRoot ?? root;
-      const homepage = config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE' ? '/radar.html' : '/index.html';
+      const homepage = config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE' || config.development ? '/radar.html' : '/index.html';
       const path = resolve(staticRoot, `.${decodeURIComponent(url.pathname === '/' ? homepage : url.pathname)}`);
       if (!path.startsWith(staticRoot + sep) || !mime[extname(path)]) return json(404, { error: 'Not found' });
       try {

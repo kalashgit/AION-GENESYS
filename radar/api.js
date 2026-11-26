@@ -32,18 +32,22 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
   const episodePlaceholders = episodeSources.map(() => '?').join(',');
   const coinbase = config.coinbaseLive === true;
   const equityInstruments = equity?.instruments ?? [];
-  const available = [...(coinbase ? SENTINEL_PRODUCTS : []), ...equityInstruments];
+  // DEVELOPMENT: the deterministic synthetic market (.SIM instruments); never mixed with live sources.
+  const dev = config.development ?? null;
+  const devInstruments = dev?.instruments ?? [];
+  const available = [...(coinbase ? SENTINEL_PRODUCTS : []), ...equityInstruments, ...devInstruments];
   const instrument = available.includes(selection.instrument) ? selection.instrument : available[0] ?? 'BTC-USD';
   const isEquity = equityInstruments.includes(instrument);
-  const frames = isEquity ? EQUITY_BARS.frames : sentinelFrames;
-  const interval = (coinbase || equity) && frames.includes(selection.seconds) ? selection.seconds : 60;
+  const isDev = devInstruments.includes(instrument);
+  const frames = isDev ? dev.frames : isEquity ? EQUITY_BARS.frames : sentinelFrames;
+  const interval = (coinbase || equity || dev) && frames.includes(selection.seconds) ? selection.seconds : 60;
   const equityStatus = equity ? equity.status() : null;
   const newsSource = config.newsSource ?? NEWS_SOURCE;
   const newsSources = config.officialSources?.filter(source => source.kind === 'news').map(source => source.id) ?? [newsSource];
   const configuredSources = config.sources ?? SOURCES;
   const newsPlaceholders = newsSources.map(() => '?').join(',');
   return transaction(db, () => {
-    const candles = isEquity ? equityCandles(equity, instrument, interval) : coinbase ? sentinelMarketView(db, instrument, interval) : db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
+    const candles = isDev ? dev.bars(instrument, interval) : isEquity ? equityCandles(equity, instrument, interval) : coinbase ? sentinelMarketView(db, instrument, interval) : db.prepare('SELECT * FROM (SELECT * FROM candles WHERE source_id = ? ORDER BY start_ts DESC LIMIT 350) ORDER BY start_ts').all(marketSource);
     const episodes = db.prepare(`SELECT * FROM current_episodes WHERE source_id IN (${episodePlaceholders})
       ORDER BY (status='active') DESC, observed_at DESC LIMIT 100`).all(...episodeSources).map(decodeRecord);
     const liveIntelligence = config.mode === 'LIVE_INTELLIGENCE';
@@ -101,19 +105,25 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     const genesisReviews = cutoff ? evidenceByKind(db, 'RESEARCH_EVALUATION', cutoff) : [];
     const broker = config.broker ? { ...config.broker.snapshot(), technicalAnalysis: Boolean(config.brokerQuoteCustody && config.technicalAnalysis) } : null;
     const fundamentals = config.officialSources?.filter(item => item.kind === 'fundamentals').map(item => item.id) ?? [];
-    return { watchlist: liveIntelligence ? watchlistAt(db, new Date(nowMs).toISOString()) : [], fundamentals: projectCompanyFundamentals(db, fundamentals, new Date(nowMs).toISOString()), economicCalendar: liveIntelligence ? projectBlsCalendar(db, new Date(nowMs).toISOString()) : null, market: coinbase || equity ? { technicalByFrame: isEquity ? [] : technicalByFrame,
+    const devMarket = isDev ? { technicalByFrame: [], provider: 'GENESIS_DEVELOPMENT', availableInstruments: available, frames, instrumentGroups: dev.groups,
+      basis: 'DEVELOPMENT_SYNTHETIC', seriesQuality: 'DEVELOPMENT_SYNTHETIC', historicalFrames: [], technicalAnalysis: Boolean(config.technicalAnalysis),
+      sourceId: dev.descriptor.source, venue: 'SYNTHETIC', ...(dev.isSession(instrument) ? { session: sessionAt(nowMs) } : {}), streamPhase: 'SIMULATED',
+      rights: { observe: true, derive: true, retain: false, display: true }, coverageNote: dev.descriptor.note, names: dev.names, development: dev.status(),
+      technicalEngine: config.technicalEngine ?? null } : null;
+    return { watchlist: liveIntelligence ? watchlistAt(db, new Date(nowMs).toISOString()) : [], fundamentals: projectCompanyFundamentals(db, fundamentals, new Date(nowMs).toISOString()), economicCalendar: liveIntelligence ? projectBlsCalendar(db, new Date(nowMs).toISOString()) : null, market: devMarket ?? (coinbase || equity ? { technicalByFrame: isEquity ? [] : technicalByFrame,
       provider: isEquity ? 'ALPACA_IEX' : 'COINBASE_EXCHANGE', availableInstruments: available, frames,
       instrumentGroups: [...(coinbase ? [{ label: 'Crypto · Coinbase Exchange', instruments: SENTINEL_PRODUCTS }] : []),
         ...(equity ? [{ label: 'US equities · IEX via Alpaca', instruments: equityInstruments }] : [])],
       basis: isEquity ? 'TRADE_LAST_SINGLE_VENUE' : 'TRADE_LAST', seriesQuality: isEquity ? 'PROVISIONAL_IEX_SINGLE_VENUE' : 'PROVISIONAL',
-      historicalFrames: isEquity ? equity.historyFrames : config.marketHistory ? historicalFrames : [], technicalAnalysis: Boolean(config.technicalAnalysis),
+      historicalFrames: isEquity ? equity.historyFrames : config.marketHistory ? historicalFrames : [], technicalAnalysis: Boolean(config.technicalAnalysis), technicalEngine: config.technicalEngine ?? null,
       sourceId: isEquity ? `${EQUITY_SOURCE}:stream` : `${coinbaseSourceId}:${instrument}`,
       ...(isEquity ? { venue: 'IEX', session: sessionAt(nowMs), streamPhase: equityStatus.phase, rights: equityStatus.rights,
-        coverageNote: 'One US exchange (IEX) via Alpaca: prices and volume are a partial view of US trading, not the consolidated tape and not an eToro quote.' } : {}) } : null, broker, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !configuredSources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
-      detector: { threshold_pct: config.threshold, resolve_pct: config.resolve, structural: coinbase || Boolean(equity) },
+        coverageNote: 'One US exchange (IEX) via Alpaca: prices and volume are a partial view of US trading, not the consolidated tape and not an eToro quote.' } : {}) } : null), broker, sentinel, timeframeContext, advisory, investigations, investigationReviews, claims, genesisReviews, providers: providerStatuses().filter(provider => fixture || config.mode === 'LIVE_INTELLIGENCE' && !configuredSources.some(source => (source.policyId ?? source.id) === provider.id) && !(provider.id === 'etoro' && config.broker)), schema: 'GenesisRadar/1', mode: fixture ? 'SYNTHETIC' : config.mode ?? 'UNVERIFIED', unified, updated_at: new Date(nowMs).toISOString(), instrument, interval_seconds: interval,
+      detector: { threshold_pct: config.threshold, resolve_pct: config.resolve, structural: coinbase || Boolean(equity) || Boolean(dev) },
       founder_metric: { label: '+5% realized net on allocated capital per qualifying trade', target_pct: 5, measured_return_pct: null, status: 'not_evaluated' },
       trading_enabled: false, additional_spend_usd: 0,
-      counts: { active: activeCount, pending: pendingEpisodes + pendingEvents }, candles, episodes, events, sources: fixture ? sources.map(s => ({ ...s, status: 'synthetic', stale: false })) : sources };
+      counts: { active: activeCount, pending: pendingEpisodes + pendingEvents }, candles, episodes, events,
+      sources: fixture ? sources.map(s => ({ ...s, status: 'synthetic', stale: false })) : dev ? sources.map(s => ({ ...s, status: 'development', stale: false, updated_at: new Date(nowMs).toISOString() })) : sources };
   }, { deferred: true });
 }
 

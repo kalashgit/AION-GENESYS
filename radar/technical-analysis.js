@@ -12,6 +12,7 @@ import { bollingerSeries, detectStructurePatterns, rsiSeries } from './pattern-s
 import { VWAP_ANCHORS, analyzeIntelligence } from './market-intelligence.js';
 import { priceScenarios } from './price-scenarios.js';
 import { EQUITY_BARS } from './equity-bars.js';
+import { DEVELOPMENT_MARKET } from './development-market.js';
 
 const EQUITY_INSTRUMENT = /^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?\.IEX$/;
 
@@ -67,22 +68,25 @@ export function createTechnicalAnalysis(python) {
     const historical = basis === 'EXCHANGE_REST_OHLC';
     // Issue #105: IEX trade-derived equity bars, regular session only (no extended-hours mixing).
     const equity = basis === 'ALPACA_IEX_TRADE_LAST';
-    const valid = broker ? Number.isSafeInteger(instrument) && instrument > 0 && Array.isArray(series) :
+    const development = basis === 'DEVELOPMENT_SYNTHETIC';
+    const developmentSession = development && !/-USD\.SIM$/.test(String(instrument));
+    const valid = development ? /^[A-Z][A-Z0-9-]{0,9}\.SIM$/.test(String(instrument)) && Array.isArray(series) :
+      broker ? Number.isSafeInteger(instrument) && instrument > 0 && Array.isArray(series) :
       equity ? EQUITY_INSTRUMENT.test(String(instrument)) && Array.isArray(series) :
         SENTINEL_PRODUCTS.includes(instrument) && (historical ? Array.isArray(series) : basis === 'COINBASE_TRADE_LAST');
-    if (!valid || !(historical ? historicalFrames : equity ? EQUITY_BARS.frames : sentinelFrames).includes(interval)) throw new TypeError('Invalid market selection');
+    if (!valid || !(development ? DEVELOPMENT_MARKET.frames : historical ? historicalFrames : equity ? EQUITY_BARS.frames : sentinelFrames).includes(interval)) throw new TypeError('Invalid market selection');
     if (equity) series = series.filter(bar => bar.session === 'REGULAR' || bar.session === 'DAY');
     const bars = series ?? sentinelMarketView(db, instrument, interval);
     if (!bars.length) return null;
     const key = `${basis}/${instrument}/${interval}`;
-    const identity = JSON.stringify(bars.map(bar => historical || broker || equity
+    const identity = JSON.stringify(bars.map(bar => historical || broker || equity || development
       ? [bar.start_ts, bar.open, bar.high, bar.low, bar.close, broker ? null : bar.volume] : [bar.start_ts, bar.revision]));
     const previous = cache.get(key);
     if (previous?.identity === identity) return previous.result;
     if (running) throw new Error('ANALYSIS_BUSY');
     running = true;
     try {
-      const marketClass = broker || equity ? 'SESSION_UNVERIFIED' : 'CONTINUOUS_CRYPTO';
+      const marketClass = broker || equity || developmentSession ? 'SESSION_UNVERIFIED' : 'CONTINUOUS_CRYPTO';
       const result = !python ? jsMarketAnalysis(bars, interval, marketClass) : await new Promise((resolve, reject) => {
         const child = spawn(python, ['-m', program], {
           cwd: root, env: { LC_ALL: 'C.UTF-8', OPENBLAS_NUM_THREADS: '1' },
@@ -116,7 +120,7 @@ export function createTechnicalAnalysis(python) {
       const structurePatterns = { model: detected.model, status: detected.status, counts: detected.counts ?? {}, pivots: detected.pivots ?? 0,
         emerging: detected.emerging ?? [] };
       // Trend strength, structure, liquidity and VWAP on the same bars; VWAP needs real traded volume and a declared anchor.
-      const intelligence = analyzeIntelligence(bars, { anchor: equity ? VWAP_ANCHORS.NYSE_REGULAR : VWAP_ANCHORS.UTC_DAY, volumeEligible: !broker });
+      const intelligence = analyzeIntelligence(bars, { anchor: equity || developmentSession ? VWAP_ANCHORS.NYSE_REGULAR : VWAP_ANCHORS.UTC_DAY, volumeEligible: !broker });
       const scoped = result ? { ...result, patterns, basis, structureAnalysis, structurePatterns, intelligence, scenarios: priceScenarios(bars, structureAnalysis) } : result;
       cache.set(key, { identity, result: scoped });
       return scoped;

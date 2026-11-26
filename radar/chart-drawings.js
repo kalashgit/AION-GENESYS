@@ -6,8 +6,9 @@ import { MAX_DRAWINGS, validDrawing } from '../terminal/chart-geometry.js';
 
 const source = 'founder-local-terminal';
 const kind = 'CHART_DRAWINGS';
-const instrumentPattern = /^(?:[A-Z0-9]{1,12}(?:[-.][A-Z0-9]{1,8})?|ETORO-\d{1,9})$/;
-const bases = new Set(['COINBASE_TRADE_LAST', 'ETORO_BID', 'SYNTHETIC']);
+const instrumentPattern = /^(?:[A-Z0-9]{1,12}(?:[-.][A-Z0-9]{1,8}){0,2}|ETORO-\d{1,9})$/;
+// Each basis keeps its own drawings: an IEX level is never shown on a synthetic or Coinbase chart.
+const bases = new Set(['COINBASE_TRADE_LAST', 'ETORO_BID', 'SYNTHETIC', 'ALPACA_IEX_TRADE_LAST', 'DEVELOPMENT_SYNTHETIC']);
 
 function key(input) {
   const instrument = typeof input?.instrument === 'string' ? input.instrument.trim().toUpperCase() : '';

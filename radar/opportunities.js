@@ -32,6 +32,13 @@ function brokerQuoteFor(config, product) {
   return quote ? { id: instrument.id, symbol: instrument.symbol, bid: quote.bid, ask: quote.ask, stale: quote.stale, sourceAt: quote.sourceAt } : null;
 }
 
+// DEVELOPMENT rows: the synthetic market joins the same ranking and pressure code under its own basis.
+function developmentRows(config, nowMs) {
+  const dev = config.development;
+  if (!dev) return [];
+  return dev.instruments.map(instrument => ({ instrument, basis: 'DEVELOPMENT_SYNTHETIC', session: dev.isSession(instrument) ? sessionAt(nowMs) : null }));
+}
+
 export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
   const asOf = new Date(nowMs).toISOString();
   const lastPoll = db.prepare(`SELECT recorded_at FROM source_polls WHERE source_id=? AND status='ok' AND recorded_at<=?
@@ -51,6 +58,10 @@ export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
     episodes: episodes.all(EQUITY_SOURCE, row.instrument, asOf, asOf), catalysts: catalystsOf(row.instrument),
     brokerQuote: brokerQuoteFor(config, row.symbol),
   }));
+  const development = developmentRows(config, nowMs).map(row => ({ instrument: row.instrument, basis: row.basis,
+    ...(row.session ? { sessionState: row.session.state } : {}), bars: config.development.bars(row.instrument, model.timeframeSeconds),
+    sourceStale: false, rightsAllowed: true, episodes: [], catalysts: [], brokerQuote: null }));
+  if (config.development && !config.coinbaseLive && !config.equity) return development;
   return [...SENTINEL_PRODUCTS.map(product => {
     const poll = lastPoll.get(`${coinbaseSourceId}:${product}`, asOf);
     const catalysts = investigations.filter(item => item.instrument === product && item.body.supporting?.length)
@@ -79,8 +90,8 @@ export function opportunityBoard(db, config, nowMs = Date.now(), model = ATTENTI
     counterevidence: counterevidence(item, barsOf(item.instrument), pressure?.rows?.find(row => row.instrument === item.instrument)) });
   const board = { ...ranked, ranked: ranked.ranked.map(withHistory), ineligible: ranked.ineligible.map(withHistory) };
   return { ...board, modelDefinition: model, computeMs: Number(process.hrtime.bigint() - started) / 1e6,
-    universe: { scope: config.equity ? 'COINBASE_SENTINEL_PRODUCTS+ALPACA_IEX_EQUITIES' : 'COINBASE_SENTINEL_PRODUCTS',
-      instruments: [...SENTINEL_PRODUCTS, ...(config.equity?.instruments ?? [])], brokerUniverse: config.broker ? 'QUOTES_ONLY' : 'UNAVAILABLE',
+    universe: { scope: config.development ? 'DEVELOPMENT_SYNTHETIC' : config.equity ? 'COINBASE_SENTINEL_PRODUCTS+ALPACA_IEX_EQUITIES' : 'COINBASE_SENTINEL_PRODUCTS',
+      instruments: config.development ? config.development.instruments : [...SENTINEL_PRODUCTS, ...(config.equity?.instruments ?? [])], brokerUniverse: config.broker ? 'QUOTES_ONLY' : 'UNAVAILABLE',
       ...(config.equity ? { equityBasis: 'IEX single venue via Alpaca: partial view of US trading, not the consolidated tape', equitySession: sessionAt(nowMs).state } : {}) } };
 }
 
@@ -116,7 +127,8 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
   const asOf = new Date(nowMs).toISOString();
   const lastPoll = db.prepare(`SELECT recorded_at FROM source_polls WHERE source_id=? AND status='ok' AND recorded_at<=?
     ORDER BY id DESC LIMIT 1`);
-  const live = SENTINEL_PRODUCTS.map(product => {
+  const developmentOnly = Boolean(config.development) && !config.coinbaseLive && !config.equity;
+  const live = (developmentOnly ? [] : SENTINEL_PRODUCTS).map(product => {
     const poll = lastPoll.get(`${coinbaseSourceId}:${product}`, asOf);
     const allowed = providerRights(coinbaseSourceId, 'derive', product).allowed && providerRights(coinbaseSourceId, 'private_display', product).allowed;
     return { instrument: product, basis: 'COINBASE_TRADE_LAST',
@@ -124,6 +136,10 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
       sourceStale: !poll || nowMs - Date.parse(poll.recorded_at) > marketPollFreshnessMs,
       barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, sentinelMarketView(db, product, frame)])) };
   });
+  for (const row of developmentRows(config, nowMs)) {
+    live.push({ instrument: row.instrument, basis: row.basis, ...(row.session ? { session: row.session.state } : {}), sourceStale: false,
+      barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, config.development.bars(row.instrument, frame)])) });
+  }
   for (const row of equityRows(config, nowMs)) {
     live.push({ instrument: row.instrument, basis: 'ALPACA_IEX_TRADE_LAST', session: row.session.state,
       ...(row.rightsAllowed ? {} : { unavailableReason: 'RIGHTS_NOT_ALLOWED' }), sourceStale: row.sourceStale,

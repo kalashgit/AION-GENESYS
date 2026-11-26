@@ -363,7 +363,7 @@ function renderSources() {
   $('source-coverage').textContent = `${fresh} live`;
   const market = (data.market && data.sources.find(source => source.id === data.market.sourceId)) ?? data.sources.find(source => source.kind === 'market');
   const healthy = market.status === 'ok' && !market.stale;
-  $('market-health').textContent = market.status === 'synthetic' ? 'SYNTHETIC' : healthy ? 'FEED FRESH' : market.status === 'error' ? 'FEED ERROR' : market.stale && market.updated_at ? 'DATA STALE' : 'WAITING';
+  $('market-health').textContent = market.status === 'synthetic' ? 'SYNTHETIC' : market.status === 'development' ? 'DEVELOPMENT' : healthy ? 'FEED FRESH' : market.status === 'error' ? 'FEED ERROR' : market.stale && market.updated_at ? 'DATA STALE' : 'WAITING';
   $('market-health').className = `status-pill ${healthy ? 'ok' : 'warning'}`;
   $('chart-updated').textContent = `Updated ${utc(market.updated_at)}`;
 }
@@ -379,7 +379,8 @@ function syncExchangeControls() {
     picker.replaceChildren(...groups.map(group => {
       const optgroup = document.createElement('optgroup');
       optgroup.label = group.label;
-      optgroup.append(...group.instruments.map(instrument => new Option(instrument.endsWith('.IEX') ? `${instrument.slice(0, -4)} · IEX` : instrument, instrument)));
+      optgroup.append(...group.instruments.map(instrument => new Option(instrument.endsWith('.IEX') ? `${instrument.slice(0, -4)} · IEX`
+        : instrument.endsWith('.SIM') ? `${instrument.slice(0, -4)} · SIM` : instrument, instrument)));
       return optgroup;
     }));
     picker.dataset.groups = signature;
@@ -431,6 +432,10 @@ function render() {
     $('release-mode').textContent = 'OFFICIAL METADATA';
     $('release-source').textContent = 'Titles and publication times supplied by the credited agencies.';
   }
+  if (data.mode === 'DEVELOPMENT') {
+    $('runtime-mode').textContent = 'DEVELOPMENT · SYNTHETIC MARKET';
+    $('radar-subtitle').textContent = 'Deterministic synthetic market for development: not market data';
+  }
   if (data.mode === 'LIVE_INTELLIGENCE') {
     $('chart-empty-detail').textContent = 'Waiting for authorized broker market data.';
     $('radar-subtitle').textContent = 'Market observations and official releases';
@@ -439,20 +444,23 @@ function render() {
   $('exchange-chart-controls').hidden = !data.market;
   if (data.market) syncExchangeControls();
   const equity = data.market?.provider === 'ALPACA_IEX';
+  const development = data.market?.provider === 'GENESIS_DEVELOPMENT';
   $('exchange-series').hidden = !(data.market?.historicalFrames?.length);
   const useExchangeHistory = Boolean(data.market && chartSource === 'exchange' && $('exchange-series').value === 'history');
   const selectedHistory = (!data.market || chartSource === 'broker') &&
     brokerHistory?.instrument.id === Number($('broker-instrument').value) ? brokerHistory : null;
   if (data.market && !selectedHistory) {
     $('chart-title').textContent = data.instrument;
-    $('chart-source').textContent = equity
-      ? `Alpaca · IEX single venue · provisional trade-derived candles · ${(data.market.session?.state ?? 'UNKNOWN').toLowerCase()} session`
-      : 'Coinbase Exchange · provisional trade-derived candles';
-    $('chart-source').title = equity ? data.market.coverageNote ?? '' : '';
-    $('chart-empty-detail').textContent = equity ? equityEmptyDetail() : 'Waiting for a later trade to close the first candle.';
+    $('chart-source').textContent = development
+      ? `DEVELOPMENT · deterministic synthetic candles · not market data${data.market.session ? ` · ${(data.market.session.state ?? 'UNKNOWN').toLowerCase()} session (NYSE calendar)` : ''}`
+      : equity ? `Alpaca · IEX single venue · provisional trade-derived candles · ${(data.market.session?.state ?? 'UNKNOWN').toLowerCase()} session`
+        : 'Coinbase Exchange · provisional trade-derived candles';
+    $('chart-source').title = equity || development ? data.market.coverageNote ?? '' : '';
+    $('chart-empty-detail').textContent = development ? (data.market.session && data.market.session.state !== 'REGULAR' ? 'Synthetic equities print only in NYSE regular sessions; the last session\'s bars are shown when available.' : 'Generating synthetic bars.')
+      : equity ? equityEmptyDetail() : 'Waiting for a later trade to close the first candle.';
     $('market-symbol').textContent = data.instrument;
-    $('market-mode').textContent = equity ? 'IEX' : 'COINBASE';
-    $('last-price-label').textContent = equity ? 'Latest provisional IEX close' : 'Latest provisional close';
+    $('market-mode').textContent = development ? 'DEVELOPMENT' : equity ? 'IEX' : 'COINBASE';
+    $('last-price-label').textContent = development ? 'Latest synthetic close (not a market price)' : equity ? 'Latest provisional IEX close' : 'Latest provisional close';
   }
   if (useExchangeHistory) {
     $('chart-title').textContent = $('exchange-instrument').value;
@@ -506,9 +514,9 @@ function render() {
     selectedHistory ? { interval: selectedHistory.interval_seconds, symbol: selectedHistory.instrument.symbol, volumeUnit: '' }
       : data.market ? { interval: useExchangeHistory ? Number($('exchange-interval').value) : data.interval_seconds,
         symbol: useExchangeHistory ? $('exchange-instrument').value : data.instrument,
-        volumeUnit: equity ? 'shares (IEX)' : $('exchange-instrument').value.split('-')[0] } : undefined);
+        volumeUnit: development ? 'synthetic units' : equity ? 'shares (IEX)' : $('exchange-instrument').value.split('-')[0] } : undefined);
   void syncDrawingKey(selectedHistory ? selectedHistory.instrument.marketInstrument : data.market ? $('exchange-instrument').value : 'BTC-USD',
-    selectedHistory ? 'ETORO_BID' : equity ? 'ALPACA_IEX_TRADE_LAST' : data.market ? 'COINBASE_TRADE_LAST' : 'SYNTHETIC');
+    selectedHistory ? 'ETORO_BID' : development ? 'DEVELOPMENT_SYNTHETIC' : equity ? 'ALPACA_IEX_TRADE_LAST' : data.market ? 'COINBASE_TRADE_LAST' : 'SYNTHETIC');
   for (const [range, label] of [['60', '1H'], ['180', '3H']]) {
     const button = $('range-controls').querySelector(`[data-range="${range}"]`);
     button.textContent = chart.interval === 60 ? label : `${range} BARS`;
@@ -550,7 +558,7 @@ function render() {
   } else $('calendar-source').textContent = '';
   $('calendar-status').textContent = !calendar ? (data.mode === 'LIVE_INTELLIGENCE'
     ? `Unavailable: BLS schedule ${calendarSource?.error ? `returned ${calendarSource.error}` : 'not yet received'}. Impact ratings are not assigned without a defined basis.`
-    : 'No official calendar in fixture mode.')
+    : data.mode === 'DEVELOPMENT' ? 'No official calendar in development mode (no network sources).' : 'No official calendar in fixture mode.')
     : upcoming.length ? 'Scheduled official releases. Impact basis not defined; consensus and forecasts unavailable.' : 'No upcoming entries in the available schedule.';
   $('company-fundamentals').hidden = !data.fundamentals?.length;
   const fundamentals = $('fundamental-metrics');
@@ -636,8 +644,9 @@ async function refresh() {
     if (officialQuery) await loadOfficialEvents();
     $('connection-error').hidden = true;
     render();
-    void refreshOpportunities(data.mode === 'LIVE_INTELLIGENCE' && Boolean(data.market));
-    void refreshPressure(data.mode === 'LIVE_INTELLIGENCE' && Boolean(data.market));
+    const engines = (data.mode === 'LIVE_INTELLIGENCE' || data.mode === 'DEVELOPMENT') && Boolean(data.market);
+    void refreshOpportunities(engines);
+    void refreshPressure(engines);
     updateShell(data);
     if (inspectedEpisode) void loadEpisodeInspection();
     if (browserNotifications) void deliverBrowserNotifications();
