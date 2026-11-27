@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { openDatabase } from '../migrate.js';
 import { appendEvidence } from '../evidence.js';
 import { applyAttestations, applyRevocations, providerRights } from '../provider-rights.js';
-import { LANGFUSE, createLangfuseExporter, readLangfuseKeys, resolveHost, structuralBatch, testBatch } from '../langfuse-export.js';
+import { LANGFUSE, SPAN_NAMES, createLangfuseExporter, readLangfuseKeys, resolveHost, spanName, structuralBatch, testBatch } from '../langfuse-export.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'langfuse-'));
 test.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -49,7 +49,8 @@ test('the receipt test sends one trace with no market-derived content, needs no 
   assert.equal(call.url, 'https://cloud.langfuse.com/api/public/ingestion');
   assert.equal(call.init.headers.Authorization, `Basic ${Buffer.from(`${PK}:${SK}`).toString('base64')}`);
   assert.equal(call.payload.batch.length, 1);
-  assert.equal(call.payload.batch[0].body.name, 'genesis:receipt-test');
+  assert.equal(call.payload.batch[0].body.name, 'send-receipt-test');
+  assert.equal(call.payload.batch[0].body.environment, 'production');
   assert.doesNotMatch(JSON.stringify(call.payload), /BTC|price|stance|sk-lf|balance/);
   assert.equal(exporter.status().lastReceipt.tier, 'RECEIPT_TEST');
   const receipt = JSON.parse(db.prepare("SELECT body FROM evidence WHERE kind='LANGFUSE_RECEIPT'").get().body);
@@ -66,8 +67,8 @@ test('structural redaction keeps identifiers, kinds, times, producers and revisi
       metadata: { source: 'coinbase-exchange-private', producer: 'SentinelTradeBars/4.0', revision: 3, state: 'CONFIRMED', direction: 'UP', confirmed: true } } },
   ];
   const out = structuralBatch(batch, Date.parse('2026-11-27T10:00:00Z'));
-  assert.deepEqual(out[0].body.metadata, { source: 'genesis-synthesis', instrument: 'BTC-USD' });
-  assert.deepEqual(out[1].body.metadata, { source: 'coinbase-exchange-private', producer: 'SentinelTradeBars/4.0', revision: 3 });
+  assert.deepEqual(out[0].body.metadata, { source: 'genesis-synthesis', instrument: 'BTC-USD', evidenceKind: 'GENESIS_SYNTHESIS', exporter: LANGFUSE.version });
+  assert.deepEqual(out[1].body.metadata, { source: 'coinbase-exchange-private', producer: 'SentinelTradeBars/4.0', revision: 3, evidenceKind: 'BAR_REVISION' });
   assert.doesNotMatch(JSON.stringify(out), /60000|secret|leans up|apiKey|CONFIRMED|direction/);
   assert.equal(out[0].id, structuralBatch(batch, 0)[0].id, 'deterministic event ids make a resend idempotent');
   assert.equal(testBatch(1).length, 1);
@@ -99,8 +100,8 @@ test('rights gate: nothing is queued or sent without the export attestation; wit
   await exporter.flush();
   assert.equal(fetchImpl.calls.length, 1);
   const sent = JSON.stringify(fetchImpl.calls[0].payload);
-  assert.match(sent, /genesis:GENESIS_SYNTHESIS/);
-  assert.match(sent, /BAR_REVISION/);
+  assert.match(sent, /record-investigation/);
+  assert.match(sent, /build-bar/);
   assert.doesNotMatch(sent, /secret conclusion|60000\.5|EVIDENCE_LEANS|CONFIRMED|sk-lf/, 'no content, values, direction or key');
   assert.equal(exporter.status().sent, 2);
   assert.equal(exporter.status().content, 'NOT_EXPORTED');
@@ -182,4 +183,64 @@ test('the local test route sends the content-free trace and needs its header; he
     assert.equal(health.content, 'NOT_EXPORTED');
     assert.doesNotMatch(JSON.stringify(health), /pk-lf|sk-lf/, 'health never carries a key');
   } finally { server.close(); db.close(); }
+});
+
+test('observation names are a stable API: verb-first, low-cardinality, no run-specific value and no model name', () => {
+  assert.deepEqual(SPAN_NAMES, {
+    GENESIS_SYNTHESIS: 'record-investigation', BAR_REVISION: 'build-bar', MARKET_OBSERVATION: 'receive-trade', EQUITY_RECEIPT_BATCH: 'receive-trade-batch',
+    MARKET_RECEIPT_BATCH: 'receive-trade-batch', INTELLIGENCE_CLAIM: 'publish-official-claim', INVESTIGATION: 'investigate-event',
+    MARKET_RESPONSE: 'measure-market-response', COVERAGE_GAP: 'record-coverage-gap', HOST_CLOCK_OBSERVATION: 'measure-host-clock' }, 'renaming breaks evaluators and dashboards: change deliberately');
+  const verbs = new Set(['record', 'build', 'receive', 'publish', 'investigate', 'measure', 'send']);
+  for (const name of [...Object.values(SPAN_NAMES), 'send-receipt-test', spanName('SOMETHING_NEW')]) {
+    assert.match(name, /^[a-z]+(-[a-z]+)*$/, name);
+    assert.ok(verbs.has(name.split('-')[0]), `${name} starts with an action`);
+    assert.doesNotMatch(name, /gpt|claude|sonnet|opus|haiku|llama|gemini|qwen/i, `${name} names no model`);
+  }
+  assert.equal(spanName('SOMETHING_NEW'), 'record-something-new');
+  assert.equal(spanName('weird kind 8945!'), 'record-weird-kind-8945', 'unknown kinds stay inside the fixed record- namespace');
+});
+
+test('a trace is one investigation: readable input and output, session per instrument per day, environment, release, tags, no content', () => {
+  const batch = [
+    { type: 'trace-create', body: { id: 'a'.repeat(64), name: 'genesis:GENESIS_SYNTHESIS', timestamp: '2026-11-27T10:00:00Z', metadata: { source: 'genesis-synthesis', instrument: 'BTC-USD' } } },
+    { type: 'span-create', body: { id: 'b'.repeat(64), traceId: 'a'.repeat(64), parentObservationId: null, name: 'BAR_REVISION', startTime: 't0', endTime: 't1', metadata: { source: 'coinbase-exchange-private' } } },
+    { type: 'span-create', body: { id: 'c'.repeat(64), traceId: 'a'.repeat(64), parentObservationId: 'b'.repeat(64), name: 'MARKET_OBSERVATION', startTime: 't0', endTime: 't1', metadata: {} } },
+  ];
+  const out = structuralBatch(batch, Date.parse('2026-11-27T10:05:00Z'), { environment: 'production', release: '4f95bfc', instrument: 'BTC-USD', truncated: false });
+  const [trace, ...spans] = out.map(event => event.body);
+  assert.equal(trace.name, 'record-investigation');
+  assert.equal(trace.sessionId, 'BTC-USD:2026-11-27');
+  assert.equal(trace.environment, 'production');
+  assert.equal(trace.release, '4f95bfc');
+  assert.deepEqual(trace.tags, ['genesis', 'investigation', 'structural']);
+  assert.deepEqual(trace.input, { instrument: 'BTC-USD', trigger: 'stance or conditions changed' });
+  assert.deepEqual(trace.output, { lineageRecords: 2, truncated: false });
+  assert.deepEqual(spans.map(span => span.name), ['build-bar', 'receive-trade']);
+  assert.equal(spans[1].parentObservationId, 'b'.repeat(64), 'nesting is kept: a step sits under the step that produced it');
+  assert.ok(spans.every(span => span.environment === 'production' && !('input' in span) && !('output' in span)));
+  assert.equal(out.some(event => /userId|user_id/.test(JSON.stringify(event))), false, 'no user id: one founder, nothing to attribute');
+  assert.doesNotMatch(JSON.stringify(out), /price|EVIDENCE_LEANS|conclusion|generation/);
+  assert.throws(() => createLangfuseExporter({ keyFile: '/none', environment: 'Production' }), /ENVIRONMENT_INVALID/);
+  assert.throws(() => createLangfuseExporter({ keyFile: '/none', environment: 'langfuse-x' }), /ENVIRONMENT_INVALID/);
+});
+
+test('pending traces are flushed when the runtime stops, and nothing is lost silently', async () => {
+  const db = openDatabase(':memory:');
+  const id = memoryRecord(db);
+  attest(['coinbase-exchange-private', 'export']);
+  const fetchImpl = fakeFetch();
+  const exporter = createLangfuseExporter({ db, keyFile: keyFile(), fetchImpl, release: '4f95bfc' });
+  exporter.enqueue({ evidenceId: id, inv: { basis: 'COINBASE_TRADE_LAST', instrument: 'BTC-USD' } });
+  const stop = new AbortController();
+  stop.abort();
+  await exporter.run(stop.signal);
+  assert.equal(fetchImpl.calls.length, 1, 'the queued trace was sent on shutdown');
+  assert.equal(exporter.status().queued, 0);
+  assert.equal(fetchImpl.calls[0].payload.batch[0].body.release, '4f95bfc');
+  const offline = createLangfuseExporter({ db, keyFile: keyFile(), fetchImpl: async () => { throw new Error('offline'); } });
+  offline.enqueue({ evidenceId: id, inv: { basis: 'COINBASE_TRADE_LAST', instrument: 'BTC-USD' } });
+  await offline.drain(50);
+  assert.equal(offline.status().queued, 0);
+  assert.ok(offline.status().dropped >= 1, 'what could not be sent is counted as dropped, not forgotten');
+  db.close();
 });

@@ -84,6 +84,7 @@ start() {
   if [ "$(cat "$BUILT" 2>/dev/null)" != "$head" ]; then say "The build is not from the checked-out commit $head: run 'genesis.sh update $head' to install, build and test it."; exit 1; fi
   command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock || true
   cd "$ROOT"
+  export GENESIS_RELEASE="$(git rev-parse --short HEAD 2>/dev/null || true)" # tags Langfuse traces with the running commit
   printf '%s start %s\n' "$(date -u +%FT%TZ)" "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" >> "$LOG_FILE"
   nohup node scripts/unified-radar.js >> "$LOG_FILE" 2>&1 &
   echo $! > "$PID_FILE"

@@ -166,7 +166,8 @@ try {
     if (config.coinbaseLive) { config.clockMonitor = createClockMonitor({ db }); workers.push(config.clockMonitor.run(controller.signal)); }
     // T03: structural investigation traces to the founder's own Langfuse Cloud project; needs the key file and the 'export' attestation.
     if (process.env.GENESIS_LANGFUSE_KEY_FILE && (config.coinbaseLive || config.equity)) {
-      config.langfuse = createLangfuseExporter({ db, keyFile: resolve(process.env.GENESIS_LANGFUSE_KEY_FILE), host: process.env.GENESIS_LANGFUSE_HOST });
+      config.langfuse = createLangfuseExporter({ db, keyFile: resolve(process.env.GENESIS_LANGFUSE_KEY_FILE), host: process.env.GENESIS_LANGFUSE_HOST,
+        environment: process.env.GENESIS_LANGFUSE_ENVIRONMENT || 'production', release: process.env.GENESIS_RELEASE });
       workers.push(config.langfuse.run(controller.signal));
     }
     if (config.coinbaseLive) workers.push(runCoinbaseMarket(db, controller.signal, { database: config.database, runtime: config.marketRuntime, maxMiB: config.maxEvidenceMiB }));
