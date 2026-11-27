@@ -156,6 +156,9 @@ set_env() {
   printf '%s=%s\n' "$1" "$2" >> "$ENV_FILE"
   chmod 600 "$ENV_FILE"
 }
+# Discards anything already typed or pasted ahead of a prompt (lines queued behind this command by a multi-line paste), so a stray
+# command can never be read as an answer or as a key; the typed answer then starts fresh.
+drain_input() { while IFS= read -r -t 0.2 -n 4096 _; do :; done; }
 unset_env() { [ -f "$ENV_FILE" ] && sed -i "/^$1=/d" "$ENV_FILE" || true; }
 
 # SEC EDGAR fair-access: requests must identify a contact. Kept in the private env file, never in the repository.
@@ -176,7 +179,9 @@ etoro_key() {
   [ -t 0 ] || { say "Run this in the terminal itself: it asks for the keys at a hidden prompt."; exit 1; }
   say "eToro READ-ONLY keys. They are stored in $CONF_DIR/etoro.json (owner-only) and sent only to eToro's API host."
   say "Genesis never places, edits or cancels orders. Quote retention stays OFF until you decide otherwise."
+  say "Run this command on its own; paste each key when asked (nothing shows while you paste)."
   local api user
+  drain_input
   read -r -s -p "eToro API key (hidden): " api; echo
   read -r -s -p "eToro user key (hidden): " user; echo
   local shape='^[A-Za-z0-9._~+/=-]{8,1024}$'
@@ -200,7 +205,9 @@ langfuse_key() {
   fi
   [ -t 0 ] || { say "Run this in the terminal itself: it asks for the keys at a hidden prompt."; exit 1; }
   say "Langfuse Cloud project keys (Settings -> API Keys in your project). Stored in $CONF_DIR/langfuse.json (owner-only)."
+  say "Run this command on its own. Type 1 or 2 for the region, then paste each key when asked (nothing shows while you paste)."
   local region host pk sk
+  drain_input
   read -r -p "Project region: 1 = EU (cloud.langfuse.com), 2 = US (us.cloud.langfuse.com) [1]: " region
   case "${region:-1}" in 1) host="https://cloud.langfuse.com" ;; 2) host="https://us.cloud.langfuse.com" ;; *) say "Choose 1 or 2; nothing saved."; exit 1 ;; esac
   read -r -s -p "Public key (pk-lf-..., hidden): " pk; echo
@@ -235,6 +242,7 @@ attest_export() {
   say ""
   say "$terms"
   say "Revoke later in Sources -> Rights; revoking stops further export (what Langfuse already holds is deleted in your Langfuse project)."
+  drain_input
   read -r -p "Type ATTEST to record it, anything else to cancel: " answer
   [ "$answer" = "ATTEST" ] || { say "Cancelled; nothing recorded."; return 0; }
   PROVIDER="$provider" STATEMENT="$statement" node -e "
@@ -262,6 +270,7 @@ attest() {
   say "  $statement"
   say ""
   say "Genesis cannot make this decision for you. Revoke later in Sources → Rights (revoking retention deletes the data)."
+  drain_input
   read -r -p "Type ATTEST to record it, anything else to cancel: " answer
   [ "$answer" = "ATTEST" ] || { say "Cancelled; nothing recorded."; return 0; }
   STATEMENT="$statement" node -e "
