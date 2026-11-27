@@ -28,7 +28,7 @@ test('the investigation route serves a grounded synthesis in live mode, abstains
     const response = await fetch(`${base}?instrument=BTC-USD`);
     assert.equal(response.status, 200);
     const body = await response.json();
-    assert.equal(body.model, 'genesis-synthesis/1');
+    assert.equal(body.model, 'genesis-synthesis/2');
     assert.equal(body.stance, 'ABSTAIN', 'thirty minutes cannot fill the 5-minute primary frame');
     assert.match(body.stanceReason, /PRIMARY_FRAME_NEEDS_52_BARS/);
     assert.ok(body.freshness.some(f => f.frame === 60 && f.bars > 0));

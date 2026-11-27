@@ -480,11 +480,11 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
   });
 }
 
-export function sentinelMarketView(db, product, seconds, includeLineage = false) {
+export function sentinelMarketView(db, product, seconds, includeLineage = false, limit = 350) {
   if (!allowed(product) || !sentinelFrames.includes(seconds)) return [];
   return db.prepare(`SELECT e.id, e.body FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
     WHERE b.instrument = ? AND b.timeframe = ? AND json_extract(e.body, '$.closed') = 1
-    ORDER BY b.start_ms DESC LIMIT 350`).all(product, seconds).reverse().map(row => {
+    ORDER BY b.start_ms DESC LIMIT ?`).all(product, seconds, Math.max(1, Math.min(5000, Math.trunc(limit) || 350))).reverse().map(row => {
       const { start_ts, interval_seconds, open, high, low, close, volume, quality, revision } = JSON.parse(row.body);
       return { start_ts, interval_seconds, open, high, low, close, volume, quality, revision, ...(includeLineage ? { evidenceId: row.id } : {}) };
     });

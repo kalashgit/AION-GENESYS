@@ -135,7 +135,7 @@ export function createDevelopmentMarket({ seed = 1, clock = Date.now } = {}) {
       return label({ ...rest, developing: !closedSet.has(bar) });
     });
     for (const k of aggregates.keys()) if (k.startsWith(`${instrument}|${frame}|`)) aggregates.delete(k);
-    aggregates.set(key, result.slice(-1000)); // bounded cache
+    aggregates.set(key, result.slice(-2000)); // bounded cache (the synthesis reads up to 2000 bars for base rates)
     return result.slice(-limit);
   }
 

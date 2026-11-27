@@ -9,6 +9,7 @@ import { projectBlsCalendar } from './economic-calendar.js';
 import { providerRights } from './provider-rights.js';
 import { sessionAt } from './equity-session.js';
 import { SYNTHESIS_MODEL, synthesizeInvestigation } from './genesis-synthesis.js';
+import { liveInvestigations } from './live-investigations.js';
 
 const cache = new Map();
 const CACHE_MS = 15_000;
@@ -28,8 +29,8 @@ export function genesisInvestigation(db, config, instrument, nowMs = Date.now())
   const pressureRow = pressure.rows.find(row => row.instrument === instrument) ?? null;
   const ticker = pressure.tickers?.find(item => item.instrument === instrument) ?? null;
   const symbol = instrument.replace(/\.IEX$/, '').replace(/-USD$/, '');
-  const barsOf = frame => (development ? config.development.bars(instrument, frame)
-    : equity ? config.equity.bars(instrument, frame) : sentinelMarketView(db, instrument, frame, true));
+  const barsOf = (frame, limit = 350) => (development ? config.development.bars(instrument, frame, { limit })
+    : equity ? config.equity.bars(instrument, frame, { limit }) : sentinelMarketView(db, instrument, frame, true, limit));
   const rightsAllowed = development ? true : equity
     ? providerRights('alpaca-iex', 'derive', instrument).allowed && providerRights('alpaca-iex', 'private_display', instrument).allowed
     : providerRights('coinbase-exchange-private', 'derive', instrument).allowed && providerRights('coinbase-exchange-private', 'private_display', instrument).allowed;
@@ -41,6 +42,10 @@ export function genesisInvestigation(db, config, instrument, nowMs = Date.now())
     attention, pressureRow, pressureContext: pressure.context?.[instrument] ?? null, crossAsset: pressure.crossAsset,
     developments, calendar: projectBlsCalendar(db, asOf), sessionState: equity ? sessionAt(nowMs).state : null,
     sourceStale: ticker?.state === 'STALE' || ticker?.state === 'UNAVAILABLE', rightsAllowed,
+    historyBars: rightsAllowed ? barsOf(SYNTHESIS_MODEL.primaryFrame, SYNTHESIS_MODEL.historyBars) : [],
+    // Measured reactions to official releases (I05) for this instrument: context only, never attributed.
+    responses: development ? [] : liveInvestigations(db, config.coinbaseLive === true, asOf, Boolean(config.brokerQuoteCustody), null, Boolean(config.equity))
+      .filter(row => row.instrument === instrument && row.body.requestId && row.body.direction === 'NEWS_TO_MARKET').map(row => row.body),
   });
   if (development) result.mode = 'DEVELOPMENT_SYNTHETIC';
   cache.set(key, result);

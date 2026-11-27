@@ -52,6 +52,9 @@ test('Intelligence renders the Genesis synthesis as an evidence count with condi
   await expect(page.locator('#intel-target')).toHaveText(/^\d+ up · \d+ down$/);
   await expect(page.locator('#intel-summary')).toContainText('not a probability, forecast or instruction');
   await expect(page.locator('#intel-pulse')).toContainText('Trend 1h');
+  await expect(page.locator('#intel-pulse')).toContainText('Regime (5m)');
+  await expect(page.locator('#intel-history-basis')).toContainText(/closed 5m bars · an outcome counts when price reaches \+1 ATR/);
+  await expect(page.locator('#intel-history li').first()).toBeVisible();
   await expect(page.locator('#intel-drivers li').first()).toHaveAttribute('title', /genesis-|sentinel-|pressure|attention/);
   await expect(page.locator('#intel-memory li').first()).toContainText(/UTC · (Evidence leans|No qualified direction|Genesis abstains)/);
   expect(errors).toEqual([]);

@@ -188,7 +188,11 @@ function renderInvestigation(inv) {
   $('intel-direction').className = `direction-call ${tone}`;
   $('intel-probability').textContent = 'Not evaluated (no calibration)';
   $('intel-target').textContent = `${inv.counts.up} up · ${inv.counts.down} down`;
+  const risk = inv.eventRisk && inv.eventRisk.state !== 'NONE_WITHIN_WINDOW' ? inv.eventRisk : null;
   $('intel-conditions').replaceChildren(...[
+    ...(risk ? [node('li', 'caution', risk.state === 'RELEASE_SCHEDULED_SOON'
+      ? `Event risk: ${risk.title} in ${risk.minutes} min — wait for the first close after it`
+      : `Event risk: ${risk.title} published ${risk.minutes} min ago — patterns around it need next-candle confirmation`)] : []),
     ...inv.conditions.confirmation.slice(0, 2).map(c => node('li', '', `Confirmation: ${c.text}`)),
     ...inv.conditions.invalidation.slice(0, 2).map(c => node('li', 'caution', `Invalidation: ${c.text}`)),
     ...(inv.stance === 'ABSTAIN' ? [node('li', 'caution', `Abstains: ${words(inv.stanceReason)}`)] : []),
@@ -202,12 +206,15 @@ function renderInvestigation(inv) {
   $('intel-risks').replaceChildren(...[
     ...against.slice(0, 6).map(c => cited(c.text, c)),
     ...stale.map(text => node('li', 'caution', text)),
+    ...(inv.suppressed ?? []).slice(0, 3).map(item => node('li', 'muted', `Set aside by regime routing: ${item.text}`)),
     ...inv.notAssessed.slice(0, 4).map(text => node('li', 'muted', `Not assessed: ${words(text)}`)),
     ...(inv.feasibility?.state && inv.feasibility.state !== 'QUOTED' ? [node('li', '', `Broker feasibility: ${words(inv.feasibility.state)} (costs and hurdle unknown)`)] : []),
   ]);
   $('intel-context').replaceChildren(...[
     ...inv.crossAsset.map(pair => node('li', pair.strength === 'WEAK' ? 'muted' : '', `${pair.other}: ${(pair.strength ?? '').toLowerCase()} co-movement ρ ${pair.rho.toFixed(2)}${pair.ci95 ? ` (95% ${pair.ci95[0].toFixed(2)}…${pair.ci95[1].toFixed(2)})` : ''}${pair.beta !== null && pair.beta !== undefined ? ` · β ${pair.beta.toFixed(2)}` : ''}${pair.leadLag?.lag ? ` · lead-lag ${pair.leadLag.lag > 0 ? '+' : ''}${pair.leadLag.lag} min (descriptive)` : ''} · ${pair.samples} × 1m`)),
     ...inv.news.map(item => node('li', '', `${item.title} · ${words(item.lifecycle)} · no market effect attributed`)),
+    ...(inv.reactions ?? []).filter(r => typeof r.observed === 'number').slice(0, 3).map(r => node('li', '',
+      `Measured reaction to a release: ${r.observed >= 0 ? '+' : ''}${r.observed.toFixed(2)}% (${words(r.basis ?? '')}, ${(r.windowStart ?? '').slice(11, 16)}–${(r.windowEnd ?? '').slice(11, 16)} UTC) · not attributed`)),
     ...inv.upcoming.map(event => node('li', '', `Scheduled: ${event.title} · ${event.scheduledAt.slice(5, 16).replace('T', ' ')} UTC${event.publisher ? ` · ${event.publisher}` : ''}`)),
     ...(!inv.crossAsset.length && !inv.news.length && !inv.upcoming.length ? [node('li', 'muted', 'No measured co-movement, linked development or scheduled release.')] : []),
   ]);
@@ -217,8 +224,23 @@ function renderInvestigation(inv) {
       f.direction === 'UP' ? 'up' : f.direction === 'DOWN' ? 'down' : 'muted']),
     ['Alignment', `${words(mtf.alignment)}${mtf.agreement !== null ? ` (${mtf.agreement >= 0 ? '+' : ''}${mtf.agreement.toFixed(2)})` : ''}`],
     ['Structure (5m)', inv.structure ? `${words(inv.structure.trend)}${inv.structure.bias ? ` · bias ${words(inv.structure.bias)}` : ''}` : 'Unavailable', 'muted'],
+    ['Regime (5m)', inv.regime ? `${words(inv.regime.regime)}${inv.regime.reason ? ` · ${inv.regime.reason}` : ''}` : 'Not measured', 'muted'],
     ['VWAP', inv.vwap?.status === 'OK' ? `${fmt(inv.vwap.vwap)} (${(inv.vwap.anchor ?? '').split(' (')[0]})` : words(inv.vwap?.status ?? 'unavailable'), 'muted'],
   ]);
+  // Pattern history: how the patterns active now followed through before on this instrument (base rates, descriptive).
+  const history = inv.baseRates;
+  const pct = value => `${(value * 100).toFixed(0)}%`;
+  $('intel-history-basis').textContent = history?.status === 'OK'
+    ? `${history.window.bars} closed 5m bars · an outcome counts when price reaches +1 ATR in the pattern's direction before −1 ATR against it within ${history.horizonBars} bars · any-bar baseline: up ${history.baseline.BULLISH?.rate !== null ? pct(history.baseline.BULLISH.rate) : '—'}, down ${history.baseline.BEARISH?.rate !== null ? pct(history.baseline.BEARISH.rate) : '—'}`
+    : `Not enough stored history (${words(history?.status ?? 'unavailable')}).`;
+  const VERDICT = { ABOVE_BASELINE: ['above the any-bar baseline', 'up'], BELOW_BASELINE: ['below the any-bar baseline', 'down'],
+    NOT_DIFFERENT_FROM_BASELINE: ['not different from the baseline', 'muted'], INSUFFICIENT_SAMPLE: ['too few decided samples', 'muted'] };
+  $('intel-history').replaceChildren(...((history?.patterns ?? []).length ? history.patterns.slice(0, 8).map(rate => {
+    const [verdict, tone] = VERDICT[rate.verdict] ?? [words(rate.verdict), 'muted'];
+    return node('li', tone, rate.decided
+      ? `${rate.name} (${words(rate.direction)}): ${rate.followThrough} of ${rate.decided} followed through (${pct(rate.rate)}, 95% ${pct(rate.ci95[0])}–${pct(rate.ci95[1])}) · ${verdict}`
+      : `${rate.name} (${words(rate.direction)}): no decided outcome yet · ${verdict}`);
+  }) : [node('li', 'muted', 'No pattern active now has an earlier occurrence in this window.')]));
   const workflow = $('intel-workflow').children;
   if (workflow.length === 4) {
     workflow[1].querySelector('small').textContent = `${inv.evidence.length + inv.counterevidence.length} cited items`;
