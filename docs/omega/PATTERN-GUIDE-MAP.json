@@ -20,8 +20,15 @@
   "ASCENDING_TRIANGLE",
   "BAT",
   "BB_SQUEEZE_EXPANSION",
+  "BEARISH_CONCEALING_BABY_SWALLOW",
   "BREAKAWAY_GAP",
+  "BREAKAWAY_THREE_CORE",
+  "BULLISH_IN_NECK",
+  "BULLISH_ON_NECK",
+  "BULLISH_THRUSTING",
   "BUTTERFLY",
+  "COLLAPSING_DOJI_STAR",
+  "CONCEALING_BABY_SWALLOW_START",
   "CRAB",
   "CUP_AND_HANDLE",
   "CYPHER",
@@ -29,33 +36,45 @@
   "DESCENDING_TRIANGLE",
   "DOUBLE_BOTTOM",
   "DOUBLE_TOP",
+  "DUMPLING_TOP",
   "EXHAUSTION_GAP",
   "FALLING_WEDGE",
   "FLAG_PENNANT",
+  "FRY_PAN_BOTTOM",
   "GAPPING_PLAY",
   "GARTLEY",
   "HEAD_AND_SHOULDERS",
   "INVERSE_HEAD_AND_SHOULDERS",
   "ISLAND_REVERSAL",
+  "KAGI_SHIFT",
   "KEY_REVERSAL_BAR",
+  "MORNING_PIN_BAR",
   "NEW_PRICE_LINES",
   "OPENING_RANGE_BREAKOUT",
+  "PNF_BREAKOUT",
+  "RANGE_BAR_ACCELERATION",
+  "RENKO_REVERSAL",
   "RISING_WEDGE",
   "RSI_DIVERGENCE_REVERSAL",
   "RUNAWAY_GAP",
+  "SLOW_DOWNTREND",
+  "SLOW_UPTREND",
   "SQUEEZE_ALERT",
   "SYMMETRICAL_TRIANGLE",
   "THREE_DRIVES",
   "THREE_GAP_DOWNSIDE",
-  "TWO_B_REVERSAL"
+  "TOWER_BOTTOM",
+  "TOWER_TOP",
+  "TWO_B_REVERSAL",
+  "VWAP_PIN_REJECTION"
  ],
  "counts": {
   "MAPPED": 91,
-  "MAPPED_PARTIAL": 3,
+  "MAPPED_PARTIAL": 4,
   "MAPPED_SESSION_GATED": 15,
-  "UNRESOLVED": 25,
-  "MAPPED_CONVENTION": 25,
-  "IMPLEMENTED_OUTSIDE_REGISTRY": 3
+  "MAPPED_CONVENTION": 44,
+  "UNRESOLVED": 2,
+  "IMPLEMENTED_OUTSIDE_REGISTRY": 6
  },
  "entries": [
   {
@@ -354,10 +373,12 @@
    "name": "In-Neck (Bullish Variation)",
    "candles": "2",
    "type": "Reversal / Cont.",
-   "keys": [],
-   "unresolved": "VARIANT_UNDEFINED",
-   "note": "TA-Lib CDLINNECK detects only the bearish form",
-   "status": "UNRESOLVED"
+   "keys": [
+    "BULLISH_IN_NECK"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "TA-Lib CDLINNECK rule mirrored with its default candle settings (radar/guide-conventions.js)",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -365,10 +386,12 @@
    "name": "Thrusting Line (Bullish)",
    "candles": "2",
    "type": "Reversal / Cont.",
-   "keys": [],
-   "unresolved": "VARIANT_UNDEFINED",
-   "note": "TA-Lib CDLTHRUSTING detects only the bearish form",
-   "status": "UNRESOLVED"
+   "keys": [
+    "BULLISH_THRUSTING"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "TA-Lib CDLTHRUSTING rule mirrored (radar/guide-conventions.js)",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -376,10 +399,12 @@
    "name": "Bullish On-Neck (Variation)",
    "candles": "2",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "VARIANT_UNDEFINED",
-   "note": "TA-Lib CDLONNECK detects only the bearish form",
-   "status": "UNRESOLVED"
+   "keys": [
+    "BULLISH_ON_NECK"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "TA-Lib CDLONNECK rule mirrored (radar/guide-conventions.js)",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -426,10 +451,12 @@
    "name": "Concealing Baby Swallow (Start)",
    "candles": "2",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "VARIANT_UNDEFINED",
-   "note": "two-candle start stage undefined; four-candle form is CDLCONCEALBABYSWALL",
-   "status": "UNRESOLVED"
+   "keys": [
+    "CONCEALING_BABY_SWALLOW_START"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "first two candles of CDLCONCEALBABYSWALL, reported as an emerging stage only, never a signal",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -567,10 +594,12 @@
    "name": "Bullish Breakaway (3-Core)",
    "candles": "3",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "VARIANT_UNDEFINED",
-   "note": "three-candle core undefined; CDLBREAKAWAY is the five-candle form",
-   "status": "UNRESOLVED"
+   "keys": [
+    "BREAKAWAY_THREE_CORE"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Genesis: CDLBREAKAWAY without its third and fourth candles; pending review",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -630,10 +659,12 @@
    "name": "Morning Pin Bar",
    "candles": "3",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": "three-candle composition undefined; single-bar pin geometry is GUIDE_HAMMER_PIN",
-   "status": "UNRESOLVED"
+   "keys": [
+    "MORNING_PIN_BAR"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Nison morning-star structure with the guide pin-bar scan rule",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -706,10 +737,12 @@
    "name": "Bullish Tower Bottom",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "TOWER_BOTTOM"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Nison; ATR-normalised long and small bodies",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -743,10 +776,12 @@
    "name": "Bullish Dumpling Top (Inverted)",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "FRY_PAN_BOTTOM"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "the inverted dumpling top is Nison's fry pan bottom; same detector",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -754,10 +789,12 @@
    "name": "Fry Pan Bottom",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "FRY_PAN_BOTTOM"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Nison: rounded bottom of small bodies, then a rising window",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -765,10 +802,12 @@
    "name": "Bullish Slow Uptrend",
    "candles": "4+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "SLOW_UPTREND"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Genesis rule; no published definition located; review required",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "I Bullish",
@@ -778,7 +817,7 @@
    "type": "Continuation",
    "keys": [],
    "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": null,
+   "note": "no published definition located; a founder or independent definition is required",
    "status": "UNRESOLVED"
   },
   {
@@ -1309,10 +1348,12 @@
    "name": "Collapsing Doji Star",
    "candles": "3",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": "not a pinned TA-Lib function; guide gives no formula",
-   "status": "UNRESOLVED"
+   "keys": [
+    "COLLAPSING_DOJI_STAR"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Morris / Bulkowski convention as commonly published; review required",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "II Bearish",
@@ -1372,10 +1413,12 @@
    "name": "Bearish Tower Top",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "TOWER_TOP"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Nison; ATR-normalised long and small bodies",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "II Bearish",
@@ -1396,10 +1439,12 @@
    "name": "Dumpling Top",
    "candles": "5+",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "CHART_STRUCTURE_DETECTOR_REQUIRED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "DUMPLING_TOP"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Nison: rounded top of small bodies, then a falling window",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "II Bearish",
@@ -1407,10 +1452,12 @@
    "name": "Bearish Slow Downtrend",
    "candles": "4+",
    "type": "Continuation",
-   "keys": [],
-   "unresolved": "QUANTITATIVE_DEFINITION_ABSENT",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "SLOW_DOWNTREND"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "Genesis rule; no published definition located; review required",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "II Bearish",
@@ -1431,10 +1478,12 @@
    "name": "Bearish Concealing Baby Swallow",
    "candles": "4",
    "type": "Reversal",
-   "keys": [],
-   "unresolved": "VARIANT_UNDEFINED",
-   "note": "CDLCONCEALBABYSWALL detects only the bullish form",
-   "status": "UNRESOLVED"
+   "keys": [
+    "BEARISH_CONCEALING_BABY_SWALLOW"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "TA-Lib CDLCONCEALBABYSWALL rule mirrored",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "III Neutral",
@@ -1837,10 +1886,12 @@
    "name": "Renko Bricks",
    "candles": "N/A (Price)",
    "type": "Neutral / Cont.",
-   "keys": [],
-   "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "RENKO_REVERSAL"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "close-based bricks, 2-box reversal, box = window ATR14 (radar/alternative-charts.js)",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1848,10 +1899,12 @@
    "name": "Kagi Charts",
    "candles": "N/A (Price)",
    "type": "Neutral / Rev.",
-   "keys": [],
-   "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "KAGI_SHIFT"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "close-based, reversal = window ATR14; yang/yin shift",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1859,10 +1912,12 @@
    "name": "Range Bars",
    "candles": "N/A (Price)",
    "type": "Volatility Setup",
-   "keys": [],
+   "keys": [
+    "RANGE_BAR_ACCELERATION"
+   ],
    "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "note": "transform implemented on trade sequences only (never approximated from OHLC); live wiring to stored trades pending",
+   "status": "MAPPED_PARTIAL"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1870,10 +1925,12 @@
    "name": "Point & Figure (P&F)",
    "candles": "N/A (Price)",
    "type": "Neutral / Rev.",
-   "keys": [],
-   "unresolved": "ALTERNATIVE_CHART_TRANSFORM_UNDEFINED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "keys": [
+    "PNF_BREAKOUT"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "close method, 3-box reversal, box = window ATR14",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "V Gap/Harmonic/Alternative",
@@ -1970,10 +2027,12 @@
    "name": "VWAP Rejection + Pin Bar (Intraday)",
    "candles": "n/a",
    "type": "Combo",
-   "keys": [],
-   "unresolved": "SESSION_GAP_GATED",
-   "note": "VWAP anchor requires a verified session",
-   "status": "UNRESOLVED"
+   "keys": [
+    "VWAP_PIN_REJECTION"
+   ],
+   "unresolved": "PUBLISHED_CONVENTION",
+   "note": "guide combo with the guide pin rule; VWAP anchored to the NYSE regular session for equities (verified), UTC day for crypto (convention)",
+   "status": "MAPPED_CONVENTION"
   },
   {
    "part": "VI Combos and scan rules",
@@ -2082,9 +2141,9 @@
    "candles": "n/a",
    "type": "Engine",
    "keys": [],
-   "unresolved": "VARIANT_UNDEFINED",
-   "note": "marketClass contract exists; per-instrument verified session basis absent",
-   "status": "UNRESOLVED"
+   "unresolved": null,
+   "note": "instrumentProfile() in radar/regime-routing.js: crypto continuous, IEX equities on the verified NYSE calendar, anything unverified keeps gap rules off",
+   "status": "IMPLEMENTED_OUTSIDE_REGISTRY"
   },
   {
    "part": "VIII Engine specification",
@@ -2093,9 +2152,9 @@
    "candles": "n/a",
    "type": "Engine",
    "keys": [],
-   "unresolved": "ENGINE_SPEC_NOT_IMPLEMENTED",
-   "note": "S07 attention model uses different disclosed factors; a 0-100 composite is not a probability",
-   "status": "UNRESOLVED"
+   "unresolved": null,
+   "note": "guideScore() in radar/regime-routing.js: last-bar detections only, unmeasured components null, uncalibrated and not a probability; S07 ranking unchanged",
+   "status": "IMPLEMENTED_OUTSIDE_REGISTRY"
   },
   {
    "part": "VIII Engine specification",
@@ -2104,9 +2163,9 @@
    "candles": "n/a",
    "type": "Engine",
    "keys": [],
-   "unresolved": "ENGINE_SPEC_NOT_IMPLEMENTED",
-   "note": null,
-   "status": "UNRESOLVED"
+   "unresolved": null,
+   "note": "routeDetection() in radar/regime-routing.js annotates every detection (prioritized, neutral, suppressed with reason); nothing is deleted",
+   "status": "IMPLEMENTED_OUTSIDE_REGISTRY"
   },
   {
    "part": "VIII Engine specification",

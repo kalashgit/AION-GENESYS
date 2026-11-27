@@ -803,6 +803,8 @@ function renderTechnicalPatterns(result) {
     if (context?.precedingTrend) details.push(`prior trend ${context.precedingTrend.toLowerCase()}`);
     if (context?.priorVolumeRatio) details.push(`${formatTechnical(context.priorVolumeRatio)}× prior volume`);
     if (context?.emaPeriods) details.push(context.emaPeriods.map(period => `EMA${period}`).join(', '));
+    if (pattern.routing) details.push(`${pattern.routing.route.toLowerCase()}: ${pattern.routing.reason}${pattern.routing.confirmation ? ' · next-candle confirmation required' : ''}`);
+    if (pattern.guideScore) details.push(`guide score ${formatTechnical(pattern.guideScore.score)}/${pattern.guideScore.max} (uncalibrated, not a probability)`);
     return node('li', '', details.join(' · '));
   }));
   if (!matches.length) $('technical-patterns').append(node('li', '', 'No recognized patterns in the available window.'));
@@ -869,6 +871,7 @@ async function loadTechnicalAnalysis(key) {
     $('technical-status').textContent = result
       ? `${basis[result.basis] ?? ''}${result.candlesUsed} contiguous candles · ${result.engine === 'GENESIS_JS' ? 'Genesis JS engine (TA-Lib not installed on this host)' : `TA-Lib ${result.taLibVersion} · talipp ${result.talippVersion}`}`
       : 'Waiting for a closed candle.';
+    if (result?.regime) $('technical-status').textContent += ` · regime ${result.regime.regime.toLowerCase().replace('_', ' ')}${result.regime.reason ? ` (${result.regime.reason})` : ''}`;
     if (!result) return;
     const values = Object.entries(result.indicators).flatMap(([name, outputs]) =>
       Object.entries(outputs).map(([field, value]) => node('li', '', `${name} ${field} · ${formatTechnical(value)}`)));

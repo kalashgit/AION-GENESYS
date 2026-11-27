@@ -11,6 +11,9 @@ import { analyzeStructure, atrSeries, contiguousTail } from './market-structure.
 import { bollingerSeries, detectStructurePatterns, rsiSeries } from './pattern-structures.js';
 import { VWAP_ANCHORS, analyzeIntelligence } from './market-intelligence.js';
 import { detectSessionPatterns } from './session-patterns.js';
+import { detectGuideConventions } from './guide-conventions.js';
+import { alternativeCharts } from './alternative-charts.js';
+import { instrumentProfile, routeAndScore } from './regime-routing.js';
 import { priceScenarios } from './price-scenarios.js';
 import { EQUITY_BARS } from './equity-bars.js';
 import { DEVELOPMENT_MARKET } from './development-market.js';
@@ -118,13 +121,26 @@ export function createTechnicalAnalysis(python) {
       const detected = detectStructurePatterns(bars);
       // Gap and opening-range rules need a verified session: US equities (IEX or synthetic .SIM); crypto is continuous.
       const sessionPatterns = detectSessionPatterns(bars, { frame: interval, continuous: !(equity || developmentSession) });
-      const patterns = [...(result?.patterns ?? []), ...detected.detections, ...sessionPatterns.detections].sort((a, b) => b.time - a.time || a.key.localeCompare(b.key));
-      const structureAnalysis = analyzeStructure(bars, patterns, { trades });
-      const structurePatterns = { model: detected.model, status: detected.status, counts: detected.counts ?? {}, pivots: detected.pivots ?? 0,
-        emerging: detected.emerging ?? [], session: { model: sessionPatterns.model, status: sessionPatterns.status } };
       // Trend strength, structure, liquidity and VWAP on the same bars; VWAP needs real traded volume and a declared anchor.
       const intelligence = analyzeIntelligence(bars, { anchor: equity || developmentSession ? VWAP_ANCHORS.NYSE_REGULAR : VWAP_ANCHORS.UTC_DAY, volumeEligible: !broker });
-      const scoped = result ? { ...result, patterns, basis, structureAnalysis, structurePatterns, intelligence, scenarios: priceScenarios(bars, structureAnalysis) } : result;
+      // Remaining guide entries (S05.01): candle conventions and TA-Lib mirrors, VWAP pin rejection, alternative-chart signals.
+      const { bars: tail } = contiguousTail(bars);
+      const vwapByTime = intelligence.vwap?.status === 'OK' ? new Map(intelligence.vwap.series.map(point => [point.time, point.vwap])) : null;
+      const conventions = detectGuideConventions(tail, { vwapByTime });
+      const alternative = alternativeCharts(tail);
+      const merged = [...(result?.patterns ?? []), ...detected.detections, ...sessionPatterns.detections, ...conventions.detections, ...alternative.detections]
+        .sort((a, b) => b.time - a.time || a.key.localeCompare(b.key));
+      const structureAnalysis = analyzeStructure(bars, merged, { trades });
+      // Guide VIII: regime routing on every detection; the uncalibrated guide score on last-bar detections only.
+      const references = [...(structureAnalysis?.levels?.levels ?? []).map(level => level.price), intelligence.trend?.ema50,
+        intelligence.vwap?.vwap, structureAnalysis?.profile?.poc, structureAnalysis?.profile?.valueAreaLow, structureAnalysis?.profile?.valueAreaHigh];
+      const routed = routeAndScore(merged, { bars: tail, trend: intelligence.trend, references });
+      const patterns = routed.detections;
+      const structurePatterns = { model: detected.model, status: detected.status, counts: detected.counts ?? {}, pivots: detected.pivots ?? 0,
+        emerging: [...(detected.emerging ?? []), ...(conventions.emerging ?? [])], session: { model: sessionPatterns.model, status: sessionPatterns.status },
+        conventions: { model: conventions.model, status: conventions.status } };
+      const scoped = result ? { ...result, patterns, basis, structureAnalysis, structurePatterns, intelligence, scenarios: priceScenarios(bars, structureAnalysis),
+        regime: routed.regime, instrumentProfile: instrumentProfile(instrument, { provider: basis }), alternativeCharts: { ...alternative, detections: undefined } } : result;
       cache.set(key, { identity, result: scoped });
       return scoped;
     } finally {

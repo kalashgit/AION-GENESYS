@@ -60,13 +60,13 @@ add(P1, "Two-candle", [
     ("Homing Pigeon", "2", "Reversal", ["CDLHOMINGPIGEON"]),
     ("Matching Low", "2", "Reversal", ["CDLMATCHINGLOW"]),
     ("Bullish Separating Lines", "2", "Continuation", ["CDLSEPARATINGLINES"]),
-    ("In-Neck (Bullish Variation)", "2", "Reversal / Cont.", [], VARIANT, "TA-Lib CDLINNECK detects only the bearish form"),
-    ("Thrusting Line (Bullish)", "2", "Reversal / Cont.", [], VARIANT, "TA-Lib CDLTHRUSTING detects only the bearish form"),
-    ("Bullish On-Neck (Variation)", "2", "Continuation", [], VARIANT, "TA-Lib CDLONNECK detects only the bearish form"),
+    ("In-Neck (Bullish Variation)", "2", "Reversal / Cont.", ["BULLISH_IN_NECK"], CONV, "TA-Lib CDLINNECK rule mirrored with its default candle settings (radar/guide-conventions.js)"),
+    ("Thrusting Line (Bullish)", "2", "Reversal / Cont.", ["BULLISH_THRUSTING"], CONV, "TA-Lib CDLTHRUSTING rule mirrored (radar/guide-conventions.js)"),
+    ("Bullish On-Neck (Variation)", "2", "Continuation", ["BULLISH_ON_NECK"], CONV, "TA-Lib CDLONNECK rule mirrored (radar/guide-conventions.js)"),
     ("Bullish Doji Star", "2", "Reversal", ["CDLDOJISTAR"]),
     ("Bullish Tasuki Gap (Upside)", "2", "Continuation", ["CDLTASUKIGAP"], GAP),
     ("Side-by-Side White Lines", "2", "Continuation", ["CDLGAPSIDESIDEWHITE"], GAP),
-    ("Concealing Baby Swallow (Start)", "2", "Reversal", [], VARIANT, "two-candle start stage undefined; four-candle form is CDLCONCEALBABYSWALL"),
+    ("Concealing Baby Swallow (Start)", "2", "Reversal", ["CONCEALING_BABY_SWALLOW_START"], CONV, "first two candles of CDLCONCEALBABYSWALL, reported as an emerging stage only, never a signal"),
 ])
 add(P1, "Three-candle", [
     ("Morning Star", "3", "Reversal", ["CDLMORNINGSTAR"]),
@@ -79,12 +79,12 @@ add(P1, "Three-candle", [
     ("Unique Three River Bottom", "3", "Reversal", ["CDLUNIQUE3RIVER"]),
     ("Bullish Abandoned Baby", "3", "Reversal", ["CDLABANDONEDBABY"], GAP),
     ("Bullish Tri-Star", "3", "Reversal", ["CDLTRISTAR"]),
-    ("Bullish Breakaway (3-Core)", "3", "Reversal", [], VARIANT, "three-candle core undefined; CDLBREAKAWAY is the five-candle form"),
+    ("Bullish Breakaway (3-Core)", "3", "Reversal", ["BREAKAWAY_THREE_CORE"], CONV, "Genesis: CDLBREAKAWAY without its third and fourth candles; pending review"),
     ("Upside Gap Two Crows (Failure)", "3", "Reversal / Cont.", ["CDLUPSIDEGAP2CROWS"], GAP, "failure reading requires follow-through confirmation"),
     ("Deliberation (Bullish Pause)", "3", "Reversal / Pause", ["CDLSTALLEDPATTERN"]),
     ("Advance Block (Bullish Slowing)", "3", "Reversal / Pause", ["CDLADVANCEBLOCK"]),
     ("Bullish Three-Line Strike", "3", "Reversal", ["CDL3LINESTRIKE"]),
-    ("Morning Pin Bar", "3", "Reversal", [], DEF, "three-candle composition undefined; single-bar pin geometry is GUIDE_HAMMER_PIN"),
+    ("Morning Pin Bar", "3", "Reversal", ["MORNING_PIN_BAR"], CONV, "Nison morning-star structure with the guide pin-bar scan rule"),
 ])
 add(P1, "Four+ candle", [
     ("Rising Three Methods", "5", "Continuation", ["CDLRISEFALL3METHODS"]),
@@ -92,13 +92,13 @@ add(P1, "Four+ candle", [
     ("Bullish Breakaway", "5", "Reversal", ["CDLBREAKAWAY"]),
     ("Concealing Baby Swallow", "4", "Reversal", ["CDLCONCEALBABYSWALL"]),
     ("Ladder Bottom", "5", "Reversal", ["CDLLADDERBOTTOM"]),
-    ("Bullish Tower Bottom", "5+", "Reversal", [], STRUCT),
+    ("Bullish Tower Bottom", "5+", "Reversal", ["TOWER_BOTTOM"], CONV, "Nison; ATR-normalised long and small bodies"),
     ("Upside Tasuki Gap", "3+", "Continuation", ["CDLTASUKIGAP"], GAP),
     ("Upside Gap Three Methods", "3+", "Continuation", ["CDLXSIDEGAP3METHODS"], GAP),
-    ("Bullish Dumpling Top (Inverted)", "5+", "Reversal", [], STRUCT),
-    ("Fry Pan Bottom", "5+", "Reversal", [], STRUCT),
-    ("Bullish Slow Uptrend", "4+", "Continuation", [], DEF),
-    ("Bullish Vanguard", "4", "Continuation", [], DEF),
+    ("Bullish Dumpling Top (Inverted)", "5+", "Reversal", ["FRY_PAN_BOTTOM"], CONV, "the inverted dumpling top is Nison's fry pan bottom; same detector"),
+    ("Fry Pan Bottom", "5+", "Reversal", ["FRY_PAN_BOTTOM"], CONV, "Nison: rounded bottom of small bodies, then a rising window"),
+    ("Bullish Slow Uptrend", "4+", "Continuation", ["SLOW_UPTREND"], CONV, "Genesis rule; no published definition located; review required"),
+    ("Bullish Vanguard", "4", "Continuation", [], DEF, "no published definition located; a founder or independent definition is required"),
 ])
 add(P2, "Single-candle", [
     ("Hanging Man", "1", "Reversal", ["CDLHANGINGMAN"]),
@@ -145,19 +145,19 @@ add(P2, "Three-candle", [
     ("Advance Block", "3", "Reversal", ["CDLADVANCEBLOCK"]),
     ("Deliberation (Stalled Pattern)", "3", "Reversal", ["CDLSTALLEDPATTERN"]),
     ("Bearish Three-Line Strike", "3", "Continuation / Rev.", ["CDL3LINESTRIKE"]),
-    ("Collapsing Doji Star", "3", "Reversal", [], DEF, "not a pinned TA-Lib function; guide gives no formula"),
+    ("Collapsing Doji Star", "3", "Reversal", ["COLLAPSING_DOJI_STAR"], CONV, "Morris / Bulkowski convention as commonly published; review required"),
 ])
 add(P2, "Four+ candle", [
     ("Falling Three Methods", "5", "Continuation", ["CDLRISEFALL3METHODS"]),
     ("Bearish Breakaway", "5", "Reversal", ["CDLBREAKAWAY"]),
     ("Bearish Mat Hold", "5", "Continuation", ["BEARISH_MAT_HOLD"], GAP),
     ("Ladder Top", "5", "Reversal", ["LADDER_TOP"]),
-    ("Bearish Tower Top", "5+", "Reversal", [], STRUCT),
+    ("Bearish Tower Top", "5+", "Reversal", ["TOWER_TOP"], CONV, "Nison; ATR-normalised long and small bodies"),
     ("Downside Gap Three Methods", "3+", "Continuation", ["CDLXSIDEGAP3METHODS"], GAP),
-    ("Dumpling Top", "5+", "Reversal", [], STRUCT),
-    ("Bearish Slow Downtrend", "4+", "Continuation", [], DEF),
+    ("Dumpling Top", "5+", "Reversal", ["DUMPLING_TOP"], CONV, "Nison: rounded top of small bodies, then a falling window"),
+    ("Bearish Slow Downtrend", "4+", "Continuation", ["SLOW_DOWNTREND"], CONV, "Genesis rule; no published definition located; review required"),
     ("Three-Gap Downside", "4+", "Continuation", ["THREE_GAP_DOWNSIDE"], CONV, "session instruments only (NYSE calendar); guide continuation type used, Nison reads exhaustion"),
-    ("Bearish Concealing Baby Swallow", "4", "Reversal", [], VARIANT, "CDLCONCEALBABYSWALL detects only the bullish form"),
+    ("Bearish Concealing Baby Swallow", "4", "Reversal", ["BEARISH_CONCEALING_BABY_SWALLOW"], CONV, "TA-Lib CDLCONCEALBABYSWALL rule mirrored"),
 ])
 add(P3, "Neutral / context", [
     ("Standard Doji", "1", "Neutral", ["CDLDOJI", "GUIDE_DOJI"]),
@@ -200,8 +200,11 @@ add(P5, "Harmonic and geometric", [
                       ("Crab Pattern", "CRAB"), ("Cypher Pattern", "CYPHER"), ("Three Drives", "THREE_DRIVES"))
 ])
 add(P5, "Alternative charts", [
-    (name, "N/A (Price)", kind, [], ALT) for name, kind in (("Renko Bricks", "Neutral / Cont."), ("Kagi Charts", "Neutral / Rev."),
-                                                       ("Range Bars", "Volatility Setup"), ("Point & Figure (P&F)", "Neutral / Rev."))
+    (name, "N/A (Price)", kind, [key], status, note) for name, kind, key, status, note in (
+        ("Renko Bricks", "Neutral / Cont.", "RENKO_REVERSAL", CONV, "close-based bricks, 2-box reversal, box = window ATR14 (radar/alternative-charts.js)"),
+        ("Kagi Charts", "Neutral / Rev.", "KAGI_SHIFT", CONV, "close-based, reversal = window ATR14; yang/yin shift"),
+        ("Range Bars", "Volatility Setup", "RANGE_BAR_ACCELERATION", ALT, "transform implemented on trade sequences only (never approximated from OHLC); live wiring to stored trades pending"),
+        ("Point & Figure (P&F)", "Neutral / Rev.", "PNF_BREAKOUT", CONV, "close method, 3-box reversal, box = window ATR14"))
 ])
 add(P5, "Tape-reading and breakout", [
     ("Hook Reversal", "2", "Reversal", [], DEF, "published hook-reversal definitions conflict; a founder or independent choice of definition is required"),
@@ -213,7 +216,7 @@ add(P5, "Tape-reading and breakout", [
 add(P6, "Indicator combos", [
     ("RSI Divergence + Reversal Candle", "n/a", "Combo", ["RSI_DIVERGENCE_REVERSAL"]),
     ("Bollinger Band Squeeze + Expansion Bar", "n/a", "Combo", ["BB_SQUEEZE_EXPANSION"], CONV, "guide rule; 'multi-week lows' read as the 60-bar width low (Genesis)"),
-    ("VWAP Rejection + Pin Bar (Intraday)", "n/a", "Combo", [], GAP, "VWAP anchor requires a verified session"),
+    ("VWAP Rejection + Pin Bar (Intraday)", "n/a", "Combo", ["VWAP_PIN_REJECTION"], CONV, "guide combo with the guide pin rule; VWAP anchored to the NYSE regular session for equities (verified), UTC day for crypto (convention)"),
     ("Moving Average Confluence", "n/a", "Combo", ["DAILY_EMA_CONFLUENCE"], VARIANT, "bullish daily EMA50/200 only; bearish and intraday forms absent"),
 ])
 add(P6, "Scan rules", [
@@ -226,9 +229,9 @@ add(P6, "Scan rules", [
 add(P8, "Engine specification", [
     ("Multi-timeframe OHLCV ingestion (1m to weekly)", "n/a", "Engine", [], None, "implemented by the Sentinel event-time engine (S04.01), not a registry key"),
     ("ATR14-normalized geometry", "n/a", "Engine", [], None, "implemented in context_for() of the analysis worker"),
-    ("Asset-class and session tagging", "n/a", "Engine", [], VARIANT, "marketClass contract exists; per-instrument verified session basis absent"),
-    ("Composite opportunity score (30/25/20/15/10)", "n/a", "Engine", [], ENGINE, "S07 attention model uses different disclosed factors; a 0-100 composite is not a probability"),
-    ("Regime-adaptive signal routing", "n/a", "Engine", [], ENGINE),
+    ("Asset-class and session tagging", "n/a", "Engine", [], None, "instrumentProfile() in radar/regime-routing.js: crypto continuous, IEX equities on the verified NYSE calendar, anything unverified keeps gap rules off"),
+    ("Composite opportunity score (30/25/20/15/10)", "n/a", "Engine", [], None, "guideScore() in radar/regime-routing.js: last-bar detections only, unmeasured components null, uncalibrated and not a probability; S07 ranking unchanged"),
+    ("Regime-adaptive signal routing", "n/a", "Engine", [], None, "routeDetection() in radar/regime-routing.js annotates every detection (prioritized, neutral, suppressed with reason); nothing is deleted"),
     ("Next-candle confirmation, wick + 0.25-0.50 ATR invalidation, 3-5 bar time decay", "n/a", "Engine", [], None, "implemented by setupLifecycle in radar/market-structure.js (0.25 ATR, 3 bars; pattern-extreme basis for multi-bar structures)"),
 ])
 
@@ -248,9 +251,9 @@ def status(entry):
 
 
 def structure_keys():
-    """Detector keys defined in radar/pattern-structures.js (DEFINITIONS) and radar/session-patterns.js (SESSION_DEFINITIONS)."""
+    """Detector keys defined in radar/pattern-structures.js, radar/session-patterns.js, radar/guide-conventions.js and radar/alternative-charts.js."""
     root = Path(__file__).resolve().parents[1]
-    source = "".join((root / name).read_text(encoding="utf-8") for name in (JS, "radar/session-patterns.js"))
+    source = "".join((root / name).read_text(encoding="utf-8") for name in (JS, "radar/session-patterns.js", "radar/guide-conventions.js", "radar/alternative-charts.js"))
     return sorted(re.findall(r"^  ([A-Z0-9_]+): \{ name: ", source, flags=re.M))
 
 
