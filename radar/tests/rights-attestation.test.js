@@ -19,7 +19,10 @@ test('Alpaca IEX: observe and private display follow the published terms; retain
   for (const purpose of ['ai_inference', 'external_model_transfer', 'model_training', 'redistribute', 'broker_write']) {
     assert.equal(providerRights('alpaca-iex', purpose, 'NVDA.IEX').allowed, false, purpose);
   }
-  assert.deepEqual(providerStatuses().find(p => p.id === 'alpaca-iex').attestable, ['retain', 'derive']);
+  assert.equal(providerRights('alpaca-iex', 'export', 'NVDA.IEX').allowed, false, 'export to the founder\'s own Langfuse project is denied until attested');
+  assert.deepEqual(providerStatuses().find(p => p.id === 'alpaca-iex').attestable, ['retain', 'derive', 'export']);
+  assert.deepEqual(providerStatuses().find(p => p.id === 'coinbase-exchange-private').attestable, ['export']);
+  assert.deepEqual(providerStatuses().find(p => p.id === 'etoro').attestable, [], 'eToro quotes and account data are never exportable');
 });
 
 test('an attestation opens only attestable purposes, survives restart by replay, and a revocation withdraws it', () => {

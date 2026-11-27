@@ -142,6 +142,7 @@ export function createApp(db, config) {
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE',
           ...(config.development ? { development: config.development.status() } : {}),
           ...(config.clockMonitor ? { clock: config.clockMonitor.status() } : {}),
+          ...(config.langfuse ? { langfuse: config.langfuse.status() } : {}),
           ...(equity ? { equity_live: equity.phase === 'SUBSCRIBED', equity_phase: equity.phase, equity_session: equity.session.state, equity_rights: equity.rights } : {}) });
       }
       if (config.mode === 'LIVE_INTELLIGENCE' && request.method === 'POST' &&
@@ -487,6 +488,11 @@ export function createApp(db, config) {
         return;
       }
       if (url.pathname === '/api/stream/latency' && request.method === 'GET') return json(200, displayLatency.summary());
+      // Real-receipt test for the Langfuse exporter (local only, not on the phone allowlist): sends one trace holding no market-derived content.
+      if (url.pathname === '/api/langfuse/test' && request.method === 'POST' && config.langfuse && local) {
+        if (request.headers['x-radar-action'] !== 'langfuse-test') return json(403, { error: 'Langfuse test header required' });
+        return json(200, { result: await config.langfuse.sendTest(), status: config.langfuse.status() });
+      }
       if (url.pathname === '/api/stream/latency' && request.method === 'POST') {
         if (request.headers['x-radar-action'] !== 'latency' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON latency header required' });
         try {

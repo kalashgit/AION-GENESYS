@@ -11,6 +11,9 @@
 #   genesis.sh rollback            go back to the commit that ran before the last update
 #   genesis.sh sec-contact [email]   set the contact address SEC EDGAR requires (stored only in ~/.config/genesis/genesis.env)
 #   genesis.sh etoro-key [--remove]  type your read-only eToro apiKey and userKey (hidden); saved owner-only, never printed
+#   genesis.sh langfuse-key [--remove]  type your Langfuse Cloud project keys (hidden); saved owner-only
+#   genesis.sh attest-export coinbase|alpaca   your decision to let structural traces (no prices or text) of that source go to Langfuse
+#   genesis.sh langfuse-test         send one content-free test trace and show Langfuse's receipt
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
 set -euo pipefail
@@ -132,6 +135,12 @@ status() {
       console.log('clock:    TV '+s(c.behindMs)+(c.behindMs>=0?' behind':' ahead of')+' Coinbase ±'+s(c.uncertaintyMs)+' · tolerance '+(c.toleranceMs/1000)+' s · '+c.state+' · '+c.measuredAt);
     }).catch(()=>console.log('clock:    unavailable'))"
   node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/health',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(h=>{
+      const l=h.langfuse; if(!l){console.log('trace:    langfuse not configured (genesis.sh langfuse-key)');return;}
+      const r=l.lastReceipt; console.log('trace:    langfuse '+l.state+' · sent '+l.sent+' · held back by rights '+l.blockedByRights+' · queued '+l.queued
+        +(r?' · last receipt HTTP '+r.http+' '+r.at:' · no receipt yet'));
+    }).catch(()=>console.log('trace:    unavailable'))"
+  node -e "
     fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/radar?instrument=BTC-USD&seconds=60',{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(d=>{
       const b=d.broker; if(!b){console.log('etoro:    not configured (genesis.sh etoro-key)');return;}
       const src=Object.entries(b.sources||{}).map(([k,v])=>k+' '+String(v.status).toLowerCase()).join(' · ');
@@ -180,6 +189,68 @@ etoro_key() {
   chmod 600 "$CONF_DIR/etoro.json"
   set_env GENESIS_ETORO_CREDENTIAL_FILE "$CONF_DIR/etoro.json"
   say "Saved. Run 'genesis.sh restart', wait a minute, then 'genesis.sh status': the etoro line shows which reads connected."
+}
+
+# Langfuse Cloud (free Hobby tier): project keys typed at a hidden prompt, stored owner-only, sent only to Langfuse's API host.
+langfuse_key() {
+  if [ "${1:-}" = "--remove" ]; then
+    rm -f "$CONF_DIR/langfuse.json"; unset_env GENESIS_LANGFUSE_KEY_FILE; unset_env GENESIS_LANGFUSE_HOST
+    say "Langfuse keys removed. Run 'genesis.sh restart'."; return 0
+  fi
+  [ -t 0 ] || { say "Run this in the terminal itself: it asks for the keys at a hidden prompt."; exit 1; }
+  say "Langfuse Cloud project keys (Settings -> API Keys in your project). Stored in $CONF_DIR/langfuse.json (owner-only)."
+  local region host pk sk
+  read -r -p "Project region: 1 = EU (cloud.langfuse.com), 2 = US (us.cloud.langfuse.com) [1]: " region
+  case "${region:-1}" in 1) host="https://cloud.langfuse.com" ;; 2) host="https://us.cloud.langfuse.com" ;; *) say "Choose 1 or 2; nothing saved."; exit 1 ;; esac
+  read -r -s -p "Public key (pk-lf-..., hidden): " pk; echo
+  read -r -s -p "Secret key (sk-lf-..., hidden): " sk; echo
+  if ! [[ "$pk" =~ ^pk-lf-[A-Za-z0-9-]{8,80}$ ]] || ! [[ "$sk" =~ ^sk-lf-[A-Za-z0-9-]{8,80}$ ]]; then
+    pk=""; sk=""; say "A key did not look like pk-lf-... / sk-lf-.... Nothing was saved; try again."; exit 1
+  fi
+  printf '%s\n%s\n' "$pk" "$sk" | node -e "
+    let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const [publicKey,secretKey]=s.split('\\n');
+      require('fs').writeFileSync(process.argv[1],JSON.stringify({publicKey,secretKey}),{mode:0o600});})" "$CONF_DIR/langfuse.json"
+  pk=""; sk=""
+  chmod 600 "$CONF_DIR/langfuse.json"
+  set_env GENESIS_LANGFUSE_KEY_FILE "$CONF_DIR/langfuse.json"
+  set_env GENESIS_LANGFUSE_HOST "$host"
+  say "Saved. Run 'genesis.sh restart', then 'genesis.sh langfuse-test' (sends one trace with no market content)."
+}
+
+# Your decision, recorded as append-only evidence: structural traces of that market source (identifiers, kinds, times and versions;
+# no prices, sizes, text or directions) may go to your own Langfuse project. Revoke any time in Sources -> Rights.
+attest_export() {
+  load_env
+  local provider label terms
+  case "${1:-}" in
+    coinbase) provider="coinbase-exchange-private"; label="Coinbase"; terms="Your Coinbase permission is recorded as private deterministic use; Genesis cannot check that it covers third-party processing, so this is your decision and your responsibility." ;;
+    alpaca) provider="alpaca-iex"; label="Alpaca IEX"; terms="Alpaca's published terms forbid sharing data or derivatives with third parties. Structural metadata holds no prices or text, but only Alpaca can waive that clause, so this is your decision and your responsibility." ;;
+    *) say "Usage: genesis.sh attest-export coinbase|alpaca"; exit 2 ;;
+  esac
+  local statement="Founder attestation: I authorise Genesis to send structural trace metadata (identifiers, kinds, times and versions; no prices, sizes, text or directions) derived from my $label data to my own Langfuse Cloud project. I accept responsibility for the provider's terms. No model inference, training, redistribution or trading use."
+  say "This records YOUR decision for $label:"
+  say ""
+  say "  $statement"
+  say ""
+  say "$terms"
+  say "Revoke later in Sources -> Rights; revoking stops further export (what Langfuse already holds is deleted in your Langfuse project)."
+  read -r -p "Type ATTEST to record it, anything else to cancel: " answer
+  [ "$answer" = "ATTEST" ] || { say "Cancelled; nothing recorded."; return 0; }
+  PROVIDER="$provider" STATEMENT="$statement" node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/rights/attest',{method:'POST',headers:{'Content-Type':'application/json','X-Radar-Action':'rights'},
+      body:JSON.stringify({provider:process.env.PROVIDER,purposes:['export'],statement:process.env.STATEMENT})})
+      .then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);console.log('Recorded: '+j.attested.join(', ')+' · evidence '+String(j.id).slice(0,12));})
+      .catch(e=>{console.log('Not recorded: '+e.message+' (is Genesis running? start it first)');process.exit(1)})"
+}
+
+langfuse_test() {
+  load_env
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/langfuse/test',{method:'POST',headers:{'X-Radar-Action':'langfuse-test'},signal:AbortSignal.timeout(20000)})
+      .then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);const x=j.result||{};
+        console.log(x.ok?'Langfuse receipt: HTTP '+x.http+', '+x.accepted+' accepted, '+x.rejected+' rejected · host '+j.status.host:'Langfuse test failed: '+(x.error||('HTTP '+x.http)));
+        if(!x.ok)process.exit(1)})
+      .catch(e=>{console.log('Test not run: '+e.message+' (needs langfuse-key, then restart)');process.exit(1)})"
 }
 
 attest() {
@@ -334,6 +405,9 @@ case "${1:-}" in
   preflight) shift; load_env; (cd "$ROOT" && node scripts/alpaca-preflight.mjs "$@") ;;
   attest) attest ;;
   sec-contact) shift; sec_contact "${1:-}" ;;
+  langfuse-key) shift; langfuse_key "${1:-}" ;;
+  attest-export) shift; attest_export "${1:-}" ;;
+  langfuse-test) langfuse_test ;;
   etoro-key) shift; etoro_key "${1:-}" ;;
   probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
   update) shift; update "${1:-}" ;;

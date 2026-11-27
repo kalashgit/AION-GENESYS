@@ -57,7 +57,11 @@ export async function runGenesisMemory(db, config, signal, { intervalMs = M.inte
     const now = clock(), at = new Date(now).toISOString();
     for (const instrument of universe()) {
       if (signal.aborted) return;
-      try { recordInvestigation(db, genesisInvestigation(db, config, instrument, now), at); }
+      try {
+        const inv = genesisInvestigation(db, config, instrument, now);
+        const evidenceId = recordInvestigation(db, inv, at);
+        if (evidenceId) config.langfuse?.enqueue({ evidenceId, inv }); // structural trace only, and only while 'export' is attested
+      }
       catch (error) { if (!(error instanceof TypeError)) console.error('Genesis memory update failed:', error.message); }
     }
     await new Promise(resolve => {

@@ -1,7 +1,10 @@
 export const RIGHTS_VERSION = 'GenesisProviderRights/3';
 
+// 'export' (S02): sending structural trace metadata (identifiers, kinds, times, versions: no prices, sizes, text or directions) to the
+// founder's own observability project. Separate from every other purpose, denied unless the founder attests; it never covers
+// derived values or content, model inference, training or redistribution.
 const purposes = [
-  'observe', 'retain', 'derive', 'private_display', 'ai_inference', 'external_model_transfer',
+  'observe', 'retain', 'derive', 'private_display', 'export', 'ai_inference', 'external_model_transfer',
   'model_training', 'redistribute', 'broker_write',
 ];
 const restricted = ['ai_inference', 'external_model_transfer', 'model_training', 'redistribute', 'broker_write'];
@@ -11,7 +14,7 @@ const providers = {
     name: 'Coinbase Exchange private research', status: 'AUTHORIZED_PRIVATE_RESEARCH',
     evidence: ['https://github.com/kalashgit/AION-GENESYS/issues/90', 'https://www.coinbase.com/legal/market_data'],
     approval: 'FOUNDER_ASSERTED_PRIVATE_DETERMINISTIC', instruments: ['BTC-USD', 'ETH-USD', 'SOL-USD'],
-    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW', export: 'FOUNDER_ATTESTATION',
     reason: 'Private deterministic observation for the founder in the local Terminal.',
   },
   'coinbase-btc-usd': {
@@ -84,7 +87,7 @@ const providers = {
     evidence: ['https://docs.alpaca.markets/us/docs/about-market-data-api', 'https://alpaca.markets/disclosures',
       'https://files.alpaca.markets/disclosures/alpaca_terms_and_conditions.pdf'],
     instrumentPattern: /^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?\.IEX$/, sampleInstrument: 'SPY.IEX',
-    observe: 'ALLOW', private_display: 'ALLOW', retain: 'FOUNDER_ATTESTATION', derive: 'FOUNDER_ATTESTATION',
+    observe: 'ALLOW', private_display: 'ALLOW', retain: 'FOUNDER_ATTESTATION', derive: 'FOUNDER_ATTESTATION', export: 'FOUNDER_ATTESTATION',
     reason: 'Personal, non-commercial use under the published terms; single venue (IEX), not the consolidated market. Local retention and derived bars need the founder\'s attestation.',
   },
   etoro: {
