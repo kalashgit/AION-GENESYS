@@ -9,6 +9,8 @@
 #   genesis.sh probe [minutes]     resource probe during the US regular session, decides whether to add symbols
 #   genesis.sh update [commit]     stop, fetch the branch, pin a commit, install, build, run focused tests, start
 #   genesis.sh rollback            go back to the commit that ran before the last update
+#   genesis.sh sec-contact [email]   set the contact address SEC EDGAR requires (stored only in ~/.config/genesis/genesis.env)
+#   genesis.sh etoro-key [--remove]  type your read-only eToro apiKey and userKey (hidden); saved owner-only, never printed
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
 set -euo pipefail
@@ -129,6 +131,55 @@ status() {
       const s=v=>(Math.abs(v)/1000).toFixed(2)+' s';
       console.log('clock:    TV '+s(c.behindMs)+(c.behindMs>=0?' behind':' ahead of')+' Coinbase ±'+s(c.uncertaintyMs)+' · tolerance '+(c.toleranceMs/1000)+' s · '+c.state+' · '+c.measuredAt);
     }).catch(()=>console.log('clock:    unavailable'))"
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/radar?instrument=BTC-USD&seconds=60',{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(d=>{
+      const b=d.broker; if(!b){console.log('etoro:    not configured (genesis.sh etoro-key)');return;}
+      const src=Object.entries(b.sources||{}).map(([k,v])=>k+' '+String(v.status).toLowerCase()).join(' · ');
+      console.log('etoro:    '+(src||'waiting')+' · '+(b.instruments||[]).length+' instruments · read-only');
+    }).catch(()=>console.log('etoro:    unavailable'))"
+}
+
+# Sets or replaces KEY=VALUE in the private env file (owner-only); the value is never printed.
+set_env() {
+  [ -f "$ENV_FILE" ] || setup >/dev/null
+  sed -i "/^$1=/d" "$ENV_FILE"
+  printf '%s=%s\n' "$1" "$2" >> "$ENV_FILE"
+  chmod 600 "$ENV_FILE"
+}
+unset_env() { [ -f "$ENV_FILE" ] && sed -i "/^$1=/d" "$ENV_FILE" || true; }
+
+# SEC EDGAR fair-access: requests must identify a contact. Kept in the private env file, never in the repository.
+sec_contact() {
+  local email="${1:-}"
+  if [ -z "$email" ]; then read -r -p "Contact email for SEC EDGAR requests: " email; fi
+  if ! [[ "$email" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || [ "${#email}" -gt 160 ]; then say "That does not look like an email address; nothing changed."; exit 1; fi
+  set_env GENESIS_SEC_CONTACT "$email"
+  say "Saved GENESIS_SEC_CONTACT in $ENV_FILE (owner-only). Run 'genesis.sh restart' so EDGAR filings and company facts start."
+}
+
+# eToro read-only key pair, typed here at a hidden prompt: never in chat, history, logs or the repository.
+etoro_key() {
+  if [ "${1:-}" = "--remove" ]; then
+    rm -f "$CONF_DIR/etoro.json"; unset_env GENESIS_ETORO_CREDENTIAL_FILE; unset_env GENESIS_ETORO_QUOTE_CUSTODY
+    say "eToro credential removed. Run 'genesis.sh restart'."; return 0
+  fi
+  [ -t 0 ] || { say "Run this in the terminal itself: it asks for the keys at a hidden prompt."; exit 1; }
+  say "eToro READ-ONLY keys. They are stored in $CONF_DIR/etoro.json (owner-only) and sent only to eToro's API host."
+  say "Genesis never places, edits or cancels orders. Quote retention stays OFF until you decide otherwise."
+  local api user
+  read -r -s -p "eToro API key (hidden): " api; echo
+  read -r -s -p "eToro user key (hidden): " user; echo
+  local shape='^[A-Za-z0-9._~+/=-]{8,1024}$'
+  if ! [[ "$api" =~ $shape ]] || ! [[ "$user" =~ $shape ]]; then
+    api=""; user=""; say "A key had unexpected characters (spaces, quotes or too short). Nothing was saved; try again."; exit 1
+  fi
+  printf '%s\n%s\n' "$api" "$user" | node -e "
+    let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const [apiKey,userKey]=s.split('\\n');
+      require('fs').writeFileSync(process.argv[1],JSON.stringify({apiKey,userKey}),{mode:0o600});})" "$CONF_DIR/etoro.json"
+  api=""; user=""
+  chmod 600 "$CONF_DIR/etoro.json"
+  set_env GENESIS_ETORO_CREDENTIAL_FILE "$CONF_DIR/etoro.json"
+  say "Saved. Run 'genesis.sh restart', wait a minute, then 'genesis.sh status': the etoro line shows which reads connected."
 }
 
 attest() {
@@ -282,6 +333,8 @@ case "${1:-}" in
   logs) tail -n "${2:-80}" "$LOG_FILE" ;;
   preflight) shift; load_env; (cd "$ROOT" && node scripts/alpaca-preflight.mjs "$@") ;;
   attest) attest ;;
+  sec-contact) shift; sec_contact "${1:-}" ;;
+  etoro-key) shift; etoro_key "${1:-}" ;;
   probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
   update) shift; update "${1:-}" ;;
   rollback) rollback ;;
