@@ -2,9 +2,9 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C126–C134 (26 November 2026)
+## Latest session: C126–C137 (26–27 November 2026)
 
-- **Latest tested application checkpoint:** C134 (this session's last code commit; see CHECKPOINT.md). Founder TV ran `030f2d2`
+- **Latest tested application checkpoint:** C136 `cdce3ca` (C137 is the crosswalk). Founder TV ran `030f2d2`
   with Coinbase `"live":true` after the clock-tolerance fix (TV measured 2.4 s behind Coinbase; a direct socket received 440
   matches and 87 heartbeats in 30 s while Genesis rejected every heartbeat at the 2 s bound).
 - **New capability:** `genesis.sh update` keeps the TV awake and shows test progress; chart Clean/Full presets, no overlay
@@ -14,7 +14,8 @@
 - **TV next:** `genesis.sh update <latest>` then `genesis.sh status`: read the `push:` and `clock:` lines (B1 p95 and the
   measured offset) during US hours and while crypto trades.
 - **Next slices:** S07/S09 comparison harness at matched alert burden (needs independent labels from the founder or a
-  reviewer, never the agent); remaining 25 guide entries; eToro once the founder creates a read-only key pair. I05 equity
+  reviewer, never the agent); Hook Reversal (founder to choose a definition) and Bullish Vanguard (needs a definition); independent
+  review of the 44 convention definitions; eToro once the founder creates a read-only key pair. I05 equity
   windows are implemented (C135): the live I05 demonstration needs a fresh release in US regular hours (e.g. an FOMC
   statement at 14:00 ET) with the TV running; check Intelligence for SPY.IEX/QQQ.IEX responses.
 
