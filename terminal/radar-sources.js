@@ -53,7 +53,7 @@ function renderRegistry() {
   }));
   if (technology) {
     $('tech-note').textContent = `${technology.note} Source: ${technology.source} at ${technology.candidate?.slice(0, 7)}.`;
-    const labels = { recordedDecisions: 'Recorded decisions', resolvedPendingIndependentReview: 'Resolved, pending review', awaitingFounderDisposition: 'Awaiting founder disposition',
+    const labels = { recordedDecisions: 'Recorded decisions', resolvedPendingIndependentReview: 'Resolved, pending review', awaitingFounderDisposition: 'Awaiting founder disposition', founderDispositionsRecorded: 'Founder dispositions recorded',
       blockedOnExternalDependency: 'Blocked', activeProductPackages: 'Active product packages', referenceInvariantsVerified: 'Reference invariants verified',
       isolatedResearchTooling: 'Isolated research tooling', evaluatedNotAdopted: 'Evaluated, not adopted', heldReference: 'Held reference' };
     $('tech-counts').replaceChildren(...Object.entries(labels).filter(([key]) => technology.registerCounts?.[key] !== undefined)

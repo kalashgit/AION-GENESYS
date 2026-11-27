@@ -52,6 +52,19 @@ test('the separate counts are recomputed from the records and never merge catego
   assert.match(register.note, /not founder approval/);
 });
 
+test('founder dispositions are recorded only for the five duplicates the founder removed, with their condition, and stay pending review', () => {
+  const recorded = register.technologies.filter(item => item.founderDisposition);
+  assert.deepEqual(recorded.map(item => item.gate), ['T07', 'T08', 'T10', 'T12', 'T15']);
+  assert.equal(register.counts.founderDispositionsRecorded, 5);
+  for (const item of recorded) {
+    assert.equal(item.category, 'EVALUATED_NOT_ADOPTED', item.gate);
+    assert.equal(item.founderDisposition.decision, 'ACCEPTED_NOT_ADOPTED');
+    assert.equal(item.founderDisposition.independentReview, 'pending');
+    assert.match(item.founderDisposition.condition, /stay active and tested/);
+  }
+  assert.ok(register.technologies.filter(item => item.category === 'HELD_REFERENCE').every(item => !item.founderDisposition), 'held references still await the founder');
+});
+
 test('licence-restricted and frozen-research candidates stay inactive', () => {
   const item = gate => register.technologies.find(entry => entry.gate === gate);
   for (const gate of ['T09', 'T11', 'T18', 'T19', 'T20']) assert.notEqual(item(gate).status, 'CONNECTED', gate);

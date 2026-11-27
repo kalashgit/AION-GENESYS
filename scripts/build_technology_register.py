@@ -33,9 +33,9 @@ add("T02", "talipp", "https://github.com/nardew/talipp", "2.7.0 (f65d5460d61e32e
     ["tests/terminal_analysis/test_talipp_incremental.py"], "Python worker only; Node live path does not use it", "Remove the talipp backend flag; native backend remains",
     "Use in-place update for corrected developing bars in the worker")
 add("T03", "Langfuse", "https://github.com/langfuse/langfuse", "SDK 5.2.0 (registry metadata)", "MIT (SDK); platform portions vary", "Redacted investigation traces and lineage",
-    "BLOCKED", "BLOCKED", "Local trace continuity implemented; Langfuse receipt blocked: no permitted local or zero-cost instance",
-    "radar/investigation-trace.js -> /api/trace (local); Langfuse-format batch generated, never transmitted", [B + "technology-registry-metadata.json"],
-    "No receipt possible without an instance", ["radar/tests/investigation-trace.test.js"], "No real Langfuse receipt", "Drop the /api/trace route; evidence lineage is unchanged",
+    "BLOCKED", "BLOCKED", "Exporter implemented and tested on a fake fetch (fixed Langfuse Cloud hosts, structural traces only, separate 'export' rights purpose denied until attested); founder approved Langfuse on 27 Nov. Real receipt blocked on the founder's Langfuse Cloud project keys",
+    "radar/investigation-trace.js -> /api/trace (local); radar/langfuse-export.js sends structural traces only while 'export' is attested; genesis.sh langfuse-key, attest-export, langfuse-test", [B + "technology-registry-metadata.json"],
+    "No real receipt yet: needs the founder's project keys", ["radar/tests/investigation-trace.test.js", "radar/tests/langfuse-export.test.js"], "No real Langfuse receipt; derived content is not exported (Alpaca terms forbid sharing derivatives; Coinbase permission unconfirmed for it)", "Remove the key file (genesis.sh langfuse-key --remove); evidence lineage is unchanged",
     "Founder: provide a permitted local or existing zero-cost Langfuse project, then test a redacted receipt")
 add("T04", "FinanceToolkit", "https://github.com/JerBouma/FinanceToolkit", "2.3.5", "MIT", "Fundamental ratios for OIB with provenance",
     "BLOCKED", "BLOCKED", "Formula parity verified against native matched-filing ratios; live issuer facts blocked on SEC fair-access identity",
@@ -49,8 +49,8 @@ add("T05", "Polars", "https://github.com/pola-rs/polars", "1.44.2", "MIT", "Batc
     "Live audit matched 201/201 closed bars from 84,198 real trades; batch benchmark: Polars end-to-end faster than SQLite window aggregation, extraction dominates (earlier extraction-path negative result kept)",
     ["radar/tests/polars-audit.test.js", "radar/tests/bar-audit.test.js"], "Separate venv; runs only when GENESIS_AUDIT_PYTHON is set", "Unset GENESIS_AUDIT_PYTHON; the runtime runs unchanged", "Keep the 15-minute audit on the 72-hour host")
 add("T06", "CCXT", "https://github.com/ccxt/ccxt", "4.5.94 (registry metadata)", "MIT", "Secondary venue coverage with rights",
-    "BLOCKED", "BLOCKED", "No secondary venue has rights-cleared market data; Coinbase native and eToro remain the sources", "None (not installed)",
-    [B + "technology-registry-metadata.json"], "Not run: rights precede any data request", [], "Venue terms not reviewed", "Nothing to roll back",
+    "BLOCKED", "BLOCKED", "No secondary venue has rights-cleared market data; Kraken public data proposed (27 Nov) but its terms could not be read from the engineering sandbox; CCXT is 72 MB unpacked in 1,372 files, so a native client is the TV path", "None (not installed)",
+    [B + "technology-registry-metadata.json"], "Not run: rights precede any data request", [], "Venue terms not reviewed; ccxt 4.5.94 size measured, not installed", "Nothing to roll back",
     "Founder: approve a secondary venue's market-data terms if cross-venue confirmation (S06.05) is wanted")
 add("T07", "Lightweight Charts", "https://github.com/tradingview/lightweight-charts", "5.1.0 (standalone sha256 756b0ba9…)", "Apache-2.0", "Chart performance and parity evaluation",
     "REJECTED", "EVALUATED_NOT_ADOPTED", "Canvas preserved by the T07 rule: equal frame latency, Canvas draw p95 4.2 ms, and Lightweight Charts lacks Fibonacci, persisted drawings and episode semantics",
@@ -106,6 +106,15 @@ add("T20", "VectorBT", "https://github.com/polakowo/vectorbt", "9ac1b697166b0091
     "DEFERRED", "HELD_REFERENCE", "Held: Commons Clause restricts selling; no demonstrated need; FEAT02", "None", [B + "upstream-licences.json"], "Not run", [],
     "Non-OSI licence condition", "Nothing to roll back", "Founder: approve the held disposition", approval=True)
 
+# Founder dispositions recorded from the founder's own chat instruction (27 Nov 2026): a recorded approval, not an independent review.
+FOUNDER_DISPOSITIONS = {gate: {"at": "2026-11-27", "decision": "ACCEPTED_NOT_ADOPTED",
+    "statement": "Founder instruction: remove the technologies that duplicate native implementations, as long as Genesis develops its own AI that is actively used.",
+    "condition": "The native modules (genesis-synthesis, evidence grounding, regime routing, pattern outcomes) stay active and tested; reopen if one is retired.",
+    "independentReview": "pending"} for gate in ("T07", "T08", "T10", "T12", "T15")}
+for item in R:
+    if item["gate"] in FOUNDER_DISPOSITIONS:
+        item["founderDisposition"] = FOUNDER_DISPOSITIONS[item["gate"]]
+
 categories = {}
 for item in R:
     categories[item["category"]] = categories.get(item["category"], 0) + 1
@@ -120,7 +129,8 @@ doc = {"schema": "GenesisTechnologyRegister/1", "source": "Genesis Technology & 
                   "isolatedResearchTooling": sum(1 for r in R if r["category"] == "ISOLATED_RESEARCH_TOOLING"),
                   "evaluatedNotAdopted": sum(1 for r in R if r["category"] == "EVALUATED_NOT_ADOPTED"),
                   "heldReference": sum(1 for r in R if r["category"] == "HELD_REFERENCE"),
-                  "blocked": sum(1 for r in R if r["category"] == "BLOCKED")},
+                  "blocked": sum(1 for r in R if r["category"] == "BLOCKED"),
+                  "founderDispositionsRecorded": sum(1 for r in R if r.get("founderDisposition"))},
        "note": "A recorded decision is not founder approval or independent review; no role is reviewed, so none counts as a passed gate. Held, blocked and not-adopted roles are distinct from active packages; none is counted as running.",
        "technologies": R}
 with open("docs/omega/technology-register.json", "w", encoding="utf-8") as handle:

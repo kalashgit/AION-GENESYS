@@ -21,7 +21,8 @@
   "isolatedResearchTooling": 2,
   "evaluatedNotAdopted": 5,
   "heldReference": 4,
-  "blocked": 5
+  "blocked": 5,
+  "founderDispositionsRecorded": 5
  },
  "note": "A recorded decision is not founder approval or independent review; no role is reviewed, so none counts as a passed gate. Held, blocked and not-adopted roles are distinct from active packages; none is counted as running.",
  "technologies": [
@@ -85,18 +86,19 @@
    "purpose": "Redacted investigation traces and lineage",
    "status": "BLOCKED",
    "category": "BLOCKED",
-   "decision": "Local trace continuity implemented; Langfuse receipt blocked: no permitted local or zero-cost instance",
-   "integrationPath": "radar/investigation-trace.js -> /api/trace (local); Langfuse-format batch generated, never transmitted",
+   "decision": "Exporter implemented and tested on a fake fetch (fixed Langfuse Cloud hosts, structural traces only, separate 'export' rights purpose denied until attested); founder approved Langfuse on 27 Nov. Real receipt blocked on the founder's Langfuse Cloud project keys",
+   "integrationPath": "radar/investigation-trace.js -> /api/trace (local); radar/langfuse-export.js sends structural traces only while 'export' is attested; genesis.sh langfuse-key, attest-export, langfuse-test",
    "evidence": [
     "docs/omega/benchmarks/technology-registry-metadata.json"
    ],
-   "benchmarkOrNegativeResult": "No receipt possible without an instance",
+   "benchmarkOrNegativeResult": "No real receipt yet: needs the founder's project keys",
    "testReceipt": [
-    "radar/tests/investigation-trace.test.js"
+    "radar/tests/investigation-trace.test.js",
+    "radar/tests/langfuse-export.test.js"
    ],
-   "limitation": "No real Langfuse receipt",
+   "limitation": "No real Langfuse receipt; derived content is not exported (Alpaca terms forbid sharing derivatives; Coinbase permission unconfirmed for it)",
    "owner": "Founder (product owner); engineering steward: integration session",
-   "rollback": "Drop the /api/trace route; evidence lineage is unchanged",
+   "rollback": "Remove the key file (genesis.sh langfuse-key --remove); evidence lineage is unchanged",
    "nextAction": "Founder: provide a permitted local or existing zero-cost Langfuse project, then test a redacted receipt",
    "founderApprovalRequired": false
   },
@@ -160,14 +162,14 @@
    "purpose": "Secondary venue coverage with rights",
    "status": "BLOCKED",
    "category": "BLOCKED",
-   "decision": "No secondary venue has rights-cleared market data; Coinbase native and eToro remain the sources",
+   "decision": "No secondary venue has rights-cleared market data; Kraken public data proposed (27 Nov) but its terms could not be read from the engineering sandbox; CCXT is 72 MB unpacked in 1,372 files, so a native client is the TV path",
    "integrationPath": "None (not installed)",
    "evidence": [
     "docs/omega/benchmarks/technology-registry-metadata.json"
    ],
    "benchmarkOrNegativeResult": "Not run: rights precede any data request",
    "testReceipt": [],
-   "limitation": "Venue terms not reviewed",
+   "limitation": "Venue terms not reviewed; ccxt 4.5.94 size measured, not installed",
    "owner": "Founder (product owner); engineering steward: integration session",
    "rollback": "Nothing to roll back",
    "nextAction": "Founder: approve a secondary venue's market-data terms if cross-venue confirmation (S06.05) is wanted",
@@ -195,7 +197,14 @@
    "owner": "Founder (product owner); engineering steward: integration session",
    "rollback": "Nothing to roll back",
    "nextAction": "Re-measure on the physical TV",
-   "founderApprovalRequired": false
+   "founderApprovalRequired": false,
+   "founderDisposition": {
+    "at": "2026-11-27",
+    "decision": "ACCEPTED_NOT_ADOPTED",
+    "statement": "Founder instruction: remove the technologies that duplicate native implementations, as long as Genesis develops its own AI that is actively used.",
+    "condition": "The native modules (genesis-synthesis, evidence grounding, regime routing, pattern outcomes) stay active and tested; reopen if one is retired.",
+    "independentReview": "pending"
+   }
   },
   {
    "gate": "T08",
@@ -219,7 +228,14 @@
    "owner": "Founder (product owner); engineering steward: integration session",
    "rollback": "Nothing to roll back",
    "nextAction": "Revisit only with an authorized optional reasoning step",
-   "founderApprovalRequired": false
+   "founderApprovalRequired": false,
+   "founderDisposition": {
+    "at": "2026-11-27",
+    "decision": "ACCEPTED_NOT_ADOPTED",
+    "statement": "Founder instruction: remove the technologies that duplicate native implementations, as long as Genesis develops its own AI that is actively used.",
+    "condition": "The native modules (genesis-synthesis, evidence grounding, regime routing, pattern outcomes) stay active and tested; reopen if one is retired.",
+    "independentReview": "pending"
+   }
   },
   {
    "gate": "T09",
@@ -267,7 +283,14 @@
    "owner": "Founder (product owner); engineering steward: integration session",
    "rollback": "Nothing to roll back",
    "nextAction": "Revisit only for a workflow the store cannot express",
-   "founderApprovalRequired": false
+   "founderApprovalRequired": false,
+   "founderDisposition": {
+    "at": "2026-11-27",
+    "decision": "ACCEPTED_NOT_ADOPTED",
+    "statement": "Founder instruction: remove the technologies that duplicate native implementations, as long as Genesis develops its own AI that is actively used.",
+    "condition": "The native modules (genesis-synthesis, evidence grounding, regime routing, pattern outcomes) stay active and tested; reopen if one is retired.",
+    "independentReview": "pending"
+   }
   },
   {
    "gate": "T11",
@@ -313,7 +336,14 @@
    "owner": "Founder (product owner); engineering steward: integration session",
    "rollback": "Nothing to roll back",
    "nextAction": "Revisit if Node-side indicator load becomes a measured bottleneck",
-   "founderApprovalRequired": false
+   "founderApprovalRequired": false,
+   "founderDisposition": {
+    "at": "2026-11-27",
+    "decision": "ACCEPTED_NOT_ADOPTED",
+    "statement": "Founder instruction: remove the technologies that duplicate native implementations, as long as Genesis develops its own AI that is actively used.",
+    "condition": "The native modules (genesis-synthesis, evidence grounding, regime routing, pattern outcomes) stay active and tested; reopen if one is retired.",
+    "independentReview": "pending"
+   }
   },
   {
    "gate": "T13",
@@ -387,7 +417,14 @@
    "owner": "Founder (product owner); engineering steward: integration session",
    "rollback": "Nothing to roll back",
    "nextAction": "None",
-   "founderApprovalRequired": false
+   "founderApprovalRequired": false,
+   "founderDisposition": {
+    "at": "2026-11-27",
+    "decision": "ACCEPTED_NOT_ADOPTED",
+    "statement": "Founder instruction: remove the technologies that duplicate native implementations, as long as Genesis develops its own AI that is actively used.",
+    "condition": "The native modules (genesis-synthesis, evidence grounding, regime routing, pattern outcomes) stay active and tested; reopen if one is retired.",
+    "independentReview": "pending"
+   }
   },
   {
    "gate": "T16",
