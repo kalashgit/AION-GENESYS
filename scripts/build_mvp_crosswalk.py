@@ -42,8 +42,8 @@ def reported(cp, note=''): return {'basis': 'REPORTED_PRIOR_CHECKPOINT_NOT_REINS
 def live(note): return {'basis': 'OBSERVED_LIVE_THIS_SESSION', 'pointer': f'docs/omega/CHECKPOINT.md C54 live smoke; {note}'}
 CRED = 'GENESIS_ETORO_CREDENTIAL_FILE read-only apiKey/userKey not provisioned on any reachable host'
 GUIDE = 'Original 100+ pattern guide: parsed text in docs/omega/project-sources (the binary attachment stays in the founder archive)'
-LABELS = 'Independently curated, predeclared event labels and reviewer not yet designated'
-SOAK = 'Requires uninterrupted version-pinned 72-hour private host; cloud workspace is ephemeral'
+LABELS = 'Independently curated, predeclared event labels and reviewer not yet designated (the harness is ready: radar/alert-evaluation.js, scripts/evaluate_alerts.mjs; protocol PROPOSED in docs/omega/EVALUATION-PROTOCOL.md)'
+SOAK = 'Requires uninterrupted version-pinned 72-hour private host; cloud workspace is ephemeral (genesis.sh soak start / report pins the commit and measures continuity; it never passes the gate)'
 PS = 'radar/tests/pattern-structures.test.js'
 ALP = ['radar/tests/alpaca-client.test.js', 'radar/tests/alpaca-worker.test.js', 'radar/tests/alpaca-api.test.js', 'radar/tests/equity-bars.test.js', 'radar/tests/browser/equities.spec.js']
 TV = 'Founder TV run with the provisioned 0600 Alpaca key and the founder retain/derive attestation; no Alpaca receipt observed by the agent (keys only on the TV; host not reachable from the cloud session)'

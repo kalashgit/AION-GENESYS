@@ -14,6 +14,7 @@
 #   genesis.sh langfuse-key [--remove]  type your Langfuse Cloud project keys (hidden); saved owner-only
 #   genesis.sh attest-export coinbase|alpaca   your decision to let structural traces (no prices or text) of that source go to Langfuse
 #   genesis.sh langfuse-test         send one content-free test trace and show Langfuse's receipt
+#   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
 set -euo pipefail
@@ -97,6 +98,7 @@ start() {
 }
 
 stop() {
+  soak_warn
   if pid_alive; then
     local pid; pid="$(cat "$PID_FILE")"
     kill -TERM "$pid"
@@ -262,6 +264,37 @@ langfuse_test() {
       .catch(e=>{console.log('Test not run: '+e.message+' (needs langfuse-key, then restart)');process.exit(1)})"
 }
 
+SOAK_FILE="$DATA_DIR/soak.json"
+soak_warn() { [ -f "$SOAK_FILE" ] && say "NOTE: a soak is recorded ($SOAK_FILE). Stopping, restarting or updating Genesis now disqualifies it; 'genesis.sh soak clear' forgets it."; return 0; }
+
+# A prospective soak must be one uninterrupted run of one pinned commit; this records the pin and reports continuity. It never passes a gate.
+soak() {
+  load_env
+  case "${1:-report}" in
+    start)
+      pid_alive || { say "Genesis is not running; start it first, then run 'genesis.sh soak start'."; exit 1; }
+      local head; head="$(cd "$ROOT" && git rev-parse --short HEAD)"
+      [ "$(cat "$BUILT" 2>/dev/null | cut -c1-7)" = "$head" ] || { say "The running build is not from the checked-out commit $head; run 'genesis.sh update' first."; exit 1; }
+      [ -f "$SOAK_FILE" ] && { say "A soak is already recorded. Run 'genesis.sh soak report', or 'genesis.sh soak clear' to start over."; exit 1; }
+      COMMIT="$head" DB="${GENESIS_DB:-$DATA_DIR/genesis-live.sqlite}" node -e "
+        const fs=require('fs');const size=['','-wal'].reduce((n,s)=>n+(fs.existsSync(process.env.DB+s)?fs.statSync(process.env.DB+s).size:0),0);
+        fs.writeFileSync(process.argv[1],JSON.stringify({commit:process.env.COMMIT,startedAtMs:Date.now(),dbBytes:size}),{mode:0o600});" "$SOAK_FILE"
+      say "Soak started on commit $head at $(date -u +%FT%TZ). For 72 hours: keep the TV awake and on, do not update, restart or stop Genesis, do not change anything."
+      say "Check any time with: bash scripts/termux/genesis.sh soak report" ;;
+    report)
+      (cd "$ROOT" && node --no-warnings scripts/soak-report.mjs --db "${GENESIS_DB:-$DATA_DIR/genesis-live.sqlite}" --soak "$SOAK_FILE" --log "$LOG_FILE" --commit "$(git rev-parse --short HEAD)") | node -e "
+        let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);
+          if(!r.observedHours&&r.verdict){console.log('soak: '+r.verdict+(r.note?' - '+r.note:''));return;}
+          console.log('soak:     '+r.verdict+' · '+r.observedHours+' of 72 h · commit '+r.pinnedCommit+(r.commitUnchanged?'':' CHANGED')+' · restarts '+r.restarts+' · coverage gaps '+r.coverageGaps);
+          for(const x of r.sources)console.log('          '+x.source+': ok '+(x.okShare*100).toFixed(1)+'% · longest gap '+Math.round(x.maxGapMs/1000)+' s · polls '+x.polls);
+          console.log('          database growth '+(r.databaseGrowthMiBPerHour??'—')+' MiB/h'+(r.projectedHoursTo256MiB?' · '+r.projectedHoursTo256MiB+' h to the 256 MiB cap':''));
+          if(r.reasons.length)console.log('          not qualifying: '+r.reasons.join(', '));
+          console.log('          '+r.note);})" ;;
+    clear) rm -f "$SOAK_FILE"; say "Soak record removed." ;;
+    *) say "Usage: genesis.sh soak start|report|clear"; exit 2 ;;
+  esac
+}
+
 attest() {
   load_env
   local statement='Founder attestation: keeping my own Alpaca IEX market data on this private Genesis host and deriving private charts and signals from it is personal, non-commercial use under my Alpaca market data terms. Nothing is redistributed, shared or sent to AI models.'
@@ -304,6 +337,7 @@ run_focused_tests() {
 
 update() {
   load_env
+  soak_warn
   cd "$ROOT"
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then say "Local changes in $ROOT; not updating. Inspect with: git -C $ROOT status"; exit 1; fi
   local current target
@@ -415,6 +449,7 @@ case "${1:-}" in
   preflight) shift; load_env; (cd "$ROOT" && node scripts/alpaca-preflight.mjs "$@") ;;
   attest) attest ;;
   sec-contact) shift; sec_contact "${1:-}" ;;
+  soak) shift; soak "${1:-report}" ;;
   langfuse-key) shift; langfuse_key "${1:-}" ;;
   attest-export) shift; attest_export "${1:-}" ;;
   langfuse-test) langfuse_test ;;
