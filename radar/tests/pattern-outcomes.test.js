@@ -2,7 +2,7 @@
 // the verdict gate; and the synthesis using them only when an interval clears the baseline.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PATTERN_OUTCOMES, outcomeAt, patternOutcomes, wilson } from '../pattern-outcomes.js';
+import { PATTERN_OUTCOMES, adjustedZ, normalQuantile, outcomeAt, patternOutcomes, wilson } from '../pattern-outcomes.js';
 import { atrSeries } from '../market-structure.js';
 import { synthesizeInvestigation } from '../genesis-synthesis.js';
 
@@ -66,4 +66,35 @@ test('synthesis/2: event risk adds a first-close-after condition; base rates wit
   const later = synthesizeInvestigation({ instrument: 'BTC-USD', basis: 'COINBASE_TRADE_LAST', nowMs, barsByFrame: bars,
     calendar: { events: [{ title: 'Consumer Price Index', scheduledAt: new Date(nowMs + 3 * 3_600_000).toISOString() }] } });
   assert.equal(later.eventRisk.state, 'NONE_WITHIN_WINDOW');
+});
+
+test('multiple testing: the verdict uses a Bonferroni-adjusted interval over every pattern tested (MASTER AUDIT critical finding 1)', () => {
+  assert.ok(Math.abs(normalQuantile(0.975) - 1.959964) < 1e-5);
+  assert.ok(Math.abs(normalQuantile(0.5)) < 1e-9);
+  assert.ok(Math.abs(adjustedZ(1) - 1.959964) < 1e-5, 'one test is the plain 95% interval');
+  assert.ok(Math.abs(adjustedZ(10) - 2.807034) < 1e-4);
+  assert.ok(adjustedZ(40) > adjustedZ(10), 'more patterns tested, a stricter bar');
+  // LUCKY follows through 14 of 20 times. Elsewhere 14 more down-spikes pull the any-bar baseline to about 41%.
+  const bars = flat(1000), lucky = [];
+  for (let i = 0; i < 20; i += 1) {
+    const t = 20 + i * 10;
+    if (i < 14) bars[t + 2] = { ...bars[t + 2], high: 102 }; else bars[t + 2] = { ...bars[t + 2], low: 98 };
+    lucky.push({ key: 'LUCKY', name: 'LUCKY', direction: 'BULLISH', time: bars[t].start_ts });
+  }
+  for (let i = 0; i < 14; i += 1) bars[250 + i * 10] = { ...bars[250 + i * 10], low: 98 };
+  const alone = patternOutcomes(bars, lucky);
+  const rowAlone = alone.patterns.find(p => p.key === 'LUCKY');
+  assert.equal(alone.testsRun, 1);
+  assert.ok(alone.baseline.BULLISH.rate > 0.38 && alone.baseline.BULLISH.rate < 0.45, `baseline ${alone.baseline.BULLISH.rate}`);
+  assert.equal(rowAlone.verdict, 'ABOVE_BASELINE', 'tested alone, 14 of 20 clears the baseline');
+  // The same result among 30 patterns that were all looked at no longer clears it.
+  const crowd = [...lucky];
+  for (let k = 0; k < 29; k += 1) crowd.push({ key: `NOISE_${k}`, name: `NOISE_${k}`, direction: 'BULLISH', time: bars[600 + k * 5].start_ts });
+  const among = patternOutcomes(bars, crowd);
+  const rowAmong = among.patterns.find(p => p.key === 'LUCKY');
+  assert.equal(among.testsRun, 30);
+  assert.deepEqual(among.adjustment, { method: 'BONFERRONI', alpha: 0.05, tests: 30, z: Number(adjustedZ(30).toPrecision(4)) });
+  assert.deepEqual(rowAmong.ci95, rowAlone.ci95, 'the raw interval is unchanged');
+  assert.ok(rowAmong.ciAdjusted[0] < rowAmong.ci95[0] && rowAmong.ciAdjusted[1] > rowAmong.ci95[1], 'the adjusted interval is wider');
+  assert.equal(rowAmong.verdict, 'NOT_DIFFERENT_FROM_BASELINE', 'among many patterns the same result is no longer evidence');
 });

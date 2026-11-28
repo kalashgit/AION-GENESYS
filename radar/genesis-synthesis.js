@@ -203,7 +203,7 @@ export function synthesizeInvestigation(input) {
   for (const rate of baseRates) {
     const side = rate.direction === 'BULLISH' ? 'UP' : 'DOWN';
     const text = `history of ${rate.name} on ${FRAME[S.primaryFrame]}: ${rate.followThrough} of ${rate.decided} reached +1 ATR before -1 ATR within ${outcomes.horizonBars} bars `
-      + `(${(rate.rate * 100).toFixed(0)}%, 95% interval ${(rate.ci95[0] * 100).toFixed(0)}-${(rate.ci95[1] * 100).toFixed(0)}%) against ${(rate.baselineRate * 100).toFixed(0)}% for any bar; one test, no correction for many patterns`;
+      + `(${(rate.rate * 100).toFixed(0)}%, interval ${(rate.ciAdjusted[0] * 100).toFixed(0)}-${(rate.ciAdjusted[1] * 100).toFixed(0)}% adjusted for ${outcomes.testsRun} patterns tested) against ${(rate.baselineRate * 100).toFixed(0)}% for any bar; a lead to look at, not an edge`;
     if (rate.verdict === 'ABOVE_BASELINE') add(evidence, { id: `BASE_RATE_${rate.key}_${rate.direction}`, side, category: 'BASE_RATE', text, lineage: historyLineage });
     else if (rate.verdict === 'BELOW_BASELINE') add(counter, { id: `BASE_RATE_${rate.key}_${rate.direction}`, side: side === 'UP' ? 'DOWN' : 'UP', category: 'BASE_RATE', text, lineage: historyLineage });
   }

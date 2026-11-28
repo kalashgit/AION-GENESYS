@@ -231,14 +231,14 @@ function renderInvestigation(inv) {
   const history = inv.baseRates;
   const pct = value => `${(value * 100).toFixed(0)}%`;
   $('intel-history-basis').textContent = history?.status === 'OK'
-    ? `${history.window.bars} closed 5m bars · an outcome counts when price reaches +1 ATR in the pattern's direction before −1 ATR against it within ${history.horizonBars} bars · any-bar baseline: up ${history.baseline.BULLISH?.rate !== null ? pct(history.baseline.BULLISH.rate) : '—'}, down ${history.baseline.BEARISH?.rate !== null ? pct(history.baseline.BEARISH.rate) : '—'}`
+    ? `${history.window.bars} closed 5m bars · an outcome counts when price reaches +1 ATR in the pattern's direction before −1 ATR against it within ${history.horizonBars} bars · any-bar baseline: up ${history.baseline.BULLISH?.rate !== null ? pct(history.baseline.BULLISH.rate) : '—'}, down ${history.baseline.BEARISH?.rate !== null ? pct(history.baseline.BEARISH.rate) : '—'} · intervals adjusted for ${history.testsRun} patterns tested (Bonferroni, alpha 0.05)`
     : `Not enough stored history (${words(history?.status ?? 'unavailable')}).`;
   const VERDICT = { ABOVE_BASELINE: ['above the any-bar baseline', 'up'], BELOW_BASELINE: ['below the any-bar baseline', 'down'],
     NOT_DIFFERENT_FROM_BASELINE: ['not different from the baseline', 'muted'], INSUFFICIENT_SAMPLE: ['too few decided samples', 'muted'] };
   $('intel-history').replaceChildren(...((history?.patterns ?? []).length ? history.patterns.slice(0, 8).map(rate => {
     const [verdict, tone] = VERDICT[rate.verdict] ?? [words(rate.verdict), 'muted'];
     return node('li', tone, rate.decided
-      ? `${rate.name} (${words(rate.direction)}): ${rate.followThrough} of ${rate.decided} followed through (${pct(rate.rate)}, 95% ${pct(rate.ci95[0])}–${pct(rate.ci95[1])}) · ${verdict}`
+      ? `${rate.name} (${words(rate.direction)}): ${rate.followThrough} of ${rate.decided} followed through (${pct(rate.rate)}, adjusted interval ${pct(rate.ciAdjusted[0])}–${pct(rate.ciAdjusted[1])}) · ${verdict}`
       : `${rate.name} (${words(rate.direction)}): no decided outcome yet · ${verdict}`);
   }) : [node('li', 'muted', 'No pattern active now has an earlier occurrence in this window.')]));
   const workflow = $('intel-workflow').children;
