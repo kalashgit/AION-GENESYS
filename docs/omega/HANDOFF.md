@@ -2,7 +2,7 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C126–C146 (26–28 November 2026)
+## Latest session: C126–C148 (26–28 November 2026)
 
 - **Latest tested application checkpoint:** C138 `d9d6d17` (genesis-synthesis/2 with pattern history base rates). Founder TV ran `030f2d2`
   with Coinbase `"live":true` after the clock-tolerance fix (TV measured 2.4 s behind Coinbase; a direct socket received 440
@@ -12,6 +12,7 @@
   (`/api/stream`, B1) with two-part latency in `genesis.sh status`; Coinbase intake drains every 1 s; clock monitor
   (`HOST_CLOCK_OBSERVATION`) and a fixed 8 s host-clock tolerance.
 - **Gap analysis (28 Nov):** docs/omega/GAP-ANALYSIS.md measures the MVP against the audits, vision and sources. Largest gaps: eToro key pair (14 rows), an independent reviewer and curated labels (19 rows, precondition for any pass), the pinned 72 h soak, OIB news/analyst sources, a REPLAY mode, physical-device acceptance, a global trial registry (MASTER AUDIT finding 1).
+- **Ready for the next external step:** `docs/omega/EVALUATION-PROTOCOL.md` (PROPOSED; an independent reviewer writes labels, then `scripts/evaluate_alerts.mjs`), and `genesis.sh soak start` then `soak report` for the pinned 72 h run. Both measure only; neither passes a gate.
 - **Founder decisions 27 Nov:** Langfuse approved (structural traces only; needs the founder's free Langfuse Cloud keys via `genesis.sh langfuse-key`,
   then `attest-export coinbase` and `langfuse-test`); the five duplicates are removed (recorded in the register); a second exchange will be chosen
   (Kraken proposed, terms still to be read; CCXT is 72 MB so the TV would use a native client); eToro keys via `genesis.sh etoro-key`; SEC contact via
