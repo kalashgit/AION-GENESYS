@@ -1,0 +1,9 @@
+{
+ "version":"5.5",
+ "phase":"P5 Advanced Chart Interaction · closeout",
+ "exerciseTypes":["Support zone","Resistance zone","Ascending trendline","Descending trendline","Historical wick reference","Trade-plan annotations","Free chart workspace"],
+ "checks":["Valid positive OHLC and price domain","Reference drawings pass constrained rubrics","Missing annotations are ungraded","Wrong trendline anchors rejected","Reversed zones rejected","Invalid trade stop rejected","Historical visible-only wick reference","Free workspace drawings auto-save by historical case and restore after reload","Saved workspaces can be reopened, deleted and cleared","In-progress two-point drawings restore safely","Corrupt workspace data and storage quota failures are handled without breaking the app","Free drawings remain ungraded","P5 evidence appears in Progress, Mastery Levels and Capability Graph","P5 evidence remains separate from P1/P2 mastery and spaced-retention calculations","V5.5 service-worker cache includes the new P5 core module"],
+ "automatedRegressionTests":9,
+ "automatedRegressionStatus":"PASS",
+ "limitations":["Physical iPhone touch acceptance remains a required device-level check","Reference drawings are constrained examples, not unique optimal market interpretations","Chart scores remain separate from P1/P2 mastery and retention","Local P5 workspaces do not sync across devices and can be lost when browser/site data is cleared","Historical trade profitability is not inferred"]
+}
