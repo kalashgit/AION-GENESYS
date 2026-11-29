@@ -75,6 +75,7 @@ function renderPlan(entry) {
   $('intel-plan-out').replaceChildren(...out.map(text => node('li', '', text)));
   const long = entryPrice && t1 && stop && t1 > entryPrice && stop < entryPrice;
   const short = entryPrice && t1 && stop && t1 < entryPrice && stop > entryPrice;
+  scheduleReality(entryPrice, t1, stop);
   $('intel-rr').textContent = long || short ? `${(Math.abs(t1 - entryPrice) / Math.abs(entryPrice - stop)).toFixed(2)} : 1 (your plan)` : 'From your plan only';
 }
 
@@ -247,6 +248,46 @@ function renderInvestigation(inv) {
     workflow[2].className = 'step done';
     workflow[2].querySelector('small').textContent = label;
   }
+}
+
+// U04 hurdle reality check: how often this instrument's stored price touched a move of the plan's size (or 5% with no plan).
+let realityTimer = null, realityRequest = 0, realityKey = '';
+function scheduleReality(entryPrice, t1, stop) {
+  const side = entryPrice && t1 ? (t1 > entryPrice ? 'LONG' : 'SHORT') : 'LONG';
+  const movePct = entryPrice && t1 ? Math.abs(t1 / entryPrice - 1) * 100 : 5;
+  const adversePct = entryPrice && t1 && stop && (side === 'LONG' ? stop < entryPrice : stop > entryPrice) ? Math.abs(stop / entryPrice - 1) * 100 : null;
+  const key = `${selected}|${movePct.toFixed(3)}|${side}|${adversePct?.toFixed(3) ?? ''}`;
+  if (key === realityKey || !(movePct > 0 && movePct <= 100)) return;
+  realityKey = key;
+  clearTimeout(realityTimer);
+  realityTimer = setTimeout(() => void loadReality(selected, movePct, side, adversePct), 600);
+}
+async function loadReality(asset, movePct, side, adversePct) {
+  const request = ++realityRequest;
+  const params = new URLSearchParams({ instrument: asset, movePct: movePct.toFixed(3), side });
+  if (adversePct) params.set('adversePct', adversePct.toFixed(3));
+  try {
+    const response = await fetch(`/api/genesis/move-frequency?${params}`, { signal: AbortSignal.timeout(10_000) });
+    if (request !== realityRequest) return;
+    renderReality(response.ok ? await response.json() : null, movePct, side);
+  } catch { if (request === realityRequest) renderReality(null, movePct, side); }
+}
+export function realityLines(report, movePct, side) {
+  if (!report) return ['Not available from this runtime.'];
+  if (report.status === 'RIGHTS_NOT_ALLOWED') return ['Source rights do not allow deriving this from stored bars.'];
+  const move = `${side === 'LONG' ? '+' : '−'}${movePct.toFixed(2)}%`;
+  const lines = report.horizons.map(row => {
+    if (!row.windows) return `${row.label}: no complete window in stored history`;
+    const ci = row.ci95 ? ` (95% ${Math.round(row.ci95[0] * 100)}–${Math.round(row.ci95[1] * 100)}%)` : '';
+    const thin = row.status === 'OK' ? '' : ' · thin sample';
+    const order = row.order?.decided ? ` · reached before invalidation ${row.order.TARGET_FIRST} of ${row.order.decided}${row.order.AMBIGUOUS ? `, ${row.order.AMBIGUOUS} same-bar` : ''}` : '';
+    return `${row.label}: touched ${move} in ${row.touched} of ${row.windows} windows${ci}; typical best ${row.medianBestMovePct?.toFixed(2) ?? '—'}%${thin}${order}`;
+  });
+  return [...lines, 'Any start, no signal, touch-based: a fact about the instrument, not the chance this trade works.'];
+}
+function renderReality(report, movePct, side) {
+  $('intel-reality-basis').textContent = report?.basis ? `(${report.basis}${report.mode ? ', synthetic' : ''})` : '';
+  $('intel-reality').replaceChildren(...realityLines(report, movePct, side).map(text => node('li', '', text)));
 }
 
 let memoryRequest = 0;

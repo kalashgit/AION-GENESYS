@@ -57,6 +57,14 @@ test('Intelligence renders the Genesis synthesis as an evidence count with condi
   await expect(page.locator('#intel-history li').first()).toBeVisible();
   await expect(page.locator('#intel-drivers li').first()).toHaveAttribute('title', /genesis-|sentinel-|pressure|attention/);
   await expect(page.locator('#intel-memory li').first()).toContainText(/UTC · (Evidence leans|No qualified direction|Genesis abstains)/);
+  // Hurdle reality check: with no plan it measures a 5% move; with a plan it uses the plan's own target and invalidation.
+  await expect(page.locator('#intel-reality')).toContainText(/4h: (touched \+5\.00% in \d+ of \d+ windows|no complete window)/);
+  await expect(page.locator('#intel-reality')).toContainText('not the chance this trade works');
+  await expect(page.locator('#intel-reality-basis')).toHaveText('(GENESIS_DEVELOPMENT_SYNTHETIC, synthetic)');
+  const plan = page.locator('#intel-plan');
+  await plan.locator('[name=entry]').fill('100'); await plan.locator('[name=t1]').fill('102'); await plan.locator('[name=stop]').fill('99');
+  await expect(page.locator('#intel-reality')).toContainText(/touched \+2\.00% in \d+ of \d+ windows/);
+  await expect(page.locator('#intel-reality')).toContainText('reached before invalidation');
   expect(errors).toEqual([]);
 });
 

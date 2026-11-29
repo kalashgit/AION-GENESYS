@@ -27,7 +27,7 @@ import { loadRevocations, recordRevocation, revocationRegister } from './rights-
 import { loadAttestations, recordAttestation } from './rights-attestation.js';
 import { attestedPurposes } from './provider-rights.js';
 import { hypotheses } from './mechanism-graph.js';
-import { genesisInvestigation } from './genesis-investigation.js';
+import { genesisInvestigation, genesisMoveFrequency } from './genesis-investigation.js';
 import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 
@@ -383,6 +383,15 @@ export function createApp(db, config) {
           return json(200, genesisInvestigation(db, config, url.searchParams.get('instrument'), Date.now()));
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      if (url.pathname === '/api/genesis/move-frequency' && request.method === 'GET' &&
+          ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {
+        try {
+          return json(200, genesisMoveFrequency(db, config, url.searchParams, Date.now()));
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof RangeError) return json(400, { error: error.message });
           throw error;
         }
       }

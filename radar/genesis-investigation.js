@@ -10,6 +10,7 @@ import { providerRights } from './provider-rights.js';
 import { sessionAt } from './equity-session.js';
 import { SYNTHESIS_MODEL, synthesizeInvestigation } from './genesis-synthesis.js';
 import { liveInvestigations } from './live-investigations.js';
+import { MOVE_FREQUENCY, moveFrequencyReport } from './move-frequency.js';
 
 const cache = new Map();
 const CACHE_MS = 15_000;
@@ -50,5 +51,35 @@ export function genesisInvestigation(db, config, instrument, nowMs = Date.now())
   if (development) result.mode = 'DEVELOPMENT_SYNTHETIC';
   cache.set(key, result);
   if (cache.size > 64) cache.delete(cache.keys().next().value);
+  return result;
+}
+
+// U04 hurdle reality check for the founder's own plan: same bar source and rights gate as the investigation.
+const moveCache = new Map();
+export function genesisMoveFrequency(db, config, params, nowMs = Date.now()) {
+  const instrument = params.get('instrument');
+  if (typeof instrument !== 'string' || !/^[A-Z0-9.-]{1,20}$/.test(instrument)) throw new TypeError('Invalid instrument');
+  const number = name => { const text = params.get(name); if (text === null || text === '') return null; const value = Number(text); if (!Number.isFinite(value)) throw new RangeError(`${name} must be a number`); return value; };
+  const movePct = number('movePct'), adversePct = number('adversePct'), side = params.get('side');
+  if (movePct === null) throw new RangeError('movePct is required');
+  const equity = Boolean(config.equity?.instruments?.includes(instrument));
+  const crypto = SENTINEL_PRODUCTS.includes(instrument) && config.coinbaseLive === true;
+  const development = Boolean(config.development?.instruments?.includes(instrument));
+  if (!equity && !crypto && !development) throw new TypeError('Instrument not available in this mode');
+  const rightsAllowed = development ? true : equity
+    ? providerRights('alpaca-iex', 'derive', instrument).allowed && providerRights('alpaca-iex', 'private_display', instrument).allowed
+    : providerRights('coinbase-exchange-private', 'derive', instrument).allowed && providerRights('coinbase-exchange-private', 'private_display', instrument).allowed;
+  const basis = development ? 'GENESIS_DEVELOPMENT_SYNTHETIC' : equity ? 'ALPACA_IEX_TRADE_LAST' : 'COINBASE_TRADE_LAST';
+  if (!rightsAllowed) return { model: MOVE_FREQUENCY.version, instrument, basis, status: 'RIGHTS_NOT_ALLOWED', horizons: [] };
+  const key = `${instrument}|${movePct}|${side}|${adversePct}|${Math.floor(nowMs / 60_000)}`;
+  if (moveCache.has(key)) return moveCache.get(key);
+  const limit = MOVE_FREQUENCY.historyLimit;
+  const barsOf = frame => (development ? config.development.bars(instrument, frame, { limit })
+    : equity ? config.equity.bars(instrument, frame, { limit }) : sentinelMarketView(db, instrument, frame, false, limit));
+  const barsByFrame = Object.fromEntries(MOVE_FREQUENCY.frames.map(frame => [frame, barsOf(frame).filter(bar => !bar.developing)]));
+  const result = { instrument, ...moveFrequencyReport(barsByFrame, { movePct, side, adversePct, sessionGaps: equity, basis }) };
+  if (development) result.mode = 'DEVELOPMENT_SYNTHETIC';
+  if (moveCache.size > 200) moveCache.clear();
+  moveCache.set(key, result);
   return result;
 }

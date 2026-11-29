@@ -335,6 +335,7 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .plan-grid label { display: grid; gap: 0.2rem; font-size: 0.78rem; color: var(--text-2); }
 .plan-grid input { width: 100%; }
 .plan-out, .plain-list { margin: 0.5rem 1rem 0.8rem; padding-left: 1.1rem; font-size: 0.85rem; display: grid; gap: 0.3rem; }
+.plan-sub { margin: 0.4rem 1rem 0; font-size: 0.8rem; font-weight: 600; color: var(--muted, #9aa4b2); }
 .summary-text { margin: 0 1rem 0.6rem; line-height: 1.55; border-left: 3px solid var(--positive); padding-left: 0.8rem; }
 .scenarios { list-style: none; margin: 0 1rem 0.6rem; padding: 0; display: grid; gap: 0.5rem; }
 .scenario { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 0.1rem 0.8rem; align-items: center; border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.5rem 0.8rem; font-size: 0.85rem; }
