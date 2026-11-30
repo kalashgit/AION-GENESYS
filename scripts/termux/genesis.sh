@@ -14,6 +14,7 @@
 #   genesis.sh langfuse-key [--remove]  type your Langfuse Cloud project keys (hidden); saved owner-only
 #   genesis.sh attest-export coinbase|alpaca   your decision to let structural traces (no prices or text) of that source go to Langfuse
 #   genesis.sh langfuse-test         send one content-free test trace and show Langfuse's receipt
+#   genesis.sh trade [summary|list|open|close|void]   your private trade journal vs +5% net (kept on this TV only)
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
@@ -453,11 +454,12 @@ case "${1:-}" in
   langfuse-key) shift; langfuse_key "${1:-}" ;;
   attest-export) shift; attest_export "${1:-}" ;;
   langfuse-test) langfuse_test ;;
+  trade) shift; load_env; drain_input; (cd "$ROOT" && node --no-warnings scripts/trade-journal.mjs "${1:-summary}") ;;
   etoro-key) shift; etoro_key "${1:-}" ;;
   probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
   update) shift; update "${1:-}" ;;
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,15p' "$0"; exit 2 ;;
+  *) sed -n '2,16p' "$0"; exit 2 ;;
 esac

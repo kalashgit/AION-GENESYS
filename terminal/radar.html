@@ -247,6 +247,37 @@
             </details>
             <div id="broker-health" class="radar-details"></div>
           </section>
+          <section class="panel" id="journal-panel" aria-labelledby="journal-title">
+            <div class="panel-header"><h2 id="journal-title">Trade journal <span class="muted">— your eToro trades vs +5% net</span></h2><span class="status-pill" id="journal-status">LOADING</span></div>
+            <dl class="kv" id="journal-overview"></dl>
+            <ul class="plan-out" id="journal-observations" aria-live="polite"></ul>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Group</th><th>Trades</th><th>Reached +5% net</th><th>Median net</th></tr></thead><tbody id="journal-groups"></tbody></table></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Trade</th><th>Instrument</th><th>Side</th><th>Setup</th><th>Genesis at entry</th><th>Net on allocated</th><th>Outcome</th></tr></thead><tbody id="journal-trades"></tbody></table></div>
+            <details class="radar-details" id="journal-record"><summary>Record a trade (this TV only)</summary>
+              <form id="journal-open" class="form-grid">
+                <label>Instrument <input name="instrument" maxlength="24" required /></label>
+                <label>Side <select name="side"><option value="LONG">Long</option><option value="SHORT">Short</option></select></label>
+                <label>Entry price <input name="entryPrice" inputmode="decimal" required /></label>
+                <label>Allocated incl. entry fees <input name="allocated" inputmode="decimal" required /></label>
+                <label>Currency <input name="currency" maxlength="3" value="USD" /></label>
+                <label>Setup <select name="setup"><option>BREAKOUT</option><option>PULLBACK</option><option>REVERSAL</option><option>MOMENTUM</option><option>NEWS</option><option>RANGE</option><option>OTHER</option></select></label>
+                <label>Planned target <input name="plannedTarget" inputmode="decimal" /></label>
+                <label>Planned invalidation <input name="plannedStop" inputmode="decimal" /></label>
+                <button class="button" type="submit">Record entry</button>
+              </form>
+              <form id="journal-close" class="form-grid">
+                <label>Open trade <select name="tradeId" required></select></label>
+                <label>Exit price <input name="exitPrice" inputmode="decimal" required /></label>
+                <label>Cash returned after exit fees <input name="proceeds" inputmode="decimal" required /></label>
+                <label>Other costs not included <input name="otherCosts" inputmode="decimal" value="0" /></label>
+                <label><span><input type="checkbox" name="costsComplete" /> All costs included</span></label>
+                <label>Lesson <input name="lesson" maxlength="500" /></label>
+                <button class="button" type="submit">Record exit</button>
+              </form>
+              <p id="journal-form-status" role="status"></p>
+            </details>
+            <p class="panel-note">Your own recorded trades, kept on this TV only (never sent to a phone, GitHub or any service). Net on allocated = (cash returned − other costs − allocated) ÷ allocated. Costs you have not confirmed are excluded from every rate. History, not a forecast or advice. From your phone over SSH: <code>scripts/termux/genesis.sh trade</code>.</p>
+          </section>
         </section>
         <section class="page page-strategies" data-page="strategies" aria-label="Strategies" hidden>
           <div class="strategies-head panel">

@@ -28,6 +28,7 @@ import { loadAttestations, recordAttestation } from './rights-attestation.js';
 import { attestedPurposes } from './provider-rights.js';
 import { hypotheses } from './mechanism-graph.js';
 import { genesisInvestigation, genesisMoveFrequency } from './genesis-investigation.js';
+import { journalSummary, journalTrades, recordTrade } from './trade-journal.js';
 import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 
@@ -352,6 +353,29 @@ export function createApp(db, config) {
           return json(200, chartDrawings(db, { instrument: url.searchParams.get('instrument'), basis: url.searchParams.get('basis') }));
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
+      // Founder trade journal: private, loopback only (the TV or genesis.sh over SSH); never exposed to a paired phone.
+      if (url.pathname === '/api/journal' && request.method === 'GET') return json(200, journalSummary(journalTrades(db)));
+      if (url.pathname === '/api/journal' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'trade-journal' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON trade journal header required' });
+        }
+        let input;
+        try { input = await readJson(request, 4096); } catch { return json(400, { error: 'Invalid trade record' }); }
+        let genesisSnapshot = null;
+        if (input?.action === 'OPEN' && typeof input.genesisInstrument === 'string' && input.genesisInstrument) {
+          try {
+            const inv = genesisInvestigation(db, config, input.genesisInstrument, Date.now());
+            genesisSnapshot = { status: 'CAPTURED', model: inv.model, asOf: inv.asOf ?? new Date().toISOString(), stance: inv.stance,
+              up: inv.counts?.up ?? null, down: inv.counts?.down ?? null, mode: inv.mode ?? 'LIVE' };
+          } catch { genesisSnapshot = { status: 'UNAVAILABLE' }; }
+        }
+        try {
+          return json(200, recordTrade(db, input, { genesisSnapshot }));
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof RangeError) return json(400, { error: error.message });
           throw error;
         }
       }

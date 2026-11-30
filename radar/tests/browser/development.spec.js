@@ -76,3 +76,32 @@ test('Charts offers formation, VWAP and liquidity overlays with an engine-backed
   await expect(page.locator('#vwap-toggle')).toHaveAttribute('title', /^VWAP: (UTC-day|NYSE)/);
   await expect(page.locator('#vwap-toggle')).not.toHaveClass(/unavailable/);
 });
+
+test('Portfolio keeps a private trade journal scored against +5% net on allocated capital', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#portfolio`);
+  await expect(page.locator('#journal-status')).toHaveText(/\d+ closed · \d+ open/);
+  await page.locator('#journal-record summary').click();
+  const entry = page.locator('#journal-open');
+  await entry.locator('[name=instrument]').fill('SOL');
+  await entry.locator('[name=entryPrice]').fill('200');
+  await entry.locator('[name=allocated]').fill('500');
+  await entry.locator('[name=setup]').selectOption('PULLBACK');
+  await entry.locator('button').click();
+  await expect(page.locator('#journal-form-status')).toHaveText(/^Recorded T-\d{8}-\d{3} \(revision 1\)\.$/);
+  const id = (await page.locator('#journal-form-status').textContent()).match(/T-\d{8}-\d{3}/)[0];
+  const exit = page.locator('#journal-close');
+  await exit.locator('[name=tradeId]').selectOption(id);
+  await exit.locator('[name=exitPrice]').fill('212');
+  await exit.locator('[name=proceeds]').fill('528');
+  await exit.locator('[name=costsComplete]').check();
+  await exit.locator('button').click();
+  await expect(page.locator('#journal-trades')).toContainText(`${id}`);
+  await expect(page.locator('#journal-trades tr', { hasText: id })).toContainText('+5.60%');
+  await expect(page.locator('#journal-trades tr', { hasText: id })).toContainText('Reached +5% net');
+  await expect(page.locator('#journal-groups')).toContainText('Setup: PULLBACK');
+  await expect(page.locator('#journal-panel .panel-note')).toContainText('never sent to a phone');
+  expect(errors).toEqual([]);
+});

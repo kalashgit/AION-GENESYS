@@ -2,7 +2,17 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C126–C148 (26–28 November 2026)
+## Latest session: C149–C150 (29–30 November 2026)
+
+- C149 hurdle reality check (Intelligence → Execution plan): how often the instrument touched the plan's move within 4h/1d/3d/1w.
+- C150 founder trade journal (Portfolio; `genesis.sh trade open|close|summary|list|void` from Termius): real trades scored against +5% net.
+- Founder request of 30 Nov for millisecond trading: not achievable on this hardware/network/manual-eToro path and order placement is outside
+  the constitution (read-only, no broker writes). Recorded as a founder expectation, not a gate change. Speed work stays on measured
+  receipt-to-display latency (B1) and decision support.
+- Next: once eToro keys are bound, reconcile journal trades with the read-only closed-position history (B03) instead of manual entry;
+  cross-instrument realistic-targets ranking from the move-frequency engine.
+
+## Previous session: C126–C148 (26–28 November 2026)
 
 - **Latest tested application checkpoint:** C138 `d9d6d17` (genesis-synthesis/2 with pattern history base rates). Founder TV ran `030f2d2`
   with Coinbase `"live":true` after the clock-tolerance fix (TV measured 2.4 s behind Coinbase; a direct socket received 440
