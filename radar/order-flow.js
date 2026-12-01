@@ -34,6 +34,23 @@ function newState() {
     sideCheck: { compared: 0, agree: 0 }, quote: null, spreads: [], book: null, since: null, seeded: false };
 }
 
+// Stocks (IEX via Alpaca): trades carry no aggressor, so the side comes from the quote prevailing at the trade: at or
+// above the ask a buy, at or below the bid a sell, otherwise the side of the midpoint; exactly at the midpoint, or with
+// no fresh quote, the side stays unknown. An approximation on one venue's quotes, labelled as such.
+export const QUOTE_RULE = Object.freeze({ maxQuoteAgeMs: 1000, maxQuoteLeadMs: 50 });
+export function quoteRule(price, quote, tradeMs = null) {
+  const p = Number(price), bid = Number(quote?.bid), ask = Number(quote?.ask);
+  if (!(p > 0) || !(bid > 0) || !(ask > 0) || ask <= bid) return null;
+  if (tradeMs !== null && Number.isFinite(quote.eventMs)) {
+    const age = tradeMs - quote.eventMs;
+    if (age > QUOTE_RULE.maxQuoteAgeMs || age < -QUOTE_RULE.maxQuoteLeadMs) return null; // no prevailing quote
+  }
+  if (p >= ask) return 'BUY';
+  if (p <= bid) return 'SELL';
+  const mid = (bid + ask) / 2;
+  return p > mid ? 'BUY' : p < mid ? 'SELL' : null;
+}
+
 export function createOrderFlow({ clock = Date.now } = {}) {
   const products = new Map();
   const state = product => { if (!products.has(product)) products.set(product, newState()); return products.get(product); };
@@ -86,7 +103,8 @@ export function createOrderFlow({ clock = Date.now } = {}) {
     const bid = Number(quote?.bid), ask = Number(quote?.ask);
     if (!(bid > 0) || !(ask > 0) || ask < bid || !Number.isSafeInteger(quote.receivedMs)) return false;
     const s = state(product);
-    s.quote = { bid, ask, bidSize: Number(quote.bidSize) || null, askSize: Number(quote.askSize) || null, sourceTime: quote.sourceTime ?? null, receivedMs: quote.receivedMs };
+    s.quote = { bid, ask, bidSize: Number(quote.bidSize) || null, askSize: Number(quote.askSize) || null, sourceTime: quote.sourceTime ?? null, receivedMs: quote.receivedMs,
+      basis: typeof quote.basis === 'string' ? quote.basis : 'BEST_BID_ASK_LIVE_NOT_STORED' };
     s.spreads.push({ t: quote.receivedMs, bps: (ask - bid) / ((ask + bid) / 2) * 1e4 });
     while (s.spreads.length > F.spread.maxSamples || (s.spreads.length && s.spreads[0].t < quote.receivedMs - F.spread.windowMs)) s.spreads.shift();
     return true;
@@ -160,7 +178,7 @@ export function createOrderFlow({ clock = Date.now } = {}) {
       const bps = (s.quote.ask - s.quote.bid) / ((s.quote.ask + s.quote.bid) / 2) * 1e4;
       spread = { state: age > F.spread.staleMs ? 'STALE' : typical === null ? 'WARMING_UP' : bps > F.spread.wideningFactor * Math.max(typical, 1e-9) ? 'WIDENING' : 'NORMAL',
         bid: s.quote.bid, ask: s.quote.ask, bidSize: s.quote.bidSize, askSize: s.quote.askSize, bps: round(bps, 3), medianBps5m: round(typical, 3), ageMs: age,
-        samples: recentSpreads.length, basis: 'COINBASE_BEST_BID_ASK_LIVE_NOT_STORED' };
+        samples: recentSpreads.length, basis: s.quote.basis };
     }
     return { model: F.version, instrument: product, status: 'OK', since: new Date(s.since).toISOString(), mode: 'LIVE',
       side: { state: sideState, compared: check.compared, agreement: round(agreement, 3), convention: 'aggressor = opposite of Coinbase maker side' },

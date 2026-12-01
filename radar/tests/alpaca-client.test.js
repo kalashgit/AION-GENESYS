@@ -165,3 +165,18 @@ test('credentials: owner-only regular file with the two expected fields; anythin
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('quotes are subscribed and passed on only when stock order flow is switched on', () => {
+  for (const quotes of [false, true]) {
+    const timers = fakeTimers(0), seen = [];
+    openAlpacaStream({ credentials: { apiKey: 'k', secretKey: 's' }, symbols: ['NVDA'], Socket: FakeSocket, clock: timers.now, timers, quotes,
+      onMessage: () => {}, onQuote: q => seen.push(q.S) });
+    const socket = FakeSocket.sockets.at(-1);
+    socket.fire('message', [{ T: 'success', msg: 'connected' }]);
+    socket.fire('message', [{ T: 'success', msg: 'authenticated' }]);
+    const subscribe = socket.sent.find(m => m.action === 'subscribe');
+    assert.deepEqual(subscribe, quotes ? { action: 'subscribe', trades: ['NVDA'], quotes: ['NVDA'] } : { action: 'subscribe', trades: ['NVDA'] });
+    socket.fire('message', [{ T: 'q', S: 'NVDA', bp: 1, ap: 2, t: '2026-12-01T15:00:00Z' }]);
+    assert.deepEqual(seen, quotes ? ['NVDA'] : []);
+  }
+});

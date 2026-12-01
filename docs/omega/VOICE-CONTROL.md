@@ -47,7 +47,19 @@ Say "Hey Siri, Genesis", then speak a phrase. A second Shortcut **Genesis status
 Markets: bitcoin, ethereum, solana, nvidia, apple, tesla, S&P (SPY), nasdaq (QQQ), and when enabled gold, dollar,
 volatility, treasuries (the sweep 3 proxies). A market the TV does not serve is answered, not guessed.
 
-## 4. Safety
+## 4. For a watch or any small device
+
+The same token works from anything that can send HTTP on the home network:
+
+- `POST http://<TV>:8814/api/voice/command` with header `Authorization: Bearer <token>` and JSON `{"text": "clear alerts"}`
+  (any phrase from the table). The reply has `said` (a sentence), `commands` and `refused`.
+- `GET http://<TV>:8814/api/voice/status` with the same header. The reply has `said` plus short fields for a small screen:
+  `instrument`, `last`, `change60m` (a fraction: 0.004 = +0.4%), `state` (LIVE, STALE, SESSION_CLOSED, SIMULATED),
+  `spread` (NORMAL, WIDENING, STALE or null) and `nextRelease` (`title`, `at`, `inMinutes`).
+
+Create a separate device for the watch (`genesis.sh voice new watch`) so it can be revoked on its own.
+
+## 5. Safety
 
 - The token is 32 random bytes; Genesis stores only its SHA-256 hash. 90-day expiry, at most 4 voice devices,
   30 requests a minute each. `genesis.sh voice list` shows them; `genesis.sh voice revoke <id>` stops one at once.
@@ -55,7 +67,7 @@ volatility, treasuries (the sweep 3 proxies). A market the TV does not serve is 
   TV's view or read the status sentence, nothing more. Revoke and create a new one if in doubt.
 - Managing voice devices is TV-only (loopback); a voice token can reach only the command and status routes.
 
-## 5. The Kepler S25 watch
+## 6. The Kepler S25 watch
 
 The only listing found (biomed.gr, "Kepler S25 Powerpharm Biometric Smartwatch") describes a wellness watch: activity,
 sleep, heart rate, blood pressure, call handling and phone notifications. No app store, programmable platform or web
@@ -64,3 +76,7 @@ Genesis alerts reach the iPhone as notifications, they appear on the wrist. Gene
 notifications yet (the TV page is plain HTTP, which iOS web push does not allow); options such as a self-hosted
 notification app need the founder's decision before anything is installed. Voice through the iPhone (above) is the
 supported control path.
+
+Update 1 Dec 2026: the founder reports having reverse-engineered the watch and plans to connect it. The intended route is
+section 4: a separate voice device for the watch, phrases to `/api/voice/command`, and the short status fields from
+`/api/voice/status` for its screen. Nothing watch-specific is built or verified in Genesis.

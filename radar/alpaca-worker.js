@@ -15,6 +15,7 @@ import { EQUITY_BARS, createEquityBarEngine } from './equity-bars.js';
 import { sessionAt } from './equity-session.js';
 import { conditionFlags } from './equity-conditions.js';
 import { publishTrade } from './market-events.js';
+import { orderFlow, quoteRule } from './order-flow.js';
 import { marketStorageAvailable } from './coinbase-stream.js';
 
 export const ALPACA_SOURCE = 'alpaca-iex';
@@ -59,7 +60,7 @@ export const fromRow = r => r[0] === 't' ? [{ T: 't', S: r[1], x: r[2], i: r[3],
 const contentOf = body => JSON.stringify([body.open, body.high, body.low, body.close, body.volume, body.count, body.quality, body.session, body.excluded, body.coverage, Boolean(body.voided)]);
 
 export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, credentialFile = ALPACA.defaultCredentialFile, Socket = globalThis.WebSocket,
-  fetchImpl = fetch, clock = Date.now, timers = globalThis, maxMiB = 2048, onMinuteClosed = null, onMinuteRevised = null, backfillPages = W.backfillPages,
+  fetchImpl = fetch, clock = Date.now, timers = globalThis, maxMiB = 2048, onMinuteClosed = null, onMinuteRevised = null, backfillPages = W.backfillPages, quotes = false,
   storageAvailable = () => !database || marketStorageAvailable(db, database, maxMiB) } = {}) {
   const instruments = symbols.map(instrumentOf);
   const engine = createEquityBarEngine({ symbols });
@@ -73,7 +74,9 @@ export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, c
   const dropped = (count, fromMs, toMs) => { status.retentionDropped += count; dropFrom = Math.min(dropFrom ?? fromMs, fromMs); dropTo = Math.max(dropTo ?? toMs, toMs); };
   const status = { model: W.version, phase: 'IDLE', code: null, symbols: [...symbols], instruments, connectedAt: null, lastMessageAt: null, lastTradeAt: {},
     messages: 0, trades: 0, corrections: 0, cancels: 0, reconnects: 0, outages: [], storagePressure: false, retentionDropped: 0,
-    backfill: { state: 'NOT_NEEDED', windows: 0, trades: 0, lastError: null }, resource: {}, restored: null };
+    backfill: { state: 'NOT_NEEDED', windows: 0, trades: 0, lastError: null }, resource: {}, restored: null,
+    quotes: { enabled: Boolean(quotes), messages: 0, lastAt: null, classified: 0, unclassified: 0 } };
+  const latestQuote = new Map(); // symbol -> { bid, ask, eventMs } (memory only, never stored)
 
   const rights = () => {
     const sample = instruments[0];
@@ -99,6 +102,25 @@ export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, c
       else rows.push(toRow(m, receivedMs, channel));
     }
     if (allowed.derive) engine.ingest(m, receivedMs, channel, clock());
+    // Stock order flow (only with quotes on): live regular prints get a side from the prevailing IEX quote.
+    if (quotes && allowed.derive && m.T === 't' && channel === 'STREAM') {
+      const eventMs = Date.parse(m.t);
+      if (Number.isSafeInteger(eventMs) && conditionFlags(m.c, sessionAt(eventMs).state).volume) {
+        const aggressor = quoteRule(m.p, latestQuote.get(m.S), eventMs);
+        status.quotes[aggressor ? 'classified' : 'unclassified'] += 1;
+        orderFlow.ingestTrade(instrumentOf(m.S), { id: m.i, eventMs, price: m.p, size: m.s, ...(aggressor ? { aggressor } : {}) });
+      }
+    }
+  }
+
+  function recordQuote(q, receivedMs) {
+    const allowed = rights();
+    if (!allowed.observe || !allowed.derive || typeof q?.S !== 'string' || !symbols.includes(q.S)) return;
+    const eventMs = Date.parse(q.t);
+    status.quotes.messages += 1; status.quotes.lastAt = receivedMs;
+    if (!Number.isFinite(eventMs) || !(q.bp > 0) || !(q.ap > 0) || q.ap <= q.bp) return; // one-sided or crossed: not a usable quote
+    latestQuote.set(q.S, { bid: q.bp, ask: q.ap, eventMs });
+    orderFlow.ingestQuote(instrumentOf(q.S), { bid: q.bp, ask: q.ap, bidSize: q.bs, askSize: q.as, sourceTime: q.t, receivedMs, basis: 'IEX_BEST_BID_ASK_LIVE_NOT_STORED' });
   }
 
   function flush(nowMs) {
@@ -342,6 +364,7 @@ export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, c
     lastTrade(symbol) { return providerRights(ALPACA_SOURCE, 'private_display', instrumentOf(symbol)).allowed ? engine.lastTrade(symbol) : null; },
     // Test and replay hook: feed one message as if received now.
     ingestForTest: (m, receivedMs, channel = 'STREAM') => record(m, receivedMs, channel),
+    ingestQuoteForTest: (q, receivedMs) => recordQuote(q, receivedMs),
     step: (nowMs = clock()) => step(nowMs),
     restoreForTest: nowMs => restore(nowMs),
     engineStats: () => engine.stats(),
@@ -364,8 +387,8 @@ export function createAlpacaWorker({ db, database, symbols = W.defaultSymbols, c
           if (!credentials.ok) { status.phase = 'CREDENTIALS_UNAVAILABLE'; status.code = credentials.code; await wait(60_000, signal, timers); continue; }
           rest = createAlpacaRest({ credentials, fetchImpl, clock });
           const outcome = await new Promise(resolve => {
-            stream = openAlpacaStream({ credentials, symbols, Socket, clock, timers,
-              onMessage: (m, receivedMs) => record(m, receivedMs, 'STREAM'),
+            stream = openAlpacaStream({ credentials, symbols, Socket, clock, timers, quotes,
+              onMessage: (m, receivedMs) => record(m, receivedMs, 'STREAM'), onQuote: (q, receivedMs) => recordQuote(q, receivedMs),
               onState: event => {
                 if (event.phase === 'HEARTBEAT' || event.phase === 'SUBSCRIBED') lastAliveAt = event.at;
                 if (event.phase === 'HEARTBEAT') return;

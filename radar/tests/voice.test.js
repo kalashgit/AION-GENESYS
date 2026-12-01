@@ -89,6 +89,8 @@ test('voice routes: device created on the TV, command queued for the TV page, st
     assert.deepEqual(queued.commands.map(c => [c.type, c.value]), [['SELECT_ASSET', 'ETH-USD.SIM'], ['SELECT_FRAME', 3600], ['SELECT_WORKSPACE', 'macro']]);
     const status = await (await fetch(`${base}/api/voice/status`, { headers: { authorization: bearer(device.token) } })).json();
     assert.match(status.said, /^Ethereum [\d,.]+.*synthetic development market/);
+    assert.equal(status.instrument, 'ETH-USD.SIM'); assert.ok(status.last > 0); assert.equal(status.state, 'SIMULATED');
+    assert.ok(status.nextRelease === null || Number.isInteger(status.nextRelease.inMinutes), 'short fields for a watch screen');
     assert.equal((await (await say('mark my entry')).json()).refused[0], 'this device may not take snapshots');
   } finally { server.close(); db.close(); }
 });

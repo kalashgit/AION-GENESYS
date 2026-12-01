@@ -83,11 +83,12 @@ export function createAlpacaRest({ credentials, fetchImpl = fetch, clock = Date.
 
 // One bounded WebSocket session. Emits trade/correction/cancel messages and state changes. Reconnection is the
 // caller's job, so a fatal code (bad key, symbol or subscription limit) is never retried in a loop.
-export function openAlpacaStream({ credentials, symbols, Socket = globalThis.WebSocket, onMessage, onState, clock = Date.now, timers = globalThis }) {
+export function openAlpacaStream({ credentials, symbols, Socket = globalThis.WebSocket, onMessage, onQuote = null, quotes = false, onState, clock = Date.now, timers = globalThis }) {
   if (!Array.isArray(symbols) || !symbols.length || symbols.length > ALPACA.maxSymbols || !symbols.every(s => SYMBOL.test(s))) throw new TypeError('Invalid symbols');
   const socket = new Socket(ALPACA.stream);
   let phase = 'CONNECTING', heartbeat = null, awaiting = null, closed = false;
-  const subscribe = () => socket.send(JSON.stringify({ action: 'subscribe', trades: symbols }));
+  // Quotes (IEX best bid/ask) only when switched on: they are the heaviest part of this feed.
+  const subscribe = () => socket.send(JSON.stringify({ action: 'subscribe', trades: symbols, ...(quotes ? { quotes: symbols } : {}) }));
   const state = (next, detail = {}) => { phase = next; onState?.({ phase: next, at: clock(), ...detail }); };
   const stop = (next, detail) => {
     if (closed) return;
@@ -120,6 +121,7 @@ export function openAlpacaStream({ credentials, symbols, Socket = globalThis.Web
       return;
     }
     if (item && ['t', 'c', 'x'].includes(item.T)) onMessage?.(item, clock());
+    else if (item?.T === 'q' && quotes) onQuote?.(item, clock());
   };
   socket.addEventListener('open', () => state('CONNECTED'));
   socket.addEventListener('message', event => {

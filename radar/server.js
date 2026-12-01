@@ -72,8 +72,11 @@ function voiceStatusFor(db, config, instrument) {
     const ticker = board?.tickers?.find(t => t.instrument === asset) ?? null;
     const spread = config.coinbaseLive && SENTINEL_PRODUCTS.includes(asset) ? orderFlow.view(asset, { nowMs }).spread : null;
     const nextRelease = nextReleases(projectBlsCalendar(db, new Date(nowMs).toISOString()), nowMs, { limit: 1 })[0] ?? null;
-    return voiceStatus({ instrument: asset, ticker, spread, nextRelease, nowMs });
-  } catch { return 'Status is not available right now.'; }
+    // Short fields for small screens (a watch) next to the sentence Siri reads; the same values, nothing more.
+    return { said: voiceStatus({ instrument: asset, ticker, spread, nextRelease, nowMs }), instrument: asset, last: ticker?.last ?? null,
+      change60m: ticker?.change60m ?? null, state: ticker?.state ?? null, spread: spread?.state ?? null,
+      nextRelease: nextRelease ? { title: nextRelease.title, at: new Date(nextRelease.atMs).toISOString(), inMinutes: Math.round((nextRelease.atMs - nowMs) / 60_000) } : null };
+  } catch { return { said: 'Status is not available right now.' }; }
 }
 
 // After a restart the order-flow engine is empty: seed it once per instrument from the last hour of stored trades (bounded).
@@ -165,7 +168,7 @@ export function createApp(db, config) {
         const parsed = parseVoice(input.text.slice(0, 300), { instruments: servedInstruments(config), scopes: auth.scopes });
         for (const command of parsed.commands) pairing.enqueue(command.type, command.value, `voice:${auth.id}`);
         const asset = parsed.commands.find(c => c.type === 'SELECT_ASSET')?.value ?? pairing.selection();
-        const status = parsed.status && auth.scopes.includes('status') ? voiceStatusFor(db, config, asset) : null;
+        const status = parsed.status && auth.scopes.includes('status') ? voiceStatusFor(db, config, asset).said : null;
         return json(parsed.understood ? 202 : 200, { understood: parsed.understood, commands: parsed.commands, refused: parsed.refused,
           said: [parsed.commands.length || !status ? parsed.said : null, status].filter(Boolean).join(' ') });
       }
@@ -173,7 +176,7 @@ export function createApp(db, config) {
         const auth = authenticateVoice(db, request.headers.authorization);
         if (auth.error) return json(auth.error, { error: 'Voice token missing, unknown, revoked or expired' });
         if (!auth.scopes.includes('status')) return json(403, { error: 'This device may not read status' });
-        return json(200, { said: voiceStatusFor(db, config, pairing.selection()) });
+        return json(200, voiceStatusFor(db, config, pairing.selection()));
       }
       if (local && url.pathname.startsWith('/api/voice/devices')) {
         if (url.pathname === '/api/voice/devices' && request.method === 'GET') return json(200, { devices: listVoiceDevices(db) });
@@ -537,7 +540,12 @@ export function createApp(db, config) {
           return json(200, { ...orderFlow.view(instrument, { minutes, minNotional }), feeds: coinbaseQuoteStatus() });
         }
         if (config.equity?.instruments.includes(instrument)) {
-          return json(200, { instrument, status: 'NOT_AVAILABLE_FOR_VENUE', note: 'IEX trades carry no aggressor side, so equity delta would be a guess. Equity order flow needs IEX quotes (sweep 2 follow-up).' });
+          if (!config.equityQuotes) return json(200, { instrument, status: 'NOT_AVAILABLE_FOR_VENUE', note: 'Stock order flow is off: IEX trades carry no side without quotes. Turn on with genesis.sh stock-flow on (heavier; probe first).' });
+          if (!providerRights('alpaca-iex', 'derive', instrument).allowed || !providerRights('alpaca-iex', 'private_display', instrument).allowed) {
+            return json(200, { instrument, status: 'RIGHTS_NOT_ALLOWED' });
+          }
+          return json(200, { ...orderFlow.view(instrument, { minutes, minNotional }), sideMethod: 'QUOTE_RULE_APPROXIMATE',
+            venueNote: 'IEX only: one venue\'s quotes and trades, not the consolidated market (NBBO). Side from the prevailing IEX quote; corrections and cancels are not removed from this display.' });
         }
         return json(400, { error: 'Instrument not available in this mode' });
       }

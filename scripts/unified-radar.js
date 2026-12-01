@@ -119,10 +119,12 @@ try {
   if (config.equitySymbols) {
     // Shared Sentinel detectors and OIB links run on each live closed regular-session minute; revisions re-check episodes.
     const guarded = (label, fn) => (...args) => { try { fn(...args); } catch (error) { console.error(`${label} failed:`, error.message); } };
+    config.equityQuotes = process.env.GENESIS_ALPACA_QUOTES === '1';
     config.equity = createAlpacaWorker({ db, database: config.database, symbols: config.equitySymbols, credentialFile: config.alpacaCredentialFile,
       maxMiB: config.maxEvidenceMiB,
       onMinuteClosed: guarded('Equity Sentinel evaluation', (instrument, startMs, id, at) => evaluateMarketMinute(db, ALPACA_MARKET, instrument, startMs, id, at)),
-      onMinuteRevised: guarded('Equity Sentinel correction', (instrument, startMs, at) => correctMarketEpisodes(db, ALPACA_MARKET, instrument, new Set([startMs]), at)) });
+      onMinuteRevised: guarded('Equity Sentinel correction', (instrument, startMs, at) => correctMarketEpisodes(db, ALPACA_MARKET, instrument, new Set([startMs]), at)),
+      quotes: config.equityQuotes }); // GENESIS_ALPACA_QUOTES=1 (genesis.sh stock-flow on): IEX bid/ask for stock order flow
   }
   const server = createApp(db, config);
   const controller = new AbortController();

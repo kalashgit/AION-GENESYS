@@ -16,6 +16,7 @@
 #   genesis.sh langfuse-test         send one content-free test trace and show Langfuse's receipt
 #   genesis.sh trade [summary|list|open|close|void]   your private trade journal vs +5% net (kept on this TV only)
 #   genesis.sh depth on|off          Coinbase order-book depth for the cockpit tape (heavier; run probe first)
+#   genesis.sh stock-flow on|off     IEX bid/ask quotes: stock spread and buyer/seller side (heavier; needs a passing probe)
 #   genesis.sh internals status|macro|sectors|off   macro/sector ETF proxies (probe-gated: 5 -> 10 -> 20 symbols)
 #   genesis.sh voice new [name] [--snapshot] | list | revoke <id>   Siri Shortcut control of the TV view (token shown once)
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
@@ -171,6 +172,27 @@ set_env() {
 # command can never be read as an answer or as a key; the typed answer then starts fresh.
 drain_input() { while IFS= read -r -t 0.2 -n 4096 _; do :; done; }
 unset_env() { [ -f "$ENV_FILE" ] && sed -i "/^$1=/d" "$ENV_FILE" || true; }
+# Stock order flow: IEX bid/ask quotes give each stock print a side (approximate). Heavier: needs a passing probe first.
+stock_flow() {
+  load_env
+  case "${1:-}" in
+    on)
+      if [ "${2:-}" != "--force" ]; then
+        (cd "$ROOT" && GENESIS_ALPACA_SYMBOLS="${GENESIS_ALPACA_SYMBOLS:-}" node --no-warnings -e "
+          import('./scripts/internals.mjs').then(({ latestProbe }) => {
+            const p = latestProbe(), n = (process.env.GENESIS_ALPACA_SYMBOLS || 'NVDA,AAPL,TSLA,SPY,QQQ').split(',').filter(Boolean).length;
+            if (p && ['EXPAND_OK', 'AT_PLAN_LIMIT'].includes(p.verdict) && p.measured?.symbols === n) process.exit(0);
+            console.log('Not switched on: run genesis.sh probe 10 during US hours first (the latest probe must pass at '+n+' symbols), or add --force.');
+            process.exit(2);
+          })") || return 0
+      fi
+      set_env GENESIS_ALPACA_QUOTES 1
+      say "Stock order flow on. Apply with: genesis.sh restart. Then measure during US hours: genesis.sh probe 10 (if it says HOLD: genesis.sh stock-flow off)." ;;
+    off) unset_env GENESIS_ALPACA_QUOTES; say "Stock order flow off. Apply with: genesis.sh restart." ;;
+    *) say "Usage: genesis.sh stock-flow on|off [--force] (currently $(grep -q '^GENESIS_ALPACA_QUOTES=1' "$ENV_FILE" 2>/dev/null && echo on || echo off))" ;;
+  esac
+}
+
 # Sweep 5 voice: Siri Shortcuts on the iPhone change the TV view. The token is printed ONCE here; only its hash is kept.
 voice() {
   load_env
@@ -519,6 +541,7 @@ case "${1:-}" in
   attest-export) shift; attest_export "${1:-}" ;;
   langfuse-test) langfuse_test ;;
   depth) shift; depth "${1:-}" ;;
+  stock-flow) shift; stock_flow "${1:-}" "${2:-}" ;;
   internals) shift; internals "${1:-status}" "${2:-}" ;;
   voice) shift; voice "${1:-list}" "${2:-}" "${3:-}" ;;
   trade) shift; load_env; drain_input; (cd "$ROOT" && node --no-warnings scripts/trade-journal.mjs "${1:-summary}") ;;
@@ -528,5 +551,5 @@ case "${1:-}" in
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,19p' "$0"; exit 2 ;;
+  *) sed -n '2,20p' "$0"; exit 2 ;;
 esac

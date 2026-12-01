@@ -373,3 +373,32 @@ test('live push: after a receipt batch is stored, the newest price-eligible stre
     assert.equal(count(db, 'EQUITY_RECEIPT_BATCH'), 1);
   } finally { off(); }
 });
+
+test('stock order flow (quotes on): each regular print takes its side from the prevailing IEX quote; off by default', async () => {
+  const { orderFlow } = await import('../order-flow.js');
+  attest();
+  orderFlow.reset();
+  const db = openDatabase(':memory:');
+  let now = T0 + 1000;
+  const quote = (bp, ap, ms) => ({ T: 'q', S: 'NVDA', bx: 'V', bp, bs: 2, ax: 'V', ap, as: 3, t: iso(ms), c: ['R'], z: 'C' });
+  const w = createAlpacaWorker({ db, symbols: ['NVDA'], clock: () => now, quotes: true });
+  w.ingestQuoteForTest(quote(100, 100.1, T0 + 100), now);
+  w.ingestForTest(trade(1, 100.1, 10, T0 + 200), now);   // at the ask: buyer
+  w.ingestForTest(trade(2, 100.0, 5, T0 + 300), now);    // at the bid: seller
+  w.ingestForTest(trade(3, 100.05, 1, T0 + 400), now);   // exactly the midpoint: unknown
+  w.ingestForTest(trade(4, 100.1, 7, T0 + 3000), now);   // the quote is 2.9 s old: unknown
+  w.ingestQuoteForTest(quote(0, 100.1, T0 + 3100), now); // one-sided: not used
+  now = T0 + 5000;
+  const view = orderFlow.view('NVDA.IEX', { nowMs: now });
+  assert.equal(view.status, 'OK');
+  assert.deepEqual(view.tape.map(p => p.aggressor), [null, null, 'SELL', 'BUY']);
+  assert.equal(view.delta.bars[0].buy, 10); assert.equal(view.delta.bars[0].sell, 5); assert.equal(view.delta.bars[0].unknown, 8);
+  assert.equal(view.spread.basis, 'IEX_BEST_BID_ASK_LIVE_NOT_STORED');
+  assert.deepEqual({ messages: w.status().quotes.messages, classified: w.status().quotes.classified, unclassified: w.status().quotes.unclassified }, { messages: 2, classified: 2, unclassified: 2 });
+  orderFlow.reset();
+  const off = createAlpacaWorker({ db: openDatabase(':memory:'), symbols: ['NVDA'], clock: () => now });
+  off.ingestQuoteForTest(quote(100, 100.1, T0 + 100), now);
+  off.ingestForTest(trade(9, 100.1, 10, T0 + 200), now);
+  assert.equal(orderFlow.view('NVDA.IEX', { nowMs: now }).status, 'NO_TRADES_YET', 'without quotes nothing enters the order flow');
+  orderFlow.reset();
+});

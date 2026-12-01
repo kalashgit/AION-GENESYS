@@ -99,3 +99,18 @@ test('development order flow is synthetic, labelled and deterministic', () => {
   assert.deepEqual(a, b);
   assert.ok(a.tape.length > 0 && a.delta.bars.length > 0);
 });
+
+test('quote rule for stocks: at or beyond the touch, then the midpoint side; stale, crossed or exact-mid quotes give no side', async () => {
+  const { quoteRule } = await import('../order-flow.js');
+  const q = { bid: 100, ask: 100.1, eventMs: 1000 };
+  assert.equal(quoteRule(100.1, q, 1500), 'BUY');
+  assert.equal(quoteRule(100.2, q, 1500), 'BUY', 'through the ask');
+  assert.equal(quoteRule(100, q, 1500), 'SELL');
+  assert.equal(quoteRule(100.07, q, 1500), 'BUY', 'above the midpoint');
+  assert.equal(quoteRule(100.03, q, 1500), 'SELL');
+  assert.equal(quoteRule(100.05, q, 1500), null, 'exactly at the midpoint');
+  assert.equal(quoteRule(100.1, q, 2500), null, 'the quote is older than 1 s');
+  assert.equal(quoteRule(100.1, q, 900), null, 'the quote came after the trade');
+  assert.equal(quoteRule(100, { bid: 100, ask: 100 }), null, 'locked');
+  assert.equal(quoteRule(100, undefined), null);
+});

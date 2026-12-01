@@ -22,7 +22,7 @@ function renderEtoro(view) {
   const broker = pressure?.context?.[asset]?.brokerFeasibility ?? null;
   const ticker = pressure?.tickers?.find(t => t.instrument === asset);
   const spread = view?.spread;
-  const venue = spread?.bid && spread.state !== 'STALE' ? { price: (spread.bid + spread.ask) / 2, at: new Date(Date.now() - (spread.ageMs ?? 0)).toISOString(), basis: 'Coinbase mid' }
+  const venue = spread?.bid && spread.state !== 'STALE' ? { price: (spread.bid + spread.ask) / 2, at: new Date(Date.now() - (spread.ageMs ?? 0)).toISOString(), basis: String(spread.basis).startsWith('IEX') ? 'IEX mid (one venue)' : 'Coinbase mid' }
     : ticker?.last ? { price: ticker.last, at: ticker.lastClosedAt, basis: ticker.basis === 'ALPACA_IEX_TRADE_LAST' ? 'IEX last closed minute' : 'last closed minute' } : null;
   if (broker?.bid > 0 && broker?.ask > 0 && broker.sourceAt) {
     const list = spreadSamples.get(asset) ?? [];
@@ -85,7 +85,7 @@ function render(view) {
   const spread = view.spread ?? {};
   badge.textContent = spread.bps !== undefined && spread.bps !== null ? `Spread ${spread.bps.toFixed(2)} bps${spread.state === 'WIDENING' ? ' · widening' : spread.state === 'STALE' ? ' · stale' : ''}` : 'Spread —';
   badge.className = `status-pill${spread.state === 'WIDENING' ? ' alert' : ''}`;
-  badge.title = spread.bps !== undefined ? `Best bid ${px(spread.bid)} · best ask ${px(spread.ask)} · typical ${spread.medianBps5m ?? '—'} bps over 5 min (${spread.samples} samples). Live from the ticker channel, not stored.` : spread.note ?? '';
+  badge.title = spread.bps !== undefined ? `Best bid ${px(spread.bid)} · best ask ${px(spread.ask)} · typical ${spread.medianBps5m ?? '—'} bps over 5 min (${spread.samples} samples). ${String(spread.basis).startsWith('IEX') ? 'IEX quotes: one venue, not the consolidated market (NBBO).' : 'Coinbase ticker channel.'} Live, not stored.` : spread.note ?? '';
   if (spread.state === 'WIDENING') raiseAlert('market', { key: `spread:${asset}`, text: `${asset} spread widening: ${spread.bps.toFixed(2)} bps vs ${spread.medianBps5m} typical`, level: 'warn' });
   else clearAlert('market', `spread:${asset}`);
   const absorb = ABSORB[view.absorption?.state];
@@ -119,7 +119,7 @@ function render(view) {
     return li;
   }));
   const threshold = view.threshold ?? {};
-  $('tape-note').textContent = `${view.mode === 'DEVELOPMENT_SYNTHETIC' ? 'DEVELOPMENT: synthetic prints, not market data. ' : ''}Large: ${threshold.basis === 'FOUNDER_NOTIONAL' ? `your $${compact(threshold.value)}`
+  $('tape-note').textContent = `${view.mode === 'DEVELOPMENT_SYNTHETIC' ? 'DEVELOPMENT: synthetic prints, not market data. ' : ''}${view.sideMethod === 'QUOTE_RULE_APPROXIMATE' ? 'IEX only; side from the prevailing IEX quote (approximate). ' : ''}Large: ${threshold.basis === 'FOUNDER_NOTIONAL' ? `your $${compact(threshold.value)}`
     : threshold.basis === 'WARMING_UP' ? `top 1% after ${threshold.needed} prints (${threshold.samples} so far)` : `top 1% of the last ${threshold.samples} prints ($${compact(threshold.value)})`}. One print = one aggressive order's fills.`;
 }
 

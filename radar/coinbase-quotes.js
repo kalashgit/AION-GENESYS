@@ -46,7 +46,8 @@ export function openChannel(channel, products, { Socket = WebSocket, clock = Dat
       if (!products.includes(product)) return;
       status[channel === 'ticker' ? 'ticker' : 'depth'].messages += 1;
       if (body.type === 'ticker') {
-        flow.ingestQuote(product, { bid: body.best_bid, ask: body.best_ask, bidSize: body.best_bid_size, askSize: body.best_ask_size, sourceTime: body.time, receivedMs: now });
+        flow.ingestQuote(product, { bid: body.best_bid, ask: body.best_ask, bidSize: body.best_bid_size, askSize: body.best_ask_size, sourceTime: body.time, receivedMs: now,
+          basis: 'COINBASE_BEST_BID_ASK_LIVE_NOT_STORED' });
       } else if (body.type === 'snapshot' && Array.isArray(body.bids) && Array.isArray(body.asks)) {
         flow.bookSnapshot(product, { bids: body.bids, asks: body.asks, receivedMs: now });
       } else if (body.type === 'l2update' && Array.isArray(body.changes) && event.data.length <= Q.maxUpdateBytes) {
