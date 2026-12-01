@@ -9,8 +9,9 @@
 - Founder request of 30 Nov for millisecond trading: not achievable on this hardware/network/manual-eToro path and order placement is outside
   the constitution (read-only, no broker writes). Recorded as a founder expectation, not a gate change. Speed work stays on measured
   receipt-to-display latency (B1) and decision support.
-- Next: once eToro keys are bound, reconcile journal trades with the read-only closed-position history (B03) instead of manual entry;
-  cross-instrument realistic-targets ranking from the move-frequency engine.
+- Next: founder cockpit brief of 1 Dec organised into five sweeps in docs/omega/COCKPIT-SWEEPS.md (inventory checked at `3a109bb`).
+  Sweep 1 (one-screen cockpit and discipline) needs no data or founder action and is next. Then sweep 2 (order flow from
+  feeds already received), 3 (IEX proxies after a TV probe), 4 (eToro keys), 5 (watch and voice).
 
 ## Previous session: C126–C148 (26–28 November 2026)
 
