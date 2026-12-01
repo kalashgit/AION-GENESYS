@@ -70,6 +70,8 @@ export function clearAlert(zone, key) {
   if (state.get(zone)?.delete(key)) render(zone);
 }
 
+export function clearAllAlerts() { for (const [zone, items] of state) { items.clear(); render(zone); } }
+
 export function activeAlerts(zone) { return [...(state.get(zone)?.values() ?? [])].map(({ key, text, level }) => ({ key, text, level })); }
 
 export function soundEnabled() { return sound; }

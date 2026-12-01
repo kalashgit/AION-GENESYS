@@ -6,7 +6,7 @@ test('migration is repeatable and creates immutable history tables and current v
   const db = openDatabase(':memory:');
   try {
     migrate(db);
-    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n, 11);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n, 12, '012 adds voice_devices (sweep 5)');
     for (const name of ['episodes', 'events', 'alert_receipts', 'current_episodes', 'current_events', 'schema_rollbacks']) {
       assert.ok(db.prepare('SELECT 1 FROM sqlite_master WHERE name = ?').get(name));
     }

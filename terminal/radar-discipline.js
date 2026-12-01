@@ -164,6 +164,7 @@ export function initDiscipline() {
     renderTilt();
   });
   $('snapshot-button').addEventListener('click', () => void takeSnapshot());
+  document.addEventListener('genesis:take-snapshot', () => void takeSnapshot()); // from a voice device created with --snapshot
   document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target?.tagName ?? '') || event.target?.isContentEditable) return;
     if ($('cockpit')?.closest('[data-page]')?.hidden) return;

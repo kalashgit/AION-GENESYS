@@ -17,6 +17,7 @@
 #   genesis.sh trade [summary|list|open|close|void]   your private trade journal vs +5% net (kept on this TV only)
 #   genesis.sh depth on|off          Coinbase order-book depth for the cockpit tape (heavier; run probe first)
 #   genesis.sh internals status|macro|sectors|off   macro/sector ETF proxies (probe-gated: 5 -> 10 -> 20 symbols)
+#   genesis.sh voice new [name] [--snapshot] | list | revoke <id>   Siri Shortcut control of the TV view (token shown once)
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
@@ -170,6 +171,39 @@ set_env() {
 # command can never be read as an answer or as a key; the typed answer then starts fresh.
 drain_input() { while IFS= read -r -t 0.2 -n 4096 _; do :; done; }
 unset_env() { [ -f "$ENV_FILE" ] && sed -i "/^$1=/d" "$ENV_FILE" || true; }
+# Sweep 5 voice: Siri Shortcuts on the iPhone change the TV view. The token is printed ONCE here; only its hash is kept.
+voice() {
+  load_env
+  local port="${GENESIS_PORT:-8814}"
+  case "${1:-list}" in
+    new)
+      local name="${2:-iPhone}" snap="false"
+      [ "${3:-}" = "--snapshot" ] && snap="true"
+      [ -n "${GENESIS_LAN_HOST:-}" ] || say "Note: phone access is off. Run genesis.sh lan --enable and genesis.sh restart so the iPhone can reach the TV."
+      GENESIS_VOICE_NAME="$name" GENESIS_VOICE_SNAPSHOT="$snap" node -e "
+        fetch('http://127.0.0.1:$port/api/voice/devices',{method:'POST',headers:{'content-type':'application/json','x-radar-action':'voice-device'},
+          body:JSON.stringify({name:process.env.GENESIS_VOICE_NAME,snapshot:process.env.GENESIS_VOICE_SNAPSHOT==='true'}),signal:AbortSignal.timeout(5000)})
+        .then(async r=>{const j=await r.json();if(!r.ok){console.log('Not created: '+(j.error||r.status));process.exit(1);}
+          const host=process.env.GENESIS_LAN_HOST||'<TV address>';
+          console.log('Voice device '+j.id+' ('+j.name+'), allowed: '+j.scopes.join(', ')+', expires '+j.expiresAt.slice(0,10));
+          console.log('Address:  http://'+host+':$port/api/voice/command');
+          console.log('Header:   Authorization = Bearer '+j.token);
+          console.log('Shown once. Put it only in the Shortcut (docs/omega/VOICE-CONTROL.md). Revoke with: genesis.sh voice revoke '+j.id);})
+        .catch(()=>{console.log('Genesis is not running (genesis.sh start).');process.exit(1);})" ;;
+    list) node -e "
+        fetch('http://127.0.0.1:$port/api/voice/devices',{signal:AbortSignal.timeout(5000)}).then(r=>r.json()).then(j=>{
+          if(!j.devices.length){console.log('No voice devices.');return;}
+          for(const d of j.devices)console.log(d.id+'  '+d.state.padEnd(8)+d.name+'  ['+d.scopes.join(',')+']  last used '+(d.lastSeenAt||'never')+'  expires '+d.expiresAt.slice(0,10));})
+        .catch(()=>console.log('Genesis is not running (genesis.sh start).'))" ;;
+    revoke) GENESIS_VOICE_ID="${2:-}" node -e "
+        fetch('http://127.0.0.1:$port/api/voice/devices/revoke',{method:'POST',headers:{'content-type':'application/json','x-radar-action':'voice-device'},
+          body:JSON.stringify({id:process.env.GENESIS_VOICE_ID}),signal:AbortSignal.timeout(5000)})
+        .then(r=>console.log(r.ok?'Revoked.':'No active voice device with that id (see genesis.sh voice list).'))
+        .catch(()=>console.log('Genesis is not running (genesis.sh start).'))" ;;
+    *) say "Usage: genesis.sh voice new [name] [--snapshot] | list | revoke <id>" ;;
+  esac
+}
+
 # Sweep 3 market internals: macro and sector ETF proxies on IEX, grown along the probe's steps (5 -> 10 -> 20 symbols).
 internals() {
   load_env
@@ -486,6 +520,7 @@ case "${1:-}" in
   langfuse-test) langfuse_test ;;
   depth) shift; depth "${1:-}" ;;
   internals) shift; internals "${1:-status}" "${2:-}" ;;
+  voice) shift; voice "${1:-list}" "${2:-}" "${3:-}" ;;
   trade) shift; load_env; drain_input; (cd "$ROOT" && node --no-warnings scripts/trade-journal.mjs "${1:-summary}") ;;
   etoro-key) shift; etoro_key "${1:-}" ;;
   probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
@@ -493,5 +528,5 @@ case "${1:-}" in
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,18p' "$0"; exit 2 ;;
+  *) sed -n '2,19p' "$0"; exit 2 ;;
 esac

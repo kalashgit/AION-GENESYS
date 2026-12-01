@@ -4,9 +4,17 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 
 export const PAIRING = Object.freeze({ version: 'genesis-pairing/2', codeTtlMs: 120_000, pinDigits: 6, maxPinFailures: 5, sessionTtlMs: 12 * 3_600_000, maxDevices: 4,
-  maxQueue: 20, cookie: 'genesis_device', commands: ['SELECT_ASSET', 'SELECT_ROUTE', 'SELECT_FRAME'] });
+  maxQueue: 20, cookie: 'genesis_device', commands: ['SELECT_ASSET', 'SELECT_ROUTE', 'SELECT_FRAME', 'SELECT_WORKSPACE', 'ACK_ALERTS', 'SOUND', 'SNAPSHOT'] });
 const ROUTES = new Set(['radar', 'charts', 'intelligence', 'portfolio', 'strategies', 'sources', 'alerts', 'calendar', 'settings']);
 const FRAMES = new Set([15, 60, 300, 900, 3600, 14400, 86400, 604800]);
+const WORKSPACES = new Set(['execution', 'macro', 'news']);
+// View commands only. SNAPSHOT presses the TV's own snapshot key (the TV page performs the local journal write).
+export function validCommand(type, value) {
+  return (type === 'SELECT_ASSET' && typeof value === 'string' && /^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(value)) ||
+    (type === 'SELECT_ROUTE' && ROUTES.has(value)) || (type === 'SELECT_FRAME' && FRAMES.has(value)) ||
+    (type === 'SELECT_WORKSPACE' && WORKSPACES.has(value)) || (type === 'SOUND' && (value === 'on' || value === 'off')) ||
+    ((type === 'ACK_ALERTS' || type === 'SNAPSHOT') && (value === null || value === undefined));
+}
 // Read routes a paired phone may call; every other /api path stays loopback-only.
 const PHONE_READ = new Set(['/api/radar', '/api/opportunities', '/api/market/pressure', '/api/market/analysis', '/api/intelligence/claims', '/api/genesis/investigation', '/api/genesis/history', '/api/genesis/move-frequency', '/api/orderflow',
   '/api/intelligence/brief', '/api/audit/bars', '/api/health', '/api/pairing/session', '/api/alpaca/status', '/api/stream', '/api/stream/latency']);
@@ -20,6 +28,7 @@ export function createPairing({ clock = Date.now, random = size => randomBytes(s
   let pinFailures = 0;
   const devices = new Map(); // deviceId -> { hash, pairedAt, expiresAt, lastSeen, revokedAt }
   let queue = [];
+  let tvSelection = null;
   const sweep = () => {
     const now = clock();
     for (const [key, code] of codes) if (code.expiresAt <= now) codes.delete(key);
@@ -81,13 +90,23 @@ export function createPairing({ clock = Date.now, random = size => randomBytes(s
       const current = session(cookieHeader);
       if (!current) return { status: 401 };
       const { type, value } = input ?? {};
-      const valid = (type === 'SELECT_ASSET' && typeof value === 'string' && /^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(value)) ||
-        (type === 'SELECT_ROUTE' && ROUTES.has(value)) || (type === 'SELECT_FRAME' && FRAMES.has(value));
-      if (!valid) return { status: 400 };
+      // A paired phone may change the view; it may not press the snapshot key (a journal write is the TV's or a voice
+      // device created with --snapshot).
+      if (!validCommand(type, value) || type === 'SNAPSHOT') return { status: 400 };
       queue.push({ type, value, deviceId: current.deviceId, at: clock() });
       queue = queue.slice(-PAIRING.maxQueue);
       return { status: 202 };
     },
+    // Voice devices (radar/voice.js) authenticate themselves; their commands share the TV's queue.
+    enqueue(type, value, source) {
+      if (!validCommand(type, value) || typeof source !== 'string' || !source.startsWith('voice:')) return false;
+      queue.push({ type, value, deviceId: source, at: clock() });
+      queue = queue.slice(-PAIRING.maxQueue);
+      return true;
+    },
+    // The TV reports what it is showing when it polls, so a voice status names the market on screen.
+    noteSelection(instrument) { if (typeof instrument === 'string' && /^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(instrument)) tvSelection = instrument; },
+    selection: () => tvSelection,
     // The TV (loopback) drains commands; anything from a revoked or expired device is dropped first.
     drain() {
       sweep();
@@ -104,6 +123,10 @@ export function guardRemote(pairing, request, url) {
   if (isLoopback(request.socket.remoteAddress)) return { allowed: true, local: true };
   if (!url.pathname.startsWith('/api/')) return { allowed: request.method === 'GET', local: false };
   if (url.pathname === '/api/pairing/claim' && request.method === 'POST') return { allowed: true, local: false };
+  // Voice devices carry their own bearer token, checked by the route (radar/voice.js), not a pairing cookie.
+  if ((url.pathname === '/api/voice/command' && request.method === 'POST') || (url.pathname === '/api/voice/status' && request.method === 'GET')) {
+    return { allowed: true, local: false, voice: true };
+  }
   const current = pairing.session(request.headers.cookie);
   if (!current) return { allowed: false, status: 401, local: false };
   if (url.pathname === '/api/pairing/command' && request.method === 'POST') return { allowed: true, local: false, device: current };

@@ -33,6 +33,9 @@ import { genesisInvestigation, genesisMoveFrequency } from './genesis-investigat
 import { journalSnapshots, journalSummary, journalTrades, recordSnapshot, recordTrade } from './trade-journal.js';
 import { orderFlow, syntheticOrderFlow } from './order-flow.js';
 import { coinbaseQuoteStatus } from './coinbase-quotes.js';
+import { authenticateVoice, createVoiceDevice, listVoiceDevices, parseVoice, revokeVoiceDevice, voiceStatus } from './voice.js';
+import { nextReleases } from '../terminal/market-clock.js';
+import { projectBlsCalendar } from './economic-calendar.js';
 import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 
@@ -54,6 +57,23 @@ async function readJson(request, limit) {
     if (Buffer.byteLength(body) > limit) throw new RangeError('too large');
   }
   return JSON.parse(body);
+}
+
+// Markets this runtime serves, for the voice phrase list.
+function servedInstruments(config) {
+  return [...(config.coinbaseLive ? SENTINEL_PRODUCTS : []), ...(config.equity?.instruments ?? []), ...(config.development?.instruments ?? [])];
+}
+// The sentence Siri reads: from the same pressure board, order flow and calendars as the cockpit; no account or journal data.
+function voiceStatusFor(db, config, instrument) {
+  try {
+    const nowMs = Date.now();
+    const board = (config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development ? pressureBoard(db, config, nowMs) : null;
+    const asset = instrument ?? servedInstruments(config)[0] ?? null;
+    const ticker = board?.tickers?.find(t => t.instrument === asset) ?? null;
+    const spread = config.coinbaseLive && SENTINEL_PRODUCTS.includes(asset) ? orderFlow.view(asset, { nowMs }).spread : null;
+    const nextRelease = nextReleases(projectBlsCalendar(db, new Date(nowMs).toISOString()), nowMs, { limit: 1 })[0] ?? null;
+    return voiceStatus({ instrument: asset, ticker, spread, nextRelease, nowMs });
+  } catch { return 'Status is not available right now.'; }
 }
 
 // After a restart the order-flow engine is empty: seed it once per instrument from the last hour of stored trades (bounded).
@@ -135,6 +155,41 @@ export function createApp(db, config) {
         }
       }
       if (remote && !remote.allowed) return json(remote.status ?? 403, { error: remote.status === 401 ? 'Pair this device from the TV first' : 'Paired devices are read-only' });
+      // Sweep 5 voice control: a bearer voice token (radar/voice.js) may change the TV view and hear a status sentence.
+      if (url.pathname === '/api/voice/command' && request.method === 'POST') {
+        const auth = authenticateVoice(db, request.headers.authorization);
+        if (auth.error) return json(auth.error, { error: auth.error === 429 ? 'Too many voice requests' : 'Voice token missing, unknown, revoked or expired' });
+        let input;
+        try { input = await readJson(request, 1024); } catch { return json(400, { error: 'Invalid voice input' }); }
+        if (typeof input?.text !== 'string' || !input.text.trim()) return json(400, { error: 'Send JSON {"text": "..."}' });
+        const parsed = parseVoice(input.text.slice(0, 300), { instruments: servedInstruments(config), scopes: auth.scopes });
+        for (const command of parsed.commands) pairing.enqueue(command.type, command.value, `voice:${auth.id}`);
+        const asset = parsed.commands.find(c => c.type === 'SELECT_ASSET')?.value ?? pairing.selection();
+        const status = parsed.status && auth.scopes.includes('status') ? voiceStatusFor(db, config, asset) : null;
+        return json(parsed.understood ? 202 : 200, { understood: parsed.understood, commands: parsed.commands, refused: parsed.refused,
+          said: [parsed.commands.length || !status ? parsed.said : null, status].filter(Boolean).join(' ') });
+      }
+      if (url.pathname === '/api/voice/status' && request.method === 'GET') {
+        const auth = authenticateVoice(db, request.headers.authorization);
+        if (auth.error) return json(auth.error, { error: 'Voice token missing, unknown, revoked or expired' });
+        if (!auth.scopes.includes('status')) return json(403, { error: 'This device may not read status' });
+        return json(200, { said: voiceStatusFor(db, config, pairing.selection()) });
+      }
+      if (local && url.pathname.startsWith('/api/voice/devices')) {
+        if (url.pathname === '/api/voice/devices' && request.method === 'GET') return json(200, { devices: listVoiceDevices(db) });
+        if (request.method !== 'POST' || request.headers['x-radar-action'] !== 'voice-device' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON voice device header required' });
+        }
+        try {
+          const input = await readJson(request, 512);
+          if (url.pathname === '/api/voice/devices') return json(200, createVoiceDevice(db, { name: input.name, snapshot: input.snapshot === true }));
+          if (url.pathname === '/api/voice/devices/revoke') return revokeVoiceDevice(db, input.id) ? json(200, { revoked: true }) : json(404, { error: 'Voice device not active' });
+          return json(404, { error: 'Not found' });
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
       if (url.pathname.startsWith('/api/pairing/')) {
         const action = request.headers['x-radar-action'] === 'pairing' && request.headers['content-type'] === 'application/json';
         try {
@@ -163,7 +218,7 @@ export function createApp(db, config) {
           if (url.pathname === '/api/pairing/revoke' && request.method === 'POST' && action) {
             return pairing.revoke((await readJson(request, 512)).deviceId) ? json(200, { revoked: true }) : json(404, { error: 'Device not active' });
           }
-          if (url.pathname === '/api/pairing/commands' && request.method === 'GET') return json(200, { commands: pairing.drain() });
+          if (url.pathname === '/api/pairing/commands' && request.method === 'GET') { pairing.noteSelection(url.searchParams.get('selected')); return json(200, { commands: pairing.drain() }); }
           return json(403, { error: 'Pairing action header required' });
         } catch (error) {
           if (error instanceof RangeError) return json(413, { error: 'Pairing input too large' });

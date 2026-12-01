@@ -256,3 +256,27 @@ test('sweep 4 without keys: the cockpit, calculator and journal say the eToro ke
   await page.goto(`${DEV}/#portfolio`);
   await expect(page.locator('#journal-reconcile')).toContainText('eToro keys not added');
 });
+
+test('voice: a Siri-style command with a voice token changes the TV view within seconds', async ({ page, request }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#radar`);
+  await expect(page.locator('#market-strip .strip-row').first()).toBeVisible();
+  const device = await (await request.post(`${DEV}/api/voice/devices`, { headers: { 'content-type': 'application/json', 'x-radar-action': 'voice-device' },
+    data: { name: `browser-test-${Date.now() % 100000}` } })).json();
+  expect(device.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  const said = await (await request.post(`${DEV}/api/voice/command`, { headers: { 'content-type': 'application/json', authorization: `Bearer ${device.token}` },
+    data: { text: 'show solana, news layout' } })).json();
+  expect(said.said).toBe('Showing Solana, news layout.');
+  await expect(page.locator('#cockpit')).toHaveAttribute('data-workspace', 'news', { timeout: 6000 });
+  await expect(page.locator('#calculator-asset')).toContainText('SOL-USD.SIM', { timeout: 6000 });
+  // The TV reports what it shows on its next 1.5 s check-in; the status then names that market.
+  await expect.poll(async () => (await (await request.get(`${DEV}/api/voice/status`, { headers: { authorization: `Bearer ${device.token}` } })).json()).said,
+    { timeout: 6000 }).toMatch(/^Solana [\d,.]+/);
+  await request.post(`${DEV}/api/voice/command`, { headers: { 'content-type': 'application/json', authorization: `Bearer ${device.token}` }, data: { text: 'execution' } });
+  await expect(page.locator('#cockpit')).toHaveAttribute('data-workspace', 'execution', { timeout: 6000 });
+  await request.post(`${DEV}/api/voice/devices/revoke`, { headers: { 'content-type': 'application/json', 'x-radar-action': 'voice-device' }, data: { id: device.id } });
+  expect((await request.post(`${DEV}/api/voice/command`, { headers: { 'content-type': 'application/json', authorization: `Bearer ${device.token}` }, data: { text: 'show bitcoin' } })).status()).toBe(401);
+  expect(errors).toEqual([]);
+});

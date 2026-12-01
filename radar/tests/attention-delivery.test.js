@@ -16,6 +16,7 @@ const columns = db => db.prepare("SELECT sql FROM sqlite_master WHERE name='noti
 test('migration 011 preserves receipts written under 008 and its rollback restores the 008 table', () => {
   const db = openDatabase(':memory:');
   try {
+    rollbackMigration(db, 12); // later migrations are unwound first (012 voice devices)
     rollbackMigration(db, 11);
     assert.doesNotMatch(columns(db), /attention/);
     db.prepare("INSERT INTO notification_deliveries VALUES ('a'||hex(randomblob(31)),'episode','row-1','00000000-0000-0000-0000-000000000000',1,'2026-11-24T00:00:00Z')").run();
@@ -24,9 +25,10 @@ test('migration 011 preserves receipts written under 008 and its rollback restor
     const row = db.prepare('SELECT destination,policy,kind,row_id,dispatched_at FROM notification_deliveries').get();
     assert.deepEqual({ ...row }, { destination: 'local-browser/1', policy: 'delivery/1', kind: 'episode', row_id: 'row-1', dispatched_at: '2026-11-24T00:00:00Z' });
     db.prepare("INSERT INTO notification_deliveries VALUES ('b','local-browser/1','delivery/2','attention','ev-1','t',1,NULL)").run();
+    rollbackMigration(db, 12);
     rollbackMigration(db, 11);
     assert.deepEqual(db.prepare('SELECT kind,row_id FROM notification_deliveries').all().map(r => ({ ...r })), [{ kind: 'episode', row_id: 'row-1' }]);
-    assert.deepEqual(db.prepare('SELECT version,action FROM schema_rollbacks ORDER BY seq').all().map(r => ({ ...r })),
+    assert.deepEqual(db.prepare('SELECT version,action FROM schema_rollbacks WHERE version = 11 ORDER BY seq').all().map(r => ({ ...r })),
       [{ version: 11, action: 'ROLLBACK' }, { version: 11, action: 'REAPPLY' }, { version: 11, action: 'ROLLBACK' }]);
     assert.throws(() => db.prepare('DELETE FROM schema_rollbacks').run(), /append-only/);
     assert.throws(() => rollbackMigration(db, 11), /not applied/);

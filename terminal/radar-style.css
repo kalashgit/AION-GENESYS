@@ -259,6 +259,8 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .tape-list li.large { font-weight: 700; color: var(--text); background: var(--raised); }
 #spread-badge.alert { background: var(--alert-tint); color: var(--alert); }
 .cockpit[data-workspace="news"] #tape-panel { display: none; }
+/* The tape may shrink (its list scrolls) so the news desk below it always keeps room on the TV. */
+.wing-right > #tape-panel { flex: 0 1 auto; min-height: 11rem; overflow: hidden auto; }
 .etoro-line { margin: 0 1rem 0.3rem; font-size: 0.72rem; color: var(--text-2); }
 .etoro-line b { color: var(--text); }
 .link-button { border: 0; background: none; padding: 0; color: var(--text-2); text-decoration: underline; font-size: 0.68rem; cursor: pointer; justify-self: start; }
@@ -285,6 +287,12 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .cockpit .overlay-toggles > label:not(.cockpit-keep), .cockpit .chart-footer { display: none; }
 .cockpit #technical-analysis { display: none !important; }
 .cockpit .overlay-toggles { padding: 0.3rem 0.8rem; }
+/* One header row in the cockpit whatever the pattern name: long chips are shortened with an ellipsis (full text on hover
+   and in the dossier) so the candles keep their height. The toolbar may still wrap: no control is ever clipped. */
+.cockpit .chart-head { flex-wrap: nowrap; }
+.cockpit .chart-chips { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+.cockpit .chart-chips .chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cockpit .chart-frames { flex: 0 0 auto; margin-left: auto; }
 .wing-right .event-card { grid-template-columns: 2.4rem minmax(0, 1fr); }
 .wing-right .event-tags { grid-column: 2; grid-row: auto; justify-content: flex-start; }
 .wing-right .event-card h3, .wing-right .event-title { font-size: 0.92rem; }

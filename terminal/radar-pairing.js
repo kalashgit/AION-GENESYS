@@ -1,7 +1,9 @@
 // U02.01 TV / phone pairing UI. The TV (loopback) starts single-use two-minute pairing links, lists and revokes
 // devices and applies view commands; a paired phone sends only view commands. No credentials in the browser:
 // the device session is an HttpOnly cookie the page cannot read.
-import { selectAsset } from './selection.js';
+import { selectAsset, selectedAsset } from './selection.js';
+import { applyWorkspace } from './radar-cockpit.js';
+import { clearAllAlerts, setSound } from './alert-zones.js';
 const $ = id => document.getElementById(id);
 const headers = { 'Content-Type': 'application/json', 'X-Radar-Action': 'pairing' };
 const post = (path, body) => fetch(`/api/pairing/${path}`, { method: 'POST', headers, body: JSON.stringify(body ?? {}), signal: AbortSignal.timeout(5000) });
@@ -24,20 +26,24 @@ async function refreshDevices() {
       }
       return li;
     }));
-    const active = devices.some(device => device.state === 'ACTIVE');
-    if (active && !poller) poller = setInterval(applyCommands, 1500);
-    if (!active && poller) { clearInterval(poller); poller = null; }
+    // Paired phones and voice devices share one queue; the TV keeps polling while it runs (cheap, loopback).
+    if (!poller) poller = setInterval(applyCommands, 1500);
   } catch { $('pair-status').textContent = 'Pairing service unavailable.'; }
 }
 
 async function applyCommands() {
   try {
-    const { commands } = await (await fetch('/api/pairing/commands', { signal: AbortSignal.timeout(3000) })).json();
+    // The poll also tells the server what the TV shows, so a voice status names the market on screen.
+    const { commands } = await (await fetch(`/api/pairing/commands?selected=${encodeURIComponent(selectedAsset() ?? '')}`, { signal: AbortSignal.timeout(3000) })).json();
     for (const command of commands) {
-      if (command.type === 'SELECT_ASSET') selectAsset(command.value);
+      if (command.type === 'SELECT_WORKSPACE') { if (location.hash && location.hash !== '#radar') location.hash = 'radar'; applyWorkspace(command.value); }
+      else if (command.type === 'ACK_ALERTS') clearAllAlerts();
+      else if (command.type === 'SOUND') { setSound(command.value === 'on'); const b = $('alert-sound'); if (b) { b.textContent = command.value === 'on' ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(command.value === 'on')); } }
+      else if (command.type === 'SNAPSHOT') document.dispatchEvent(new CustomEvent('genesis:take-snapshot'));
+      else if (command.type === 'SELECT_ASSET') selectAsset(command.value);
       else if (command.type === 'SELECT_ROUTE') location.hash = command.value;
       else if (command.type === 'SELECT_FRAME') { const picker = $('exchange-interval'); if ([...picker.options].some(o => Number(o.value) === command.value)) { picker.value = String(command.value); picker.dispatchEvent(new Event('change')); } }
-      $('pair-status').textContent = `Phone ${command.deviceId}: ${command.type.toLowerCase().replaceAll('_', ' ')} ${command.value}`;
+      $('pair-status').textContent = `${String(command.deviceId).startsWith('voice:') ? 'Voice' : 'Phone'} ${command.deviceId}: ${command.type.toLowerCase().replaceAll('_', ' ')} ${command.value ?? ''}`;
     }
   } catch { /* the next poll retries */ }
 }
@@ -83,6 +89,8 @@ async function renderSession() {
     if (!local && !state.paired && location.hash !== '#settings') location.hash = 'settings';
     if (!local) $('pair-status').textContent = state.paired ? `Paired as ${state.deviceId} until ${state.expiresAt.slice(11, 16)} UTC` : 'Not paired. Open a pairing link from the TV.';
     if (local) void refreshDevices();
+    // The TV always polls (loopback, every 1.5 s): voice devices may send commands without a paired phone.
+    if (local && !poller) poller = setInterval(applyCommands, 1500);
   } catch { $('pair-status').textContent = 'Pairing service unavailable.'; }
 }
 

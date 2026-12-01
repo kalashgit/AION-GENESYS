@@ -118,7 +118,7 @@ function renderChips() {
   const emerging = chart?.technical?.structurePatterns?.emerging?.find(item => item.direction !== 'EITHER') ?? chart?.technical?.structurePatterns?.emerging?.[0];
   const pattern = chart?.technical?.patterns?.[0];
   $('chip-pattern').textContent = `Pattern: ${emerging ? `${emerging.name} (emerging)` : pattern ? `${pattern.name} (closed bar, uncalibrated)` : 'none in window'}`;
-  $('chip-pattern').title = emerging ? `Precondition met; completes on a close ${emerging.direction === 'BEARISH' ? 'below' : emerging.direction === 'BULLISH' ? 'above' : 'beyond'} ${typeof emerging.completionLevel === 'number' ? emerging.completionLevel : `${emerging.completionLevel?.upper} / ${emerging.completionLevel?.lower}`}. Not a forecast.` : '';
+  $('chip-pattern').title = emerging ? `Precondition met; completes on a close ${emerging.direction === 'BEARISH' ? 'below' : emerging.direction === 'BULLISH' ? 'above' : 'beyond'} ${typeof emerging.completionLevel === 'number' ? emerging.completionLevel : `${emerging.completionLevel?.upper} / ${emerging.completionLevel?.lower}`}. Not a forecast.` : $('chip-pattern').textContent; // full text when the cockpit shortens the chip
   $('chip-phase').textContent = `Phase: ${item?.eligible ? PHASES[item.phase] ?? item.phase : item ? 'Ineligible' : '—'}`;
   const direction = item?.eligible && item.direction !== 'NONE' ? item.direction : null;
   $('chip-direction').textContent = `Direction: ${direction ? (direction === 'UP' ? 'Up ↑' : 'Down ↓') : '—'}`;
