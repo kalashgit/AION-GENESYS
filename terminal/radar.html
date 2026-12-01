@@ -58,6 +58,16 @@
                 <div id="market-strip" class="market-strip" role="list" aria-label="Market strip"></div>
                 <p class="panel-note" id="strip-note"></p>
               </section>
+              <section class="panel" id="macro-panel" aria-labelledby="macro-title">
+                <div class="panel-header"><h2 id="macro-title">Macro <span class="muted">— ETF proxies</span></h2><span class="count-tag" title="15 and 60 minute change, change over the session, and the last 15 minutes in units of recent 1-minute volatility">15m · 60m · session · σ</span></div>
+                <div id="macro-rows" class="macro-rows" role="list" aria-label="Macro proxies"></div>
+                <p class="panel-note" id="macro-note"></p>
+              </section>
+              <section class="panel" id="sectors-panel" aria-labelledby="sectors-title">
+                <div class="panel-header"><h2 id="sectors-title">Sectors <span class="muted">— vs S&amp;P 500</span></h2><span class="count-tag" title="Session change of each SPDR sector ETF and its difference from SPY (percentage points)">session · vs SPY</span></div>
+                <div id="sector-grid" class="sector-grid" role="list" aria-label="Sector heatmap"></div>
+                <p class="panel-note" id="sectors-note"></p>
+              </section>
               <section class="panel" id="pressure-panel" aria-labelledby="pressure-title" hidden>
                 <div class="panel-header"><h2 id="pressure-title">Pressure Matrix</h2><span class="count-tag" id="pressure-asset">—</span></div>
                 <p id="pressure-status" class="panel-note" role="status"></p>

@@ -4,6 +4,7 @@
 import { selectAsset, selectedAsset } from './selection.js';
 import { EXCHANGES, exchangeState, formatCountdown, formatIn, nextReleases } from './market-clock.js';
 import { clearAlert, initAlertZones, raiseAlert, setSound, soundEnabled } from './alert-zones.js';
+import { proxyOf } from './market-proxies.js';
 
 const $ = id => document.getElementById(id);
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; };
@@ -60,7 +61,8 @@ export function sparkline(points, change) {
 
 const STATE = { LIVE: '', STALE: 'stale', SESSION_CLOSED: 'session closed', SIMULATED: 'synthetic', UNAVAILABLE: 'no bars', ETORO_CREDENTIAL_PENDING: 'eToro pending', NO_QUOTE: 'no quote' };
 function renderStrip() {
-  const rows = (pressure?.tickers ?? []).filter(row => Array.isArray(row.spark));
+  // Macro and sector proxies have their own panels; the strip keeps the markets you trade.
+  const rows = (pressure?.tickers ?? []).filter(row => Array.isArray(row.spark) && !proxyOf(row.instrument));
   const selected = selectedAsset();
   $('market-strip').replaceChildren(...rows.map(row => {
     const tick = liveTicks.get(row.instrument);

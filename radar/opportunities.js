@@ -1,4 +1,5 @@
 // Live S07 leaderboard and U04 hurdle projection over the canonical evidence store (read-only).
+import { marketInternals } from './market-internals.js';
 import { counterevidence } from './counterevidence.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { ATTENTION_MODEL, rankAttention } from './opportunity-attention.js';
@@ -181,7 +182,8 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
     return quote ? { instrument, basis: 'ETORO_BID_ASK', state: quote.stale ? 'STALE' : 'LIVE', last: quote.bid, lastClosedAt: quote.sourceAt, change: null, changeSince: null }
       : { instrument, basis: 'ETORO_BID_ASK', state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING', last: null, change: null };
   })];
-  return { ...matrix, context, tickers, crossAsset: crossAssetCorrelation(minuteBars, { nowMs }), brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
+  return { ...matrix, context, tickers, crossAsset: crossAssetCorrelation(minuteBars, { nowMs }), internals: marketInternals(live, tickers, nowMs),
+    brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
 }
 
 // Cockpit strip: the last hour of closed 1-minute closes as [bar start seconds, close] (gaps stay gaps, nothing is filled) and

@@ -25,6 +25,14 @@ export const DEVELOPMENT_SPECS = Object.freeze([
   { instrument: 'TSLA.SIM', name: 'Tesla · synthetic', price: 253, vol: 0.0016, beta: 1.6, factor: 'equity', volume: 21_000, session: true },
   { instrument: 'SPY.SIM', name: 'S&P 500 ETF · synthetic', price: 600, vol: 0.0004, beta: 1.0, factor: 'equity', volume: 48_000, session: true },
   { instrument: 'QQQ.SIM', name: 'Nasdaq-100 ETF · synthetic', price: 520, vol: 0.0005, beta: 1.15, factor: 'equity', volume: 30_000, session: true },
+  // Sweep 3 proxies (appended, so every series above keeps its stream and values): macro ETFs and the SPDR sectors.
+  { instrument: 'UUP.SIM', name: 'Dollar ETF proxy · synthetic', price: 28, vol: 0.0002, beta: -0.2, factor: 'equity', volume: 9_000, session: true, proxy: true },
+  { instrument: 'IEF.SIM', name: 'Treasury 7-10y ETF proxy · synthetic', price: 95, vol: 0.0002, beta: -0.3, factor: 'equity', volume: 8_000, session: true, proxy: true },
+  { instrument: 'VIXY.SIM', name: 'VIX futures ETF proxy · synthetic', price: 14, vol: 0.0018, beta: -2.5, factor: 'equity', volume: 7_000, session: true, proxy: true },
+  { instrument: 'GLD.SIM', name: 'Gold ETF proxy · synthetic', price: 240, vol: 0.0004, beta: 0.1, factor: 'equity', volume: 6_000, session: true, proxy: true },
+  ...[['XLK', 230, 1.25], ['XLF', 48, 1.0], ['XLE', 90, 0.8], ['XLV', 145, 0.6], ['XLY', 210, 1.15], ['XLP', 80, 0.5], ['XLI', 135, 0.95],
+    ['XLU', 78, 0.4], ['XLB', 90, 0.85], ['XLRE', 42, 0.75], ['XLC', 100, 1.05]].map(([symbol, price, beta]) => (
+    { instrument: `${symbol}.SIM`, name: `${symbol} sector ETF · synthetic`, price, vol: 0.0005, beta, factor: 'equity', volume: 5_000, session: true, proxy: true })),
 ]);
 
 // 32-bit counter hash (splitmix-style mixing) -> uniform (0, 1).
@@ -142,7 +150,8 @@ export function createDevelopmentMarket({ seed = 1, clock = Date.now } = {}) {
   return {
     descriptor: D, instruments: specs.map(spec => spec.instrument), frames: D.frames,
     groups: [{ label: 'Crypto · DEVELOPMENT synthetic', instruments: specs.filter(s => !s.session).map(s => s.instrument) },
-      { label: 'US equities · DEVELOPMENT synthetic (NYSE session)', instruments: specs.filter(s => s.session).map(s => s.instrument) }],
+      { label: 'US equities · DEVELOPMENT synthetic (NYSE session)', instruments: specs.filter(s => s.session && !s.proxy).map(s => s.instrument) },
+      { label: 'Macro & sector ETF proxies · DEVELOPMENT synthetic', instruments: specs.filter(s => s.proxy).map(s => s.instrument) }],
     names: Object.fromEntries(specs.map(spec => [spec.instrument, spec.name])),
     isSession: instrument => Boolean(specs.find(spec => spec.instrument === instrument)?.session),
     sessionFor(instrument, nowMs = clock()) { return this.isSession(instrument) ? sessionAt(nowMs) : { state: 'CONTINUOUS' }; },

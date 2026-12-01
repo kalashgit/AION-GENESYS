@@ -1,3 +1,4 @@
+import { proxyOf } from '../terminal/market-proxies.js';
 import { MARKET_SOURCE, NEWS_SOURCE, SOURCES } from './config.js';
 import { brokerEvidenceSource } from './broker-evidence.js';
 import { watchlistAt } from './watchlist.js';
@@ -113,7 +114,8 @@ export function snapshot(db, config, nowMs = Date.now(), selection = {}) {
     return { watchlist: liveIntelligence ? watchlistAt(db, new Date(nowMs).toISOString()) : [], fundamentals: projectCompanyFundamentals(db, fundamentals, new Date(nowMs).toISOString()), economicCalendar: liveIntelligence ? projectBlsCalendar(db, new Date(nowMs).toISOString()) : null, market: devMarket ?? (coinbase || equity ? { technicalByFrame: isEquity ? [] : technicalByFrame,
       provider: isEquity ? 'ALPACA_IEX' : 'COINBASE_EXCHANGE', availableInstruments: available, frames,
       instrumentGroups: [...(coinbase ? [{ label: 'Crypto · Coinbase Exchange', instruments: SENTINEL_PRODUCTS }] : []),
-        ...(equity ? [{ label: 'US equities · IEX via Alpaca', instruments: equityInstruments }] : [])],
+        ...(equity ? [{ label: 'US equities · IEX via Alpaca', instruments: equityInstruments.filter(i => !proxyOf(i)) },
+          ...(equityInstruments.some(i => proxyOf(i)) ? [{ label: 'Macro & sector ETF proxies · IEX (not the indices)', instruments: equityInstruments.filter(i => proxyOf(i)) }] : [])] : [])],
       basis: isEquity ? 'TRADE_LAST_SINGLE_VENUE' : 'TRADE_LAST', seriesQuality: isEquity ? 'PROVISIONAL_IEX_SINGLE_VENUE' : 'PROVISIONAL',
       historicalFrames: isEquity ? equity.historyFrames : config.marketHistory ? historicalFrames : [], technicalAnalysis: Boolean(config.technicalAnalysis), technicalEngine: config.technicalEngine ?? null,
       sourceId: isEquity ? `${EQUITY_SOURCE}:stream` : `${coinbaseSourceId}:${instrument}`,

@@ -16,6 +16,7 @@
 #   genesis.sh langfuse-test         send one content-free test trace and show Langfuse's receipt
 #   genesis.sh trade [summary|list|open|close|void]   your private trade journal vs +5% net (kept on this TV only)
 #   genesis.sh depth on|off          Coinbase order-book depth for the cockpit tape (heavier; run probe first)
+#   genesis.sh internals status|macro|sectors|off   macro/sector ETF proxies (probe-gated: 5 -> 10 -> 20 symbols)
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
@@ -169,6 +170,21 @@ set_env() {
 # command can never be read as an answer or as a key; the typed answer then starts fresh.
 drain_input() { while IFS= read -r -t 0.2 -n 4096 _; do :; done; }
 unset_env() { [ -f "$ENV_FILE" ] && sed -i "/^$1=/d" "$ENV_FILE" || true; }
+# Sweep 3 market internals: macro and sector ETF proxies on IEX, grown along the probe's steps (5 -> 10 -> 20 symbols).
+internals() {
+  load_env
+  case "${1:-status}" in
+    status) (cd "$ROOT" && node --no-warnings scripts/internals.mjs status) ;;
+    macro|sectors|off)
+      local list
+      if list=$(cd "$ROOT" && node --no-warnings scripts/internals.mjs "$1" "${2:-}"); then
+        set_env GENESIS_ALPACA_SYMBOLS "$list"
+        say "IEX symbols now: $list"
+        say "Apply with: genesis.sh restart. Then measure during US hours: genesis.sh probe 10"
+      fi ;;
+    *) say "Usage: genesis.sh internals status|macro|sectors|off [--force]" ;;
+  esac
+}
 # Coinbase order-book depth (sweep 2): the heaviest feed, off by default. Turn on after the resource probe; restart to apply.
 depth() {
   case "${1:-}" in
@@ -469,6 +485,7 @@ case "${1:-}" in
   attest-export) shift; attest_export "${1:-}" ;;
   langfuse-test) langfuse_test ;;
   depth) shift; depth "${1:-}" ;;
+  internals) shift; internals "${1:-status}" "${2:-}" ;;
   trade) shift; load_env; drain_input; (cd "$ROOT" && node --no-warnings scripts/trade-journal.mjs "${1:-summary}") ;;
   etoro-key) shift; etoro_key "${1:-}" ;;
   probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
@@ -476,5 +493,5 @@ case "${1:-}" in
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,17p' "$0"; exit 2 ;;
+  *) sed -n '2,18p' "$0"; exit 2 ;;
 esac

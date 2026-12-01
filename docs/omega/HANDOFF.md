@@ -13,8 +13,10 @@
   alert corners, presets 1-3, position size, tilt guard, snapshot key S, Tier-1 wire, divergence, stop clusters). Not yet seen on the TV.
 - C154: sweep 2 order flow for Coinbase (tape, large prints, delta/CVD, absorption, side self-check, spread; depth behind
   `genesis.sh depth on`). Ticker/depth on separate sockets; authentication need is detected at run time (REJECTED with Coinbase's text).
-- Next: founder updates the TV, checks `genesis.sh status` (spread line) and the cockpit Tape; optional depth after `genesis.sh probe 10`.
-  Then sweep 3 (IEX proxies, needs the probe), equity quotes for sweep-2 equity flow, sweep 4 (eToro keys), sweep 5 (watch model).
+- C155: sweep 3 market internals (macro proxies, sector heatmap, z15 alerts, RS vs SPY and vs BTC); symbols grow only through
+  `genesis.sh internals macro|sectors` after a passing `genesis.sh probe 10` at the current size.
+- Next (founder, US hours 14:30-21:00 UTC): `probe 10` → `internals macro` → `restart` → `probe 10` → `internals sectors` → `restart`.
+  Then equity quotes for equity order flow, sweep 4 (eToro keys), sweep 5 (watch model).
 
 ## Previous session: C126–C148 (26–28 November 2026)
 

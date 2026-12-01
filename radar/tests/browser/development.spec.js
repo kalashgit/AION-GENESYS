@@ -13,7 +13,8 @@ for (const [name, viewport] of [['TV', { width: 1920, height: 1080 }], ['phone',
     await expect(page.locator('#chart-source')).toContainText('DEVELOPMENT · deterministic synthetic candles · not market data');
     await expect(page.locator('#chart-source')).not.toContainText('Coinbase');
     await expect(page.locator('#market-mode')).toHaveText('DEVELOPMENT');
-    await expect(page.locator('#exchange-instrument optgroup')).toHaveCount(2);
+    await expect(page.locator('#exchange-instrument optgroup')).toHaveCount(3);
+    await expect(page.locator('#exchange-instrument optgroup').nth(2)).toHaveAttribute('label', 'Macro & sector ETF proxies · DEVELOPMENT synthetic');
     await expect(page.locator('#exchange-instrument optgroup').first()).toHaveAttribute('label', 'Crypto · DEVELOPMENT synthetic');
     await expect(page.locator('#watch-tickers')).toContainText('.SIM');
     await expect(page.locator('#opportunity-list tr').first()).toBeVisible();
@@ -219,5 +220,26 @@ test('cockpit tape: aggressor-coloured prints, spread, CVD, a large filter with 
   await expect(page.locator('#tape-panel')).toBeHidden();
   await page.locator('body').press('1');
   await expect(page.locator('#tape-panel')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('cockpit internals: macro proxies say what they stand in for, the sector heatmap compares with SPY, the strip keeps tradeable markets', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#radar`);
+  await page.locator('body').press('2');
+  await expect(page.locator('#macro-rows .macro-row')).toHaveCount(4);
+  await expect(page.locator('#macro-rows')).toContainText('Dollar');
+  await expect(page.locator('#macro-rows')).toContainText('UUP proxy');
+  await expect(page.locator('#macro-rows')).toContainText('price: up = yields down');
+  await expect(page.locator('#macro-note')).toContainText('not the indices');
+  await expect(page.locator('#sector-grid .sector-tile')).toHaveCount(11);
+  await expect(page.locator('#sector-grid')).toContainText('Technology');
+  await expect(page.locator('#sector-grid')).toContainText('vs SPY');
+  expect(await page.locator('#market-strip .strip-row').count()).toBe(8);
+  await expect(page.locator('#market-strip')).not.toContainText('UUP');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+  await page.locator('body').press('1');
   expect(errors).toEqual([]);
 });
