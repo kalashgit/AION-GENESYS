@@ -1,5 +1,6 @@
 // Portfolio page: the founder's private trade journal (loopback only). Shows recorded history against the +5% net target.
 import { selectedAsset } from './selection.js';
+import { reconcileOpen } from './broker-compare.js';
 
 const $ = id => document.getElementById(id);
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; };
@@ -19,7 +20,22 @@ export function journalRows(summary) {
   return rows.filter(([, group]) => group.trades > 0);
 }
 
+let broker = null, lastSummary = null;
+// Open positions eToro reports against your OPEN journal trades: what to record, both ways. Read-only; nothing is changed.
+function renderReconcile() {
+  const list = $('journal-reconcile');
+  if (!list) return;
+  if (!broker) { list.replaceChildren(node('li', '', 'eToro keys not added: open positions are checked against your journal once they are.')); return; }
+  const r = reconcileOpen(lastSummary?.trades ?? [], broker.positions ?? null);
+  if (r.state !== 'OK') { list.replaceChildren(node('li', '', 'eToro positions not received yet.')); return; }
+  const items = [...r.missingInJournal.map(p => `On eToro but not in your journal: ${p.symbol} ${p.side?.toLowerCase() ?? ''} (${p.positions} position${p.positions === 1 ? '' : 's'}): record the entry.`),
+    ...r.notOnBroker.map(t => `In your journal but not open on eToro: ${t.tradeId} ${t.symbol} ${t.side.toLowerCase()}: closed? Record the exit.`)];
+  list.replaceChildren(...(items.length ? items : ['Your open journal trades match the open positions eToro reports.']).map(text => node('li', '', text)));
+}
+
 function render(summary) {
+  lastSummary = summary;
+  renderReconcile();
   $('journal-status').textContent = `${summary.closed} closed · ${summary.open} open`;
   $('journal-status').className = 'status-pill';
   const kv = [['Reached +5% net', summary.overall.trades ? rate(summary.overall) : 'No complete trades yet'],
@@ -74,6 +90,7 @@ export function initJournal() {
     const f = Object.fromEntries(new FormData(event.target));
     if (await submit({ action: 'CLOSE', ...f, costsComplete: f.costsComplete === 'on' })) event.target.reset();
   });
+  document.addEventListener('genesis:broker', event => { broker = event.detail; renderReconcile(); });
   void load();
   setInterval(() => { if (!document.hidden) void load(); }, 60_000);
 }

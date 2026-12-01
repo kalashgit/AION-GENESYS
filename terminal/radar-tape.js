@@ -4,6 +4,7 @@
 // by definition and would flood the urgent budget).
 import { selectedAsset } from './selection.js';
 import { clearAlert, raiseAlert } from './alert-zones.js';
+import { compareQuote } from './broker-compare.js';
 
 const $ = id => document.getElementById(id);
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; };
@@ -12,7 +13,36 @@ const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* preference only */ } },
 };
-let filter = 'all', request = 0, timer = null;
+let filter = 'all', request = 0, timer = null, pressure = null;
+const spreadSamples = new Map(); // instrument -> recent eToro spreads in bps, one per new eToro quote time (this screen only)
+
+// eToro next to the underlying: Coinbase best bid/ask mid for crypto when live, else the venue's last closed price.
+function renderEtoro(view) {
+  const asset = selectedAsset() ?? '';
+  const broker = pressure?.context?.[asset]?.brokerFeasibility ?? null;
+  const ticker = pressure?.tickers?.find(t => t.instrument === asset);
+  const spread = view?.spread;
+  const venue = spread?.bid && spread.state !== 'STALE' ? { price: (spread.bid + spread.ask) / 2, at: new Date(Date.now() - (spread.ageMs ?? 0)).toISOString(), basis: 'Coinbase mid' }
+    : ticker?.last ? { price: ticker.last, at: ticker.lastClosedAt, basis: ticker.basis === 'ALPACA_IEX_TRADE_LAST' ? 'IEX last closed minute' : 'last closed minute' } : null;
+  if (broker?.bid > 0 && broker?.ask > 0 && broker.sourceAt) {
+    const list = spreadSamples.get(asset) ?? [];
+    if (list.at(-1)?.at !== broker.sourceAt) { list.push({ at: broker.sourceAt, bps: (broker.ask - broker.bid) / ((broker.ask + broker.bid) / 2) * 1e4 }); if (list.length > 40) list.shift(); }
+    spreadSamples.set(asset, list);
+  }
+  const c = compareQuote({ broker, venue, samples: (spreadSamples.get(asset) ?? []).slice(0, -1).map(x => x.bps) });
+  const line = $('etoro-line');
+  if (!['LIVE', 'STALE'].includes(c.state)) {
+    line.textContent = c.note ?? (c.state === 'INVALID_QUOTE' ? 'eToro quote rejected (bid above ask).' : '');
+    clearAlert('market', `etoro-spread:${asset}`);
+    return;
+  }
+  const parts = [`eToro ${c.bid} / ${c.ask} · spread ${c.spreadBps} bps${c.typicalSpreadBps !== null ? ` (typical ${c.typicalSpreadBps})` : ''}${c.state === 'STALE' ? ' · stale' : ''}`];
+  if (c.premiumBps !== undefined) parts.push(c.premiumBps === null ? c.premiumNote : `mid ${c.premiumBps >= 0 ? '+' : ''}${c.premiumBps} bps vs ${c.venueBasis}`);
+  parts.push(c.canOpen === true ? 'open allowed now' : c.canOpen === false ? 'opening not allowed now' : 'open eligibility unknown');
+  line.replaceChildren(node('b', '', parts[0]), document.createTextNode(` · ${parts.slice(1).join(' · ')}`));
+  if (c.widening) raiseAlert('market', { key: `etoro-spread:${asset}`, text: `eToro spread on ${asset} widening: ${c.spreadBps} bps vs ${c.typicalSpreadBps} typical`, level: 'warn' });
+  else clearAlert('market', `etoro-spread:${asset}`);
+}
 const compact = value => (value >= 1e6 ? `${(value / 1e6).toFixed(2)}M` : value >= 1e3 ? `${(value / 1e3).toFixed(1)}k` : value.toFixed(0));
 const qty = value => (value >= 100 ? value.toFixed(1) : value >= 1 ? value.toFixed(3) : value.toPrecision(3));
 const px = value => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: value < 10 ? 4 : 2 });
@@ -38,6 +68,7 @@ export function cvdChart(svg, bars) {
 }
 
 function render(view) {
+  renderEtoro(view);
   const asset = selectedAsset() ?? '';
   $('tape-asset').textContent = asset ? `— ${asset}` : '';
   const badge = $('spread-badge');
@@ -118,6 +149,7 @@ export function initTape() {
   }
   $('tape-min').addEventListener('input', () => { storage.set('genesis-tape-min', $('tape-min').value.trim()); void load(); });
   document.addEventListener('genesis:select', () => void load());
+  document.addEventListener('genesis:pressure', event => { pressure = event.detail; });
   void load();
   clearInterval(timer);
   timer = setInterval(() => void load(), 1000);

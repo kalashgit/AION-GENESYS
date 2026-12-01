@@ -16,7 +16,9 @@
 - C155: sweep 3 market internals (macro proxies, sector heatmap, z15 alerts, RS vs SPY and vs BTC); symbols grow only through
   `genesis.sh internals macro|sectors` after a passing `genesis.sh probe 10` at the current size.
 - Next (founder, US hours 14:30-21:00 UTC): `probe 10` → `internals macro` → `restart` → `probe 10` → `internals sectors` → `restart`.
-  Then equity quotes for equity order flow, sweep 4 (eToro keys), sweep 5 (watch model).
+  Then equity quotes for equity order flow, sweep 5 (watch model).
+- C156: sweep 4 wired ahead of the eToro keys (founder: not ready). When the founder runs `genesis.sh etoro-key` + `restart`, verify on the TV:
+  Tape eToro line (spread, premium, eligibility), calculator equity button, tilt open P&L, journal reconciliation; then mark B02/B03/B05 evidence.
 
 ## Previous session: C126–C148 (26–28 November 2026)
 

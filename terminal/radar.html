@@ -156,6 +156,7 @@
                 <div class="panel-header"><h2 id="tape-title">Tape <span class="muted" id="tape-asset"></span></h2><span class="status-pill" id="spread-badge" title="Best bid/ask spread from the venue's ticker channel; live, not stored">Spread —</span></div>
                 <svg id="cvd-chart" class="cvd" viewBox="0 0 120 28" preserveAspectRatio="none" role="img" aria-label="Delta per minute and cumulative volume delta"></svg>
                 <p class="tape-meta" id="tape-meta"></p>
+                <p class="etoro-line" id="etoro-line" title="eToro's own bid/ask (a broker quote, not an exchange trade) next to the underlying market"></p>
                 <div class="tape-controls">
                   <div class="segmented" id="tape-filter" aria-label="Tape filter"><button type="button" data-tape="all" class="active" aria-pressed="true">All</button><button type="button" data-tape="large" aria-pressed="false">Large</button></div>
                   <label class="tape-min">Large from $ <input id="tape-min" inputmode="decimal" placeholder="auto: top 1%" aria-label="Large print threshold in dollars (blank: top 1% of recent prints)" /></label>
@@ -216,7 +217,7 @@
               <section class="panel" id="calculator-panel" aria-labelledby="calculator-title">
                 <div class="panel-header"><h2 id="calculator-title">Position size <span class="muted" id="calculator-asset"></span></h2><span class="count-tag" title="Arithmetic of your own inputs; never a recommendation">your inputs</span></div>
                 <form id="calc-form" class="calc-grid" autocomplete="off">
-                  <label>Equity <input name="equity" inputmode="decimal" /></label>
+                  <label>Equity <input name="equity" inputmode="decimal" /> <button type="button" class="link-button" id="calc-use-etoro" hidden>Use eToro equity</button></label>
                   <label>Risk % <input name="riskPct" inputmode="decimal" /></label>
                   <label>Entry <input name="entry" inputmode="decimal" /></label>
                   <label>Invalidation <input name="stop" inputmode="decimal" /></label>
@@ -318,6 +319,7 @@
             <div class="panel-header"><h2 id="journal-title">Trade journal <span class="muted">— your eToro trades vs +5% net</span></h2><span class="status-pill" id="journal-status">LOADING</span></div>
             <dl class="kv" id="journal-overview"></dl>
             <ul class="plan-out" id="journal-observations" aria-live="polite"></ul>
+            <ul class="plan-out" id="journal-reconcile" aria-live="polite"></ul>
             <div class="table-wrap"><table class="data-table"><thead><tr><th>Group</th><th>Trades</th><th>Reached +5% net</th><th>Median net</th></tr></thead><tbody id="journal-groups"></tbody></table></div>
             <div class="table-wrap"><table class="data-table"><thead><tr><th>Trade</th><th>Instrument</th><th>Side</th><th>Setup</th><th>Genesis at entry</th><th>Net on allocated</th><th>Outcome</th></tr></thead><tbody id="journal-trades"></tbody></table></div>
             <details class="radar-details" id="journal-record"><summary>Record a trade (this TV only)</summary>

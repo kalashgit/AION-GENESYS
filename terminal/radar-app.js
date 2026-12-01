@@ -731,6 +731,8 @@ async function refresh() {
     const response = await fetch(`/api/radar?${params}`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
     if (!response.ok) throw new Error(`API HTTP ${response.status}`);
     data = await response.json();
+    // The cockpit's calculator, tilt guard and journal reconciliation read the read-only eToro account from here.
+    document.dispatchEvent(new CustomEvent('genesis:broker', { detail: data.broker ?? null }));
     if (officialQuery) await loadOfficialEvents();
     $('connection-error').hidden = true;
     render();

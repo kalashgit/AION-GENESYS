@@ -14,7 +14,8 @@ const storage = {
 };
 const money = value => value.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: value < 100 ? 2 : 0 });
 const pct = value => `${(value * 100).toFixed(2)}%`;
-let investigation = null, pressure = null, journal = null, journalStatus = 'LOADING';
+let investigation = null, pressure = null, journal = null, journalStatus = 'LOADING', broker = null;
+const brokerEquity = () => { const a = broker?.aggregates; return a && Number.isFinite(a.equity) ? { value: a.equity, currency: a.currency ?? '', at: broker.sources?.aggregates?.receivedAt ?? null } : null; };
 
 // ---- Position size --------------------------------------------------------------------------------------------------
 function loadCalculator() {
@@ -61,7 +62,17 @@ function renderCalculator() {
   const atrValue = investigation?.instrument === selectedAsset() ? investigation?.regime?.measures?.atr : null;
   const atr = result.status === 'OK' && Number.isFinite(atrValue) && atrValue > 0
     ? { value: atrValue, entry: Number(values.entry), stop: Number(values.stop), frame: investigation.regime.frame ? `${investigation.regime.frame / 60}m` : 'primary frame' } : null;
-  $('calc-out').replaceChildren(...calculatorLines(result, atr).map(text => text.startsWith('CAVEAT:') ? node('li', 'calc-caveat', text.slice(7)) : node('li', '', text)));
+  const lines = calculatorLines(result, atr);
+  const feasibility = pressure?.context?.[selectedAsset()]?.brokerFeasibility;
+  if (feasibility && result.status === 'OK') {
+    lines.splice(lines.length - 1, 0, feasibility.state === 'ETORO_CREDENTIAL_PENDING' ? 'eToro: keys not added, so eligibility and costs are unknown'
+      : feasibility.canOpen === true ? 'eToro: opening this instrument is allowed now (read-only eligibility)'
+        : feasibility.canOpen === false ? 'eToro: opening this instrument is NOT allowed now' : 'eToro: open eligibility unknown');
+  }
+  $('calc-out').replaceChildren(...lines.map(text => text.startsWith('CAVEAT:') ? node('li', 'calc-caveat', text.slice(7)) : node('li', '', text)));
+  const equity = brokerEquity(), button = $('calc-use-etoro');
+  button.hidden = !equity;
+  if (equity) button.textContent = `Use eToro equity (${equity.currency} ${money(equity.value)}${equity.at ? ` at ${equity.at.slice(11, 16)} UTC` : ''})`;
 }
 
 // ---- Tilt guard -------------------------------------------------------------------------------------------------------
@@ -74,7 +85,7 @@ function loadLimits() {
 const LEVEL_TEXT = { ok: 'Within your limits', amber: 'Near a limit', red: 'Limit reached', NO_LIMITS_SET: 'No limits set' };
 function renderTilt() {
   const status = $('tilt-status');
-  if (journalStatus !== 'OK') {
+  if (journalStatus !== 'OK' || !journal) {
     status.textContent = journalStatus === 'TV_ONLY' ? 'TV only' : journalStatus === 'LOADING' ? '—' : 'Unavailable';
     status.className = 'status-pill';
     $('tilt-rows').replaceChildren(node('li', '', journalStatus === 'TV_ONLY' ? 'Your journal is private to the TV; open the cockpit there.' : 'The trade journal is not available from this runtime.'));
@@ -100,6 +111,8 @@ function renderTilt() {
     row('Trades today', c.trades, `${state.tradesToday}${c.trades ? ` of ${c.trades.limit}` : ''}`),
     row('Losses in a row', c.consecutiveLosses, `${state.consecutiveLosses}${c.consecutiveLosses ? ` of ${c.consecutiveLosses.limit}` : ''}`),
   );
+  const open = broker?.balances?.find(b => Number.isFinite(b.pnl));
+  if (open) $('tilt-rows').append(row(`Open P&L on eToro (${open.currency ?? '—'})`, null, `${open.pnl >= 0 ? '+' : '−'}${money(Math.abs(open.pnl))} · unrealized, not in your limits`));
   const notes = ['From your private trade journal on this TV. A warning only: nothing is blocked.'];
   if (state.costIncompleteToday) notes.push(`${state.costIncompleteToday} closed today without confirmed costs: the real loss can be larger.`);
   if (state.otherCurrenciesToday.length) notes.push(`Trades in ${state.otherCurrenciesToday.join(', ')} are not added to the ${state.currency} total.`);
@@ -113,8 +126,10 @@ function renderTilt() {
 async function loadJournal() {
   try {
     const response = await fetch('/api/journal', { signal: AbortSignal.timeout(5000) });
+    // Parse first, then publish status and data together: another event may render while the body is still arriving.
+    const body = response.ok ? await response.json() : null;
+    journal = body;
     journalStatus = response.ok ? 'OK' : response.status === 401 || response.status === 403 ? 'TV_ONLY' : 'UNAVAILABLE';
-    journal = response.ok ? await response.json() : null;
   } catch { journalStatus = 'UNAVAILABLE'; journal = null; }
   renderTilt();
 }
@@ -159,6 +174,13 @@ export function initDiscipline() {
   document.addEventListener('genesis:investigation', event => { investigation = event.detail; renderCalculator(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; });
   document.addEventListener('genesis:journal', () => void loadJournal());
+  document.addEventListener('genesis:broker', event => { broker = event.detail; renderCalculator(); renderTilt(); });
+  $('calc-use-etoro').addEventListener('click', () => {
+    const equity = brokerEquity();
+    if (!equity) return;
+    $('calc-form').elements.equity.value = String(equity.value);
+    saveCalculator(); renderCalculator();
+  });
   renderCalculator();
   void loadJournal();
   setInterval(() => { if (!document.hidden) void loadJournal(); }, 60_000);

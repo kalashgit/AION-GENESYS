@@ -243,3 +243,16 @@ test('cockpit internals: macro proxies say what they stand in for, the sector he
   await page.locator('body').press('1');
   expect(errors).toEqual([]);
 });
+
+test('sweep 4 without keys: the cockpit, calculator and journal say the eToro keys are not added, and show no broker price', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#radar`);
+  await expect(page.locator('#etoro-line')).toHaveText('eToro read-only keys not added yet (genesis.sh etoro-key).');
+  await expect(page.locator('#calc-use-etoro')).toBeHidden();
+  const calc = page.locator('#calc-form');
+  await calc.locator('[name=equity]').fill('5000'); await calc.locator('[name=riskPct]').fill('1');
+  await calc.locator('[name=entry]').fill('100'); await calc.locator('[name=stop]').fill('99');
+  await expect(page.locator('#calc-out')).toContainText('eToro: keys not added, so eligibility and costs are unknown');
+  await page.goto(`${DEV}/#portfolio`);
+  await expect(page.locator('#journal-reconcile')).toContainText('eToro keys not added');
+});

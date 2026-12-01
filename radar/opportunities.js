@@ -30,7 +30,8 @@ function equityRows(config, nowMs) {
 function brokerQuoteFor(config, product) {
   const instrument = config.broker?.snapshot().instruments?.find(item => item.marketInstrument === product);
   const quote = instrument?.quote;
-  return quote ? { id: instrument.id, symbol: instrument.symbol, bid: quote.bid, ask: quote.ask, stale: quote.stale, sourceAt: quote.sourceAt } : null;
+  return quote ? { id: instrument.id, symbol: instrument.symbol, bid: quote.bid, ask: quote.ask, stale: quote.stale, sourceAt: quote.sourceAt,
+    canOpen: instrument.eligibility?.canOpen ?? null, canClose: instrument.eligibility?.canClose ?? null } : null;
 }
 
 // DEVELOPMENT rows: the synthetic market joins the same ranking and pressure code under its own basis.
@@ -162,7 +163,8 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
           title: String(item.body.supporting[0].title ?? '').slice(0, 160), url: item.body.supporting[0].url ?? null })) },
       analystOutlook: { state: 'SOURCE_NOT_CONNECTED', requirement: 'I01.04' },
       socialSentiment: { state: 'SOURCE_NOT_CONNECTED', requirement: 'I01.09' },
-      brokerFeasibility: quote ? { state: quote.stale ? 'STALE_QUOTE' : 'QUOTED', bid: quote.bid, ask: quote.ask, sourceAt: quote.sourceAt }
+      brokerFeasibility: quote ? { state: quote.stale ? 'STALE_QUOTE' : 'QUOTED', bid: quote.bid, ask: quote.ask, sourceAt: quote.sourceAt,
+        canOpen: quote.canOpen, canClose: quote.canClose, symbol: quote.symbol }
         : { state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING' },
     }];
   }));
