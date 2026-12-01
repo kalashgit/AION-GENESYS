@@ -10,6 +10,8 @@ import { initIntelligence } from './radar-intelligence.js';
 import { initJournal } from './radar-journal.js';
 import { initCockpit } from './radar-cockpit.js';
 import { initDiscipline } from './radar-discipline.js';
+import { CATALYST, formatLatency, intakeLatencyMs, isTier1 } from './catalyst.js';
+import { clearAlert, raiseAlert } from './alert-zones.js';
 import { initSources } from './radar-sources.js';
 import { initStrategies } from './radar-strategies.js';
 import { initAlerts } from './radar-alerts.js';
@@ -114,17 +116,29 @@ function renderEvents() {
   const list = $('event-list');
   const open = new Set([...list.querySelectorAll('details[open]')].map(details => details.dataset.eventId));
   list.replaceChildren();
-  const events = (officialResults ?? data.events).filter(event => event.rights_tag.display &&
-    (eventFilter === 'all' || (eventFilter === 'new' ? event.outbox : event.instrument_tags.includes('crypto'))));
+  const all = (officialResults ?? data.events).filter(event => event.rights_tag.display);
+  const events = all.filter(event => eventFilter === 'all' || (eventFilter === 'new' ? event.outbox
+    : eventFilter === 'tier1' ? isTier1(event) : event.instrument_tags.includes('crypto')));
+  // Catalyst corner: a Tier-1 official item first recorded in the last 15 minutes (live sources only), once per item.
+  const now = Date.now();
+  for (const event of all) {
+    const key = `news:${event.id}`;
+    const fresh = data.mode === 'LIVE_INTELLIGENCE' && isTier1(event) && (event.revision ?? 1) === 1 && now - Date.parse(event.recorded_at) <= CATALYST.freshMs;
+    if (fresh) raiseAlert('catalyst', { key, text: `${String(event.summary).slice(0, 110)}`, level: 'warn', title: event.url ?? '' });
+    else clearAlert('catalyst', key);
+  }
   $('events-count').textContent = events.length;
   for (const event of events) {
     const sourceName = (data.sources ?? []).find(source => source.id === event.source_id)?.name ?? event.source_id;
     const card = node('article', `event-card${event.outbox ? ' pending' : ''}`);
     const meta = node('div', 'event-meta');
     meta.append(node('span', 'event-source', data.mode === 'SYNTHETIC' ? 'SYNTHETIC RELEASE' : sourceName), node('time', '', utc(event.published_at)));
+    const latency = formatLatency(intakeLatencyMs(event));
+    if (latency && data.mode === 'LIVE_INTELLIGENCE') meta.append(node('small', 'event-latency', latency));
     const summary = node('h3', 'event-summary', event.summary);
     summary.title = event.summary;
     const tags = node('div', 'event-tags');
+    if (isTier1(event)) tags.append(node('span', 'tag tier1', 'TIER-1'));
     for (const tag of event.instrument_tags) tags.append(node('span', 'tag', tag));
     tags.append(node('span', 'tag unverified', event.status === 'verified' ? 'Official publication' : event.status));
     if (event.revision > 1 && data.mode === 'LIVE_INTELLIGENCE') tags.append(node('span', 'tag', `Updated evidence · r${event.revision}`));

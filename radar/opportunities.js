@@ -197,7 +197,7 @@ export function recentMoves(bars, nowCloses = 60) {
 
 // Pearson correlation of aligned closed 1-minute log returns over the latest common window. Measured
 // co-movement only: it states no direction of influence and no causal mechanism.
-export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum = 30, nowMs = null, maxAgeMs = 5 * 60_000 } = {}) {
+export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum = 30, nowMs = null, maxAgeMs = 5 * 60_000, baselineWindow = 240, baselineMinimum = 60 } = {}) {
   const returns = Object.fromEntries(Object.entries(barsByInstrument).map(([instrument, bars]) => {
     const map = new Map();
     for (let i = 1; i < bars.length; i += 1) {
@@ -232,15 +232,32 @@ export function crossAssetCorrelation(barsByInstrument, { window = 60, minimum =
       if (Math.abs(value) > Math.abs(lead.rho) + 0.05) lead = { lag: k, rho: Number(value.toFixed(3)), samples: times.length };
     }
     const z = rho === null || Math.abs(rho) >= 1 || common.length <= 3 ? null : Math.atanh(rho), se = 1 / Math.sqrt(common.length - 3);
-    pairs.push({ a: names[a], b: names[b], rho: rho === null ? null : Number(rho.toFixed(3)), samples: common.length,
+    // Divergence: the same pair's correlation over the aligned returns just before this window (non-overlapping). Flagged
+    // only when the two 95% Fisher intervals separate; descriptive, never a prediction of what happens next.
+    let baseline = { status: 'BASELINE_UNAVAILABLE', samples: 0 };
+    if (measured && z !== null) {
+      const before = [...left.keys()].filter(time => right.has(time) && time < common[0]).sort((x, y) => x - y).slice(-baselineWindow);
+      const b = before.length >= baselineMinimum ? pearson(before.map(time => left.get(time)), before.map(time => right.get(time))) : null;
+      if (b && b.sxx > 0 && b.syy > 0) {
+        const r = b.sxy / Math.sqrt(b.sxx * b.syy);
+        const zb = Math.abs(r) >= 1 ? null : Math.atanh(r), seb = 1 / Math.sqrt(before.length - 3);
+        const ciNow = [Math.tanh(z - 1.96 * se), Math.tanh(z + 1.96 * se)];
+        const ciBase = zb === null ? [r, r] : [Math.tanh(zb - 1.96 * seb), Math.tanh(zb + 1.96 * seb)];
+        baseline = { status: ciNow[1] < ciBase[0] || ciNow[0] > ciBase[1] ? 'DIVERGING' : 'IN_LINE', rho: Number(r.toFixed(3)),
+          ci95: ciBase.map(v => Number(v.toFixed(3))), samples: before.length,
+          from: new Date(before[0] * 1000).toISOString(), to: new Date((before.at(-1) + 60) * 1000).toISOString() };
+      } else baseline = { status: 'BASELINE_UNAVAILABLE', samples: before.length };
+    }
+    pairs.push({ baseline, a: names[a], b: names[b], rho: rho === null ? null : Number(rho.toFixed(3)), samples: common.length,
       from: new Date(common[0] * 1000).toISOString(), to: new Date((common.at(-1) + 60) * 1000).toISOString(),
       ...(measured ? { betaAonB: Number((stats.sxy / stats.syy).toFixed(3)),
         ci95: z === null ? [Number(rho.toFixed(3)), Number(rho.toFixed(3))] : [Number(Math.tanh(z - 1.96 * se).toFixed(3)), Number(Math.tanh(z + 1.96 * se).toFixed(3))],
         leadLag: lead } : { reason: 'ZERO_VARIANCE' }) });
   }
-  return { method: 'Pearson correlation of aligned closed 1-minute log returns', window, minimum, maxAgeMs, semantics: 'MEASURED_CO_MOVEMENT_NOT_CAUSAL',
+  return { method: 'Pearson correlation of aligned closed 1-minute log returns', window, minimum, maxAgeMs, baselineWindow, baselineMinimum, semantics: 'MEASURED_CO_MOVEMENT_NOT_CAUSAL',
     measures: { betaAonB: 'cov(a, b) / var(b) on the same returns', ci95: 'Fisher z interval, assumes independent returns (optimistic for autocorrelated series)',
-      leadLag: 'correlation of a at t with b at t + lag minutes, reported only when 0.05 stronger than lag 0; descriptive, not causal' }, pairs };
+      leadLag: 'correlation of a at t with b at t + lag minutes, reported only when 0.05 stronger than lag 0; descriptive, not causal',
+      baseline: 'the same correlation over up to baselineWindow aligned returns before the current window; DIVERGING when the two 95% intervals do not overlap' }, pairs };
 }
 
 function pearson(x, y) {

@@ -9,9 +9,11 @@
 - Founder request of 30 Nov for millisecond trading: not achievable on this hardware/network/manual-eToro path and order placement is outside
   the constitution (read-only, no broker writes). Recorded as a founder expectation, not a gate change. Speed work stays on measured
   receipt-to-display latency (B1) and decision support.
-- Next: founder cockpit brief of 1 Dec organised into five sweeps in docs/omega/COCKPIT-SWEEPS.md (inventory checked at `3a109bb`).
-  Sweep 1 (one-screen cockpit and discipline) needs no data or founder action and is next. Then sweep 2 (order flow from
-  feeds already received), 3 (IEX proxies after a TV probe), 4 (eToro keys), 5 (watch and voice).
+- C151–C153: sweep 1 of docs/omega/COCKPIT-SWEEPS.md built into the Radar page (OLED cockpit, sessions, countdown, strip, regime,
+  alert corners, presets 1-3, position size, tilt guard, snapshot key S, Tier-1 wire, divergence, stop clusters). Not yet seen on the TV.
+- Next: founder updates the TV and reviews the cockpit; then sweep 2 (order flow: keep Coinbase maker side and taker order id,
+  tape, CVD, spread) — founder answer needed on whether the Coinbase approval covers bid/ask and order-book data; sweep 3 needs
+  `genesis.sh probe 10`, sweep 4 the eToro keys, sweep 5 the watch model.
 
 ## Previous session: C126–C148 (26–28 November 2026)
 

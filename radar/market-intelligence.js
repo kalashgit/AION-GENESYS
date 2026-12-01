@@ -194,12 +194,46 @@ export function multiTimeframe(barsByFrame) {
     note: 'Agreement is (up - down) / usable frames: a count of trend states, not a probability.' };
 }
 
+// Plausible stop clusters for the cockpit: the prior day's and today's high and low on the chart's own bars, and the nearest
+// round numbers. A day counts only when the loaded bars reach back past its start (otherwise its high or low would be a
+// partial-day value); today's levels then say "so far". Days follow the same session anchor as VWAP (UTC day for crypto,
+// NYSE regular session for equities). Resting orders there are plausible, not observed: no order-book data is used.
+export function stopClusters(input, { anchor = VWAP_ANCHORS.UTC_DAY } = {}) {
+  const bars = (Array.isArray(input) ? input : []).filter(bar => bar && finite(bar.high) && finite(bar.low) && finite(bar.close) && finite(bar.start_ts))
+    .sort((a, b) => a.start_ts - b.start_ts);
+  const note = 'Plausible stop clusters: prior-day and today\'s highs and lows (only days whose start is inside the loaded bars) and the nearest round numbers. Not observed orders.';
+  if (!bars.length) return { status: 'NO_BARS', levels: [], note };
+  const days = [];
+  for (const bar of bars) {
+    const key = anchor.key(bar);
+    if (key === null) continue;
+    const day = days.at(-1);
+    if (day && day.key === key) { day.high = Math.max(day.high, bar.high); day.low = Math.min(day.low, bar.low); day.last = bar.start_ts; }
+    else days.push({ key, high: bar.high, low: bar.low, first: bar.start_ts, last: bar.start_ts });
+  }
+  const levels = [];
+  const today = days.at(-1), prior = days.at(-2);
+  if (today && days.length >= 2) {
+    levels.push({ kind: 'DAY_HIGH', label: 'Day high so far', price: round(today.high) }, { kind: 'DAY_LOW', label: 'Day low so far', price: round(today.low) });
+  }
+  if (prior && days.length >= 3) {
+    levels.push({ kind: 'PRIOR_DAY_HIGH', label: 'Prior day high', price: round(prior.high) }, { kind: 'PRIOR_DAY_LOW', label: 'Prior day low', price: round(prior.low) });
+  }
+  const close = bars.at(-1).close;
+  if (close > 0) {
+    const step = 10 ** (Math.floor(Math.log10(close)) - 1);
+    const below = Math.floor(close / step) * step, above = below + step;
+    for (const price of [below, above]) levels.push({ kind: 'ROUND_NUMBER', label: 'Round number', price: Number(price.toPrecision(12)) });
+  }
+  return { status: 'OK', anchor: anchor.label, levels, daysLoaded: days.length, note };
+}
+
 // One call for the analysis panel: trend, structure, liquidity and VWAP on the same closed bars.
 export function analyzeIntelligence(bars, { anchor = VWAP_ANCHORS.UTC_DAY, volumeEligible = true } = {}) {
   const { bars: tail } = contiguousTail(bars);
   const vwap = volumeEligible && tail.length ? vwapSeries(tail, anchor) : [];
   const lastVwap = vwap.at(-1) ?? null;
-  return { model: M.version, trend: trendState(bars), structure: marketStructure(bars), liquidity: liquidityPools(bars),
+  return { model: M.version, trend: trendState(bars), structure: marketStructure(bars), liquidity: liquidityPools(bars), stopClusters: stopClusters(bars, { anchor }),
     vwap: !volumeEligible ? { status: 'VOLUME_NOT_ELIGIBLE' } : lastVwap ? { status: 'OK', vwap: round(lastVwap.vwap), upper: round(lastVwap.upper), lower: round(lastVwap.lower),
       anchor: anchor.label, anchorKey: lastVwap.anchor,
       series: tail.map((bar, i) => (vwap[i] ? { time: bar.start_ts, vwap: round(vwap[i].vwap), upper: round(vwap[i].upper), lower: round(vwap[i].lower), anchor: vwap[i].anchor } : null)).filter(Boolean).slice(-350) }

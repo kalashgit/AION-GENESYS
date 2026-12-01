@@ -225,6 +225,9 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .alert-pill.flash { animation: alert-flash 0.5s steps(2, jump-none) 3; }
 @keyframes alert-flash { 0% { background: var(--alert-tint); border-color: var(--alert); } 100% { background: var(--panel); } }
 @media (prefers-reduced-motion: reduce) { .alert-pill.flash { animation: none; } }
+.diverge-flag { display: block; color: var(--text); font-weight: 700; font-size: 0.68rem; }
+.tag.tier1 { color: var(--text); border-color: var(--text-2); font-weight: 700; letter-spacing: 0.04em; }
+.event-latency { color: var(--text-2); font-size: 0.7rem; }
 /* Bottom bar: position size and tilt guard. Red tilt is an alert (magenta); amber is the muted caution tone. */
 .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.3rem, 1fr)); gap: 0.35rem 0.45rem; margin: 0 1rem 0.4rem; }
 .cockpit #opportunity-panel :is(th, td):nth-child(2), .cockpit #opportunity-panel :is(th, td):nth-child(5) { display: none; }
@@ -245,7 +248,7 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
    the Charts page; the Clean/Full preset stays, so the candles get the height. */
 .cockpit-only { display: none; }
 .cockpit .cockpit-only { display: inline-flex; align-items: center; min-height: 1.8rem; color: var(--text-2); font-size: 0.8rem; }
-.cockpit .overlay-toggles > label, .cockpit .chart-footer { display: none; }
+.cockpit .overlay-toggles > label:not(.cockpit-keep), .cockpit .chart-footer { display: none; }
 .cockpit #technical-analysis { display: none !important; }
 .cockpit .overlay-toggles { padding: 0.3rem 0.8rem; }
 .wing-right .event-card { grid-template-columns: 2.4rem minmax(0, 1fr); }

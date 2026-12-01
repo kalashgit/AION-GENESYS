@@ -1,6 +1,6 @@
 # Cockpit sweeps — founder brief of 1 December 2026
 
-Status: PLAN (no code yet). Source: founder's pasted cockpit brief (DOM, tape, internals, catalyst squawk, eToro risk bar,
+Status: Sweep 1 BUILT on the Radar page (founder direction 1 Dec: the Radar page is the single screen; other pages unchanged) in C151–C153 (`1d391e2`, `43df664` and the C153 commit); controlled-test evidence only, not yet seen on the TV. Not done in sweep 1: THIN_VOLUME regime flag, release-window fast polling. Sweeps 2–5 are PLAN. Source: founder's pasted cockpit brief (DOM, tape, internals, catalyst squawk, eToro risk bar,
 OLED single-screen design, microstructure overlays, context strip, co-pilot modules, big-screen ergonomics) plus
 "watch and iPhone voice control is a next step". Constitution v1.1 still governs: zero new spend, no broker writes,
 FEAT02 frozen, no uncalibrated confidence numbers, no advice that forces sizing or frequency. Each sweep is one build

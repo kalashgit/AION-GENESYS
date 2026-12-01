@@ -520,6 +520,14 @@ export class PriceChart {
       const lastPoint = points.at(-1);
       if (lastPoint && inView(lastPoint.vwap)) this.placeLabel(`VWAP ${price(lastPoint.vwap)}`, edge - 92, yAt(lastPoint.vwap) - 3, colors.vwap);
     }
+    // Plausible stop clusters (day highs/lows, round numbers): faint full-width lines, labelled, never observed orders.
+    if (this.show.liquidity) for (const level of (technical.intelligence?.stopClusters?.levels ?? []).slice(0, 6)) {
+      if (!inView(level.price)) continue;
+      const y = yAt(level.price);
+      ctx.globalAlpha = 0.55; ctx.strokeStyle = colors.liquidity; ctx.setLineDash([2, 6]);
+      ctx.beginPath(); ctx.moveTo(clampX(xAt(first)), y); ctx.lineTo(edge, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      this.placeLabel(`${level.label} ${price(level.price)}`, edge - 150, y - 3, colors.liquidity);
+    }
     // Resting pools and sweeps only: a pool closed through is no longer resting liquidity.
     if (this.show.liquidity) for (const pool of (technical.intelligence?.liquidity?.pools ?? []).filter(p => p.status !== 'BROKEN').slice(0, 4)) {
       if (!inView(pool.level)) continue;

@@ -119,7 +119,7 @@
                   <label><input id="overlay-toggle" type="checkbox" checked /> Episodes</label>
                   <label title="Completed (solid) and emerging (dashed) chart structures from closed bars: geometric matches, not forecasts"><input type="checkbox" data-overlay="formations" checked /> Formations</label>
                   <label id="vwap-toggle" title="Session-anchored VWAP with a 1-sigma band: NYSE regular session for equities, UTC day for crypto (a convention); needs real traded volume"><input type="checkbox" data-overlay="vwap" /> VWAP</label>
-                  <label title="Equal highs and lows where resting orders are plausible; × marks a sweep (wick through, close back)"><input type="checkbox" data-overlay="liquidity" /> Liquidity</label>
+                  <label class="cockpit-keep" title="Equal highs and lows, day highs and lows and round numbers where resting orders are plausible (not observed); × marks a sweep (wick through, close back)"><input type="checkbox" data-overlay="liquidity" /> Liquidity &amp; stops</label>
                   <label title="Swing-cluster support and resistance from confirmed closed-bar swings"><input type="checkbox" data-overlay="levels" checked /> Auto S/R</label>
                   <label title="Volume profile from closed bars (bar volume spread across each range): POC and 70% value area"><input type="checkbox" data-overlay="profile" /> POC / Value area</label>
                   <label title="Base-and-impulse supply and demand zones; broken zones are hidden"><input type="checkbox" data-overlay="zones" /> Zones</label>
@@ -144,7 +144,7 @@
               </section>
               <section class="panel events-panel" id="events" aria-labelledby="events-title">
                 <div class="panel-header"><h2 id="events-title">Oracle Intelligence Bureau <span class="muted">— News Desk</span> <span id="release-title" class="sr-only">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2><span class="status-pill subtle" id="release-mode">FIXTURE</span></div>
-                <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div>
+                <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="tier1" title="Fed, rates, CPI, payrolls, GDP, earnings 8-K, halts, sanctions and similar market-moving releases: a fixed keyword rule">Tier-1</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div>
                   <form id="official-search" class="official-search inline" hidden>
                     <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
                     <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
