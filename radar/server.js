@@ -33,6 +33,7 @@ import { genesisInvestigation, genesisMoveFrequency } from './genesis-investigat
 import { journalSnapshots, journalSummary, journalTrades, recordSnapshot, recordTrade } from './trade-journal.js';
 import { orderFlow, syntheticOrderFlow } from './order-flow.js';
 import { coinbaseQuoteStatus } from './coinbase-quotes.js';
+import { createNotifier } from './push-notify.js';
 import { authenticateVoice, createVoiceDevice, listVoiceDevices, parseVoice, revokeVoiceDevice, voiceStatus } from './voice.js';
 import { nextReleases } from '../terminal/market-clock.js';
 import { projectBlsCalendar } from './economic-calendar.js';
@@ -117,6 +118,7 @@ function snapshotContext(db, config, input) {
 
 export function createApp(db, config) {
   const pairing = config.pairing ??= createPairing();
+  const notifier = config.notifier ??= createNotifier({ db });
   loadRevocations(db);
   loadAttestations(db);
   const intelligenceSources = config.officialSources?.filter(item => item.kind === 'news').map(item => item.id) ?? [config.newsSource];
@@ -177,6 +179,14 @@ export function createApp(db, config) {
         if (auth.error) return json(auth.error, { error: 'Voice token missing, unknown, revoked or expired' });
         if (!auth.scopes.includes('status')) return json(403, { error: 'This device may not read status' });
         return json(200, voiceStatusFor(db, config, pairing.selection()));
+      }
+      // iPhone notifications (radar/push-notify.js): the TV page forwards its new corner alerts; TV-only.
+      if (local && (url.pathname === '/api/notify' || url.pathname === '/api/notify/test') && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'notify' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON notify header required' });
+        let input;
+        try { input = await readJson(request, 1024); } catch { return json(400, { error: 'Invalid notification' }); }
+        if (url.pathname === '/api/notify/test') return json(200, await notifier.test());
+        return json(200, await notifier.notify({ zone: input?.zone, key: input?.key, level: input?.level }));
       }
       if (local && url.pathname.startsWith('/api/voice/devices')) {
         if (url.pathname === '/api/voice/devices' && request.method === 'GET') return json(200, { devices: listVoiceDevices(db) });
@@ -241,6 +251,7 @@ export function createApp(db, config) {
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE',
           ...(config.development ? { development: config.development.status() } : {}),
           ...(config.coinbaseLive ? { quotes: coinbaseQuoteStatus() } : {}),
+          notify: notifier.status(),
           ...(config.clockMonitor ? { clock: config.clockMonitor.status() } : {}),
           ...(config.langfuse ? { langfuse: config.langfuse.status() } : {}),
           ...(equity ? { equity_live: equity.phase === 'SUBSCRIBED', equity_phase: equity.phase, equity_session: equity.session.state, equity_rights: equity.rights } : {}) });

@@ -61,6 +61,11 @@ export function raiseAlert(zone, { key, text, level = 'warn', title = '' }, nowM
   render(zone);
   if (fresh) {
     tone(lvl);
+    // The TV (loopback) forwards new warnings to the iPhone; the server decides what, if anything, is sent.
+    if (lvl !== 'info' && ['127.0.0.1', 'localhost'].includes(globalThis.location?.hostname)) {
+      void globalThis.fetch?.('/api/notify', { method: 'POST', headers: { 'content-type': 'application/json', 'x-radar-action': 'notify' },
+        body: JSON.stringify({ zone, key, level: lvl }) }).catch(() => {});
+    }
     setTimeout(() => { const item = items.get(key); if (item) { item.fresh = false; render(zone); } }, 1600);
   }
   return fresh;

@@ -17,6 +17,7 @@
 #   genesis.sh trade [summary|list|open|close|void]   your private trade journal vs +5% net (kept on this TV only)
 #   genesis.sh depth on|off          Coinbase order-book depth for the cockpit tape (heavier; run probe first)
 #   genesis.sh stock-flow on|off     IEX bid/ask quotes: stock spread and buyer/seller side (heavier; needs a passing probe)
+#   genesis.sh notify on [--named]|off|test   corner alerts to the iPhone (ntfy app); minimal text unless --named
 #   genesis.sh internals status|macro|sectors|off   macro/sector ETF proxies (probe-gated: 5 -> 10 -> 20 symbols)
 #   genesis.sh voice new [name] [--snapshot] | list | revoke <id>   Siri Shortcut control of the TV view (token shown once)
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
@@ -149,6 +150,11 @@ status() {
     }).catch(()=>console.log('spread:   unavailable'))"
   node -e "
     fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/health',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(h=>{
+      const n=h.notify; if(!n){console.log('notify:   unavailable');return;}
+      console.log('notify:   '+(n.enabled?'on ('+n.detail+') · sent '+n.sent+' · last hour '+n.sentLastHour+'/'+n.perHour+(n.lastError?' · last error '+n.lastError:''):'off'));
+    }).catch(()=>console.log('notify:   unavailable'))"
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/health',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(h=>{
       const l=h.langfuse; if(!l){console.log('trace:    langfuse not configured (genesis.sh langfuse-key)');return;}
       const r=l.lastReceipt; console.log('trace:    langfuse '+l.state+' · sent '+l.sent+' · held back by rights '+l.blockedByRights+' · queued '+l.queued
         +(r?' · last receipt HTTP '+r.http+' '+r.at:' · no receipt yet'));
@@ -172,6 +178,28 @@ set_env() {
 # command can never be read as an answer or as a key; the typed answer then starts fresh.
 drain_input() { while IFS= read -r -t 0.2 -n 4096 _; do :; done; }
 unset_env() { [ -f "$ENV_FILE" ] && sed -i "/^$1=/d" "$ENV_FILE" || true; }
+# iPhone notifications through the free ntfy app: a random secret topic on ntfy.sh. Minimal text unless --named.
+notify() {
+  load_env
+  case "${1:-}" in
+    on)
+      local topic="${GENESIS_NOTIFY_TOPIC:-}"
+      [ -n "$topic" ] || topic="genesis-$(node -e "process.stdout.write(require('crypto').randomBytes(18).toString('base64url'))")"
+      set_env GENESIS_NOTIFY_TOPIC "$topic"
+      if [ "${2:-}" = "--named" ]; then set_env GENESIS_NOTIFY_DETAIL named; else unset_env GENESIS_NOTIFY_DETAIL; fi
+      say "Notifications on ($([ "${2:-}" = "--named" ] && echo 'named: market symbol and a fixed label' || echo 'minimal: which corner only')). Never prices, account or journal data."
+      say "On the iPhone: install the free ntfy app, tap +, server ntfy.sh, topic:"
+      say "  $topic"
+      say "Keep the topic private (anyone who knows it can read these alerts). Then: genesis.sh restart, then genesis.sh notify test" ;;
+    off) unset_env GENESIS_NOTIFY_TOPIC; unset_env GENESIS_NOTIFY_DETAIL; say "Notifications off. Apply with: genesis.sh restart." ;;
+    test) node -e "
+        fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/notify/test',{method:'POST',headers:{'content-type':'application/json','x-radar-action':'notify'},body:'{}',signal:AbortSignal.timeout(12000)})
+        .then(r=>r.json()).then(j=>console.log(j.outcome==='SENT'?'Sent: check the iPhone (and the watch).':j.outcome==='NOT_CONFIGURED'?'Not configured: genesis.sh notify on, then restart.':'Failed: '+(j.error||j.outcome)))
+        .catch(()=>console.log('Genesis is not running (genesis.sh start).'))" ;;
+    *) say "Usage: genesis.sh notify on [--named] | off | test" ;;
+  esac
+}
+
 # Stock order flow: IEX bid/ask quotes give each stock print a side (approximate). Heavier: needs a passing probe first.
 stock_flow() {
   load_env
@@ -542,6 +570,7 @@ case "${1:-}" in
   langfuse-test) langfuse_test ;;
   depth) shift; depth "${1:-}" ;;
   stock-flow) shift; stock_flow "${1:-}" "${2:-}" ;;
+  notify) shift; notify "${1:-}" "${2:-}" ;;
   internals) shift; internals "${1:-status}" "${2:-}" ;;
   voice) shift; voice "${1:-list}" "${2:-}" "${3:-}" ;;
   trade) shift; load_env; drain_input; (cd "$ROOT" && node --no-warnings scripts/trade-journal.mjs "${1:-summary}") ;;
@@ -551,5 +580,5 @@ case "${1:-}" in
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,20p' "$0"; exit 2 ;;
+  *) sed -n '2,21p' "$0"; exit 2 ;;
 esac

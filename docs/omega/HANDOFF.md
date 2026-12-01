@@ -17,6 +17,7 @@
   `genesis.sh internals macro|sectors` after a passing `genesis.sh probe 10` at the current size.
 - Next (founder, US hours 14:30-21:00 UTC): `probe 10` → `internals macro` → `restart` → `probe 10` → `internals sectors` → `restart`.
   Then equity quotes for equity order flow, sweep 5 (watch model).
+- C159: iPhone notifications via ntfy (founder: `genesis.sh notify on`, subscribe in the ntfy app, `restart`, `notify test`).
 - C158: stock order flow behind `genesis.sh stock-flow on` (probe-gated) and watch-ready status fields; founder is connecting the
   Kepler S25 through the voice-device API (docs/omega/VOICE-CONTROL.md section 4).
 - C157: sweep 5 Siri voice control (founder: `genesis.sh voice new iPhone` then the Shortcut in docs/omega/VOICE-CONTROL.md).
