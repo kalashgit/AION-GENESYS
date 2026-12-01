@@ -142,6 +142,17 @@
                 <details class="radar-details" id="economic-calendar-details"><summary>BLS schedule</summary><div id="economic-calendar" class="calendar-card"><table class="data-table"><thead><tr><th>Time (UTC)</th><th>Event</th><th>Source</th></tr></thead><tbody id="upcoming-releases"></tbody></table>
                   <p class="panel-note" id="calendar-status"></p><a id="calendar-source" class="source-link" target="_blank" rel="noopener noreferrer"></a></div></details>
               </section>
+              <section class="panel" id="tape-panel" aria-labelledby="tape-title">
+                <div class="panel-header"><h2 id="tape-title">Tape <span class="muted" id="tape-asset"></span></h2><span class="status-pill" id="spread-badge" title="Best bid/ask spread from the venue's ticker channel; live, not stored">Spread —</span></div>
+                <svg id="cvd-chart" class="cvd" viewBox="0 0 120 28" preserveAspectRatio="none" role="img" aria-label="Delta per minute and cumulative volume delta"></svg>
+                <p class="tape-meta" id="tape-meta"></p>
+                <div class="tape-controls">
+                  <div class="segmented" id="tape-filter" aria-label="Tape filter"><button type="button" data-tape="all" class="active" aria-pressed="true">All</button><button type="button" data-tape="large" aria-pressed="false">Large</button></div>
+                  <label class="tape-min">Large from $ <input id="tape-min" inputmode="decimal" placeholder="auto: top 1%" aria-label="Large print threshold in dollars (blank: top 1% of recent prints)" /></label>
+                </div>
+                <ol class="tape-list" id="tape-list"></ol>
+                <p class="panel-note" id="tape-note"></p>
+              </section>
               <section class="panel events-panel" id="events" aria-labelledby="events-title">
                 <div class="panel-header"><h2 id="events-title">Oracle Intelligence Bureau <span class="muted">— News Desk</span> <span id="release-title" class="sr-only">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2><span class="status-pill subtle" id="release-mode">FIXTURE</span></div>
                 <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="tier1" title="Fed, rates, CPI, payrolls, GDP, earnings 8-K, halts, sanctions and similar market-moving releases: a fixed keyword rule">Tier-1</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div>

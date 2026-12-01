@@ -40,8 +40,15 @@ export function normalizeCoinbaseTrade(row, product, receivedMs, channel) {
   const numeric = value => typeof value === 'string' && /^\d{1,18}(\.\d{1,12})?$/.test(value) && Number.isFinite(Number(value)) && Number(value) > 0;
   if (!Number.isSafeInteger(row.trade_id) || row.trade_id < 1 || !numeric(row.price) || !numeric(row.size) ||
       (channel === 'WS_MATCHES' && (!Number.isSafeInteger(row.sequence) || row.sequence < 1))) return null;
+  // Order flow (sweep 2): Coinbase's `side` is the resting (maker) order's side, so the aggressor is the opposite side. Kept
+  // only when it is exactly 'buy' or 'sell'; the taker order id (matches channel only) groups the fills of one aggressive
+  // order. Anything else stays null: an unknown side is never guessed.
+  const makerSide = row.side === 'buy' || row.side === 'sell' ? row.side : null;
+  const takerOrderId = channel === 'WS_MATCHES' && typeof row.taker_order_id === 'string' && /^[0-9a-f-]{8,64}$/i.test(row.taker_order_id) ? row.taker_order_id : null;
   return { product, eventMs, sourceTime: row.time, receivedMs, id: row.trade_id, sequence: row.sequence ?? null,
-    price: row.price, size: row.size, channel, basis: 'TRADE_LAST' };
+    price: row.price, size: row.size, channel, basis: 'TRADE_LAST',
+    // Present only when sent, so a trade without them keeps its exact earlier evidence bytes (golden run unchanged).
+    ...(makerSide ? { makerSide, aggressor: makerSide === 'buy' ? 'SELL' : 'BUY' } : {}), ...(takerOrderId ? { takerOrderId } : {}) };
 }
 
 const sizeUnits = size => {

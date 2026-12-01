@@ -228,6 +228,23 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .diverge-flag { display: block; color: var(--text); font-weight: 700; font-size: 0.68rem; }
 .tag.tier1 { color: var(--text); border-color: var(--text-2); font-weight: 700; letter-spacing: 0.04em; }
 .event-latency { color: var(--text-2); font-size: 0.7rem; }
+/* Tape: aggressive buys green, aggressive sells red (direction); large prints bold. Spread widening is an alert. */
+.cvd { display: block; width: calc(100% - 2rem); height: 2.4rem; margin: 0 1rem; }
+.cvd rect { fill: var(--text-2); } .cvd rect.tape-buy { fill: var(--positive); } .cvd rect.tape-sell { fill: var(--negative); }
+.cvd polyline { fill: none; stroke: var(--text); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tape-meta { margin: 0.2rem 1rem 0.3rem; font-size: 0.72rem; color: var(--text-2); }
+.tape-meta b { color: var(--text); }
+.tape-controls { display: flex; align-items: center; gap: 0.5rem; margin: 0 1rem 0.3rem; flex-wrap: wrap; }
+.tape-min { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--text-2); }
+.tape-min input { width: 6.5rem; min-height: 1.8rem; padding: 0.1rem 0.35rem; border: 1px solid var(--border); border-radius: 0.4rem; background: var(--raised); font-family: var(--mono); font-size: 0.78rem; }
+.tape-list { list-style: none; margin: 0 0.6rem 0.4rem; padding: 0; font-family: var(--mono); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.tape-list li { display: grid; grid-template-columns: 4.6rem 1rem minmax(0, 1fr) minmax(0, 1fr) 3.8rem; gap: 0.35rem; padding: 0.12rem 0.4rem; border-radius: 0.3rem; color: var(--text-2); }
+.tape-list li .num { text-align: right; white-space: nowrap; overflow: hidden; }
+.tape-list li.tape-buy .side, .tape-list li.tape-buy .size { color: var(--positive); }
+.tape-list li.tape-sell .side, .tape-list li.tape-sell .size { color: var(--negative); }
+.tape-list li.large { font-weight: 700; color: var(--text); background: var(--raised); }
+#spread-badge.alert { background: var(--alert-tint); color: var(--alert); }
+.cockpit[data-workspace="news"] #tape-panel { display: none; }
 /* Bottom bar: position size and tilt guard. Red tilt is an alert (magenta); amber is the muted caution tone. */
 .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.3rem, 1fr)); gap: 0.35rem 0.45rem; margin: 0 1rem 0.4rem; }
 .cockpit #opportunity-panel :is(th, td):nth-child(2), .cockpit #opportunity-panel :is(th, td):nth-child(5) { display: none; }
@@ -502,7 +519,7 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 :focus-visible { outline-width: 3px; }
 /* Alert review actions keep at least a 28 px hit area at every width. */
 button[aria-label^="Acknowledge "], button[aria-label^="Dismiss "] { min-height: 28px; }
-@media (max-width: 700px), (pointer: coarse) { #workspace-presets button, #alert-sound, #snapshot-button, .strip-row, .cockpit .overlay-more, .calc-grid input { min-height: 44px; } }
+@media (max-width: 700px), (pointer: coarse) { #workspace-presets button, #alert-sound, #snapshot-button, .strip-row, .cockpit .overlay-more, .calc-grid input, #tape-filter button, .tape-min input { min-height: 44px; } }
 @media (max-width: 700px), (pointer: coarse) { .brand-mark { min-width: 44px; } button[aria-label^="Acknowledge "], button[aria-label^="Dismiss "] { min-height: 44px; } }
 .pair-pin { font: 700 3.2rem var(--mono); letter-spacing: 0.12em; margin: 0.4rem 1rem; }
 #pair-enter { margin: 0 1rem 0.8rem; }

@@ -11,9 +11,10 @@
   receipt-to-display latency (B1) and decision support.
 - C151–C153: sweep 1 of docs/omega/COCKPIT-SWEEPS.md built into the Radar page (OLED cockpit, sessions, countdown, strip, regime,
   alert corners, presets 1-3, position size, tilt guard, snapshot key S, Tier-1 wire, divergence, stop clusters). Not yet seen on the TV.
-- Next: founder updates the TV and reviews the cockpit; then sweep 2 (order flow: keep Coinbase maker side and taker order id,
-  tape, CVD, spread) — founder answer needed on whether the Coinbase approval covers bid/ask and order-book data; sweep 3 needs
-  `genesis.sh probe 10`, sweep 4 the eToro keys, sweep 5 the watch model.
+- C154: sweep 2 order flow for Coinbase (tape, large prints, delta/CVD, absorption, side self-check, spread; depth behind
+  `genesis.sh depth on`). Ticker/depth on separate sockets; authentication need is detected at run time (REJECTED with Coinbase's text).
+- Next: founder updates the TV, checks `genesis.sh status` (spread line) and the cockpit Tape; optional depth after `genesis.sh probe 10`.
+  Then sweep 3 (IEX proxies, needs the probe), equity quotes for sweep-2 equity flow, sweep 4 (eToro keys), sweep 5 (watch model).
 
 ## Previous session: C126–C148 (26–28 November 2026)
 

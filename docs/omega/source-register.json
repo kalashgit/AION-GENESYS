@@ -37,7 +37,9 @@
       "status": "CONNECTED_PROVISIONAL",
       "endpoints": [
         "wss://ws-feed.exchange.coinbase.com matches and heartbeat",
-        "GET https://api.exchange.coinbase.com/products/{product}/trades?limit=100"
+        "GET https://api.exchange.coinbase.com/products/{product}/trades?limit=100",
+        "wss://ws-feed.exchange.coinbase.com ticker (separate socket; best bid/ask, live, not stored)",
+        "wss://ws-feed.exchange.coinbase.com level2_batch (separate socket; only with GENESIS_COINBASE_DEPTH=1; live, not stored)"
       ],
       "coverage": "BTC-USD, ETH-USD, SOL-USD trades and heartbeats. Correctable trade-derived bars with observed ID spans.",
       "auth": "Public Exchange API, founder-authorized private deterministic usage under Issue #90.",
@@ -62,7 +64,16 @@
         "https://www.coinbase.com/legal/market_data",
         "https://docs.cdp.coinbase.com/exchange/websocket-feed/channels"
       ],
-      "fallback": "Show provisional bars and stale/disconnected source status; no substitute broker quote."
+      "fallback": "Show provisional bars and stale/disconnected source status; no substitute broker quote.",
+      "scopeNotes": [
+        {
+          "date": "2026-12-01",
+          "statement": "Founder confirmed in the session chat that the Coinbase approval covers best bid/ask and order-book data as well as trades.",
+          "basis": "FOUNDER_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
+          "use": "Sweep 2 order flow: maker side, aggressor and taker order id kept on new trades; ticker spread and optional depth held in memory only.",
+          "authentication": "Not verified in this session (the Coinbase docs host was unreachable); the runtime records Coinbase's own error text as REJECTED if a channel needs an authenticated feed."
+        }
+      ]
     },
     {
       "id": "etoro",

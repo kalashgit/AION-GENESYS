@@ -480,3 +480,22 @@ test('evidence accepts a provider time up to the shared clock tolerance ahead of
     assert.throws(() => appendEvidence(db, { ...record(0, 5), receivedAt: at(receipt + 1), firstKnownAt: at(receipt) }), /EVIDENCE_TIME_ORDER/);
   } finally { db.close(); }
 });
+
+test('order-flow fields: the aggressor is the opposite of the maker side, the taker order id is kept from matches only', async () => {
+  const { normalizeCoinbaseTrade } = await import('../sentinel-live.js');
+  const base = { trade_id: 7, time: '2026-12-01T12:00:00.123456Z', price: '90000.01', size: '0.5', sequence: 99, product_id: 'BTC-USD' };
+  const received = Date.parse('2026-12-01T12:00:00.200Z');
+  const lifted = normalizeCoinbaseTrade({ ...base, side: 'sell', taker_order_id: '1b9f3c2e-7a1d-4b8e-9a52-6f1b2c3d4e5f', maker_order_id: 'x' }, 'BTC-USD', received, 'WS_MATCHES');
+  assert.equal(lifted.makerSide, 'sell');
+  assert.equal(lifted.aggressor, 'BUY', 'a resting sell was lifted by an aggressive buyer');
+  assert.equal(lifted.takerOrderId, '1b9f3c2e-7a1d-4b8e-9a52-6f1b2c3d4e5f');
+  const hit = normalizeCoinbaseTrade({ ...base, side: 'buy' }, 'BTC-USD', received, 'WS_MATCHES');
+  assert.equal(hit.aggressor, 'SELL');
+  assert.equal('takerOrderId' in hit, false);
+  const rest = normalizeCoinbaseTrade({ trade_id: 8, time: base.time, price: '1', size: '1', side: 'sell', taker_order_id: 'abcdef12' }, 'BTC-USD', received, 'REST_TRADES');
+  assert.equal(rest.aggressor, 'BUY');
+  assert.equal('takerOrderId' in rest, false, 'REST trades carry no order ids');
+  const odd = normalizeCoinbaseTrade({ ...base, side: 'BUY ', taker_order_id: 'not hex!' }, 'BTC-USD', received, 'WS_MATCHES');
+  assert.equal('aggressor' in odd, false, 'an unexpected side value is unknown, never guessed');
+  assert.equal('takerOrderId' in odd, false);
+});

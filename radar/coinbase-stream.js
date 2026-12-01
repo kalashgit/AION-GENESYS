@@ -6,6 +6,7 @@ import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { readFeed } from './poller.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { publishTrade } from './market-events.js';
+import { orderFlow } from './order-flow.js';
 import { COINBASE_FUTURE_TOLERANCE_MS, coinbaseSourceId, normalizeCoinbaseTrade, persistSentinelTrades } from './sentinel-live.js';
 import { providerRights } from './provider-rights.js';
 import { tradeContinuity } from './trade-continuity.js';
@@ -176,6 +177,7 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
           const trades = stream.drain(product);
           if (trades.length) {
             persistSentinelTrades(db, product, trades, Date.now(), ownsLease);
+            orderFlow.ingestTrades(product, trades); // in-memory tape, delta and CVD from the trades just persisted
             const last = trades.reduce((a, b) => (b.eventMs >= a.eventMs ? b : a));
             publishTrade({ venue: 'COINBASE', instrument: product, price: Number(last.price), eventMs: last.eventMs,
               receivedMs: Math.max(...trades.map(t => t.receivedMs)), count: trades.length });
@@ -209,6 +211,7 @@ export async function runCoinbaseMarket(db, signal, { database, runtime, maxMiB 
               if (!signal.aborted && ownsLease()) {
                 const processed = Date.now();
                 const inserted = persistSentinelTrades(db, product, sample, processed, ownsLease);
+                orderFlow.ingestTrades(product, sample); // recovered trades: side known, no order id (single fills)
                 db.prepare('INSERT INTO source_polls(source_id,recorded_at,status,data_at,inserted_count,error) VALUES (?,?,?,?,?,?)')
                   .run(`${coinbaseSourceId}:rest:${product}`, iso(processed), 'ok',
                     sample.length ? iso(Math.max(...sample.map(item => item.eventMs))) : null, inserted, null);

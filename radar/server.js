@@ -25,10 +25,14 @@ import { latestAudits } from './bar-audit.js';
 import { createPairing, guardRemote } from './pairing.js';
 import { loadRevocations, recordRevocation, revocationRegister } from './rights-revocation.js';
 import { loadAttestations, recordAttestation } from './rights-attestation.js';
-import { attestedPurposes } from './provider-rights.js';
+import { attestedPurposes, providerRights } from './provider-rights.js';
+import { coinbaseSourceId } from './sentinel-live.js';
+import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { hypotheses } from './mechanism-graph.js';
 import { genesisInvestigation, genesisMoveFrequency } from './genesis-investigation.js';
 import { journalSnapshots, journalSummary, journalTrades, recordSnapshot, recordTrade } from './trade-journal.js';
+import { orderFlow, syntheticOrderFlow } from './order-flow.js';
+import { coinbaseQuoteStatus } from './coinbase-quotes.js';
 import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 
@@ -50,6 +54,16 @@ async function readJson(request, limit) {
     if (Buffer.byteLength(body) > limit) throw new RangeError('too large');
   }
   return JSON.parse(body);
+}
+
+// After a restart the order-flow engine is empty: seed it once per instrument from the last hour of stored trades (bounded).
+function seedOrderFlow(db, instrument) {
+  if (orderFlow.seeded(instrument)) return;
+  orderFlow.markSeeded(instrument);
+  const from = new Date(Date.now() - 60 * 60_000).toISOString();
+  const rows = db.prepare(`SELECT body FROM evidence WHERE source_id=? AND instrument=? AND kind='MARKET_OBSERVATION' AND event_at>=?
+    ORDER BY event_at, rowid LIMIT 60000`).all(coinbaseSourceId, instrument, from);
+  orderFlow.ingestTrades(instrument, rows.map(row => JSON.parse(row.body)));
 }
 
 // What the founder was looking at, from the views Genesis already serves: the price strip row, the synthesis, the saved
@@ -168,6 +182,7 @@ export function createApp(db, config) {
         const equity = config.equity ? config.equity.status() : null;
         return json(200, { schema: 'GenesisHealth/1', status: 'ready', mode: config.mode ?? 'SYNTHETIC', live: marketLive, intelligence_live: intelligenceLive, trading: false, genesis_review: config.genesisReviewStatus ?? 'UNAVAILABLE',
           ...(config.development ? { development: config.development.status() } : {}),
+          ...(config.coinbaseLive ? { quotes: coinbaseQuoteStatus() } : {}),
           ...(config.clockMonitor ? { clock: config.clockMonitor.status() } : {}),
           ...(config.langfuse ? { langfuse: config.langfuse.status() } : {}),
           ...(equity ? { equity_live: equity.phase === 'SUBSCRIBED', equity_phase: equity.phase, equity_session: equity.session.state, equity_rights: equity.rights } : {}) });
@@ -450,6 +465,26 @@ export function createApp(db, config) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           throw error;
         }
+      }
+      if (url.pathname === '/api/orderflow' && request.method === 'GET') {
+        const instrument = url.searchParams.get('instrument') ?? '';
+        const minutes = Math.max(5, Math.min(240, Number(url.searchParams.get('minutes')) || 60));
+        const min = Number(url.searchParams.get('min'));
+        const minNotional = Number.isFinite(min) && min > 0 ? min : null;
+        if (config.development?.instruments.includes(instrument)) {
+          return json(200, syntheticOrderFlow(instrument, config.development.bars(instrument, 60, { limit: 120 }), Date.now(), { minNotional }));
+        }
+        if (config.coinbaseLive && SENTINEL_PRODUCTS.includes(instrument)) {
+          if (!providerRights(coinbaseSourceId, 'derive', instrument).allowed || !providerRights(coinbaseSourceId, 'private_display', instrument).allowed) {
+            return json(200, { instrument, status: 'RIGHTS_NOT_ALLOWED' });
+          }
+          seedOrderFlow(db, instrument);
+          return json(200, { ...orderFlow.view(instrument, { minutes, minNotional }), feeds: coinbaseQuoteStatus() });
+        }
+        if (config.equity?.instruments.includes(instrument)) {
+          return json(200, { instrument, status: 'NOT_AVAILABLE_FOR_VENUE', note: 'IEX trades carry no aggressor side, so equity delta would be a guess. Equity order flow needs IEX quotes (sweep 2 follow-up).' });
+        }
+        return json(400, { error: 'Instrument not available in this mode' });
       }
       if (url.pathname === '/api/genesis/move-frequency' && request.method === 'GET' &&
           ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {

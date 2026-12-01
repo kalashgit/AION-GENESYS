@@ -15,6 +15,7 @@
 #   genesis.sh attest-export coinbase|alpaca   your decision to let structural traces (no prices or text) of that source go to Langfuse
 #   genesis.sh langfuse-test         send one content-free test trace and show Langfuse's receipt
 #   genesis.sh trade [summary|list|open|close|void]   your private trade journal vs +5% net (kept on this TV only)
+#   genesis.sh depth on|off          Coinbase order-book depth for the cockpit tape (heavier; run probe first)
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
@@ -140,6 +141,11 @@ status() {
     }).catch(()=>console.log('clock:    unavailable'))"
   node -e "
     fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/health',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(h=>{
+      const q=h.quotes; if(!q){console.log('spread:   not in this mode');return;}
+      console.log('spread:   '+q.ticker.state+(q.ticker.error&&q.ticker.state==='REJECTED'?' ('+q.ticker.error+')':'')+' · depth '+q.depth.state+(q.depth.state==='REJECTED'&&q.depth.error?' ('+q.depth.error+')':''));
+    }).catch(()=>console.log('spread:   unavailable'))"
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/health',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).then(h=>{
       const l=h.langfuse; if(!l){console.log('trace:    langfuse not configured (genesis.sh langfuse-key)');return;}
       const r=l.lastReceipt; console.log('trace:    langfuse '+l.state+' · sent '+l.sent+' · held back by rights '+l.blockedByRights+' · queued '+l.queued
         +(r?' · last receipt HTTP '+r.http+' '+r.at:' · no receipt yet'));
@@ -163,6 +169,14 @@ set_env() {
 # command can never be read as an answer or as a key; the typed answer then starts fresh.
 drain_input() { while IFS= read -r -t 0.2 -n 4096 _; do :; done; }
 unset_env() { [ -f "$ENV_FILE" ] && sed -i "/^$1=/d" "$ENV_FILE" || true; }
+# Coinbase order-book depth (sweep 2): the heaviest feed, off by default. Turn on after the resource probe; restart to apply.
+depth() {
+  case "${1:-}" in
+    on) set_env GENESIS_COINBASE_DEPTH 1; say "Depth on. Apply with: genesis.sh restart. Then check: genesis.sh status (spread line) and genesis.sh probe 10." ;;
+    off) unset_env GENESIS_COINBASE_DEPTH; say "Depth off. Apply with: genesis.sh restart." ;;
+    *) say "Usage: genesis.sh depth on|off (currently $(grep -q '^GENESIS_COINBASE_DEPTH=1' "$ENV_FILE" 2>/dev/null && echo on || echo off))" ;;
+  esac
+}
 
 # SEC EDGAR fair-access: requests must identify a contact. Kept in the private env file, never in the repository.
 sec_contact() {
@@ -454,6 +468,7 @@ case "${1:-}" in
   langfuse-key) shift; langfuse_key "${1:-}" ;;
   attest-export) shift; attest_export "${1:-}" ;;
   langfuse-test) langfuse_test ;;
+  depth) shift; depth "${1:-}" ;;
   trade) shift; load_env; drain_input; (cd "$ROOT" && node --no-warnings scripts/trade-journal.mjs "${1:-summary}") ;;
   etoro-key) shift; etoro_key "${1:-}" ;;
   probe) load_env; (cd "$ROOT" && node scripts/alpaca-resource-probe.mjs --minutes="${2:-10}") ;;
@@ -461,5 +476,5 @@ case "${1:-}" in
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,16p' "$0"; exit 2 ;;
+  *) sed -n '2,17p' "$0"; exit 2 ;;
 esac

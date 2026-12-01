@@ -197,3 +197,27 @@ test('cockpit bottom bar: position size from your own inputs, one plan with Inte
   expect(linked.entrySnapshotId).toBe(snapshotId);
   expect(errors).toEqual([]);
 });
+
+test('cockpit tape: aggressor-coloured prints, spread, CVD, a large filter with your own threshold, hidden in the News preset', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#radar`);
+  await expect(page.locator('#tape-list li').first()).toBeVisible();
+  await expect(page.locator('#spread-badge')).toHaveText(/^Spread \d+\.\d{2} bps/);
+  await expect(page.locator('#tape-note')).toContainText('DEVELOPMENT: synthetic prints, not market data');
+  await expect(page.locator('#tape-meta')).toContainText(/CVD [+−]?\d/);
+  expect(await page.locator('#cvd-chart rect').count()).toBeGreaterThan(10);
+  expect(await page.locator('#tape-list li.tape-buy, #tape-list li.tape-sell').count()).toBeGreaterThan(0);
+  await page.locator('#tape-min').fill('20000');
+  await page.locator('#tape-filter [data-tape="large"]').click();
+  await expect(page.locator('#tape-note')).toContainText('Large: your $20.0k');
+  await expect(page.locator('#tape-list li:not(.large)')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#tape-min')).toHaveValue('20000');
+  await page.locator('body').press('3');
+  await expect(page.locator('#tape-panel')).toBeHidden();
+  await page.locator('body').press('1');
+  await expect(page.locator('#tape-panel')).toBeVisible();
+  expect(errors).toEqual([]);
+});

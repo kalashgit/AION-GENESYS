@@ -14,6 +14,7 @@ import { createEtoroOAuth } from '../radar/etoro-oauth.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
 import { createCoinbaseHistory } from '../radar/coinbase-history.js';
 import { marketStorageAvailable, runCoinbaseMarket } from '../radar/coinbase-stream.js';
+import { runCoinbaseQuotes } from '../radar/coinbase-quotes.js';
 import { coinbaseSourceId } from '../radar/sentinel-live.js';
 import { runIntelligence } from '../radar/live-intelligence.js';
 import { brokerWatchlist, setBrokerWatch } from '../radar/watchlist.js';
@@ -164,6 +165,8 @@ try {
     if (config.coinbaseLive || config.equity || config.development) workers.push(runAttentionRecorder(db, now => opportunityBoard(db, config, now), controller.signal));
     if (config.coinbaseLive && process.env.GENESIS_AUDIT_PYTHON) workers.push(runBarAudits(db, { python: resolve(process.env.GENESIS_AUDIT_PYTHON), database: config.database }, controller.signal, config.marketRuntime));
     if (config.coinbaseLive) { config.clockMonitor = createClockMonitor({ db }); workers.push(config.clockMonitor.run(controller.signal)); }
+    // Sweep 2: best bid/ask (and depth when GENESIS_COINBASE_DEPTH=1) on separate sockets; trade intake never depends on them.
+    if (config.coinbaseLive) workers.push(runCoinbaseQuotes(controller.signal, { depth: process.env.GENESIS_COINBASE_DEPTH === '1' }));
     // T03: structural investigation traces to the founder's own Langfuse Cloud project; needs the key file and the 'export' attestation.
     if (process.env.GENESIS_LANGFUSE_KEY_FILE && (config.coinbaseLive || config.equity)) {
       config.langfuse = createLangfuseExporter({ db, keyFile: resolve(process.env.GENESIS_LANGFUSE_KEY_FILE), host: process.env.GENESIS_LANGFUSE_HOST,
