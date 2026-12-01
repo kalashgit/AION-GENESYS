@@ -105,3 +105,54 @@ test('Portfolio keeps a private trade journal scored against +5% net on allocate
   await expect(page.locator('#journal-panel .panel-note')).toContainText('never sent to a phone');
   expect(errors).toEqual([]);
 });
+
+test('TV: the Radar cockpit fits one screen in true black, with sessions, countdown, strip, regime and presets', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(`${DEV}/#radar`);
+  await expect(page.locator('#market-strip .strip-row').first()).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
+  const fit = await page.evaluate(() => ({ h: document.documentElement.scrollHeight - innerHeight, w: document.documentElement.scrollWidth - innerWidth,
+    chart: document.querySelector('#btc-chart').getBoundingClientRect().height }));
+  expect(fit.h, 'no vertical page scroll on the TV').toBeLessThanOrEqual(1);
+  expect(fit.w, 'no horizontal page scroll').toBeLessThanOrEqual(1);
+  expect(fit.chart, 'the chart keeps the height').toBeGreaterThanOrEqual(380);
+  for (const id of ['#session-pills', '#regime-panel', '#strip-panel', '#chart-panel', '#calendar-panel', '#events', '#dossier-panel', '#workspace-presets']) {
+    await expect(page.locator(id)).toBeInViewport();
+  }
+  await expect(page.locator('#session-pills li')).toHaveCount(5);
+  await expect(page.locator('#session-pills')).toContainText('New York');
+  await expect(page.locator('#session-pills')).toContainText('Crypto 24/7');
+  await expect(page.locator('#countdown-time')).toHaveText(/^(\d+d )?\d\d:\d\d:\d\d$/);
+  await expect(page.locator('#countdown-label')).toContainText(/FOMC statement|UTC/);
+  await expect(page.locator('#regime-badge')).toHaveText(/^(Bull trend|Bear trend|High volatility|Crash|Consolidation|Transition|Warming up)$/);
+  await expect(page.locator('#regime-note')).toContainText('not a confidence score');
+  await expect(page.locator('#regime-asset')).toContainText('.SIM', { timeout: 10_000 });
+  await expect(page.locator('.watch-strip')).toBeHidden();
+  // Presets: keys 1-3, remembered after a reload.
+  await page.locator('body').press('2');
+  await expect(page.locator('#cockpit')).toHaveAttribute('data-workspace', 'macro');
+  await page.locator('body').press('3');
+  await expect(page.locator('#cockpit')).toHaveAttribute('data-workspace', 'news');
+  await page.reload();
+  await expect(page.locator('#cockpit')).toHaveAttribute('data-workspace', 'news');
+  await expect(page.locator('#workspace-presets [data-workspace="news"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#workspace-presets [data-workspace="execution"]').click();
+  await expect(page.locator('#cockpit')).toHaveAttribute('data-workspace', 'execution');
+  await page.locator('#alert-sound').click();
+  await expect(page.locator('#alert-sound')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#alert-sound').click();
+  await expect(page.locator('#alert-zone-system')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('phone: the cockpit stacks into one column without horizontal scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${DEV}/#radar`);
+  await expect(page.locator('#market-strip .strip-row').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const order = await page.evaluate(() => ['#cockpit-bar', '#chart-panel', '#dossier-panel', '#regime-panel', '#calendar-panel'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+});

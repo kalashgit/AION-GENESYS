@@ -8,10 +8,11 @@ import { refreshPressure } from './radar-pressure.js';
 import { initShell, updateShell } from './radar-shell.js';
 import { initIntelligence } from './radar-intelligence.js';
 import { initJournal } from './radar-journal.js';
+import { initCockpit } from './radar-cockpit.js';
 import { initSources } from './radar-sources.js';
 import { initStrategies } from './radar-strategies.js';
 import { initAlerts } from './radar-alerts.js';
-import { bindPicker, selectedAsset } from './selection.js';
+import { bindPicker, selectAsset, selectedAsset } from './selection.js';
 import { initPairing } from './radar-pairing.js';
 
 const $ = id => document.getElementById(id);
@@ -20,6 +21,7 @@ attachDrawings(chart);
 initShell(chart);
 initIntelligence();
 initJournal();
+initCockpit();
 initSources();
 initStrategies();
 initAlerts();
@@ -399,6 +401,10 @@ function syncExchangeControls() {
     if (remembered && remembered !== picker.value && available.includes(remembered)) {
       picker.value = remembered;
       picker.dispatchEvent(new Event('change'));
+    } else if (picker.value && remembered !== picker.value) {
+      // Nothing remembered, or the remembered asset is not served in this mode: the chart's instrument becomes the shared
+      // selection, so the dossier, intelligence and cockpit never describe a different market from the chart.
+      selectAsset(picker.value);
     }
   }
   const history = $('exchange-series').value === 'history';
@@ -566,6 +572,7 @@ function render() {
   }
   const calendarSource = (data.sources ?? []).find(source => source.id === 'bls-calendar');
   const calendar = data.economicCalendar;
+  document.dispatchEvent(new CustomEvent('genesis:calendar', { detail: calendar ?? null }));
   const upcoming = calendar ? calendar.events.filter(event => event.status === 'SCHEDULED').slice(0, 8) : [];
   $('upcoming-releases').replaceChildren(...upcoming.map(event => {
     const row = node('tr');

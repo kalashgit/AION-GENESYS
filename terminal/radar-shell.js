@@ -47,6 +47,7 @@ function route() {
 
 function showRoute() {
   const current = route();
+  document.body.dataset.route = current;
   for (const page of document.querySelectorAll('[data-page]')) page.hidden = page.dataset.page !== current;
   for (const link of document.querySelectorAll('.primary-nav a, .rail-link')) {
     const active = link.dataset.route === current;
@@ -179,7 +180,7 @@ function renderFooter() {
   $('status-data').textContent = development ? 'Synthetic development market (deterministic)' : live ? `Coinbase ${snapshot.market && cryptoLive ? 'live' : 'off'}${iex ? ` · IEX ${iex.phase === 'SUBSCRIBED' ? 'subscribed' : (iex.phase ?? 'waiting').toLowerCase()}` : ''} · eToro ${snapshot.broker ? 'connected' : 'not connected'}` : 'Owned fixture';
   const stale = (snapshot.sources ?? []).filter(source => source.stale).length;
   $('status-health').textContent = stale ? `${stale} source(s) stale or failing` : 'All configured sources fresh';
-  $('status-health').className = stale ? 'caution' : 'up';
+  $('status-health').className = stale ? 'caution' : 'ok'; // health is not direction: green/red stay reserved for price moves
 }
 
 function render() {

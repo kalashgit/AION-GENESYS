@@ -175,13 +175,24 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
         : item.basis === 'DEVELOPMENT_SYNTHETIC' ? 'SIMULATED' : 'LIVE',
       last: last?.close ?? null, lastClosedAt: last ? new Date((last.start_ts + 60) * 1000).toISOString() : null,
       change: last && first && first !== last ? last.close / first.open - 1 : null,
-      changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null };
+      changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null, ...recentMoves(bars) };
   }), ...brokerTargets.map(([instrument]) => {
     const quote = brokerQuoteFor(config, instrument);
     return quote ? { instrument, basis: 'ETORO_BID_ASK', state: quote.stale ? 'STALE' : 'LIVE', last: quote.bid, lastClosedAt: quote.sourceAt, change: null, changeSince: null }
       : { instrument, basis: 'ETORO_BID_ASK', state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING', last: null, change: null };
   })];
   return { ...matrix, context, tickers, crossAsset: crossAssetCorrelation(minuteBars, { nowMs }), brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };
+}
+
+// Cockpit strip: the last hour of closed 1-minute closes as [bar start seconds, close] (gaps stay gaps, nothing is filled) and
+// the change over exactly 15 and 60 minutes, measured only when the bar that far back exists; otherwise null, never estimated.
+export function recentMoves(bars, nowCloses = 60) {
+  const last = bars?.at(-1);
+  if (!last) return { spark: [], change15m: null, change60m: null };
+  const byStart = new Map(bars.map(bar => [bar.start_ts, bar]));
+  const back = minutes => { const bar = byStart.get(last.start_ts - minutes * 60); return bar ? last.close / bar.close - 1 : null; };
+  return { spark: bars.filter(bar => bar.start_ts > last.start_ts - nowCloses * 60).map(bar => [bar.start_ts, bar.close]),
+    change15m: back(15), change60m: back(60) };
 }
 
 // Pearson correlation of aligned closed 1-minute log returns over the latest common window. Measured

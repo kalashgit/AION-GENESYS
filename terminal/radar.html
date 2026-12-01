@@ -37,7 +37,47 @@
       <p id="radar-subtitle" class="sr-only"></p>
       <main id="overview">
         <section class="page page-radar" data-page="radar" aria-label="Radar">
-          <div class="radar-grid">
+          <div class="radar-grid cockpit" id="cockpit" data-workspace="execution">
+            <div class="cockpit-bar" id="cockpit-bar" aria-label="Sessions and workspace">
+              <ul class="session-pills" id="session-pills" aria-label="Exchange sessions"></ul>
+              <div class="segmented" id="workspace-presets" aria-label="Workspace preset">
+                <button type="button" data-workspace="execution" aria-keyshortcuts="1" title="Execution: chart first, plan and discipline below (key 1)">1 Execution</button><button type="button" data-workspace="macro" aria-keyshortcuts="2" title="Macro: wider market context and correlations (key 2)">2 Macro</button><button type="button" data-workspace="news" aria-keyshortcuts="3" title="News and events: wider catalyst wire (key 3)">3 News</button>
+              </div>
+              <button type="button" class="button" id="alert-sound" aria-pressed="false" title="Short tone with new warnings and critical alerts">Sound off</button>
+            </div>
+            <aside class="wing wing-left" aria-label="Market context">
+              <section class="panel" id="regime-panel" aria-labelledby="regime-title">
+                <div class="panel-header"><h2 id="regime-title">Regime <span class="muted" id="regime-asset"></span></h2><span class="status-pill" id="regime-badge">—</span></div>
+                <dl class="kv" id="regime-measures"></dl>
+                <p class="panel-note" id="regime-note">Waiting for the Genesis synthesis of the selected asset.</p>
+              </section>
+              <section class="panel" id="strip-panel" aria-labelledby="strip-title">
+                <div class="panel-header"><h2 id="strip-title">Markets <span class="muted">— last hour</span></h2><span class="count-tag" title="Change over exactly 15 and 60 minutes of closed 1-minute bars; blank when that bar is missing">15m · 60m</span></div>
+                <div id="market-strip" class="market-strip" role="list" aria-label="Market strip"></div>
+                <p class="panel-note" id="strip-note"></p>
+              </section>
+              <section class="panel" id="pressure-panel" aria-labelledby="pressure-title" hidden>
+                <div class="panel-header"><h2 id="pressure-title">Pressure Matrix</h2><span class="count-tag" id="pressure-asset">—</span></div>
+                <p id="pressure-status" class="panel-note" role="status"></p>
+                <ul id="pressure-compact" class="pressure-compact" aria-label="Pressure by timeframe for the selected asset"></ul>
+                <details class="radar-details" id="pressure-all"><summary>All assets and context</summary>
+                  <div class="pressure-layout">
+                    <div class="pressure-matrix"><div id="pressure-grid" class="pressure-grid" role="group" aria-label="Pressure by instrument and timeframe"></div>
+                      <p class="pressure-legend"><span>↑ Up pressure</span><span>↓ Down pressure</span><span>· Mixed</span><span>— Unavailable or warming up</span></p></div>
+                    <div class="pressure-side"><h3 id="pressure-selected">Selected asset</h3><div id="pressure-context"></div></div>
+                  </div>
+                </details>
+                <div class="panel-footer"><span id="pressure-footer">Ordinal, not calibrated, not a forecast</span></div>
+              </section>
+              <section class="panel" id="cross-asset-panel" aria-labelledby="cross-asset-title">
+                <div class="panel-header"><h2 id="cross-asset-title">Cross-Asset Impact Watch</h2><span class="count-tag" title="Measured co-movement of closed 1-minute returns; not a causal claim">ρ · 1m</span></div>
+                <div id="cross-asset" class="cross-asset" aria-live="polite"><p class="panel-note">Unavailable until live closed bars overlap.</p></div>
+              </section>
+              <section class="panel flows-compact" id="flows-panel" aria-labelledby="flows-title">
+                <div class="panel-header"><h2 id="flows-title">Flows &amp; Liquidity <span class="muted" id="flows-asset"></span></h2></div>
+                <p class="panel-note"><b>Not connected:</b> options flow (no authorized options source, I01) · institutional flow (no authorized holdings or flow source) · OIB sentiment (social sources need keys and terms review, I01.09).</p>
+              </section>
+            </aside>
             <div class="slot-chart" id="chart-slot-radar">
               <section class="panel chart-panel" id="chart-panel" aria-labelledby="chart-title">
                 <div class="chart-head">
@@ -69,6 +109,7 @@
                 <div class="canvas-wrap"><canvas id="btc-chart" role="img" aria-label="Closed candles with active episode overlays"></canvas><div id="chart-empty" class="chart-empty"><span>⌁</span><b>Waiting for closed candles</b><p id="chart-empty-detail">Only closed provider candles are drawn.</p></div></div>
                 <div class="overlay-toggles" id="overlay-toggles" aria-label="Chart overlays">
                   <div class="segmented" id="detail-controls" aria-label="Chart detail"><button type="button" data-detail="clean" class="active" aria-pressed="true" title="Candles, volume, the two nearest support and resistance levels each side and the latest formation">Clean</button><button type="button" data-detail="full" aria-pressed="false" title="Every structure layer: all levels and formations, value area, zones and the projection band">Full</button></div>
+                  <a class="cockpit-only overlay-more" href="#charts" title="Choose individual overlays in the full chart workspace">More overlays on Charts</a>
                   <label><input type="checkbox" data-overlay="volume" checked /> Volume</label>
                   <label><input type="checkbox" data-overlay="drawings" checked /> S/R &amp; Fibonacci</label>
                   <label><input type="checkbox" data-overlay="patterns" checked /> Patterns</label>
@@ -91,86 +132,65 @@
                 <div class="chart-footer"><span id="chart-updated">—</span></div>
               </section>
             </div>
-            <section class="panel" id="opportunity-panel" aria-labelledby="opportunity-title" hidden>
-              <div class="panel-header"><h2 id="opportunity-title">Market Opportunities <span class="muted">— attention priority (now)</span></h2><span id="opportunity-coverage" class="count-tag">0 / 0</span></div>
-              <p id="opportunity-status" class="panel-note" role="status"></p>
-              <div class="table-wrap"><table class="data-table"><thead><tr><th>Asset</th><th>#</th><th>Attention</th><th>Pattern / Phase</th><th>z long / short</th><th>Move</th><th>Status</th></tr></thead><tbody id="opportunity-list"></tbody></table></div>
-              <div class="panel-footer"><span id="opportunity-footer">Attention priority, not probability</span><span>READ-ONLY</span></div>
-            </section>
-            <section class="panel" id="dossier-panel" aria-labelledby="dossier-title">
-              <div class="panel-header"><h2 id="dossier-title">Investigation Dossier <span class="muted" id="dossier-asset"></span></h2></div>
-              <div id="opportunity-detail" class="dossier" aria-live="polite"><p class="panel-note">Select an asset on the Radar to inspect its evidence.</p></div>
-              <details id="hurdle-card" class="radar-details">
-                <summary>Net hurdle · <span id="hurdle-instrument">—</span></summary>
-                <form id="hurdle-form" class="form-grid">
-                  <label>Convention <select name="convention"><option value="ALL_IN_BUDGET">All-in budget A</option><option value="PRE_FEE_NOTIONAL">Pre-fee notional N</option></select></label>
-                  <label>Capital <input name="capital" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
-                  <label>Entry fee rate <input name="entryFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="e.g. 0.01" required /></label>
-                  <label>Exit fee rate <input name="exitFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
-                  <label>Other known costs <input name="otherCosts" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
-                  <label>Target net <input name="targetNet" inputmode="decimal" pattern="-?[0-9]+(\.[0-9]+)?" value="0.05" /></label>
-                  <label>Invalidation bid <input name="invalidationBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
-                  <label>Scenario ask <input name="entryAsk" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
-                  <label>Scenario bid <input name="exitBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
-                  <label>Unknown costs <input name="unknownCosts" maxlength="200" placeholder="e.g. overnight financing" /></label>
-                  <button class="button" type="submit">Solve hurdle</button>
-                </form>
-                <p id="hurdle-status" role="status"></p><ul id="hurdle-output"></ul>
-              </details>
-            </section>
-            <section class="panel" id="pressure-panel" aria-labelledby="pressure-title" hidden>
-              <div class="panel-header"><h2 id="pressure-title">Pressure Matrix</h2><span class="count-tag" id="pressure-asset">—</span></div>
-              <p id="pressure-status" class="panel-note" role="status"></p>
-              <ul id="pressure-compact" class="pressure-compact" aria-label="Pressure by timeframe for the selected asset"></ul>
-              <details class="radar-details" id="pressure-all"><summary>All assets and context</summary>
-                <div class="pressure-layout">
-                  <div class="pressure-matrix"><div id="pressure-grid" class="pressure-grid" role="group" aria-label="Pressure by instrument and timeframe"></div>
-                    <p class="pressure-legend"><span>↑ Up pressure</span><span>↓ Down pressure</span><span>· Mixed</span><span>— Unavailable or warming up</span></p></div>
-                  <div class="pressure-side"><h3 id="pressure-selected">Selected asset</h3><div id="pressure-context"></div></div>
-                </div>
-              </details>
-              <div class="panel-footer"><span id="pressure-footer">Ordinal, not calibrated, not a forecast</span></div>
-            </section>
-            <div class="radar-lower">
-              <section class="panel" id="cross-asset-panel" aria-labelledby="cross-asset-title">
-                <div class="panel-header"><h2 id="cross-asset-title">Cross-Asset Impact Watch</h2><span class="count-tag" title="Measured co-movement of closed 1-minute returns; not a causal claim">ρ · 1m</span></div>
-                <div id="cross-asset" class="cross-asset" aria-live="polite"><p class="panel-note">Unavailable until live closed bars overlap.</p></div>
-              </section>
+            <aside class="wing wing-right" aria-label="Catalysts">
               <section class="panel" id="calendar-panel" aria-labelledby="calendar-title">
-                <div class="panel-header"><h2 id="calendar-title">Upcoming Economic Events</h2><span class="count-tag" id="calendar-source-label">BLS</span></div>
-                <div id="economic-calendar" class="calendar-card"><table class="data-table"><thead><tr><th>Time (UTC)</th><th>Event</th><th>Source</th></tr></thead><tbody id="upcoming-releases"></tbody></table>
-                  <p class="panel-note" id="calendar-status"></p><a id="calendar-source" class="source-link" target="_blank" rel="noopener noreferrer"></a></div>
+                <div class="panel-header"><h2 id="calendar-title">Next release</h2><span class="count-tag" id="calendar-source-label">BLS · Fed</span></div>
+                <div class="countdown" id="release-countdown" role="timer" aria-live="off"><span class="countdown-label" id="countdown-label">—</span><b class="countdown-time" id="countdown-time">—</b><small class="countdown-basis" id="countdown-basis"></small></div>
+                <ul class="release-list" id="release-list" aria-label="Next scheduled releases"></ul>
+                <details class="radar-details" id="economic-calendar-details"><summary>BLS schedule</summary><div id="economic-calendar" class="calendar-card"><table class="data-table"><thead><tr><th>Time (UTC)</th><th>Event</th><th>Source</th></tr></thead><tbody id="upcoming-releases"></tbody></table>
+                  <p class="panel-note" id="calendar-status"></p><a id="calendar-source" class="source-link" target="_blank" rel="noopener noreferrer"></a></div></details>
               </section>
-              <section class="panel" id="flows-panel" aria-labelledby="flows-title">
-                <div class="panel-header"><h2 id="flows-title">Flows &amp; Liquidity <span class="muted" id="flows-asset"></span></h2></div>
-                <div class="flows">
-                  <div class="flow"><span class="flow-label">Options flow</span><b>Not connected</b><small>No authorized options source (I01)</small></div>
-                  <div class="flow"><span class="flow-label">Institutional flow</span><b>Not connected</b><small>No authorized holdings or flow source</small></div>
-                  <div class="flow"><span class="flow-label">OIB sentiment</span><b>Not connected</b><small>Social sources need keys and terms review (I01.09)</small></div>
+              <section class="panel events-panel" id="events" aria-labelledby="events-title">
+                <div class="panel-header"><h2 id="events-title">Oracle Intelligence Bureau <span class="muted">— News Desk</span> <span id="release-title" class="sr-only">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2><span class="status-pill subtle" id="release-mode">FIXTURE</span></div>
+                <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div>
+                  <form id="official-search" class="official-search inline" hidden>
+                    <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
+                    <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
+                    <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option><option value="watchlist">Watchlist</option></select>
+                    <button class="button" type="submit">Apply</button>
+                    <button class="button" id="follow-asset" type="button">Follow asset</button>
+                    <div id="watched-assets" class="watched-assets" aria-label="Followed assets"></div>
+                  </form>
+                  <div class="notification-controls" id="notification-controls" hidden>
+                    <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>
+                    <small id="notification-status" role="status"></small>
+                  </div>
                 </div>
+                <div id="event-list" class="event-list" aria-live="polite"></div>
+                <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
+                <details class="radar-details" id="company-fundamentals" hidden><summary>Company fundamentals</summary><ul id="fundamental-metrics"></ul></details>
+                <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
+              </section>
+            </aside>
+            <div class="cockpit-bottom" id="cockpit-bottom" aria-label="Plan and discipline">
+              <section class="panel" id="opportunity-panel" aria-labelledby="opportunity-title" hidden>
+                <div class="panel-header"><h2 id="opportunity-title">Market Opportunities <span class="muted">— attention priority (now)</span></h2><span id="opportunity-coverage" class="count-tag">0 / 0</span></div>
+                <p id="opportunity-status" class="panel-note" role="status"></p>
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>Asset</th><th>#</th><th>Attention</th><th>Pattern / Phase</th><th>z long / short</th><th>Move</th><th>Status</th></tr></thead><tbody id="opportunity-list"></tbody></table></div>
+                <div class="panel-footer"><span id="opportunity-footer">Attention priority, not probability</span><span>READ-ONLY</span></div>
+              </section>
+              <section class="panel" id="dossier-panel" aria-labelledby="dossier-title">
+                <div class="panel-header"><h2 id="dossier-title">Investigation Dossier <span class="muted" id="dossier-asset"></span></h2></div>
+                <div id="opportunity-detail" class="dossier" aria-live="polite"><p class="panel-note">Select an asset on the Radar to inspect its evidence.</p></div>
+                <details id="hurdle-card" class="radar-details">
+                  <summary>Net hurdle · <span id="hurdle-instrument">—</span></summary>
+                  <form id="hurdle-form" class="form-grid">
+                    <label>Convention <select name="convention"><option value="ALL_IN_BUDGET">All-in budget A</option><option value="PRE_FEE_NOTIONAL">Pre-fee notional N</option></select></label>
+                    <label>Capital <input name="capital" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
+                    <label>Entry fee rate <input name="entryFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="e.g. 0.01" required /></label>
+                    <label>Exit fee rate <input name="exitFeeRate" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" required /></label>
+                    <label>Other known costs <input name="otherCosts" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                    <label>Target net <input name="targetNet" inputmode="decimal" pattern="-?[0-9]+(\.[0-9]+)?" value="0.05" /></label>
+                    <label>Invalidation bid <input name="invalidationBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" /></label>
+                    <label>Scenario ask <input name="entryAsk" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
+                    <label>Scenario bid <input name="exitBid" inputmode="decimal" pattern="[0-9]+(\.[0-9]+)?" placeholder="eToro quote if blank" /></label>
+                    <label>Unknown costs <input name="unknownCosts" maxlength="200" placeholder="e.g. overnight financing" /></label>
+                    <button class="button" type="submit">Solve hurdle</button>
+                  </form>
+                  <p id="hurdle-status" role="status"></p><ul id="hurdle-output"></ul>
+                </details>
               </section>
             </div>
-            <section class="panel events-panel" id="events" aria-labelledby="events-title">
-              <div class="panel-header"><h2 id="events-title">Oracle Intelligence Bureau <span class="muted">— News Desk</span> <span id="release-title" class="sr-only">Release fixtures</span> <span id="events-count" class="count-tag">0</span></h2><span class="status-pill subtle" id="release-mode">FIXTURE</span></div>
-              <div class="event-toolbar"><div class="segmented" id="event-controls" aria-label="Event filter"><button data-filter="all" class="active" aria-pressed="true">All</button><button data-filter="new">New</button><button data-filter="crypto">Crypto</button></div>
-                <form id="official-search" class="official-search inline" hidden>
-                  <input id="official-keyword" type="search" maxlength="100" placeholder="Search releases" aria-label="Search releases" />
-                  <input id="official-asset" type="search" maxlength="16" placeholder="Asset" aria-label="Filter by asset" />
-                  <select id="official-view" aria-label="Intelligence view"><option value="all">Real time</option><option value="digest">Digest</option><option value="muted">Muted</option><option value="watchlist">Watchlist</option></select>
-                  <button class="button" type="submit">Apply</button>
-                  <button class="button" id="follow-asset" type="button">Follow asset</button>
-                  <div id="watched-assets" class="watched-assets" aria-label="Followed assets"></div>
-                </form>
-                <div class="notification-controls" id="notification-controls" hidden>
-                  <button class="button" id="toggle-notifications" type="button" aria-pressed="false">Enable browser alerts</button>
-                  <small id="notification-status" role="status"></small>
-                </div>
-              </div>
-              <div id="event-list" class="event-list" aria-live="polite"></div>
-              <details class="radar-details"><summary>OIB investigation evidence</summary><ul id="investigations"></ul></details>
-              <details class="radar-details" id="company-fundamentals" hidden><summary>Company fundamentals</summary><ul id="fundamental-metrics"></ul></details>
-              <div class="panel-footer" id="release-source">Source: owned Federal Reserve-format fixture <span>SYNTHETIC</span></div>
-            </section>
           </div>
         </section>
         <section class="page page-charts" data-page="charts" aria-label="Charts" hidden>
@@ -397,6 +417,10 @@
           </section>
         </section>
       </main>
+      <div class="alert-zone market" id="alert-zone-market" aria-label="Market alerts" hidden></div>
+      <div class="alert-zone catalyst" id="alert-zone-catalyst" aria-label="Catalyst alerts" hidden></div>
+      <div class="alert-zone risk" id="alert-zone-risk" aria-label="Risk alerts" hidden></div>
+      <div class="alert-zone system" id="alert-zone-system" aria-label="System alerts" hidden></div>
       <footer class="statusbar" aria-label="System status">
         <span><b>Genesis Terminal</b> <span id="engine-mode">—</span></span>
         <span id="status-analysis">Analysis —</span>

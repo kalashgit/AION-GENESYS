@@ -315,6 +315,8 @@ async function loadInvestigation() {
     if (ticket !== investigationRequest) return;
     investigation = response.ok ? await response.json() : null;
   } catch { if (ticket === investigationRequest) investigation = null; }
+  // The Radar cockpit's regime badge reads the same synthesis; it never fetches its own.
+  if (ticket === investigationRequest) document.dispatchEvent(new CustomEvent('genesis:investigation', { detail: investigation ?? { instrument: asset, unavailable: true } }));
   render();
 }
 
