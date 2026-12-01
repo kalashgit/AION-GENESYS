@@ -28,7 +28,7 @@ import { loadAttestations, recordAttestation } from './rights-attestation.js';
 import { attestedPurposes } from './provider-rights.js';
 import { hypotheses } from './mechanism-graph.js';
 import { genesisInvestigation, genesisMoveFrequency } from './genesis-investigation.js';
-import { journalSummary, journalTrades, recordTrade } from './trade-journal.js';
+import { journalSnapshots, journalSummary, journalTrades, recordSnapshot, recordTrade } from './trade-journal.js';
 import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 
@@ -50,6 +50,32 @@ async function readJson(request, limit) {
     if (Buffer.byteLength(body) > limit) throw new RangeError('too large');
   }
   return JSON.parse(body);
+}
+
+// What the founder was looking at, from the views Genesis already serves: the price strip row, the synthesis, the saved
+// drawings and the releases linked to the instrument. Each part says UNAVAILABLE rather than failing the snapshot.
+function snapshotContext(db, config, input) {
+  const instrument = typeof input?.instrument === 'string' ? input.instrument : '';
+  const context = { market: { status: 'UNAVAILABLE' }, genesis: { status: 'UNAVAILABLE' }, drawings: null, releases: [] };
+  try {
+    const board = pressureBoard(db, config, Date.now());
+    const row = board.tickers?.find(item => item.instrument === instrument);
+    if (row) context.market = { status: 'CAPTURED', last: row.last, basis: row.basis, lastClosedAt: row.lastClosedAt ?? null, state: row.state,
+      change15m: row.change15m ?? null, change60m: row.change60m ?? null };
+    const linked = board.context?.[instrument]?.officialInformation?.latest ?? [];
+    context.releases = linked.map(item => ({ at: item.at, title: item.title, url: item.url }));
+  } catch { /* market views unavailable in this mode */ }
+  try {
+    const inv = genesisInvestigation(db, config, instrument, Date.now());
+    context.genesis = { status: 'CAPTURED', model: inv.model, stance: inv.stance, up: inv.counts?.up ?? null, down: inv.counts?.down ?? null,
+      regime: inv.regime ? { regime: inv.regime.regime, frame: inv.regime.frame ?? null, reason: inv.regime.reason } : null,
+      eventRisk: inv.eventRisk ? { state: inv.eventRisk.state, title: inv.eventRisk.title ?? null, minutes: inv.eventRisk.minutes ?? null } : null,
+      invalidation: inv.conditions?.invalidation?.[0]?.text ?? null, confirmation: inv.conditions?.confirmation?.[0]?.text ?? null };
+  } catch { /* synthesis not served for this instrument or mode */ }
+  try {
+    if (typeof input?.basis === 'string') { const d = chartDrawings(db, { instrument, basis: input.basis }); context.drawings = { revision: d.revision, evidenceId: d.evidenceId }; }
+  } catch { context.drawings = null; }
+  return context;
 }
 
 export function createApp(db, config) {
@@ -357,7 +383,22 @@ export function createApp(db, config) {
         }
       }
       // Founder trade journal: private, loopback only (the TV or genesis.sh over SSH); never exposed to a paired phone.
-      if (url.pathname === '/api/journal' && request.method === 'GET') return json(200, journalSummary(journalTrades(db)));
+      if (url.pathname === '/api/journal' && request.method === 'GET') {
+        return json(200, { ...journalSummary(journalTrades(db)), snapshots: journalSnapshots(db).slice(-10).reverse() });
+      }
+      if (url.pathname === '/api/journal/snapshot' && request.method === 'POST') {
+        if (request.headers['x-radar-action'] !== 'trade-journal' || request.headers['content-type'] !== 'application/json') {
+          return json(403, { error: 'JSON trade journal header required' });
+        }
+        let input;
+        try { input = await readJson(request, 2048); } catch { return json(400, { error: 'Invalid snapshot' }); }
+        try {
+          return json(200, recordSnapshot(db, input, snapshotContext(db, config, input)));
+        } catch (error) {
+          if (error instanceof TypeError || error instanceof RangeError) return json(400, { error: error.message });
+          throw error;
+        }
+      }
       if (url.pathname === '/api/journal' && request.method === 'POST') {
         if (request.headers['x-radar-action'] !== 'trade-journal' || request.headers['content-type'] !== 'application/json') {
           return json(403, { error: 'JSON trade journal header required' });

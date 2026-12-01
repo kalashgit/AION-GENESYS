@@ -133,3 +133,42 @@ test('a paired phone can neither read nor write the private journal', async () =
   assert.equal(guardRemote(session, remote('POST', 'x'), url).allowed, false);
   assert.equal(guardRemote(pairing, remote('GET'), url).allowed, false);
 });
+
+test('a snapshot taken before an entry or exit is linked to the journal record of the same instrument within 30 minutes', async () => {
+  const { recordSnapshot, journalSnapshots, SNAPSHOT } = await import('../trade-journal.js');
+  const db = openDatabase(':memory:');
+  const snap = recordSnapshot(db, { instrument: 'BTC-USD', frame: 300, purpose: 'ENTRY' }, { market: { status: 'CAPTURED', last: 90000 } }, at(0));
+  assert.match(snap.snapshotId, /^S-20261130100000-00001$/);
+  recordSnapshot(db, { instrument: 'ETH-USD' }, {}, at(1));
+  const opened = open(db, { instrument: 'BTC', entryPrice: 90000, allocated: 100 }, 5);
+  assert.equal(opened.entrySnapshotId, snap.snapshotId, 'BTC matches BTC-USD; the newer ETH snapshot is another market');
+  const late = open(db, { instrument: 'BTC', entryPrice: 90500, allocated: 100 }, 45);
+  assert.equal(late.entrySnapshotId, null, `older than ${SNAPSHOT.linkWindowMs / 60_000} minutes`);
+  const exitSnap = recordSnapshot(db, { instrument: 'BTC-USD', purpose: 'EXIT' }, {}, at(50));
+  const closed = close(db, opened.tradeId, { exitPrice: 91000, proceeds: 101 }, 52);
+  assert.equal(closed.exitSnapshotId, exitSnap.snapshotId);
+  assert.equal(journalSnapshots(db, at(60)).length, 3);
+  assert.throws(() => recordSnapshot(db, { instrument: 'bad symbol!' }), /instrument/);
+  db.close();
+});
+
+test('the snapshot route is loopback-only, needs its header, and records context from Genesis views', async () => {
+  const { createDevelopmentMarket } = await import('../development-market.js');
+  const db = openDatabase(':memory:');
+  const development = createDevelopmentMarket({ clock: () => Date.now() });
+  const server = createApp(db, { mode: 'DEVELOPMENT', development, fixtureMode: false, officialSources: [] });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  try {
+    const base = `http://127.0.0.1:${server.address().port}/api/journal`;
+    const headers = { 'content-type': 'application/json', 'x-radar-action': 'trade-journal' };
+    assert.equal((await fetch(`${base}/snapshot`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 403);
+    const snap = await (await fetch(`${base}/snapshot`, { method: 'POST', headers, body: JSON.stringify({ instrument: 'BTC-USD.SIM', frame: 60, basis: 'DEVELOPMENT_SYNTHETIC', purpose: 'ENTRY' }) })).json();
+    assert.equal(snap.market.status, 'CAPTURED');
+    assert.ok(snap.market.last > 0);
+    assert.equal(snap.genesis.status, 'CAPTURED');
+    assert.ok(['EVIDENCE_LEANS_UP', 'EVIDENCE_LEANS_DOWN', 'NO_QUALIFIED_DIRECTION', 'ABSTAIN'].includes(snap.genesis.stance));
+    assert.equal(snap.drawings.revision, 0);
+    const summary = await (await fetch(base)).json();
+    assert.equal(summary.snapshots[0].snapshotId, snap.snapshotId);
+  } finally { server.close(); db.close(); }
+});

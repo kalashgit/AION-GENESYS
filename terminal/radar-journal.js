@@ -55,7 +55,7 @@ async function submit(body) {
   const response = await fetch('/api/journal', { method: 'POST', headers: { 'content-type': 'application/json', 'x-radar-action': 'trade-journal' }, body: JSON.stringify(body) });
   const result = await response.json().catch(() => ({}));
   $('journal-form-status').textContent = response.ok ? `Recorded ${result.tradeId} (revision ${result.revision}).` : `Not recorded: ${result.error ?? response.status}`;
-  if (response.ok) await load();
+  if (response.ok) { await load(); document.dispatchEvent(new CustomEvent('genesis:journal')); }
   return response.ok;
 }
 

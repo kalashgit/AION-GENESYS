@@ -24,6 +24,10 @@ export const JOURNAL = Object.freeze({
   setups: Object.freeze(['BREAKOUT', 'PULLBACK', 'REVERSAL', 'MOMENTUM', 'NEWS', 'RANGE', 'OTHER']),
 });
 const J = JOURNAL;
+// Snapshots: what the founder was looking at when they pressed the snapshot key (entry or exit on eToro), linked to the
+// journal record made within the following window for the same instrument. Context only, never market evidence.
+export const SNAPSHOT = Object.freeze({ kind: 'FOUNDER_SNAPSHOT', linkWindowMs: 30 * 60_000, max: 20_000 });
+const baseSymbol = instrument => String(instrument ?? '').toUpperCase().replace(/(\.IEX|\.SIM)$/, '').replace(/-USD$/, '');
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const round = (value, digits = 4) => (finite(value) ? Number(value.toFixed(digits)) : null);
 const instrumentPattern = /^[A-Z0-9][A-Z0-9.\-/]{0,23}$/;
@@ -59,6 +63,38 @@ export function journalTrades(db, cutoff = nowISO()) {
   return [...latest.values()];
 }
 
+export function journalSnapshots(db, cutoff = nowISO()) {
+  return db.prepare(`SELECT id, body, first_known_at FROM evidence WHERE kind=? AND source_id=? AND first_known_at<=? ORDER BY first_known_at, rowid`)
+    .all(SNAPSHOT.kind, J.source, cutoff).map(row => ({ ...JSON.parse(row.body), evidenceId: row.id }));
+}
+
+// context is assembled by the server from Genesis' own views (price, synthesis, drawings, linked releases).
+export function recordSnapshot(db, input, context = {}, recordedAt = nowISO()) {
+  const instrument = text(input?.instrument, 24).toUpperCase();
+  if (!instrumentPattern.test(instrument)) throw new TypeError('instrument must be a symbol');
+  const frame = Number(input?.frame);
+  return transaction(db, () => {
+    const count = db.prepare('SELECT COUNT(*) n FROM evidence WHERE kind=? AND source_id=?').get(SNAPSHOT.kind, J.source).n;
+    if (count >= SNAPSHOT.max) throw new RangeError('Snapshot store is full');
+    const snapshotId = `S-${recordedAt.slice(0, 19).replace(/[-:T]/g, '')}-${String(count + 1).padStart(5, '0')}`;
+    const body = { snapshotId, instrument, takenAt: recordedAt, frame: Number.isSafeInteger(frame) && frame > 0 ? frame : null,
+      note: text(input?.note, 200), purpose: ['ENTRY', 'EXIT', 'LOOK'].includes(input?.purpose) ? input.purpose : 'LOOK', ...context };
+    appendEvidence(db, { kind: SNAPSHOT.kind, source: J.source, key: [snapshotId], instrument, receivedAt: recordedAt, processedAt: recordedAt,
+      producerVersion: J.version, rightsProfile: 'founder-private-record/1', lineage: [], body });
+    return body;
+  });
+}
+
+// The latest snapshot of the same instrument taken at most linkWindowMs before the record, if any.
+function nearestSnapshot(db, instrument, recordedAt) {
+  const base = baseSymbol(instrument), at = Date.parse(recordedAt);
+  const from = new Date(at - SNAPSHOT.linkWindowMs).toISOString();
+  const rows = db.prepare(`SELECT body FROM evidence WHERE kind=? AND source_id=? AND first_known_at>=? AND first_known_at<=? ORDER BY first_known_at DESC, rowid DESC`)
+    .all(SNAPSHOT.kind, J.source, from, recordedAt);
+  for (const row of rows) { const body = JSON.parse(row.body); if (baseSymbol(body.instrument) === base) return body.snapshotId; }
+  return null;
+}
+
 // action: OPEN | CLOSE | CORRECT | VOID. genesisSnapshot (optional) is what Genesis showed for the instrument at entry.
 export function recordTrade(db, input, { recordedAt = nowISO(), genesisSnapshot = null } = {}) {
   const nowMs = Date.parse(recordedAt);
@@ -82,6 +118,7 @@ export function recordTrade(db, input, { recordedAt = nowISO(), genesisSnapshot 
         allocated: positive(input.allocated, 'allocated'), plannedTarget: positive(input.plannedTarget, 'plannedTarget', { optional: true }),
         plannedStop: positive(input.plannedStop, 'plannedStop', { optional: true }), note: text(input.note, 500),
         genesisInstrument: text(input.genesisInstrument, 24) || null, genesisAtEntry: genesisSnapshot ?? { status: 'NOT_CAPTURED' },
+        entrySnapshotId: nearestSnapshot(db, instrument, recordedAt), exitSnapshotId: null,
         closedAt: null, exitPrice: null, proceeds: null, otherCosts: 0, costsComplete: false, lesson: '' };
     } else {
       previous = all.find(t => t.tradeId === input.tradeId);
@@ -100,6 +137,7 @@ export function recordTrade(db, input, { recordedAt = nowISO(), genesisSnapshot 
         trade.otherCosts = nonNegative(input.otherCosts, 'otherCosts');
         trade.costsComplete = input.costsComplete === true;
         trade.lesson = text(input.lesson, 500);
+        trade.exitSnapshotId = nearestSnapshot(db, trade.instrument, recordedAt);
       }
       if (action === 'CORRECT') {
         for (const field of ['entryPrice', 'allocated', 'exitPrice', 'proceeds']) if (input[field] !== undefined) {

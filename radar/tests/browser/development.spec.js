@@ -156,3 +156,44 @@ test('phone: the cockpit stacks into one column without horizontal scroll', asyn
   const order = await page.evaluate(() => ['#cockpit-bar', '#chart-panel', '#dossier-panel', '#regime-panel', '#calendar-panel'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
   expect([...order].sort((a, b) => a - b)).toEqual(order);
 });
+
+test('cockpit bottom bar: position size from your own inputs, one plan with Intelligence, tilt guard and snapshot key', async ({ page, request }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#radar`);
+  await page.locator('#exchange-instrument').selectOption('SOL-USD.SIM');
+  await expect(page.locator('#calculator-asset')).toContainText('SOL-USD.SIM');
+  await expect(page.locator('#calc-out')).toContainText('Nothing is assumed');
+  const calc = page.locator('#calc-form');
+  await calc.locator('[name=equity]').fill('10000'); await calc.locator('[name=riskPct]').fill('1');
+  await calc.locator('[name=entry]').fill('100'); await calc.locator('[name=stop]').fill('98'); await calc.locator('[name=target]').fill('106');
+  await expect(page.locator('#calc-out')).toContainText('Long · risk 100 · stop 2.00% · exposure 5,000');
+  await expect(page.locator('#calc-out')).toContainText('Cash in: X1 5,000 · X2 2,500 · X5 1,000 · X10 500');
+  await expect(page.locator('#calc-out')).toContainText('R:R 3.00 : 1');
+  await expect(page.locator('#calc-out')).toContainText('not a guaranteed fill');
+  // The same per-asset plan is on the Intelligence page.
+  await page.goto(`${DEV}/#intelligence`);
+  await expect(page.locator('#intel-plan [name=entry]')).toHaveValue('100');
+  await expect(page.locator('#intel-plan [name=t1]')).toHaveValue('106');
+  await expect(page.locator('#intel-plan [name=stop]')).toHaveValue('98');
+  // Tilt guard: a trade today and a limit of one trade a day turns it red, with a risk alert in the corner.
+  const opened = await (await request.post(`${DEV}/api/journal`, { headers: { 'content-type': 'application/json', 'x-radar-action': 'trade-journal' },
+    data: { action: 'OPEN', instrument: 'ETH', side: 'LONG', entryPrice: 4000, allocated: 200 } })).json();
+  expect(opened.tradeId).toMatch(/^T-\d{8}-\d{3}$/);
+  await page.goto(`${DEV}/#radar`);
+  await page.locator('#tilt-limits summary').click();
+  await page.locator('#tilt-form [name=maxTrades]').fill('1');
+  await expect(page.locator('#tilt-status')).toHaveText('Limit reached');
+  await expect(page.locator('#alert-zone-risk')).toContainText('trades a day (your own limit)');
+  await page.locator('#tilt-form [name=maxTrades]').fill('');
+  await expect(page.locator('#alert-zone-risk')).toBeHidden();
+  // Snapshot key: saved on the TV and linked to the next journal record of that instrument.
+  await page.locator('#snapshot-button').click();
+  await expect(page.locator('#snapshot-status')).toContainText(/^Snapshot S-\d{14}-\d{5} saved/);
+  const snapshotId = (await page.locator('#snapshot-status').textContent()).match(/S-\d{14}-\d{5}/)[0];
+  const linked = await (await request.post(`${DEV}/api/journal`, { headers: { 'content-type': 'application/json', 'x-radar-action': 'trade-journal' },
+    data: { action: 'OPEN', instrument: 'SOL', side: 'LONG', entryPrice: 100, allocated: 100 } })).json();
+  expect(linked.entrySnapshotId).toBe(snapshotId);
+  expect(errors).toEqual([]);
+});

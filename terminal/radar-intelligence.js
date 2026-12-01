@@ -424,10 +424,13 @@ export function initIntelligence() {
   document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
   document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); void loadMemory(); });
+  // The cockpit calculator edits the same per-asset plan: re-read it from storage when it changes there.
+  document.addEventListener('genesis:plan', event => { if (event.detail?.from !== 'intelligence' && event.detail?.asset === selected) { $('intel-plan').dataset.asset = ''; renderPlan(item()); } });
   $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); void loadInvestigation(); void loadMemory(); });
   $('intel-plan').addEventListener('input', () => {
     const form = $('intel-plan');
     storage.set(`genesis-plan:${selected}`, Object.fromEntries(['entry', 't1', 't2', 'stop'].map(name => [name, form.elements[name].value])));
+    document.dispatchEvent(new CustomEvent('genesis:plan', { detail: { asset: selected, from: 'intelligence' } }));
     renderPlan(item());
   });
   render();
