@@ -1,4 +1,5 @@
 // Live S07 leaderboard and U04 hurdle projection over the canonical evidence store (read-only).
+import { volumeSignals } from './volume-signals.js';
 import { marketInternals } from './market-internals.js';
 import { counterevidence } from './counterevidence.js';
 import { SENTINEL_PRODUCTS } from '../terminal/sentinel-core.js';
@@ -178,7 +179,8 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
         : item.basis === 'DEVELOPMENT_SYNTHETIC' ? 'SIMULATED' : 'LIVE',
       last: last?.close ?? null, lastClosedAt: last ? new Date((last.start_ts + 60) * 1000).toISOString() : null,
       change: last && first && first !== last ? last.close / first.open - 1 : null,
-      changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null, ...recentMoves(bars) };
+      changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null, ...recentMoves(bars),
+      ...volumeSignals(bars, { equity: /\.(IEX|SIM)$/.test(item.instrument) && !/-USD\./.test(item.instrument), nowMs }) };
   }), ...brokerTargets.map(([instrument]) => {
     const quote = brokerQuoteFor(config, instrument);
     return quote ? { instrument, basis: 'ETORO_BID_ASK', state: quote.stale ? 'STALE' : 'LIVE', last: quote.bid, lastClosedAt: quote.sourceAt, change: null, changeSince: null }

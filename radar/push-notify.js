@@ -15,6 +15,7 @@ const ZONE = { market: 'Market', catalyst: 'Catalyst', risk: 'Risk', system: 'Sy
 const LABELS = [
   [/^spread:(.+)$/, 'spread widening'], [/^etoro-spread:(.+)$/, 'eToro spread widening'], [/^absorb:(.+)$/, 'absorption'],
   [/^macro:(.+)$/, 'unusual macro move'], [/^regime:(.+)$/, 'volatility regime'], [/^release:([^:]{1,80}):\d+$/, 'release soon', true],
+  [/^volume:(.+)$/, 'volume surge'], [/^breakout:(.+)$/, 'volume-confirmed breakout'],
   [/^news:.+$/, 'Tier-1 official release'], [/^tilt$/, 'your tilt limit'], [/^feed$/, 'feed stale'], [/^connection$/, 'Genesis unreachable'],
 ];
 const SYMBOL = /^[A-Z0-9][A-Z0-9.-]{0,19}$/;

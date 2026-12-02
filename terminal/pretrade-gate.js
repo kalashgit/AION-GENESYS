@@ -13,7 +13,7 @@ const when = m => (m >= 2880 ? `${Math.round(m / 1440)} days` : m >= 120 ? `${Ma
 // rules: { netTargetPct, leverage, costsPct, maxSpreadShare, minRR, releaseWindowMin, maxLossStreak }
 export function pretradeGate(ctx = {}, rules = {}) {
   const r = { netTargetPct: num(rules.netTargetPct), leverage: num(rules.leverage), costsPct: num(rules.costsPct), maxSpreadShare: num(rules.maxSpreadShare),
-    minRR: num(rules.minRR), releaseWindowMin: num(rules.releaseWindowMin), maxLossStreak: num(rules.maxLossStreak) };
+    minRR: num(rules.minRR), releaseWindowMin: num(rules.releaseWindowMin), maxLossStreak: num(rules.maxLossStreak), minRvol: num(rules.minRvol) };
   const entry = num(ctx.plan?.entry), stop = num(ctx.plan?.stop), target = num(ctx.plan?.target);
   const planOk = [entry, stop, target].every(v => finite(v) && v > 0) && stop !== entry;
   const long = planOk && stop < entry;
@@ -52,6 +52,12 @@ export function pretradeGate(ctx = {}, rules = {}) {
   else if (state === 'LIVE') row('session', 'Market open, feed live', 'PASS', ctx.market.session ? `session ${String(ctx.market.session).toLowerCase()}` : 'live');
   else if (state === 'SIMULATED') row('session', 'Market open, feed live', 'UNKNOWN', 'Synthetic development market, not live.');
   else row('session', 'Market open, feed live', 'FAIL', state.toLowerCase().replaceAll('_', ' '));
+
+  // 4b. Enough participation: relative volume at or above the founder's floor (sweep 7).
+  const rvol = num(ctx.rvol);
+  if (!finite(rvol)) row('volume', 'Volume at or above your floor', 'UNKNOWN', 'No relative volume yet (needs the last 5 minutes and a baseline).');
+  else if (!finite(r.minRvol)) row('volume', 'Volume at or above your floor', 'UNKNOWN', `RVOL ${rvol}×; set your minimum.`);
+  else row('volume', 'Volume at or above your floor', rvol >= r.minRvol ? 'PASS' : 'FAIL', `RVOL ${rvol}× vs your ${r.minRvol}×`);
 
   // 5. No scheduled release inside the founder's window (earnings are not tracked yet).
   const release = ctx.nextRelease;

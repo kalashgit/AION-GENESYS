@@ -41,7 +41,7 @@ floor, no scheduled release or earnings inside the founder's window, plan comple
 within the losing-streak limit, no overlapping open eToro position (when bound), overnight financing (UNKNOWN until eToro fees).
 The thresholds are the founder's, nothing is defaulted; the panel says which rows are open, never "trade now". Voice: "pre-trade check".
 
-**Sweep 7 — Volume and catalyst alerts.** Relative-volume surge and volume-confirmed breakout alerts for every scanned market (RVOL
+**Sweep 7 — Volume and catalyst alerts.** BUILT in C162 except halts (terms unread: founder reads https://www.nasdaqtrader.com/Trader.aspx?id=TradeHaltRSS terms first). Relative-volume surge and volume-confirmed breakout alerts for every scanned market (RVOL
 against the same instrument's recent minutes, fixed rule, urgent budget respected), EDGAR 8-K and Form 4 insider filings for the
 tracked companies as catalysts in the wire, and trading halts if a public halt feed's terms allow automated reading (checked first).
 

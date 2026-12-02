@@ -11,7 +11,7 @@ const storage = {
   get(key) { try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* preference only */ } },
 };
-const RULES = ['netTargetPct', 'leverage', 'costsPct', 'maxSpreadPct', 'minRR', 'releaseWindowMin', 'maxLossStreak'];
+const RULES = ['netTargetPct', 'leverage', 'costsPct', 'maxSpreadPct', 'minRR', 'releaseWindowMin', 'maxLossStreak', 'minRvol'];
 let pressure = null, orderflow = null, calendar = null, investigation = null, tilt = null, broker = null;
 const base = instrument => String(instrument ?? '').replace(/(\.IEX|\.SIM)$/, '').replace(/-USD$/, '');
 
@@ -27,6 +27,7 @@ export function gateContext() {
     symbol: base(asset), plan: { entry: plan.entry, stop: plan.stop, target: plan.t1 },
     spread: etoroSpread !== null ? { bps: etoroSpread, source: 'eToro' } : venue ? { bps: venue.bps, source: orderflow.mode === 'DEVELOPMENT_SYNTHETIC' ? 'synthetic' : String(venue.basis).startsWith('IEX') ? 'IEX' : 'Coinbase' } : null,
     market: ticker ? { state: ticker.state, session: ticker.session ?? null } : null,
+    rvol: ticker?.rvol ?? null,
     nextRelease: release ? { title: release.title, inMinutes: Math.round((release.atMs - Date.now()) / 60_000) } : null,
     eventRisk: investigation?.instrument === asset ? investigation.eventRisk ?? null : null,
     tilt: tilt ? { consecutiveLosses: tilt.consecutiveLosses } : null,
@@ -39,7 +40,7 @@ function rules() {
   const value = name => (saved[name] === undefined ? (name === 'netTargetPct' ? '5' : '') : saved[name]);
   const pct = value('maxSpreadPct');
   return { netTargetPct: value('netTargetPct'), leverage: value('leverage'), costsPct: value('costsPct'),
-    maxSpreadShare: pct === '' ? '' : Number(pct) / 100, minRR: value('minRR'), releaseWindowMin: value('releaseWindowMin'), maxLossStreak: value('maxLossStreak') };
+    maxSpreadShare: pct === '' ? '' : Number(pct) / 100, minRR: value('minRR'), releaseWindowMin: value('releaseWindowMin'), maxLossStreak: value('maxLossStreak'), minRvol: value('minRvol') };
 }
 
 export function renderGate() {

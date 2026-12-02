@@ -148,6 +148,24 @@ const issuers = [
   { instrument: 'TSLA', cik: '0001318605' },
 ];
 
+// Sweep 7 titles: Form 4 insider reports, and 8-K item labels (Item 2.02 = results of operations, i.e. an earnings release).
+// Item labels apply to filings accepted from 2 Dec 2026: an earlier stored filing keeps its original title and tags, so no
+// past record is revised just because Genesis learned to label it.
+export const SEC_LABELS_FROM_MS = Date.parse('2026-12-02T00:00:00Z');
+export function secItem(identity, filing) {
+  const insider = filing.form === '4' || filing.form === '4/A';
+  const earnings = filing.publishedAtMs >= SEC_LABELS_FROM_MS && filing.items?.includes('2.02');
+  return {
+    key: filing.accession,
+    url: `https://www.sec.gov/Archives/edgar/data/${Number(identity.cik)}/${filing.accession.replaceAll('-', '')}/${filing.documentName}`,
+    title: insider ? `${identity.instrument} insider transaction report (Form ${filing.form}); details in the filing`
+      : earnings ? `${identity.instrument} filed Form ${filing.form}: results of operations (Item 2.02, earnings release)` : `${identity.instrument} filed Form ${filing.form}`,
+    publishedAt: new Date(filing.publishedAtMs).toISOString(),
+    instrument: identity.instrument,
+    tags: ['filing', identity.instrument, ...(filing.form.endsWith('/A') ? ['amendment'] : []), ...(insider ? ['insider'] : []), ...(earnings ? ['earnings'] : [])],
+  };
+}
+
 export function secSources(contact) {
   if (contact === undefined || contact === '') return [];
   if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(contact) || contact.length > 160) {
@@ -165,17 +183,10 @@ export function secSources(contact) {
     publisher: 'SEC EDGAR',
     license: 'https://www.sec.gov/about/developer-resources',
     rightsProfile: 'sec-public-submissions-metadata/1',
-    parse: (content, receivedMs) => parseSecSubmissions(JSON.parse(content), identity, receivedMs)
+    parse: (content, receivedMs) => parseSecSubmissions(JSON.parse(content), identity, receivedMs, { insider: true })
       .sort((a, b) => b.publishedAtMs - a.publishedAtMs)
-      .slice(0, 40)
-      .map(filing => ({
-        key: filing.accession,
-        url: `https://www.sec.gov/Archives/edgar/data/${Number(identity.cik)}/${filing.accession.replaceAll('-', '')}/${filing.documentName}`,
-        title: `${identity.instrument} filed Form ${filing.form}`,
-        publishedAt: new Date(filing.publishedAtMs).toISOString(),
-        instrument: identity.instrument,
-        tags: ['filing', identity.instrument, ...(filing.form.endsWith('/A') ? ['amendment'] : [])],
-      })),
+      .slice(0, 60)
+      .map(filing => secItem(identity, filing)),
   }));
 }
 

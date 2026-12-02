@@ -69,7 +69,7 @@ function renderStrip() {
     const last = tick && Date.now() - tick.arrivedAt < 60_000 ? tick.price : row.last;
     const button = node('button', `strip-row${row.instrument === selected ? ' selected' : ''}${last === null ? ' unavailable' : ''}`);
     button.type = 'button'; button.dataset.instrument = row.instrument; button.setAttribute('role', 'listitem');
-    const state = row.state === 'SIMULATED' ? '' : STATE[row.state] ?? row.state?.toLowerCase().replaceAll('_', ' ') ?? '';
+    const state = [row.state === 'SIMULATED' ? '' : STATE[row.state] ?? row.state?.toLowerCase().replaceAll('_', ' ') ?? '', row.surge ? `vol ${row.rvol}×` : ''].filter(Boolean).join(' · ');
     button.setAttribute('aria-label', `${row.instrument}: ${price(last)}, 15 minutes ${pct(row.change15m)}, 60 minutes ${pct(row.change60m)}${state ? `, ${state}` : ''}`);
     const name = node('b', '', row.instrument.replace('-USD', '').replace('.IEX', '').replace('.SIM', '*'));
     if (state) name.append(node('span', 'state', ` ${state}`));
@@ -77,6 +77,14 @@ function renderStrip() {
     button.addEventListener('click', () => selectAsset(row.instrument));
     return button;
   }));
+  // Sweep 7: volume surges and volume-confirmed breakouts on live (or synthetic) markets raise market-corner alerts.
+  for (const row of pressure?.tickers ?? []) {
+    const live = row.state === 'LIVE' || row.state === 'SIMULATED';
+    if (live && row.surge) raiseAlert('market', { key: `volume:${row.instrument}`, text: `${row.instrument}: volume ${row.rvol}× its normal minute (last 5 min)`, level: 'warn' });
+    else if (!live || !(row.rvol >= 2)) clearAlert('market', `volume:${row.instrument}`);
+    if (live && row.breakoutVolumeConfirmed) raiseAlert('market', { key: `breakout:${row.instrument}`, text: `${row.instrument}: ${row.breakout === 'UP' ? 'above' : 'below'} its 60-minute range on ${row.rvol}× volume`, level: 'warn' });
+    else clearAlert('market', `breakout:${row.instrument}`);
+  }
   const ranked = rows.filter(row => row.change60m !== null && row.change60m !== undefined).sort((a, b) => b.change60m - a.change60m);
   $('strip-note').textContent = !rows.length ? 'Waiting for closed 1-minute bars.'
     : ranked.length >= 2 ? `Strongest over 60 min: ${ranked[0].instrument} ${pct(ranked[0].change60m)} · weakest: ${ranked.at(-1).instrument} ${pct(ranked.at(-1).change60m)}. Sessions differ: equities move only while their market is open.`

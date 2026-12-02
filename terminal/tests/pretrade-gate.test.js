@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pretradeGate } from '../pretrade-gate.js';
 
-const rules = { netTargetPct: 5, leverage: 2, costsPct: 0.5, maxSpreadShare: 0.2, minRR: 2, releaseWindowMin: 30, maxLossStreak: 3 };
+const rules = { netTargetPct: 5, leverage: 2, costsPct: 0.5, maxSpreadShare: 0.2, minRR: 2, releaseWindowMin: 30, maxLossStreak: 3, minRvol: 1.5 };
 const ctx = { plan: { entry: 100, stop: 98, target: 106 }, spread: { bps: 10, source: 'Coinbase' }, market: { state: 'LIVE' },
-  nextRelease: { title: 'CPI', inMinutes: 120 }, tilt: { consecutiveLosses: 1 }, positions: [], symbol: 'BTC' };
+  nextRelease: { title: 'CPI', inMinutes: 120 }, tilt: { consecutiveLosses: 1 }, positions: [], symbol: 'BTC', rvol: 2 };
 const state = (g, id) => g.rows.find(r => r.id === id).state;
 
 test('a complete plan inside every rule passes all checks it can know; overnight stays unknown', () => {
   const g = pretradeGate(ctx, rules);
-  for (const id of ['plan', 'hurdle', 'spread', 'session', 'events', 'streak', 'overlap']) assert.equal(state(g, id), 'PASS', id);
+  for (const id of ['plan', 'hurdle', 'spread', 'session', 'volume', 'events', 'streak', 'overlap']) assert.equal(state(g, id), 'PASS', id);
   assert.equal(state(g, 'overnight'), 'UNKNOWN');
   assert.equal(g.summary, '1 open');
   assert.match(g.rows.find(r => r.id === 'hurdle').detail, /6\.00% − costs 0\.5% at X2 = 11\.00% net/);
@@ -37,4 +37,9 @@ test('missing thresholds or inputs are unknown, never a pass', () => {
   assert.equal(state(pretradeGate({ ...ctx, market: { state: 'SIMULATED' } }, rules), 'session'), 'UNKNOWN', 'synthetic is never live');
   assert.equal(state(pretradeGate({ ...ctx, positions: null }, rules), 'overlap'), 'UNKNOWN');
   assert.match(pretradeGate(ctx, rules).note, /not advice/);
+});
+
+test('relative volume row: your floor, unknown without RVOL or a floor', () => {
+  const g = (rvol, minRvol) => pretradeGate({ ...ctx, rvol }, { ...rules, minRvol }).rows.find(r => r.id === 'volume').state;
+  assert.equal(g(2.4, 1.5), 'PASS'); assert.equal(g(0.8, 1.5), 'FAIL'); assert.equal(g(null, 1.5), 'UNKNOWN'); assert.equal(g(2.4, ''), 'UNKNOWN');
 });
