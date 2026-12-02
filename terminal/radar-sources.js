@@ -4,7 +4,10 @@ const PURPOSES = ['observe', 'retain', 'derive', 'private_display', 'ai_inferenc
 let snapshot;
 let selected;
 let technology;
+let coverage;
 let tab = 'sources';
+const STATE_CLASS = { CONNECTED: 'up', FOUNDER_ENABLED: 'caution', NEEDS_KEY: 'caution', FOUNDER_TERMS: 'caution', PARTLY_BUILT: 'muted', LATER: 'muted', HELD: 'muted', EXCLUDED: 'down' };
+const words = text => String(text).replaceAll('_', ' ').toLowerCase();
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -68,6 +71,28 @@ function renderRegistry() {
       return tr;
     }));
   }
+  if (coverage) renderCoverage();
+}
+
+// Sweep 8: Intelligence Bureau coverage map (Master Codex sources), decisions and next actions.
+function renderCoverage() {
+  $('coverage-note').textContent = `${coverage.note} Map ${coverage.model}.`;
+  $('coverage-layers').replaceChildren(...coverage.layers.map(layer => {
+    const pair = node('div'); pair.append(node('dt', '', layer.label), node('dd', '', `${layer.connected} / ${layer.total} connected`)); return pair;
+  }));
+  $('coverage-actions').replaceChildren(...(coverage.founderActions.length ? coverage.founderActions.map(a => node('li', '', `${a.name}: ${a.next}`))
+    : [node('li', 'muted', 'Nothing waiting on you.')]));
+  const labels = Object.fromEntries(coverage.layers.map(l => [l.id, l.label]));
+  $('coverage-table').replaceChildren(...coverage.entries.map(entry => {
+    const tr = node('tr');
+    const state = node('td', STATE_CLASS[entry.state] ?? '', words(entry.state));
+    state.title = coverage.states[entry.state] ?? '';
+    const detail = node('td', '', entry.detail);
+    if (entry.next) detail.append(node('small', '', `Next: ${entry.next}`));
+    tr.append(node('td', '', labels[entry.layer] ?? entry.layer), node('td', '', entry.name), state, node('td', '', entry.access),
+      node('td', entry.health?.startsWith('OK') ? 'up' : entry.health ? 'caution' : 'muted', entry.health ? words(entry.health) : '—'), detail);
+    return tr;
+  }));
 }
 
 const ACTIVE = ['observe', 'retain', 'derive', 'private_display'];
@@ -224,6 +249,13 @@ export function initSources() {
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           technology = await response.json();
         } catch (error) { $('tech-note').textContent = `Technology register unavailable (${error.message}).`; }
+      }
+      if (tab === 'coverage') {
+        try {
+          const response = await fetch('/api/intelligence/coverage', { signal: AbortSignal.timeout(5000) });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          coverage = await response.json();
+        } catch (error) { $('coverage-note').textContent = `Coverage map unavailable (${error.message}).`; }
       }
       render();
     });

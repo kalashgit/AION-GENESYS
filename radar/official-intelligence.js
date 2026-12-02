@@ -87,6 +87,88 @@ export const ecbSource = {
   }),
 };
 
+// Sweep 8 (Master Codex: central bank feeds). A rule decides which items may open a market observation window and a
+// notification ("market-relevant"); everything else is recorded as quiet context (no notification, no observation).
+// Fixed, versioned keyword rules on the official title, never a model.
+export const CENTRAL_BANK_RULES = Object.freeze({ version: 'genesis-central-bank-relevance/1' });
+const policyWords = /\b(monetary policy|bank rate|policy rate|interest rates?|inflation|economic outlook|the economy|outlook for economic activity|financial stability|fomc)\b/i;
+
+// Federal Reserve Board speeches: Board-hosted speech titles, times and links (same Board terms as press releases).
+export const fedSpeechSource = {
+  id: 'federal-reserve:speeches', // under the Fed's id, so a revocation of the Fed's rights purges speeches too
+  policyId: 'federal-reserve',
+  kind: 'news',
+  name: 'Federal Reserve Board · speeches',
+  url: 'https://www.federalreserve.gov/feeds/speeches.xml',
+  interval_ms: 10 * 60_000,
+  maxBytes: 128_000,
+  userAgent: 'Genesis-Terminal/1 (Board speech metadata reader)',
+  publisher: 'Board of Governors of the Federal Reserve System',
+  license: fedPolicy,
+  rightsProfile: 'fed-board-speech-metadata/1',
+  parse: xml => parseNews(xml).flatMap(item => {
+    const url = new URL(item.url);
+    if (url.port || !/^\/newsevents\/speech\/[a-z]+\d{8}[a-z]\.htm$/i.test(url.pathname)) return [];
+    const relevant = policyWords.test(item.title);
+    return [{ key: url.origin + url.pathname, url: url.origin + url.pathname, title: `Fed speech: ${item.title}`.slice(0, 400),
+      publishedAt: item.publishedAt, tags: ['macro', 'speech', 'central bank'], ...(relevant ? {} : { quiet: true, instruments: [] }) }];
+  }),
+};
+
+// Bank of England news feed. Terms (bankofengland.co.uk/legal, read 2 Dec 2026): download and display for personal,
+// non-commercial use; titles, times and links only, with Bank of England credit. Statistical notices are left out.
+export const boeSource = {
+  id: 'boe-news',
+  kind: 'news',
+  name: 'Bank of England · news and policy',
+  url: 'https://www.bankofengland.co.uk/rss/news',
+  interval_ms: 10 * 60_000,
+  maxBytes: 256_000,
+  userAgent: 'Genesis Terminal institutional release metadata reader',
+  publisher: 'Bank of England',
+  license: 'https://www.bankofengland.co.uk/legal',
+  rightsProfile: 'boe-personal-release-metadata/1',
+  parse: xml => parseNews(xml, 'www.bankofengland.co.uk').flatMap(item => {
+    const url = new URL(item.url);
+    if (url.search || /^\/statistics\//.test(url.pathname)) return [];
+    const policy = /^\/monetary-policy-(summary-and-minutes|report)\//.test(url.pathname) || /\b(bank rate|monetary policy summary)\b/i.test(item.title);
+    // A page first published in an earlier year and re-dated in the feed is an update, not a new release.
+    const pathYear = Number(/\/(20\d\d)\//.exec(url.pathname)?.[1]);
+    const updated = Number.isFinite(pathYear) && pathYear < new Date(item.publishedAt).getUTCFullYear();
+    const tags = ['macro', 'central bank', 'United Kingdom', ...(policy ? ['monetary policy', 'GBPUSD'] : []), ...(updated ? ['updated page'] : [])];
+    const relevant = !updated && (policy || policyWords.test(item.title) || /^\/financial-policy-committee-record\//.test(url.pathname));
+    return [{ key: url.origin + url.pathname, url: url.origin + url.pathname, title: item.title.slice(0, 400), publishedAt: item.publishedAt, tags,
+      ...(relevant ? (policy ? { instruments: eligibleAssets('monetary policy') } : {}) : { quiet: true, instruments: [] }) }];
+  }),
+};
+
+// Bank of Japan "what's new" feed. Terms (boj.or.jp/en/about/copyright.htm, read 2 Dec 2026): copying permitted with the
+// Bank of Japan credited, except for commercial purposes; titles, times and links only.
+export const bojSource = {
+  id: 'boj-whatsnew',
+  kind: 'news',
+  name: 'Bank of Japan · releases',
+  url: 'https://www.boj.or.jp/en/rss/whatsnew.xml',
+  interval_ms: 10 * 60_000,
+  maxBytes: 256_000,
+  userAgent: 'Genesis Terminal institutional release metadata reader',
+  publisher: 'Bank of Japan',
+  license: 'https://www.boj.or.jp/en/about/copyright.htm',
+  rightsProfile: 'boj-noncommercial-release-metadata/1',
+  // The feed's links use http; the same paths are served over https, which is the only scheme Genesis accepts.
+  parse: xml => parseNews(xml, 'www.boj.or.jp', link => {
+    const match = /^https?:\/\/www\.boj\.or\.jp(\/en\/[A-Za-z0-9_./-]+)$/.exec(link);
+    return match ? `https://www.boj.or.jp${match[1]}` : null;
+  }).map(item => {
+    const url = new URL(item.url);
+    const policy = /^\/en\/mopo\//.test(url.pathname) || /\b(statement on monetary policy|monetary policy meeting)\b/i.test(item.title);
+    const governor = /\bspeech by governor\b/i.test(item.title);
+    const tags = ['macro', 'central bank', 'Japan', ...(policy ? ['monetary policy', 'USDJPY'] : []), ...(governor ? ['speech'] : [])];
+    return { key: url.origin + url.pathname, url: url.origin + url.pathname, title: item.title.slice(0, 400), publishedAt: item.publishedAt, tags,
+      ...(policy || governor ? (policy ? { instruments: eligibleAssets('monetary policy') } : {}) : { quiet: true, instruments: [] }) };
+  }),
+};
+
 const beaRights = 'https://www.copyright.gov/title17/92chap1.html#105';
 const beaRelease = /^(?:https:\/\/)?(?:www\.)?bea\.gov(\/news\/\d{4}\/[a-z0-9-]+)$/;
 const nationalBeaRelease = /^(?:GDP \(|Gross Domestic Product,|Personal Income and Outlays,|U\.S\. International Trade in Goods and Services,)/i;
@@ -210,7 +292,8 @@ export function ingestOfficialItems(db, source, items, recordedAt, { brokerEnabl
     if (facts.length) content.push(facts);
     const contentHash = hash(JSON.stringify(content));
     const instruments = item.instruments ?? (item.instrument ? [item.instrument] : eligibleAssets(item.title));
-    const tags = [...new Set([...item.tags, ...instruments])];
+    // Quiet context (sweep 8) is tagged so the catalyst wire never treats it as a Tier-1 market mover.
+    const tags = [...new Set([...item.tags, ...(item.quiet ? ['quiet context'] : []), ...instruments])];
     if (seenContent.get(id, contentHash)) continue;
     const latest = latestById.get(id);
     if (source.contextOnly && latest && item.publishedAt < latest.published_at) continue;
@@ -227,7 +310,7 @@ export function ingestOfficialItems(db, source, items, recordedAt, { brokerEnabl
       change = source.contextOnly && !sameMetadata ? 'OFFICIAL_SNAPSHOT_UPDATE'
         : enriched ? 'OFFICIAL_FACTS_ADDED' : factsChanged ? 'OFFICIAL_FACT_CORRECTION' : 'METADATA_CORRECTION';
     }
-    const outbox = !source.contextOnly &&
+    const outbox = !source.contextOnly && !item.quiet &&
       ((revision > 1 && !enriched) || Date.parse(recordedAt) - Date.parse(item.publishedAt) <= notifyWindowMs);
     const claimId = appendEvidence(db, {
       kind: 'INTELLIGENCE_CLAIM', source: source.id, key, instrument: item.instrument,
@@ -240,11 +323,11 @@ export function ingestOfficialItems(db, source, items, recordedAt, { brokerEnabl
           : facts.length ? 'OFFICIAL_REPORTED_VALUES' : 'OFFICIAL_PUBLICATION_METADATA',
         change, summary: item.title,
         url: item.url, publisher: source.publisher, license: source.license,
-        instruments, ...(facts.length ? { facts } : {}),
+        instruments, ...(facts.length ? { facts } : {}), ...(item.quiet ? { relevance: 'QUIET_CONTEXT' } : {}),
         rightsPolicyVersion: RIGHTS_VERSION, attribution: 'ABSTAIN',
       },
     });
-    if (!source.contextOnly) {
+    if (!source.contextOnly && !item.quiet) {
       requestMarketObservation(db, { caseId: id, claimId, instruments: [...instruments, ...equityObservationTargets(item.title, instruments, equity)],
         publishedAt: item.publishedAt, receiptAt: recordedAt, revision });
       linkLateOfficialEvidence(db, { caseId: id, claimId, instruments, title: item.title, url: item.url,
@@ -265,7 +348,7 @@ export function officialTimeline(db, source, { eventId, cutoff }) {
   if (!/^[a-f0-9]{64}$/.test(eventId) || !Number.isFinite(Date.parse(cutoff)) || new Date(cutoff).toISOString() !== cutoff) {
     throw new TypeError('Invalid event identity or as-of time');
   }
-  const policyId = /^sec-edgar:(NVDA|AAPL|TSLA)$/.test(source) ? 'sec-edgar' : source;
+  const policyId = /^sec-edgar:(NVDA|AAPL|TSLA)$/.test(source) ? 'sec-edgar' : source === 'federal-reserve:speeches' ? 'federal-reserve' : source;
   if (!providerRights(policyId, 'private_display').allowed) return [];
   return db.prepare(`SELECT id, published_at, first_known_at, lineage, body FROM evidence
     WHERE kind = 'INTELLIGENCE_CLAIM' AND source_id = ? AND first_known_at <= ?

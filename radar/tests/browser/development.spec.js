@@ -305,3 +305,26 @@ test('pre-trade check: your own rules, failed first, nothing passes without a th
   await expect(page.locator('#gate-note')).toContainText('not advice');
   expect(errors).toEqual([]);
 });
+
+test('sweep 8: the Sources coverage map lists every Master Codex source with a decision, and Intelligence shows news mentions honestly', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#sources`);
+  await page.locator('#registry-tabs button[data-tab="coverage"]').click();
+  await expect(page.locator('#coverage-table tr')).toHaveCount(39);
+  await expect(page.locator('#coverage-table')).toContainText('GDELT DOC 2.0 news mentions');
+  await expect(page.locator('#coverage-table')).toContainText('Bank of Japan releases');
+  await expect(page.locator('#coverage-table tr', { hasText: 'yfinance' })).toContainText('excluded');
+  await expect(page.locator('#coverage-table tr', { hasText: 'FinGPT' })).toContainText('held');
+  await expect(page.locator('#coverage-layers')).toContainText('Macro & central banks');
+  await expect(page.locator('#coverage-actions')).toContainText('FRED');
+  await expect(page.locator('#coverage-note')).toContainText('Connected means wired, not verified');
+  await page.goto(`${DEV}/#intelligence`);
+  await expect(page.locator('#intel-news-title')).toContainText('In the news');
+  // DEVELOPMENT has no network sources: the panel says so instead of inventing headlines.
+  await expect(page.locator('#intel-news-pace')).toContainText('not been polled');
+  await expect(page.locator('#intel-news li')).toHaveText(['No recorded headlines for this market.']);
+  await expect(page.locator('#intel-news-note')).toContainText('GDELT Project');
+  expect(errors).toEqual([]);
+});

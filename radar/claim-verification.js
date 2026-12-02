@@ -20,6 +20,8 @@ const OFFICIAL = {
   'federal-reserve': { publisher: 'FEDERAL_RESERVE', scope: 'MACRO_CROSS_ASSET' }, 'bls-indicators': { publisher: 'BLS', scope: 'MACRO_CROSS_ASSET' },
   'bls-calendar': { publisher: 'BLS', scope: 'MACRO_CROSS_ASSET' }, 'bea-releases': { publisher: 'BEA', scope: 'MACRO_CROSS_ASSET' },
   'ecb-releases': { publisher: 'ECB', scope: 'MACRO_CROSS_ASSET' }, 'sec-press': { publisher: 'SEC', scope: 'REGULATORY' },
+  'federal-reserve:speeches': { publisher: 'FEDERAL_RESERVE', scope: 'MACRO_CROSS_ASSET' },
+  'boe-news': { publisher: 'BANK_OF_ENGLAND', scope: 'MACRO_CROSS_ASSET' }, 'boj-whatsnew': { publisher: 'BANK_OF_JAPAN', scope: 'MACRO_CROSS_ASSET' },
 };
 const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'over', 'its', 'are', 'was', 'has', 'have', 'will', 'board', 'release', 'releases', 'statement', 'announces', 'announced', 'press']);
 const tokens = text => new Set(String(text ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w)));

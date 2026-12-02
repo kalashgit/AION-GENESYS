@@ -28,10 +28,11 @@ const providers = {
   },
   'federal-reserve': {
     name: 'Federal Reserve RSS', status: 'METADATA_RIGHTS_VERIFIED',
-    evidence: ['https://www.federalreserve.gov/feeds/feeds.htm', 'https://www.federalreserve.gov/disclaimer.htm'],
+    evidence: ['https://www.federalreserve.gov/feeds/feeds.htm', 'https://www.federalreserve.gov/disclaimer.htm',
+      'https://www.federalreserve.gov/feeds/speeches.xml'],
     approval: 'PUBLIC_DOMAIN_BOARD_METADATA',
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
-    reason: 'Board-authored press-release metadata with attribution.',
+    reason: 'Board-authored press-release and speech metadata (titles, times, links) with attribution.',
   },
   'bls-calendar': {
     name: 'U.S. Bureau of Labor Statistics release calendar', status: 'PUBLIC_METADATA_RIGHTS_VERIFIED',
@@ -61,6 +62,28 @@ const providers = {
       'https://www.ecb.europa.eu/services/disclaimer/html/index.en.html'],
     observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
     reason: 'Direct institutional release titles, times and links with ECB credit. Named-author documents are outside this use.',
+  },
+  // Sweep 8 (Master Codex sources). Terms read 2 Dec 2026; titles, times and links only, with credit.
+  'boe-news': {
+    name: 'Bank of England news feed', status: 'PERSONAL_USE_TERMS_VERIFIED',
+    approval: 'BOE_PERSONAL_NONCOMMERCIAL_METADATA',
+    evidence: ['https://www.bankofengland.co.uk/rss/news', 'https://www.bankofengland.co.uk/legal'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Download and display for personal, non-commercial use (Bank of England terms). Release titles, times and links with credit; no reuse beyond the founder\'s private screen.',
+  },
+  'boj-whatsnew': {
+    name: 'Bank of Japan releases feed', status: 'NONCOMMERCIAL_TERMS_VERIFIED',
+    approval: 'BOJ_NONCOMMERCIAL_CREDITED_METADATA',
+    evidence: ['https://www.boj.or.jp/en/rss/whatsnew.xml', 'https://www.boj.or.jp/en/about/copyright.htm'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'Copying permitted with the Bank of Japan credited, except for commercial purposes. Release titles, times and links only.',
+  },
+  'gdelt-doc': {
+    name: 'GDELT DOC 2.0 news mentions', status: 'OPEN_TERMS_VERIFIED',
+    approval: 'GDELT_OPEN_USE_WITH_CITATION',
+    evidence: ['https://www.gdeltproject.org/about.html#termsofuse', 'https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/'],
+    observe: 'ALLOW', retain: 'ALLOW', derive: 'ALLOW', private_display: 'ALLOW',
+    reason: 'GDELT datasets: unlimited use without fee, citing the GDELT Project with a link. Headlines remain the outlets\' own: shown as unverified media reports with outlet and link; never sent to a model.',
   },
   'bea-releases': {
     name: 'Bureau of Economic Analysis national releases', status: 'PUBLIC_AGENCY_FACTS_RIGHTS_VERIFIED',

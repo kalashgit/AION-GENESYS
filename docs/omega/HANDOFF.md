@@ -2,7 +2,18 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest session: C149–C150 (29–30 November 2026)
+## Latest: C163 (2 December 2026), sweep 8 Intelligence Bureau sources
+
+- Founder's Master Codex mapped item by item: docs/omega/PRODUCT-COMPLETION-PLAN.md section 5; live map on Sources → Coverage and
+  `genesis.sh sources`. New: Fed speeches, Bank of England, Bank of Japan, GDELT news mentions (unverified media, never a signal).
+- Verify on the TV after `genesis.sh update <sha>`: `genesis.sh sources` shows boe-news, boj-whatsnew, federal-reserve:speeches and
+  gdelt-doc as `ok` within 15 minutes; the Intelligence page "In the news" lists headlines for BTC-USD. If gdelt-doc shows
+  LAST_POLL_FAILED (HTTP 429 or a parse error), record it: the JSON shape is unverified until then.
+- Founder decisions waiting (in order): FRED free key, Finnhub or FMP free key (earnings calendar), eToro keys, one second crypto
+  venue (Binance or Kraken terms), Reddit/Stocktwits terms. Re-export the Codex bundle with its true UTC creation time.
+- Next build: sweep 9 REPLAY (independent labels need it), then sweep 10 session view; sweep 11 adapters once keys exist.
+
+## Session: C149–C150 (29–30 November 2026)
 
 - C149 hurdle reality check (Intelligence → Execution plan): how often the instrument touched the plan's move within 4h/1d/3d/1w.
 - C150 founder trade journal (Portfolio; `genesis.sh trade open|close|summary|list|void` from Termius): real trades scored against +5% net.

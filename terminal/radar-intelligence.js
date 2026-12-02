@@ -405,6 +405,35 @@ async function loadBrief() {
   } catch { if (ticket === briefRequest) $('intel-brief-note').textContent = 'Grounded brief unavailable.'; }
 }
 
+// Sweep 8: headlines naming the selected market (GDELT DOC 2.0), grouped by syndication family. Unverified media reports.
+const NEWS_STATES = { NOT_POLLED: 'News mentions have not been polled yet (live mode only; first poll within 15 minutes of start).',
+  LAST_POLL_FAILED: 'The last news-mention poll failed; showing what was recorded before.', STALE: 'News mentions are stale (no successful poll in the last 30 minutes).',
+  RIGHTS_BLOCKED: 'News mentions are blocked by your rights settings.' };
+const ago = (iso, now) => { const m = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000)); return m < 90 ? `${m} min ago` : `${(m / 60).toFixed(1)} h ago`; };
+let newsRequest = 0;
+async function loadNews() {
+  const ticket = ++newsRequest, asset = selected;
+  if (!asset) return;
+  try {
+    const response = await fetch(`/api/intelligence/mentions?instrument=${encodeURIComponent(asset)}`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error();
+    const news = await response.json();
+    if (ticket !== newsRequest) return;
+    const now = Date.now();
+    $('intel-news-count').textContent = `${news.mentions24h ?? 0} in 24 h`;
+    const v = news.velocity;
+    $('intel-news-pace').textContent = NEWS_STATES[news.state] ? NEWS_STATES[news.state]
+      : v ? `Last hour: ${v.lastHour} mention${v.lastHour === 1 ? '' : 's'} vs ${v.perHourBefore} per hour over the previous ${v.hours} h${v.ratio !== null ? ` (${v.ratio}×)` : ''}. Pace of coverage, not direction.`
+        : `Last hour: ${news.lastHour ?? 0}. Pace shown after 6 hours of polling.`;
+    $('intel-news').replaceChildren(...(news.families.length ? news.families.map(f => {
+      const li = node('li');
+      const a = node('a', '', f.title); a.href = f.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      li.append(a, node('small', '', `${f.outlets[0]}${f.outletCount > 1 ? ` +${f.outletCount - 1} more outlet${f.outletCount > 2 ? 's' : ''}` : ''} · first seen ${ago(f.firstSeenAt, now)} · media report, unverified`));
+      return li;
+    }) : [node('li', 'muted', news.state === 'CURRENT' ? 'No headline named this market in the last 24 hours.' : 'No recorded headlines for this market.')]));
+  } catch { if (ticket === newsRequest) $('intel-news-pace').textContent = 'News mentions unavailable (local runtime not reachable).'; }
+}
+
 async function loadClaims() {
   try {
     const response = await fetch('/api/intelligence/claims', { signal: AbortSignal.timeout(5000) });
@@ -420,13 +449,14 @@ export function initIntelligence() {
   void loadHypotheses();
   void loadInvestigation();
   void loadMemory();
-  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); void loadMemory(); } }, 60_000);
+  void loadNews();
+  setInterval(() => { if (!document.hidden) { void loadClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); void loadMemory(); void loadNews(); } }, 60_000);
   document.addEventListener('genesis:attention', event => { attention = event.detail; render(); });
   document.addEventListener('genesis:pressure', event => { pressure = event.detail; render(); });
-  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); void loadMemory(); });
+  document.addEventListener('genesis:select', event => { selected = event.detail; render(); renderClaims(); void loadBrief(); void loadHypotheses(); void loadInvestigation(); void loadMemory(); void loadNews(); });
   // The cockpit calculator edits the same per-asset plan: re-read it from storage when it changes there.
   document.addEventListener('genesis:plan', event => { if (event.detail?.from !== 'intelligence' && event.detail?.asset === selected) { $('intel-plan').dataset.asset = ''; renderPlan(item()); } });
-  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); void loadInvestigation(); void loadMemory(); });
+  $('exchange-instrument').addEventListener('change', event => { selected = event.target.value; render(); void loadInvestigation(); void loadMemory(); void loadNews(); });
   $('intel-plan').addEventListener('input', () => {
     const form = $('intel-plan');
     storage.set(`genesis-plan:${selected}`, Object.fromEntries(['entry', 't1', 't2', 'stop'].map(name => [name, form.elements[name].value])));

@@ -16,7 +16,7 @@ or decision) · EXCLUDED (the constitution forbids it now).
 | Continuous scan of BTC, ETH, SOL and the eToro universe | Directive 01, constitution S01 | LIVE crypto; BUILT IEX stocks; FOUNDER eToro universe (keys) |
 | Developing episodes, formations, moves ranked by evidence, no profit probabilities | Directive 01, benchmark radar | BUILT radar, episodes, attention ranking, regime, synthesis |
 | Charts 15 s to weekly, overlays, trend, volatility, invalidation | Directive 01, benchmark 04 | BUILT; LIVE crypto charts |
-| Separate intelligence panel: news, filings, releases, crypto developments, attributed analyst views; fact vs opinion vs rumour | Directive 01, benchmark 04-05, OIB V2 I01 | PARTIAL: official releases and SEC press LIVE, EDGAR filings BUILT; news, analyst views, crypto developments, social MISSING (FOUNDER: source choice and free keys) |
+| Separate intelligence panel: news, filings, releases, crypto developments, attributed analyst views; fact vs opinion vs rumour | Directive 01, benchmark 04-05, OIB V2 I01 | PARTIAL: official releases and SEC press LIVE, EDGAR filings BUILT; Fed speeches, Bank of England, Bank of Japan and GDELT news mentions (unverified media) BUILT in sweep 8; analyst views, crypto developments, social MISSING (FOUNDER: terms and free keys, see section 5) |
 | +5% net hurdle with explicit cost assumptions, abstain when unknown | Directive 02, 5% criteria, constitution U04 | BUILT solver, reality check, calculator; real costs FOUNDER (eToro keys) |
 | Inspect movement, uncertainty and downside before opening eToro | Directive 01 | BUILT plan, calculator, reality check, scenarios |
 | **One pre-trade gate: hurdle clears costs, spread small against the stop, session and liquidity clean, stop and target set, within the loss streak** | Pre-Trade Checklist "30-second rule" | **MISSING as one view** (every input exists separately) |
@@ -45,18 +45,22 @@ The thresholds are the founder's, nothing is defaulted; the panel says which row
 against the same instrument's recent minutes, fixed rule, urgent budget respected), EDGAR 8-K and Form 4 insider filings for the
 tracked companies as catalysts in the wire, and trading halts if a public halt feed's terms allow automated reading (checked first).
 
-**Sweep 8 — REPLAY mode.** The same engines over the stored evidence as of a chosen cutoff, played forward at a chosen speed, labelled
+**Sweep 8 — Intelligence Bureau sources I (Master Codex).** BUILT in C163, see section 5. Fed speeches, Bank of England and Bank
+of Japan feeds, GDELT news mentions per market, and the coverage map of every Codex source (Sources → Coverage, `genesis.sh sources`).
+
+**Sweep 9 — REPLAY mode.** The same engines over the stored evidence as of a chosen cutoff, played forward at a chosen speed, labelled
 REPLAY everywhere, read-only, never mixed with live. It serves the founder's directive, lets the founder and a reviewer step through
 past sessions, and is the tool for building independent labels.
 
-**Sweep 9 — Session view.** A pre-session summary (what moved overnight, releases today, open episodes, journal state) shown at the
+**Sweep 10 — Session view.** A pre-session summary (what moved overnight, releases today, open episodes, journal state) shown at the
 NYSE open and on request ("good morning" by voice).
 
 ## 3. Ready-for-key sweeps (built ahead, switched on by the founder)
 
-**Sweep 10 — News, analyst and crypto context.** Adapters behind a key and a rights entry, each labelled by source: company news and
-analyst recommendation trends (e.g. Finnhub free tier), crypto market context (e.g. CoinGecko demo tier), social mention velocity as
-a context modifier only. Needs the founder to choose sources, read their terms and create free keys; nothing is fetched before.
+**Sweep 11 — Keyed news, earnings, analyst and macro vintages.** Adapters behind a key and a rights entry, each labelled by source:
+FRED/ALFRED point-in-time vintages (terms read: free key, required notice, public-domain series only), company news, earnings calendar
+and analyst recommendation trends (Finnhub free tier, or FMP), crypto market context (e.g. CoinGecko demo tier), social mention counts
+as a context modifier only. Needs the founder to read the terms and create free keys; nothing is fetched before.
 
 **Sweep 4 completion — eToro.** Already wired; needs the read-only keys (closed-trade history needs the API documentation too).
 
@@ -64,3 +68,39 @@ a context modifier only. Needs the founder to choose sources, read their terms a
 
 eToro keys · an independent reviewer and frozen labels (REPLAY makes labelling practical) · the 72-hour pinned soak on the TV ·
 physical TV and iPhone acceptance · SQLite vs PostgreSQL decision · Langfuse receipt · second venue terms. Order as in GAP-ANALYSIS §6.
+
+## 5. Master Codex (2 Dec 2026): what was taken in, and how
+
+The founder's "AION Genesis & Project Oracle — Master Codex Architecture & Research Blueprint" (status UNVERIFIED in its own words)
+lists a $0 source stack in six layers, GitHub and Hugging Face research candidates, a 5-stage research loop, a pattern triad and an
+append-only paper ledger. Every item now has a decision in `radar/source-catalog.js` (Sources → Coverage; `genesis.sh sources`):
+39 entries, at C163 9 connected (wired; health shows polling), 5 switched on by the founder's credential or setting, 8 needing a free
+key, 4 needing the founder to read terms, 1 partly built, 5 later, 5 held, 2 excluded. Terms read on 2 Dec for every source added.
+
+| Codex item | Decision | Why |
+|---|---|---|
+| SEC EDGAR, exchange WebSockets (Coinbase), Fed/ECB/BLS/BEA | Already connected | Earlier sweeps |
+| Fed speeches, Bank of England, Bank of Japan RSS | **Connected in C163** | Official, terms allow private use with credit; routine statistics are quiet context (no notification, no observation window, never Tier-1) |
+| GDELT 2.0 DOC | **Connected in C163** as unverified media mentions | Open terms with citation; headline, outlet, link and first-seen time only; never a signal, model input or notification. Its JSON shape is from GDELT's documentation: the cloud sandbox was rate-limited (HTTP 429), so the TV's first poll is the live check |
+| FRED/ALFRED | Needs your free key (sweep 11) | Terms require a key and a notice; vintages give point-in-time macro without look-ahead |
+| Finnhub, FMP, Alpha Vantage, Finnhub WS/social, Tiingo, Twelve Data | Need your free key and terms (sweep 11) | One of Finnhub or FMP closes the "earnings not tracked" gap in the pre-trade gate |
+| Binance, Kraken | Your terms decision | Second crypto venue (T06); jurisdiction-dependent |
+| Reddit, Stocktwits | Your terms decision | Registration and use limits |
+| yfinance, finvizfinance | Excluded | Scrape sites without a data licence (I01 forbids prohibited scraping) |
+| GDELT Events/GKG, weather, geodata, GDELT quotes, Hacker News | Later | Rights allow; heavy for the TV or low value now |
+| OpenBB + MCP server | Held | Duplicate data path; licence review for an exact version first |
+| Stock-Prediction-Models, FinGPT, LLM Open Finance, FinTwitBERT, time-series models | Held (FEAT02) | Forecasting/strategy tests and training are frozen; model inference on source text needs AI rights, denied for every source |
+| 5-stage loop, friction stress against NO_TRADE | Held (FEAT02) | New strategy research; the founder's own pre-trade gate and journal apply instead |
+| Pattern triad | Partly built | Liquidity sweeps, Bollinger squeeze expansion and the pullback phase exist as descriptive maths; the Codex rule IDs stay hypotheses |
+| paper_portfolio_ledger | Held (constitution §7) | Its protection already holds: evidence, events, candles and polls refuse UPDATE/DELETE by trigger |
+| Codex conventions | Adopted where they apply | New media records carry `training_eligible: false`, `quality_flags`, status UNVERIFIED; first-seen time is never backdated |
+
+**The Codex's own research bundle** (GenesisGeminiResearchBundle/1, `grd1-master-codex-blueprint-001`) was run through the offline
+intake (`python -m genesis_knowledge.gemini_intake`, dry run) at 2026-12-02T03:27Z and **rejected: "Bundle timestamp is in the future"**:
+its `created_at` is 05:02Z. The intake never repairs clocks. To record it, re-export the bundle with its true creation time in UTC
+(05:02 was probably local time written with a Z). Even admitted, it is one UNVERIFIED hypothesis, not a fact or an approval.
+
+"Genesis constantly improving" within the constitution means: more rights-clear sources, measured outcomes in the founder's journal,
+negative results kept, and descriptive maths checked against independent labels (REPLAY, sweep 9). It does not mean automatic model
+training or strategy search, which stay frozen under FEAT02 until the founder authorises them separately.
+

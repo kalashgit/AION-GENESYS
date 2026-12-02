@@ -20,6 +20,7 @@
 #   genesis.sh notify on [--named]|off|test   corner alerts to the iPhone (ntfy app); minimal text unless --named
 #   genesis.sh internals status|macro|sectors|off   macro/sector ETF proxies (probe-gated: 5 -> 10 -> 20 symbols)
 #   genesis.sh voice new [name] [--snapshot] | list | revoke <id>   Siri Shortcut control of the TV view (token shown once)
+#   genesis.sh sources               Intelligence Bureau coverage: each source's state and last poll, and what waits on you
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
@@ -117,6 +118,20 @@ stop() {
   else say "Genesis is not running."; fi
   rm -f "$PID_FILE"
   command -v termux-wake-unlock >/dev/null 2>&1 && termux-wake-unlock || true
+}
+
+# Sweep 8: the coverage map in text, for the phone (read-only; asks the running Terminal, fetches nothing itself).
+sources() {
+  load_env
+  pid_alive || { say "The Terminal is not running: genesis.sh start"; return 1; }
+  node -e "
+    fetch('http://127.0.0.1:'+(process.env.GENESIS_PORT||8814)+'/api/intelligence/coverage',{signal:AbortSignal.timeout(5000)}).then(r=>r.json()).then(c=>{
+      for (const l of c.layers) {
+        console.log(l.label+': '+l.connected+' / '+l.total+' connected');
+        for (const e of c.entries.filter(e=>e.layer===l.id)) console.log('  '+e.state.toLowerCase().replaceAll('_',' ').padEnd(16)+e.name+(e.health?' · '+e.health.toLowerCase().replaceAll('_',' '):''));
+      }
+      console.log('Waiting on you:'); for (const a of c.founderActions) console.log('  - '+a.name+': '+a.next);
+    }).catch(()=>{console.log('coverage: unavailable');process.exitCode=1;});"
 }
 
 status() {
@@ -434,7 +449,7 @@ run_focused_tests() {
   local t0=$SECONDS pid code=0
   local tests=(radar/tests/alpaca-client.test.js radar/tests/alpaca-worker.test.js radar/tests/alpaca-api.test.js
     radar/tests/equity-bars.test.js radar/tests/coinbase-golden.test.js radar/tests/rights-attestation.test.js
-    radar/tests/sentinel-live.test.js)
+    radar/tests/sentinel-live.test.js radar/tests/intelligence-sources.test.js)
   local runner=(node --test "${tests[@]}")
   if command -v timeout >/dev/null 2>&1; then runner=(timeout -k 20 900 "${runner[@]}"); fi
   "${runner[@]}" >> "$LOG_FILE" 2>&1 < /dev/null &
@@ -565,6 +580,7 @@ case "${1:-}" in
   attest) attest ;;
   sec-contact) shift; sec_contact "${1:-}" ;;
   soak) shift; soak "${1:-report}" ;;
+  sources) sources ;;
   langfuse-key) shift; langfuse_key "${1:-}" ;;
   attest-export) shift; attest_export "${1:-}" ;;
   langfuse-test) langfuse_test ;;
@@ -580,5 +596,5 @@ case "${1:-}" in
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,21p' "$0"; exit 2 ;;
+  *) sed -n '2,26p' "$0"; exit 2 ;;
 esac

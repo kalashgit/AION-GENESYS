@@ -7,7 +7,8 @@ export const CATALYST = Object.freeze({
 });
 export const TIER1 = /\b(fomc|federal funds|monetary policy|interest rates?|rate decision|policy rate|cpi|consumer price|inflation|payrolls?|employment situation|unemployment|jobless|gdp|gross domestic|pce|personal income|retail sales|ppi|producer price|earnings|8-k|halt(?:ed|s)?|trading suspension|suspends? trading|sanctions?|tariffs?|default(?:ed|s)?|bankrupt(?:cy)?|enforcement action|emergency)\b/i;
 
-export const isTier1 = event => TIER1.test(`${event?.summary ?? ''} ${event?.title ?? ''}`);
+// Quiet context (routine central-bank statistics, sweep 8) is never Tier-1, whatever its title says.
+export const isTier1 = event => !(event?.instrument_tags ?? []).includes('quiet context') && TIER1.test(`${event?.summary ?? ''} ${event?.title ?? ''}`);
 
 // Publication to first intake, only for the first revision (a later revision's record time is the update, not intake).
 export function intakeLatencyMs(event) {

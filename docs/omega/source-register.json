@@ -201,13 +201,20 @@
     {
       "id": "bea-releases",
       "status": "CONNECTED_OFFICIAL_RELEASE_FACTS",
-      "endpoints": ["GET https://apps.bea.gov/rss/rss.xml"],
+      "endpoints": [
+        "GET https://apps.bea.gov/rss/rss.xml"
+      ],
       "coverage": "National GDP, Personal Income and Outlays, and International Trade in Goods and Services. Retains title, publication and receipt times, canonical link and typed official values with units and reference periods.",
       "auth": "Public RSS with Accept text/xml. The generic application/rss+xml header returned HTTP 406.",
       "delay": "HTTP 200 in 254 ms on the initial corrected-header probe. The live metadata worker ingested ten eligible releases, and the C40 parser extracted 27 typed values from the real feed. The scheduled live poll on 2026-11-24 showed the official GDP value and provenance in the API and both Chromium layouts. Prospective publication and alert latency remain open.",
       "quota": "One request per 17 minutes per database, matching the official RSS TTL and coordinated by the source lease.",
       "cost": "No additional spend",
-      "permitted": ["observe", "retain", "derive", "private_display"],
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
       "evidence": [
         "https://apps.bea.gov/rss/rss.xml",
         "https://www.bea.gov/news/schedule",
@@ -218,13 +225,20 @@
     {
       "id": "ecb-releases",
       "status": "CONNECTED_INSTITUTIONAL_RELEASE_METADATA",
-      "endpoints": ["GET https://www.ecb.europa.eu/rss/press.html"],
+      "endpoints": [
+        "GET https://www.ecb.europa.eu/rss/press.html"
+      ],
       "coverage": "Central bank institutional press and monetary policy decision metadata with ECB attribution. Named-author material is excluded. Policy decisions can open market observation windows.",
       "auth": "Public ECB RSS with a named project client",
       "delay": "On 2026-11-24 a real private runtime ingested three institution releases and rendered the DLT collateral announcement at both Chromium widths.",
       "quota": "One request every three minutes per canonical store with a durable source lease. No endpoint-specific quota asserted.",
       "cost": "No additional spend",
-      "permitted": ["observe", "retain", "derive", "private_display"],
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
       "evidence": [
         "https://www.ecb.europa.eu/home/html/rss.en.html",
         "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
@@ -236,15 +250,120 @@
     {
       "id": "bls-indicators",
       "status": "CONNECTED_OFFICIAL_INDICATOR_SNAPSHOTS",
-      "endpoints": ["GET https://www.bls.gov/feed/bls_latest.rss"],
+      "endpoints": [
+        "GET https://www.bls.gov/feed/bls_latest.rss"
+      ],
       "coverage": "Nine official labor, inflation and trade-price indicators with periods, units, preliminary status and source series. Digest time is separate from individual release calendars.",
       "auth": "Public government RSS with an identified client",
       "delay": "Actual scheduled poll on 2026-11-24 passed the local API and both Chromium layouts. Individual release latency is unverified through this digest.",
       "quota": "One request every ten minutes with the shared durable source lease. No endpoint-specific quota asserted.",
       "cost": "No additional spend",
-      "permitted": ["observe", "retain", "derive", "private_display"],
-      "evidence": ["https://www.bls.gov/feed/bls_latest.rss", "https://www.bls.gov/bls/linksite.htm"],
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.bls.gov/feed/bls_latest.rss",
+        "https://www.bls.gov/bls/linksite.htm"
+      ],
       "fallback": "Keep the previous version on unavailable, partial or regressed snapshots. Use the BLS calendar for scheduled releases."
+    },
+    {
+      "id": "federal-reserve:speeches",
+      "status": "CONNECTED_OFFICIAL_METADATA_ONLY",
+      "endpoints": [
+        "GET https://www.federalreserve.gov/feeds/speeches.xml"
+      ],
+      "coverage": "Board speech titles, times and links. Policy and outlook speeches can notify and open observation windows; other speeches are quiet context. Rights policy: federal-reserve.",
+      "auth": "Public Board RSS with a named client",
+      "delay": "Feed sampled live from the development sandbox on 2026-12-02 and parsed by the adapter; not yet run on the founder's TV runtime.",
+      "quota": "One request every ten minutes with the shared durable source lease.",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.federalreserve.gov/feeds/speeches.xml",
+        "https://www.federalreserve.gov/disclaimer.htm"
+      ],
+      "fallback": "Show the last successful poll; nothing is substituted."
+    },
+    {
+      "id": "boe-news",
+      "status": "CONNECTED_PERSONAL_USE_RELEASE_METADATA",
+      "endpoints": [
+        "GET https://www.bankofengland.co.uk/rss/news"
+      ],
+      "coverage": "Bank of England news, Bank Rate decisions, policy records, letters and market notices (statistical notices excluded). Re-dated older pages are tagged as updates and stay quiet.",
+      "auth": "Public RSS",
+      "delay": "Feed sampled live from the development sandbox on 2026-12-02 and parsed by the adapter; not yet run on the founder's TV runtime.",
+      "quota": "One request every ten minutes; the feed declares a 60-minute TTL.",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.bankofengland.co.uk/rss/news",
+        "https://www.bankofengland.co.uk/legal"
+      ],
+      "terms_note": "Read 2026-12-02: download, display or print for personal use or internal use for non-commercial purposes. Founder-private screen only.",
+      "fallback": "Show the last successful poll; nothing is substituted."
+    },
+    {
+      "id": "boj-whatsnew",
+      "status": "CONNECTED_NONCOMMERCIAL_RELEASE_METADATA",
+      "endpoints": [
+        "GET https://www.boj.or.jp/en/rss/whatsnew.xml"
+      ],
+      "coverage": "Bank of Japan releases: monetary policy items and Governor speeches can notify; statistics are quiet context. Feed links use http; the adapter only accepts the same path on https://www.boj.or.jp.",
+      "auth": "Public RSS",
+      "delay": "Feed sampled live from the development sandbox on 2026-12-02 and parsed by the adapter; not yet run on the founder's TV runtime.",
+      "quota": "One request every ten minutes.",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.boj.or.jp/en/rss/whatsnew.xml",
+        "https://www.boj.or.jp/en/about/copyright.htm"
+      ],
+      "terms_note": "Read 2026-12-02: copying or reproduction permitted with the Bank of Japan credited, except for commercial purposes.",
+      "fallback": "Show the last successful poll; nothing is substituted."
+    },
+    {
+      "id": "gdelt-doc",
+      "status": "CONNECTED_UNVERIFIED_MEDIA_MENTIONS",
+      "endpoints": [
+        "GET https://api.gdeltproject.org/api/v2/doc/doc (mode=artlist, format=json, sort=datedesc, timespan=1h, maxrecords=250)"
+      ],
+      "coverage": "English news headlines that name a tracked market (BTC, ETH, SOL, NVDA, AAPL, TSLA): title, outlet, link, GDELT first-seen time; syndication families; a per-market mention pace. UNVERIFIED media reports; training_eligible=false; never a notification, signal or model input.",
+      "auth": "Public API, no key",
+      "delay": "Documentation read 2026-12-02; live requests from the shared cloud sandbox returned HTTP 429 (rate limit) or a reset, so the JSON shape is from GDELT's documentation and must be confirmed by the first poll on the TV.",
+      "quota": "GDELT asks for at most one request every 5 seconds; Genesis sends one every 15 minutes.",
+      "cost": "No additional spend",
+      "permitted": [
+        "observe",
+        "retain",
+        "derive",
+        "private_display"
+      ],
+      "evidence": [
+        "https://www.gdeltproject.org/about.html#termsofuse",
+        "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/"
+      ],
+      "terms_note": "Read 2026-12-02: unlimited and unrestricted use without fee; any use must cite the GDELT Project with a link to https://www.gdeltproject.org/. Headlines remain the outlets' own text.",
+      "fallback": "Show the last successful poll and the failure; nothing is substituted."
     }
   ],
   "unverified_candidates": [
@@ -271,7 +390,6 @@
     "Bitquery",
     "Dune",
     "BLS",
-    "GDELT",
     "OpenAlex"
   ],
   "unknown_restrictions": "Unknown attribution, retention, AI processing and redistribution rights deny the operation. Candidate discovery is not subscription or legal approval."

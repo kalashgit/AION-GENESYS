@@ -63,11 +63,15 @@ export function equityObservationTargets(title, instruments, equity) {
   return [...out];
 }
 
+const SPECIFIC_ASSETS = [
+  ['BTC-USD', /\b(bitcoin|btc)\b/i], ['ETH-USD', /\b(ethereum|eth)\b/i], ['SOL-USD', /\b(solana|sol)\b/i],
+  ['NVDA', /\b(nvidia|nvda)\b/i], ['AAPL', /\b(apple inc|aapl)\b/i], ['TSLA', /\b(tesla|tsla)\b/i],
+];
+// Only the instruments a text names (no macro fallback); shared with media mentions (sweep 8).
+export const specificAssets = title => SPECIFIC_ASSETS.filter(([, term]) => term.test(title)).map(([instrument]) => instrument);
+
 export function eligibleAssets(title) {
-  const specific = [
-    ['BTC-USD', /\b(bitcoin|btc)\b/i], ['ETH-USD', /\b(ethereum|eth)\b/i], ['SOL-USD', /\b(solana|sol)\b/i],
-    ['NVDA', /\b(nvidia|nvda)\b/i], ['AAPL', /\b(apple inc|aapl)\b/i], ['TSLA', /\b(tesla|tsla)\b/i],
-  ].filter(([, term]) => term.test(title)).map(([instrument]) => instrument);
+  const specific = specificAssets(title);
   if (specific.length) return specific;
   return /\b(fomc|monetary policy|federal funds rate|digital assets?|crypto(?:currenc(?:y|ies))?|stablecoins?)\b/i.test(title) ? tracked : [];
 }

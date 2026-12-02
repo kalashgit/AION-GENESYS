@@ -39,6 +39,8 @@ import { nextReleases } from '../terminal/market-clock.js';
 import { projectBlsCalendar } from './economic-calendar.js';
 import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
+import { sourceCoverage } from './source-catalog.js';
+import { mediaMentions } from './media-mentions.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -457,6 +459,15 @@ export function createApp(db, config) {
       }
       if (url.pathname === '/api/sources/technology' && request.method === 'GET') {
         return json(200, technologyStatus());
+      }
+      // Sweep 8: Intelligence Bureau coverage map and per-market news mentions (GDELT; unverified media metadata).
+      if (url.pathname === '/api/intelligence/coverage' && request.method === 'GET') {
+        return json(200, sourceCoverage(db, config, Date.now()));
+      }
+      if (url.pathname === '/api/intelligence/mentions' && request.method === 'GET') {
+        const instrument = url.searchParams.get('instrument') ?? '';
+        if (!/^[A-Z0-9][A-Z0-9.-]{0,23}$/.test(instrument)) return json(400, { error: 'instrument required' });
+        return json(200, mediaMentions(db, { instrument, nowMs: Date.now() }));
       }
       if (url.pathname === '/api/chart/drawings' && request.method === 'GET') {
         try {

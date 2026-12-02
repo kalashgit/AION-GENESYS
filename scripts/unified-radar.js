@@ -6,7 +6,8 @@ import { createApp } from '../radar/server.js';
 import { fixtureConfig, loadOwnedFixtures, openGenesisDatabase } from '../radar/fixture.js';
 import { companyFactSources } from '../radar/company-fundamentals.js';
 import { blsCalendarSource } from '../radar/economic-calendar.js';
-import { beaSource, blsIndicatorSource, ecbSource, fedSource, secPressSource, secSources } from '../radar/official-intelligence.js';
+import { beaSource, blsIndicatorSource, boeSource, bojSource, ecbSource, fedSource, fedSpeechSource, secPressSource, secSources } from '../radar/official-intelligence.js';
+import { gdeltSource } from '../radar/media-mentions.js';
 import { createTechnicalAnalysis, runTechnicalObservations } from '../radar/technical-analysis.js';
 import { persistBrokerQuotes } from '../radar/broker-evidence.js';
 import { createBrokerRuntime } from '../radar/etoro-runtime.js';
@@ -47,8 +48,9 @@ if (mode === 'DEVELOPMENT') {
 }
 if (mode === 'LIVE_INTELLIGENCE') {
   process.umask(0o077);
-  const officialSources = [fedSource, secPressSource, ecbSource, beaSource, blsCalendarSource, blsIndicatorSource,
-    ...secSources(process.env.GENESIS_SEC_CONTACT), ...companyFactSources(process.env.GENESIS_SEC_CONTACT)];
+  // Sweep 8 adds the Fed speeches, Bank of England, Bank of Japan and GDELT news mentions (GDELT: one request per 15 min).
+  const officialSources = [fedSource, fedSpeechSource, secPressSource, ecbSource, boeSource, bojSource, beaSource, blsCalendarSource, blsIndicatorSource,
+    ...secSources(process.env.GENESIS_SEC_CONTACT), ...companyFactSources(process.env.GENESIS_SEC_CONTACT), gdeltSource];
   Object.assign(config, {
     officialSources,
     fixtureMode: false,
