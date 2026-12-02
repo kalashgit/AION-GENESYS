@@ -133,7 +133,9 @@ async function load() {
   try {
     const response = await fetch(`/api/orderflow?${params}`, { signal: AbortSignal.timeout(4000) });
     if (ticket !== request) return;
-    render(response.ok ? await response.json() : null);
+    const view = response.ok ? await response.json() : null;
+    document.dispatchEvent(new CustomEvent('genesis:orderflow', { detail: view })); // the pre-trade gate reads the spread
+    render(view);
   } catch { if (ticket === request) render(null); }
 }
 

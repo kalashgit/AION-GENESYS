@@ -242,6 +242,14 @@ canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .sector-tile.leader, .sector-tile.laggard { border-color: var(--text-2); }
 .sector-tile.stale { color: var(--text-2); }
 .cockpit[data-workspace="macro"] #macro-panel { order: -2; } .cockpit[data-workspace="macro"] #sectors-panel { order: -1; }
+/* Pre-trade check: a failed rule of your own is a risk warning (alert colour); passes are muted, unknowns grey. */
+.gate-rows { list-style: none; margin: 0 1rem 0.3rem; padding: 0; display: grid; gap: 0.15rem; font-size: 0.76rem; }
+.gate-row { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0.4rem; align-items: baseline; }
+.gate-row b { font-size: 0.66rem; letter-spacing: 0.04em; }
+.gate-row small { grid-column: 2; color: var(--text-2); font-size: 0.68rem; }
+.gate-row.pass b { color: var(--ok); } .gate-row.unknown b { color: var(--text-2); }
+.gate-row.alert b { color: var(--alert); }
+#gate-status.alert { background: var(--alert-tint); color: var(--alert); }
 /* Tape: aggressive buys green, aggressive sells red (direction); large prints bold. Spread widening is an alert. */
 .cvd { display: block; width: calc(100% - 2rem); height: 2.4rem; margin: 0 1rem; }
 .cvd rect { fill: var(--text-2); } .cvd rect.tape-buy { fill: var(--positive); } .cvd rect.tape-sell { fill: var(--negative); }

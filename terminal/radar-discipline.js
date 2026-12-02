@@ -94,6 +94,7 @@ function renderTilt() {
   }
   const own = limits();
   const state = tiltState(journal.trades, own);
+  document.dispatchEvent(new CustomEvent('genesis:tilt', { detail: state }));
   $('tilt-day').textContent = `— ${state.day}`;
   status.textContent = LEVEL_TEXT[state.level];
   status.className = `status-pill ${state.level === 'red' ? 'tilt-red' : state.level === 'amber' ? 'tilt-amber' : ''}`;

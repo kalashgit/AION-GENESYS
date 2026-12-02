@@ -34,7 +34,7 @@ or decision) · EXCLUDED (the constitution forbids it now).
 
 ## 2. Plan: build sweeps (no founder action needed), in order
 
-**Sweep 6 — Pre-trade gate.** One cockpit panel that evaluates the founder's own checklist live for the selected market, each row
+**Sweep 6 — Pre-trade gate.** BUILT in C161 (relative-volume row waits for sweep 7). One cockpit panel that evaluates the founder's own checklist live for the selected market, each row
 PASS, FAIL or UNKNOWN (never guessed): hurdle reachable (the +5% net gross move against the reality check), spread as a share of
 the stop distance (venue spread now, eToro spread when bound), session open and feed live, relative volume against the founder's
 floor, no scheduled release or earnings inside the founder's window, plan complete with R:R at or above the founder's minimum,

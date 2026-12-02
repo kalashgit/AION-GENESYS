@@ -225,6 +225,22 @@
                 </form>
                 <ul class="plan-out" id="calc-out" aria-live="polite"></ul>
               </section>
+              <section class="panel" id="gate-panel" aria-labelledby="gate-title">
+                <div class="panel-header"><h2 id="gate-title">Pre-trade check <span class="muted" id="gate-asset"></span></h2><span class="status-pill" id="gate-status">—</span></div>
+                <ul class="gate-rows" id="gate-rows" aria-live="polite"></ul>
+                <details class="radar-details" id="gate-rules"><summary>Your rules</summary>
+                  <form id="gate-form" class="calc-grid" autocomplete="off">
+                    <label>Net target % <input name="netTargetPct" inputmode="decimal" value="5" /></label>
+                    <label>Leverage <input name="leverage" inputmode="decimal" /></label>
+                    <label>Round-trip costs % <input name="costsPct" inputmode="decimal" /></label>
+                    <label>Max spread % of stop <input name="maxSpreadPct" inputmode="decimal" /></label>
+                    <label>Min R:R <input name="minRR" inputmode="decimal" /></label>
+                    <label>Release window min <input name="releaseWindowMin" inputmode="numeric" /></label>
+                    <label>Max losses in a row <input name="maxLossStreak" inputmode="numeric" /></label>
+                  </form>
+                </details>
+                <p class="panel-note" id="gate-note"></p>
+              </section>
               <section class="panel" id="tilt-panel" aria-labelledby="tilt-title">
                 <div class="panel-header"><h2 id="tilt-title">Tilt guard <span class="muted" id="tilt-day"></span></h2><span class="status-pill" id="tilt-status">—</span></div>
                 <ul class="tilt-rows" id="tilt-rows" aria-live="polite"></ul>

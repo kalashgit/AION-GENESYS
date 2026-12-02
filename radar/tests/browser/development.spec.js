@@ -280,3 +280,28 @@ test('voice: a Siri-style command with a voice token changes the TV view within 
   expect((await request.post(`${DEV}/api/voice/command`, { headers: { 'content-type': 'application/json', authorization: `Bearer ${device.token}` }, data: { text: 'show bitcoin' } })).status()).toBe(401);
   expect(errors).toEqual([]);
 });
+
+test('pre-trade check: your own rules, failed first, nothing passes without a threshold, synthetic never counts as live', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${DEV}/#radar`);
+  await page.locator('#exchange-instrument').selectOption('ETH-USD.SIM');
+  await expect(page.locator('#gate-asset')).toContainText('ETH-USD.SIM');
+  await expect(page.locator('#gate-rows li').first()).toContainText('FAIL');
+  await expect(page.locator('#gate-rows')).toContainText('Enter entry, invalidation and target.');
+  const calc = page.locator('#calc-form');
+  await calc.locator('[name=entry]').fill('100'); await calc.locator('[name=stop]').fill('98'); await calc.locator('[name=target]').fill('103');
+  await page.locator('#gate-rules summary').click();
+  const rules = page.locator('#gate-form');
+  await expect(rules.locator('[name=netTargetPct]')).toHaveValue('5');
+  await rules.locator('[name=minRR]').fill('2');
+  await expect(page.locator('#gate-status')).toHaveText(/^1 check failed$/);
+  await expect(page.locator('#gate-rows li').first()).toHaveClass(/alert/);
+  await expect(page.locator('#gate-rows li').first()).toContainText('R:R 1.50 vs your 2');
+  await expect(page.locator('#gate-rows')).toContainText('Synthetic development market, not live.');
+  await rules.locator('[name=minRR]').fill('1');
+  await expect(page.locator('#gate-status')).toHaveText(/open$/);
+  await expect(page.locator('#gate-note')).toContainText('not advice');
+  expect(errors).toEqual([]);
+});
