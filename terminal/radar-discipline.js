@@ -132,6 +132,9 @@ async function loadJournal() {
     journal = body;
     journalStatus = response.ok ? 'OK' : response.status === 401 || response.status === 403 ? 'TV_ONLY' : 'UNAVAILABLE';
   } catch { journalStatus = 'UNAVAILABLE'; journal = null; }
+  // Open trades for the gate's overlap and related-exposure checks (TV only, like the journal itself).
+  document.dispatchEvent(new CustomEvent('genesis:journal-open', { detail: journalStatus === 'OK' && Array.isArray(journal?.trades)
+    ? journal.trades.filter(t => t.status === 'OPEN').map(t => ({ instrument: t.instrument, side: t.side })) : null }));
   renderTilt();
 }
 

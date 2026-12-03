@@ -1,4 +1,5 @@
 import { parseSecSubmissions } from './sec-submissions.js';
+import { earningsCadence, recordEarningsCadence } from './earnings-cadence.js';
 import { extractBeaFacts } from './bea-facts.js';
 import { extractBlsIndicators } from './bls-indicators.js';
 import { parseNews } from './news.js';
@@ -265,10 +266,16 @@ export function secSources(contact) {
     publisher: 'SEC EDGAR',
     license: 'https://www.sec.gov/about/developer-resources',
     rightsProfile: 'sec-public-submissions-metadata/1',
-    parse: (content, receivedMs) => parseSecSubmissions(JSON.parse(content), identity, receivedMs, { insider: true })
-      .sort((a, b) => b.publishedAtMs - a.publishedAtMs)
-      .slice(0, 60)
-      .map(filing => secItem(identity, filing)),
+    parse: (content, receivedMs) => {
+      const filings = parseSecSubmissions(JSON.parse(content), identity, receivedMs, { insider: true });
+      const items = [...filings].sort((a, b) => b.publishedAtMs - a.publishedAtMs).slice(0, 60).map(filing => secItem(identity, filing));
+      // Guardian gap risk: the earnings-release cadence from the whole filing list (not only the 60 shown).
+      items.earnings = earningsCadence(filings, identity.instrument);
+      return items;
+    },
+    afterIngest(db, items, recordedAt) {
+      if (providerRights('sec-edgar', 'derive').allowed) recordEarningsCadence(db, this, items.earnings, recordedAt);
+    },
   }));
 }
 

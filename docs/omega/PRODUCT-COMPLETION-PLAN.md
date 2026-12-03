@@ -104,3 +104,19 @@ its `created_at` is 05:02Z. The intake never repairs clocks. To record it, re-ex
 negative results kept, and descriptive maths checked against independent labels (REPLAY, sweep 9). It does not mean automatic model
 training or strategy search, which stay frozen under FEAT02 until the founder authorises them separately.
 
+## 6. The side projects (Cascade, Lattice, Verity, Firstlight, Guardian), 3 Dec 2026
+
+The founder asked for "all the projects finished like project cascade, lattice, guardian, etc". Constitution v1.1 section 4 says:
+"No new named projects (Lattice, Cascade, Verity, Firstlight, Guardian expansion) during MVP." Building them as separate projects
+needs a founder amendment (version 1.2, the change, the reason, affected requirement IDs, prior version kept). Without one, each
+project's useful, rights-clear capability goes into the one terminal under the gates it already serves. Either way their own
+evaluation studies stay frozen under FEAT02, and none of them gets an order path.
+
+| Project | What exists | In the terminal now | What blocks the rest, and who |
+|---|---|---|---|
+| Guardian v2 (pre-trade checks, accountability) | A design review only (Critical Review of Original Guardian Concept); never built as code | C164: the pre-trade gate checks the stop is outside the bid/ask, open exposure in markets that move together (measured ρ, journal + eToro), gap risk (crypto 24/7; shares: close/weekend, earnings window estimated from SEC Item 2.02 filings); the journal keeps the check as shown at entry and groups outcomes by it. Already built earlier: plan/R:R, spread share, session, release window, streak, overlap, tilt guard, journal | Margin and financing need eToro keys (founder). Its shadow-mode and A/B trials are strategy evaluation: frozen (FEAT02). Order states, overrides and kill switch do not apply: Genesis has no order path |
+| Verity (spot execution-cost truth) | Draft PR #95; terminal/oracle-verity.js and oracle-verity-v2.js with tests; V2 used by the fixture advisory | The net-hurdle solver (U04) and broker feasibility card (B04) do the live job; Verity V2 runs on owned fixtures only | Live account-bound quotes and fees need eToro keys (founder) |
+| Firstlight (crypto breakout onset) | Research charter, issue #96, and docs on its branch; no code | Sentinel's breakout and squeeze detectors and sweep 7's volume-confirmed breakouts cover the descriptive part | Its prospective study is a strategy experiment: frozen (FEAT02). A descriptive onset detector can be added under S05 later |
+| Lattice (cross-venue liquidity field) | Draft PR #93; terminal/oracle-lattice.js with synthetic tests; not wired | Nothing live: it needs order books from two or more venues | A second venue's terms (Binance or Kraken, catalogue entries) accepted by the founder; then T06 |
+| Cascade (perpetual leverage stress) | Draft PR #94; terminal/oracle-cascade.js with synthetic tests; not wired | Nothing live: it needs open interest, funding and mark/index data | Derivatives data terms (Binance or Bybit public futures data) accepted by the founder; would sit under I01 "crypto/exchange context" |
+

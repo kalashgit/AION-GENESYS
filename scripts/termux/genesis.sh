@@ -449,7 +449,7 @@ run_focused_tests() {
   local t0=$SECONDS pid code=0
   local tests=(radar/tests/alpaca-client.test.js radar/tests/alpaca-worker.test.js radar/tests/alpaca-api.test.js
     radar/tests/equity-bars.test.js radar/tests/coinbase-golden.test.js radar/tests/rights-attestation.test.js
-    radar/tests/sentinel-live.test.js radar/tests/intelligence-sources.test.js)
+    radar/tests/sentinel-live.test.js radar/tests/intelligence-sources.test.js radar/tests/guardian.test.js)
   local runner=(node --test "${tests[@]}")
   if command -v timeout >/dev/null 2>&1; then runner=(timeout -k 20 900 "${runner[@]}"); fi
   "${runner[@]}" >> "$LOG_FILE" 2>&1 < /dev/null &

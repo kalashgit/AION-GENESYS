@@ -43,6 +43,7 @@ export async function pollIntelligence(db, source, { clock = Date.now, fetchImpl
         .get(source.id, owner, clock())) return;
       const result = failure ? { dataAt: null, inserted: 0 }
         : source.ingest ? source.ingest(db, items, recordedAt) : ingestOfficialItems(db, source, items, recordedAt, { brokerEnabled, equity });
+      if (!failure) source.afterIngest?.(db, items, recordedAt);
       db.prepare('INSERT INTO source_polls(source_id, recorded_at, status, data_at, inserted_count, error) VALUES (?, ?, ?, ?, ?, ?)')
         .run(source.id, recordedAt, failure ? 'error' : 'ok', result.dataAt, result.inserted, failure);
       return result;

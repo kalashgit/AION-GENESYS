@@ -281,10 +281,13 @@ test('voice: a Siri-style command with a voice token changes the TV view within 
   expect(errors).toEqual([]);
 });
 
-test('pre-trade check: your own rules, failed first, nothing passes without a threshold, synthetic never counts as live', async ({ page }) => {
+test('pre-trade check: your own rules, failed first, nothing passes without a threshold, synthetic never counts as live', async ({ page, request }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 1920, height: 1080 });
+  // Guardian: an ETH trade already open in the journal is an overlap (counted once, however many earlier tests opened).
+  await request.post(`${DEV}/api/journal`, { headers: { 'content-type': 'application/json', 'x-radar-action': 'trade-journal' },
+    data: { action: 'OPEN', instrument: 'ETH', side: 'LONG', entryPrice: 4000, allocated: 200 } });
   await page.goto(`${DEV}/#radar`);
   await page.locator('#exchange-instrument').selectOption('ETH-USD.SIM');
   await expect(page.locator('#gate-asset')).toContainText('ETH-USD.SIM');
@@ -296,12 +299,19 @@ test('pre-trade check: your own rules, failed first, nothing passes without a th
   const rules = page.locator('#gate-form');
   await expect(rules.locator('[name=netTargetPct]')).toHaveValue('5');
   await rules.locator('[name=minRR]').fill('2');
-  await expect(page.locator('#gate-status')).toHaveText(/^1 check failed$/);
+  await expect(page.locator('#gate-status')).toHaveText(/^2 checks failed$/);
   await expect(page.locator('#gate-rows li').first()).toHaveClass(/alert/);
   await expect(page.locator('#gate-rows li').first()).toContainText('R:R 1.50 vs your 2');
+  await expect(page.locator('#gate-rows li').nth(1)).toContainText('1 open (journal)');
   await expect(page.locator('#gate-rows')).toContainText('Synthetic development market, not live.');
+  // Guardian rows: a stop far below the synthetic ETH bid passes; crypto has no session gap; related exposure needs your limit.
+  await expect(page.locator('#gate-rows li', { hasText: 'Invalidation outside the bid/ask' })).toHaveClass(/pass/);
+  await expect(page.locator('#gate-rows li', { hasText: 'Gap risk before your stop' })).toHaveClass(/pass/);
+  await expect(page.locator('#gate-rows li', { hasText: 'Related open exposure' })).toContainText('set your limit');
+  await rules.locator('[name=maxRelated]').fill('0');
+  await expect(page.locator('#gate-rows li', { hasText: 'Related open exposure' })).not.toContainText('set your limit');
   await rules.locator('[name=minRR]').fill('1');
-  await expect(page.locator('#gate-status')).toHaveText(/open$/);
+  await expect(page.locator('#gate-status')).toHaveText(/^1 check failed$/);
   await expect(page.locator('#gate-note')).toContainText('not advice');
   expect(errors).toEqual([]);
 });

@@ -2,7 +2,20 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest: C163 (2 December 2026), sweep 8 Intelligence Bureau sources
+## Latest: C164 (3 December 2026), Guardian v2 checks in the pre-trade gate
+
+- The founder asked for Cascade, Lattice, Guardian and the other side projects to be finished. Constitution v1.1 section 4 forbids new
+  named projects without a founder amendment; their rights-clear parts go into the terminal instead. Map and blockers:
+  PRODUCT-COMPLETION-PLAN.md section 6.
+- Built: gate rows for stop vs bid/ask, related open exposure (measured ρ, journal + eToro) and gap risk (NYSE close/weekend,
+  earnings window estimated from SEC Item 2.02 filings); journal keeps the gate state at entry and groups outcomes by it.
+- Verify on the TV after `genesis.sh update <sha>`: select NVDA.IEX, open Pre-trade check rules, set "Earnings window days"; the
+  gap row should name an estimated earnings window within a few minutes of the next SEC poll (needs GENESIS_SEC_CONTACT). If it
+  stays "earnings date not known", record it.
+- Still blocked: Lattice (second venue terms), Cascade (derivatives data terms), Verity live (eToro keys), Firstlight and
+  Guardian evaluation studies (FEAT02).
+
+## C163 (2 December 2026), sweep 8 Intelligence Bureau sources
 
 - Founder's Master Codex mapped item by item: docs/omega/PRODUCT-COMPLETION-PLAN.md section 5; live map on Sources → Coverage and
   `genesis.sh sources`. New: Fed speeches, Bank of England, Bank of Japan, GDELT news mentions (unverified media, never a signal).

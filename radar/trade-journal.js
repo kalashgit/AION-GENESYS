@@ -95,6 +95,20 @@ function nearestSnapshot(db, instrument, recordedAt) {
   return null;
 }
 
+// Guardian v2 accountability: the founder's own pre-trade check as the cockpit showed it when the trade was recorded (counts
+// and the ids of failed and open rules). Reported by the screen, not recomputed; anything malformed is NOT_CAPTURED.
+const GATE_ROW = /^[a-z]{2,12}$/;
+export function gateAtEntry(value) {
+  const count = v => (Number.isSafeInteger(v) && v >= 0 && v <= 40 ? v : null);
+  const ids = v => (Array.isArray(v) && v.length <= 20 && v.every(id => typeof id === 'string' && GATE_ROW.test(id)) ? [...new Set(v)] : null);
+  if (!value || typeof value !== 'object' || typeof value.model !== 'string' || !/^genesis-pretrade-gate\/\d{1,3}$/.test(value.model)) return { status: 'NOT_CAPTURED' };
+  const snapshot = { status: 'REPORTED_BY_COCKPIT', model: value.model, pass: count(value.pass), fail: count(value.fail), unknown: count(value.unknown),
+    failed: ids(value.failed), open: ids(value.open) };
+  if ([snapshot.pass, snapshot.fail, snapshot.unknown, snapshot.failed, snapshot.open].includes(null) || snapshot.failed.length !== snapshot.fail ||
+    snapshot.open.length !== snapshot.unknown) return { status: 'NOT_CAPTURED' };
+  return snapshot;
+}
+
 // action: OPEN | CLOSE | CORRECT | VOID. genesisSnapshot (optional) is what Genesis showed for the instrument at entry.
 export function recordTrade(db, input, { recordedAt = nowISO(), genesisSnapshot = null } = {}) {
   const nowMs = Date.parse(recordedAt);
@@ -118,6 +132,7 @@ export function recordTrade(db, input, { recordedAt = nowISO(), genesisSnapshot 
         allocated: positive(input.allocated, 'allocated'), plannedTarget: positive(input.plannedTarget, 'plannedTarget', { optional: true }),
         plannedStop: positive(input.plannedStop, 'plannedStop', { optional: true }), note: text(input.note, 500),
         genesisInstrument: text(input.genesisInstrument, 24) || null, genesisAtEntry: genesisSnapshot ?? { status: 'NOT_CAPTURED' },
+        gateAtEntry: gateAtEntry(input.gateAtEntry),
         entrySnapshotId: nearestSnapshot(db, instrument, recordedAt), exitSnapshotId: null,
         closedAt: null, exitPrice: null, proceeds: null, otherCosts: 0, costsComplete: false, lesson: '' };
     } else {
@@ -186,6 +201,14 @@ const agreement = trade => {
   return 'NO_GENESIS_DIRECTION';
 };
 
+// Which state the founder's own checklist was in when the trade was opened. Judged on what was known then: a trade
+// opened against a failed check that later worked is not relabelled, and one that passed and lost is not a gate error.
+const gateState = trade => {
+  const g = trade.gateAtEntry;
+  if (!g || g.status !== 'REPORTED_BY_COCKPIT') return 'NOT_CAPTURED';
+  return g.fail > 0 ? 'CHECK_FAILED' : g.unknown > 0 ? 'CHECKS_OPEN' : 'ALL_PASSED';
+};
+
 function group(scored) {
   const n = scored.length, qualifying = scored.filter(t => t.rNet >= J.targetNet).length, wins = scored.filter(t => t.rNet > 0).length;
   const ci = wilson(qualifying, n);
@@ -219,6 +242,12 @@ export function journalSummary(trades) {
     if (discipline.exitedBeyondPlannedStop) observations.push(`${discipline.exitedBeyondPlannedStop} of ${discipline.withPlannedStop} trades with a planned invalidation exited beyond it.`);
     if (discipline.withoutPlannedStop) observations.push(`${discipline.withoutPlannedStop} closed trade(s) had no planned invalidation recorded.`);
     const g = by(agreement);
+    const k = by(gateState);
+    if (k.CHECK_FAILED && (k.ALL_PASSED || k.CHECKS_OPEN)) {
+      const rest = [k.ALL_PASSED, k.CHECKS_OPEN].filter(Boolean);
+      const n = rest.reduce((a, x) => a + x.trades, 0), q = rest.reduce((a, x) => a + x.qualifying, 0);
+      observations.push(`Opened with a failed check: ${k.CHECK_FAILED.qualifying} of ${k.CHECK_FAILED.trades} qualified; with none failed: ${q} of ${n}${k.CHECK_FAILED.thin || n < J.minSample ? ' (thin samples: not yet a difference)' : ''}.`);
+    }
     if (g.WITH_GENESIS && g.AGAINST_GENESIS) observations.push(`With the Genesis evidence lean: ${g.WITH_GENESIS.qualifying} of ${g.WITH_GENESIS.trades} qualified; against it: ${g.AGAINST_GENESIS.qualifying} of ${g.AGAINST_GENESIS.trades}${g.WITH_GENESIS.thin || g.AGAINST_GENESIS.thin ? ' (thin samples: not yet a difference)' : ''}.`);
   }
   return { model: J.version, convention: 'ALL_IN_BUDGET: R_net = (E - other costs - A) / A', targetNet: J.targetNet, founderMinimum: J.founderMinimum,
@@ -226,7 +255,7 @@ export function journalSummary(trades) {
     costIncomplete: scored.filter(t => t.outcome === 'COST_INCOMPLETE').length, void: scored.filter(t => t.status === 'VOID').length,
     overall, aboveMinimum: decided.filter(t => t.rNet >= J.founderMinimum).length, losers: losses.length,
     medianGain: round(median(gains), 6), medianLoss: round(median(losses), 6), worstLosingStreak: worstStreak, byCurrency,
-    bySetup: by(t => t.setup), byInstrument: by(t => t.instrument), bySide: by(t => t.side), byGenesis: by(agreement), discipline, observations,
+    bySetup: by(t => t.setup), byInstrument: by(t => t.instrument), bySide: by(t => t.side), byGenesis: by(agreement), byGate: by(gateState), discipline, observations,
     trades: scored.sort((a, b) => Date.parse(b.openedAt) - Date.parse(a.openedAt)),
     note: 'Your recorded trades only: descriptive history with sample sizes, not a forecast, a strategy test or advice. Costs you have not confirmed are excluded from every rate.' };
 }

@@ -40,6 +40,7 @@ import { projectBlsCalendar } from './economic-calendar.js';
 import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 import { sourceCoverage } from './source-catalog.js';
+import { earningsOutlook } from './earnings-cadence.js';
 import { mediaMentions } from './media-mentions.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -499,7 +500,7 @@ export function createApp(db, config) {
           return json(403, { error: 'JSON trade journal header required' });
         }
         let input;
-        try { input = await readJson(request, 4096); } catch { return json(400, { error: 'Invalid trade record' }); }
+        try { input = await readJson(request, 6144); } catch { return json(400, { error: 'Invalid trade record' }); }
         let genesisSnapshot = null;
         if (input?.action === 'OPEN' && typeof input.genesisInstrument === 'string' && input.genesisInstrument) {
           try {
@@ -540,7 +541,9 @@ export function createApp(db, config) {
       if (url.pathname === '/api/genesis/investigation' && request.method === 'GET' &&
           ((config.mode === 'LIVE_INTELLIGENCE' && (config.coinbaseLive || config.equity)) || config.development)) {
         try {
-          return json(200, genesisInvestigation(db, config, url.searchParams.get('instrument'), Date.now()));
+          const nowMs = Date.now(), instrument = url.searchParams.get('instrument');
+          // Guardian gap risk: the estimated earnings window rides along with the synthesis the cockpit already loads.
+          return json(200, { ...genesisInvestigation(db, config, instrument, nowMs), earnings: earningsOutlook(db, instrument, nowMs) });
         } catch (error) {
           if (error instanceof TypeError) return json(400, { error: error.message });
           throw error;

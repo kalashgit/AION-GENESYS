@@ -2285,6 +2285,7 @@
     "c08_oib_v2_full_recovery": "IN_PROGRESS",
     "mature_market_retention_policy": "DEFERRED",
     "independent_guardian": "NOT_LOCATED",
+    "guardian_v2_checks": "FOLDED_INTO_PRETRADE_GATE_C164_NOT_A_SEPARATE_PROJECT",
     "corrective_learning": "RESEARCH_ONLY",
     "etoro": "SERVER_CREDENTIAL_AND_OPERATIONAL_VERIFICATION_PENDING",
     "sentinel_prospective": "SHORT_LIVE_SMOKE_PASSED_FULL_SOAK_UNVERIFIED",

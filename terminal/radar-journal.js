@@ -1,6 +1,7 @@
 // Portfolio page: the founder's private trade journal (loopback only). Shows recorded history against the +5% net target.
 import { selectedAsset } from './selection.js';
 import { reconcileOpen } from './broker-compare.js';
+import { gateSnapshot } from './radar-gate.js';
 
 const $ = id => document.getElementById(id);
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; };
@@ -83,7 +84,8 @@ export function initJournal() {
     // Snapshot Genesis only when the selected chart is the same instrument as the trade, never another market's view.
     const selected = selectedAsset() ?? '';
     const same = selected.replace(/(-USD)?(\.IEX|\.SIM)?$/, '') === String(f.instrument).trim().toUpperCase();
-    if (await submit({ action: 'OPEN', ...f, genesisInstrument: same ? selected : '' })) event.target.reset();
+    // The pre-trade check is attached on the same condition: it was evaluated for this market.
+    if (await submit({ action: 'OPEN', ...f, genesisInstrument: same ? selected : '', ...(same ? { gateAtEntry: gateSnapshot() } : {}) })) event.target.reset();
   });
   $('journal-close').addEventListener('submit', async event => {
     event.preventDefault();

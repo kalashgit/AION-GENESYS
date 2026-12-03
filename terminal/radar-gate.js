@@ -3,7 +3,7 @@
 // because that is where the trade happens; otherwise the venue's. Rules are this screen's preferences.
 import { selectedAsset } from './selection.js';
 import { pretradeGate } from './pretrade-gate.js';
-import { nextReleases } from './market-clock.js';
+import { EXCHANGES, exchangeState, nextReleases } from './market-clock.js';
 
 const $ = id => document.getElementById(id);
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; };
@@ -11,8 +11,8 @@ const storage = {
   get(key) { try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* preference only */ } },
 };
-const RULES = ['netTargetPct', 'leverage', 'costsPct', 'maxSpreadPct', 'minRR', 'releaseWindowMin', 'maxLossStreak', 'minRvol'];
-let pressure = null, orderflow = null, calendar = null, investigation = null, tilt = null, broker = null;
+const RULES = ['netTargetPct', 'leverage', 'costsPct', 'maxSpreadPct', 'minRR', 'releaseWindowMin', 'maxLossStreak', 'minRvol', 'maxRelated', 'earningsDays'];
+let pressure = null, orderflow = null, calendar = null, investigation = null, tilt = null, broker = null, journalOpen = null;
 const base = instrument => String(instrument ?? '').replace(/(\.IEX|\.SIM)$/, '').replace(/-USD$/, '');
 
 export function gateContext() {
@@ -23,6 +23,10 @@ export function gateContext() {
   const venue = orderflow?.instrument === asset && orderflow?.spread?.bps !== undefined && orderflow.spread.state !== 'STALE' ? orderflow.spread : null;
   const ticker = pressure?.tickers?.find(t => t.instrument === asset);
   const release = nextReleases(calendar, Date.now(), { limit: 1 })[0];
+  const venueQuote = venue && venue.bid > 0 && venue.ask >= venue.bid ? { bid: venue.bid, ask: venue.ask, source: String(venue.basis ?? '').startsWith('IEX') ? 'IEX' : 'Coinbase' } : null;
+  const assetClass = /-USD(\.SIM)?$/.test(asset) ? 'crypto' : asset ? 'equity' : null;
+  // Measured co-movement of the selected market with every other market on the board (the pressure board's own pairs).
+  const coMovement = (pressure?.crossAsset?.pairs ?? []).filter(p => p.a === asset || p.b === asset).map(p => ({ symbol: base(p.a === asset ? p.b : p.a), rho: p.rho }));
   return {
     symbol: base(asset), plan: { entry: plan.entry, stop: plan.stop, target: plan.t1 },
     spread: etoroSpread !== null ? { bps: etoroSpread, source: 'eToro' } : venue ? { bps: venue.bps, source: orderflow.mode === 'DEVELOPMENT_SYNTHETIC' ? 'synthetic' : String(venue.basis).startsWith('IEX') ? 'IEX' : 'Coinbase' } : null,
@@ -32,7 +36,20 @@ export function gateContext() {
     eventRisk: investigation?.instrument === asset ? investigation.eventRisk ?? null : null,
     tilt: tilt ? { consecutiveLosses: tilt.consecutiveLosses } : null,
     positions: Array.isArray(broker?.positions) ? broker.positions : null,
+    quote: etoroSpread !== null ? { bid: etoro.bid, ask: etoro.ask, source: 'eToro' } : venueQuote,
+    journalOpen, coMovement, assetClass,
+    earnings: investigation?.instrument === asset ? investigation.earnings ?? null : null,
+    equityClock: assetClass === 'equity' ? equityClock(Date.now()) : null,
   };
+}
+
+// New York session: minutes to the close and how long it stays shut after it (over 24 h = a weekend or holiday follows).
+function equityClock(nowMs) {
+  const nyse = EXCHANGES.find(e => e.id === 'NYSE');
+  const now = exchangeState(nyse, nowMs);
+  if (now.state !== 'OPEN' || !now.atMs) return null;
+  const after = exchangeState(nyse, now.atMs + 60_000);
+  return { closesInMin: Math.max(0, Math.round((now.atMs - nowMs) / 60_000)), gapHours: after.atMs ? (after.atMs - now.atMs) / 3_600_000 : null };
 }
 
 function rules() {
@@ -40,7 +57,8 @@ function rules() {
   const value = name => (saved[name] === undefined ? (name === 'netTargetPct' ? '5' : '') : saved[name]);
   const pct = value('maxSpreadPct');
   return { netTargetPct: value('netTargetPct'), leverage: value('leverage'), costsPct: value('costsPct'),
-    maxSpreadShare: pct === '' ? '' : Number(pct) / 100, minRR: value('minRR'), releaseWindowMin: value('releaseWindowMin'), maxLossStreak: value('maxLossStreak'), minRvol: value('minRvol') };
+    maxSpreadShare: pct === '' ? '' : Number(pct) / 100, minRR: value('minRR'), releaseWindowMin: value('releaseWindowMin'), maxLossStreak: value('maxLossStreak'), minRvol: value('minRvol'),
+    maxRelated: value('maxRelated'), earningsDays: value('earningsDays') };
 }
 
 export function renderGate() {
@@ -62,6 +80,13 @@ export function renderGate() {
   return gate;
 }
 
+// The check as it stands for the selected market, for the journal's entry record (counts and rule ids only).
+export function gateSnapshot() {
+  const gate = pretradeGate(gateContext(), rules());
+  return { model: gate.model, pass: gate.pass, fail: gate.fail, unknown: gate.unknown,
+    failed: gate.rows.filter(r => r.state === 'FAIL').map(r => r.id), open: gate.rows.filter(r => r.state === 'UNKNOWN').map(r => r.id) };
+}
+
 export function initGate() {
   if (!$('gate-panel')) return;
   const form = $('gate-form'), saved = storage.get('genesis-gate') ?? {};
@@ -74,6 +99,7 @@ export function initGate() {
   on('genesis:investigation', d => { investigation = d; });
   on('genesis:tilt', d => { tilt = d; });
   on('genesis:broker', d => { broker = d; });
+  on('genesis:journal-open', d => { journalOpen = Array.isArray(d) ? d : null; });
   on('genesis:select', () => {});
   on('genesis:plan', () => {});
   document.getElementById('calc-form')?.addEventListener('input', () => renderGate());
