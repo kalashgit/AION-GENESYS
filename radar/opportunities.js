@@ -24,7 +24,7 @@ function equityRows(config, nowMs) {
   const status = equity.status();
   const session = sessionAt(nowMs);
   return equity.instruments.map(instrument => ({ instrument, symbol: symbolOf(instrument), session,
-    sourceStale: status.phase !== 'SUBSCRIBED',
+    sourceStale: status.replayStale ?? status.phase !== 'SUBSCRIBED', // REPLAY: no closed bar in the last minutes before the cutoff
     rightsAllowed: providerRights(EQUITY_SOURCE, 'derive', instrument).allowed && providerRights(EQUITY_SOURCE, 'private_display', instrument).allowed }));
 }
 
@@ -72,7 +72,7 @@ export function opportunityInputs(db, config, nowMs, model = ATTENTION_MODEL) {
         url: item.body.supporting[0].url ?? null, attribution: item.body.attribution ?? 'ABSTAIN' }));
     return {
       instrument: product, basis: 'COINBASE_TRADE_LAST',
-      bars: sentinelMarketView(db, product, model.timeframeSeconds),
+      bars: sentinelMarketView(db, product, model.timeframeSeconds, false, 350, config.replay ? nowMs : null),
       sourceStale: !poll || nowMs - Date.parse(poll.recorded_at) > marketPollFreshnessMs,
       rightsAllowed: providerRights(coinbaseSourceId, 'derive', product).allowed && providerRights(coinbaseSourceId, 'private_display', product).allowed,
       episodes: episodes.all(coinbaseSourceId, product, asOf, asOf),
@@ -137,7 +137,7 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
     return { instrument: product, basis: 'COINBASE_TRADE_LAST',
       ...(allowed ? {} : { unavailableReason: 'RIGHTS_NOT_ALLOWED' }),
       sourceStale: !poll || nowMs - Date.parse(poll.recorded_at) > marketPollFreshnessMs,
-      barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, sentinelMarketView(db, product, frame)])) };
+      barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, sentinelMarketView(db, product, frame, false, 350, config.replay ? nowMs : null)])) };
   });
   for (const row of developmentRows(config, nowMs)) {
     live.push({ instrument: row.instrument, basis: row.basis, ...(row.session ? { session: row.session.state } : {}), sourceStale: false,
@@ -149,7 +149,7 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
       barsByFrame: Object.fromEntries(model.frames.map(frame => [frame, row.rightsAllowed ? config.equity.bars(row.instrument, frame) : []])) });
   }
   const brokerRows = brokerTargets.map(([instrument]) => ({ instrument, basis: 'ETORO_BID_ASK',
-    unavailableReason: config.broker ? 'BROKER_BARS_NOT_IN_SENTINEL_MATRIX' : 'ETORO_CREDENTIAL_PENDING' }));
+    unavailableReason: config.replay ? 'BROKER_NOT_IN_REPLAY' : config.broker ? 'BROKER_BARS_NOT_IN_SENTINEL_MATRIX' : 'ETORO_CREDENTIAL_PENDING' }));
   const matrix = buildPressureMatrix([...live, ...brokerRows], nowMs, model);
   const investigations = liveInvestigations(db, true, asOf, Boolean(config.brokerQuoteCustody), null, Boolean(config.equity));
   const dayAgo = nowMs - 86_400_000;
@@ -166,7 +166,7 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
       socialSentiment: { state: 'SOURCE_NOT_CONNECTED', requirement: 'I01.09' },
       brokerFeasibility: quote ? { state: quote.stale ? 'STALE_QUOTE' : 'QUOTED', bid: quote.bid, ask: quote.ask, sourceAt: quote.sourceAt,
         canOpen: quote.canOpen, canClose: quote.canClose, symbol: quote.symbol }
-        : { state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING' },
+        : { state: config.replay ? 'NOT_IN_REPLAY' : config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING' },
     }];
   }));
   const minuteBars = Object.fromEntries(live.map(item => [item.instrument, (item.barsByFrame[60] ?? [])
@@ -176,7 +176,7 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
     const last = bars.at(-1), first = bars[0];
     return { instrument: item.instrument, basis: item.basis, ...(item.session ? { session: item.session } : {}),
       state: !last ? 'UNAVAILABLE' : item.sourceStale ? 'STALE' : item.session && item.session !== 'REGULAR' ? 'SESSION_CLOSED'
-        : item.basis === 'DEVELOPMENT_SYNTHETIC' ? 'SIMULATED' : 'LIVE',
+        : item.basis === 'DEVELOPMENT_SYNTHETIC' ? 'SIMULATED' : config.replay ? 'REPLAY' : 'LIVE',
       last: last?.close ?? null, lastClosedAt: last ? new Date((last.start_ts + 60) * 1000).toISOString() : null,
       change: last && first && first !== last ? last.close / first.open - 1 : null,
       changeSince: first ? new Date(first.start_ts * 1000).toISOString() : null, ...recentMoves(bars),
@@ -184,7 +184,7 @@ export function pressureBoard(db, config, nowMs = Date.now(), model = PRESSURE_M
   }), ...brokerTargets.map(([instrument]) => {
     const quote = brokerQuoteFor(config, instrument);
     return quote ? { instrument, basis: 'ETORO_BID_ASK', state: quote.stale ? 'STALE' : 'LIVE', last: quote.bid, lastClosedAt: quote.sourceAt, change: null, changeSince: null }
-      : { instrument, basis: 'ETORO_BID_ASK', state: config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING', last: null, change: null };
+      : { instrument, basis: 'ETORO_BID_ASK', state: config.replay ? 'NOT_IN_REPLAY' : config.broker ? 'NO_QUOTE' : 'ETORO_CREDENTIAL_PENDING', last: null, change: null };
   })];
   return { ...matrix, context, tickers, crossAsset: crossAssetCorrelation(minuteBars, { nowMs }), internals: marketInternals(live, tickers, nowMs),
     brokerTargets: brokerTargets.map(([instrument, name]) => ({ instrument, name })) };

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Genesis Replay</title>
+</head>
+<body class="replay-body">
+  <header class="replay-banner">
+    <strong class="replay-mark" aria-label="Replay mode">REPLAY</strong>
+    <span class="replay-asof"><span class="muted">As known at</span> <b id="replay-asof" aria-live="polite">—</b></span>
+    <span id="replay-state" class="status-pill">—</span>
+    <span class="replay-banner-note">Stored evidence as it was known at this moment. Read-only, not live; nothing after it is shown.</span>
+  </header>
+  <section class="replay-controls" aria-label="Replay controls">
+    <label>Market <select id="replay-instrument" aria-label="Market"></select></label>
+    <label>Frame <select id="replay-frame" aria-label="Candle frame"></select></label>
+    <button id="replay-play" type="button" class="replay-primary">Play</button>
+    <label>Speed <select id="replay-speed" aria-label="Replay speed"></select></label>
+    <div class="replay-steps" role="group" aria-label="Step through time">
+      <button type="button" data-step="-3600000" aria-label="Back one hour">−1 h</button>
+      <button type="button" data-step="-900000" aria-label="Back fifteen minutes">−15 m</button>
+      <button type="button" data-step="-60000" aria-label="Back one minute">−1 m</button>
+      <button type="button" data-step="60000" aria-label="Forward one minute">+1 m</button>
+      <button type="button" data-step="900000" aria-label="Forward fifteen minutes">+15 m</button>
+      <button type="button" data-step="3600000" aria-label="Forward one hour">+1 h</button>
+    </div>
+    <form id="replay-seek" class="replay-seek">
+      <label>Go to (UTC) <input type="datetime-local" step="60" name="at" required /></label>
+      <button type="submit">Go</button>
+    </form>
+    <span id="replay-span" class="muted replay-span"></span>
+  </section>
+  <main class="replay-grid">
+    <section class="panel replay-chart-panel" aria-labelledby="replay-chart-title">
+      <div class="panel-header"><h2 id="replay-chart-title">Chart</h2><span id="replay-basis" class="status-pill"></span></div>
+      <div class="replay-canvas"><canvas id="replay-chart" role="img" aria-label="Closed candles known at the replay moment"></canvas></div>
+      <p class="panel-note" id="replay-readout"></p>
+    </section>
+    <section class="panel" aria-labelledby="replay-tickers-title">
+      <div class="panel-header"><h2 id="replay-tickers-title">Markets at this moment</h2></div>
+      <table class="replay-table"><thead><tr><th scope="col">Market</th><th scope="col">Last</th><th scope="col">15m</th><th scope="col">60m</th><th scope="col">State</th></tr></thead>
+        <tbody id="replay-tickers"></tbody></table>
+    </section>
+    <section class="panel" aria-labelledby="replay-attention-title">
+      <div class="panel-header"><h2 id="replay-attention-title">Attention ranking</h2></div>
+      <ol class="replay-list" id="replay-attention"></ol>
+    </section>
+    <section class="panel" aria-labelledby="replay-genesis-title">
+      <div class="panel-header"><h2 id="replay-genesis-title">Genesis</h2><span id="replay-stance" class="status-pill"></span></div>
+      <p id="replay-conclusion" class="replay-conclusion"></p>
+    </section>
+    <section class="panel" aria-labelledby="replay-releases-title">
+      <div class="panel-header"><h2 id="replay-releases-title">Official releases known</h2></div>
+      <ul class="replay-list" id="replay-releases"></ul>
+    </section>
+    <section class="panel" aria-labelledby="replay-news-title">
+      <div class="panel-header"><h2 id="replay-news-title">In the news (unverified)</h2></div>
+      <ul class="replay-list" id="replay-news"></ul>
+    </section>
+  </main>
+  <p class="panel-note replay-footnote" id="replay-not"></p>
+  <script type="module" src="/radar-replay.js"></script>
+</body>
+</html>

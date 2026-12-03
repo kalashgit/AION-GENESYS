@@ -24,6 +24,7 @@
 #   genesis.sh soak start|report|clear   pin this commit and measure an uninterrupted run (72 h gate groundwork; measures, never passes)
 #   genesis.sh lan [--enable|--disable]  show the TV's private address; --enable lets the paired iPhone reach it
 #   genesis.sh dev [start|stop|status]   DEVELOPMENT: deterministic synthetic market on port 8815 (not market data)
+#   genesis.sh replay [start [UTC time]|stop|status]   REPLAY: step through stored evidence as it was known, port 8816 (read-only)
 set -euo pipefail
 umask 077
 
@@ -38,6 +39,9 @@ BUILT="$DATA_DIR/built-commit"
 DEV_PID="$DATA_DIR/genesis-dev.pid"
 DEV_LOG="$DATA_DIR/genesis-dev.log"
 DEV_PORT="${GENESIS_DEV_PORT:-8815}"
+REPLAY_PID="$DATA_DIR/genesis-replay.pid"
+REPLAY_LOG="$DATA_DIR/genesis-replay.log"
+REPLAY_PORT="${GENESIS_REPLAY_PORT:-8816}"
 BRANCH="${GENESIS_BRANCH:-claude/oracle-genesis-terminal-resume-baoojd}"
 mkdir -p "$CONF_DIR" "$DATA_DIR"
 chmod 700 "$CONF_DIR" "$DATA_DIR"
@@ -449,7 +453,7 @@ run_focused_tests() {
   local t0=$SECONDS pid code=0
   local tests=(radar/tests/alpaca-client.test.js radar/tests/alpaca-worker.test.js radar/tests/alpaca-api.test.js
     radar/tests/equity-bars.test.js radar/tests/coinbase-golden.test.js radar/tests/rights-attestation.test.js
-    radar/tests/sentinel-live.test.js radar/tests/intelligence-sources.test.js radar/tests/guardian.test.js)
+    radar/tests/sentinel-live.test.js radar/tests/intelligence-sources.test.js radar/tests/guardian.test.js radar/tests/replay.test.js)
   local runner=(node --test "${tests[@]}")
   if command -v timeout >/dev/null 2>&1; then runner=(timeout -k 20 900 "${runner[@]}"); fi
   "${runner[@]}" >> "$LOG_FILE" 2>&1 < /dev/null &
@@ -555,6 +559,42 @@ dev() {
   esac
 }
 
+# REPLAY runtime (sweep 9): the live database opened READ-ONLY by a separate process on its own port, loopback only. The
+# live runtime may keep running beside it. Genesis variables are removed so no key, source or broker setting reaches it.
+replay() {
+  local action="${1:-start}" from="${2:-}"
+  replay_alive() { [ -f "$REPLAY_PID" ] && kill -0 "$(cat "$REPLAY_PID")" 2>/dev/null && tr '\0' ' ' < "/proc/$(cat "$REPLAY_PID")/cmdline" 2>/dev/null | grep -q 'replay-radar.js'; }
+  case "$action" in
+    start)
+      [ -f "$ROOT/terminal/dist/genesis/replay.html" ] || { say "No replay page in the build: run 'genesis.sh update' first."; exit 1; }
+      if replay_alive; then say "REPLAY already running (pid $(cat "$REPLAY_PID")): http://127.0.0.1:$REPLAY_PORT"; return 0; fi
+      local db="$DATA_DIR/genesis-live.sqlite"
+      [ -f "$ENV_FILE" ] && db="$(sed -n 's/^GENESIS_DB=//p' "$ENV_FILE" | tail -n 1)" && db="${db//\$DATA_DIR/$DATA_DIR}"
+      db="${db:-$DATA_DIR/genesis-live.sqlite}"
+      [ -f "$db" ] || { say "No live evidence store at $db yet: run Genesis live first ('genesis.sh start')."; exit 1; }
+      cd "$ROOT"
+      (
+        for name in $(env | sed -n 's/^\(GENESIS_[A-Z0-9_]*\)=.*/\1/p'); do unset "$name"; done
+        export GENESIS_DB="$db" GENESIS_REPLAY_PORT="$REPLAY_PORT"
+        if [ -n "$from" ]; then export GENESIS_REPLAY_FROM="$from"; fi
+        exec nohup node scripts/replay-radar.js >> "$REPLAY_LOG" 2>&1
+      ) &
+      echo $! > "$REPLAY_PID"
+      for _ in $(seq 1 30); do
+        if node -e "fetch('http://127.0.0.1:$REPLAY_PORT/api/health',{signal:AbortSignal.timeout(2000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
+          say "REPLAY is up (read-only, not live): open http://127.0.0.1:$REPLAY_PORT on the TV. Stop it with 'genesis.sh replay stop'."; return 0; fi
+        replay_alive || { say "REPLAY exited during start. Last log lines:"; tail -n 5 "$REPLAY_LOG"; exit 1; }
+        sleep 1
+      done
+      say "REPLAY started (pid $(cat "$REPLAY_PID")) but health did not answer within 30 s; see $REPLAY_LOG." ;;
+    stop)
+      if replay_alive; then kill -TERM "$(cat "$REPLAY_PID")"; for _ in $(seq 1 30); do replay_alive || break; sleep 1; done; say "REPLAY stopped."; else say "REPLAY is not running."; fi
+      rm -f "$REPLAY_PID" ;;
+    status) if replay_alive; then say "REPLAY running (pid $(cat "$REPLAY_PID")) on http://127.0.0.1:$REPLAY_PORT"; else say "REPLAY not running"; fi ;;
+    *) say "Usage: genesis.sh replay [start [UTC time, e.g. 2026-12-02T14:30Z]|stop|status]"; exit 2 ;;
+  esac
+}
+
 # Shows the TV's private address; --enable writes GENESIS_LAN_HOST into the env file (private RFC 1918 only), --disable removes it.
 lan() {
   [ -f "$ENV_FILE" ] || setup >/dev/null
@@ -596,5 +636,6 @@ case "${1:-}" in
   rollback) rollback ;;
   lan) lan "${2:-}" ;;
   dev) dev "${2:-start}" ;;
-  *) sed -n '2,26p' "$0"; exit 2 ;;
+  replay) replay "${2:-start}" "${3:-}" ;;
+  *) sed -n '2,27p' "$0"; exit 2 ;;
 esac

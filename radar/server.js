@@ -41,6 +41,7 @@ import { memoryHistory } from './genesis-memory.js';
 import { MARKET_EVENTS, displayLatency, subscribeTrades } from './market-events.js';
 import { sourceCoverage } from './source-catalog.js';
 import { earningsOutlook } from './earnings-cadence.js';
+import { replayView } from './replay.js';
 import { mediaMentions } from './media-mentions.js';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -138,6 +139,29 @@ export function createApp(db, config) {
       if (!local && !(config.lanOrigin && lanRequestAllowed(request, config.lanOrigin))) return json(403, { error: 'Local access only' });
       const url = new URL(request.url, `http://${request.headers.host}`);
       const remote = local ? null : guardRemote(pairing, request, url);
+      // Sweep 9 REPLAY: a separate read-only process. Only the replay routes answer; every live, account and write route is
+      // closed (the database is also opened read-only by SQLite), and the only page is replay.html.
+      if (config.mode === 'REPLAY') {
+        const clock = config.replayClock;
+        if (url.pathname === '/api/replay/view' && request.method === 'GET') {
+          const state = clock.state();
+          const view = await replayView(db, config, state.atMs, { instrument: url.searchParams.get('instrument'), seconds: Number(url.searchParams.get('seconds')) });
+          return json(200, { ...view, clock: state });
+        }
+        if (url.pathname === '/api/replay/state' && request.method === 'GET') return json(200, clock.state());
+        if (url.pathname === '/api/replay/control' && request.method === 'POST') {
+          if (request.headers['x-radar-action'] !== 'replay' || request.headers['content-type'] !== 'application/json') return json(403, { error: 'JSON replay header required' });
+          let input;
+          try { input = await readJson(request, 512); } catch { return json(400, { error: 'Invalid replay control' }); }
+          try { return json(200, clock.control(input)); } catch (error) {
+            if (error instanceof TypeError) return json(400, { error: error.message });
+            throw error;
+          }
+        }
+        if (url.pathname === '/api/health' && request.method === 'GET') return json(200, { mode: 'REPLAY', status: 'replay', readOnly: true, ...clock.state() });
+        if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return json(404, { error: 'Not available in REPLAY: live, account and write routes are closed' });
+        if (extname(url.pathname) === '.html' && url.pathname !== '/replay.html') return json(404, { error: 'REPLAY serves replay.html only' });
+      }
       // eToro OAuth (loopback only): the registered localhost callback, start, paste-completion, status, disconnect.
       if (local && config.etoroOAuth && (url.pathname === '/auth/etoro/callback' || url.pathname.startsWith('/api/etoro/oauth/'))) {
         const oauth = config.etoroOAuth;
@@ -726,8 +750,10 @@ export function createApp(db, config) {
       }
       if (url.pathname.startsWith('/api/')) return json(404, { error: 'Unknown read-only radar route' });
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: 'Method not allowed' });
+      // The replay page belongs to the separate REPLAY process only; the live runtime never serves it.
+      if (config.mode !== 'REPLAY' && url.pathname === '/replay.html') return json(404, { error: 'REPLAY runs as its own process (genesis.sh replay start)' });
       const staticRoot = config.staticRoot ?? root;
-      const homepage = config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE' || config.development ? '/radar.html' : '/index.html';
+      const homepage = config.mode === 'REPLAY' ? '/replay.html' : config.fixtureMode || config.mode === 'LIVE_INTELLIGENCE' || config.development ? '/radar.html' : '/index.html';
       const path = resolve(staticRoot, `.${decodeURIComponent(url.pathname === '/' ? homepage : url.pathname)}`);
       if (!path.startsWith(staticRoot + sep) || !mime[extname(path)]) return json(404, { error: 'Not found' });
       try {

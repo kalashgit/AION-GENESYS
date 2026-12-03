@@ -1676,14 +1676,20 @@
    ],
    "code": [
     "scripts/verify_sentinel_live_replay.mjs",
-    "scripts/sentinel_replay.mjs"
+    "scripts/sentinel_replay.mjs",
+    "radar/bars-at.js",
+    "radar/replay.js",
+    "scripts/replay-radar.js"
    ],
    "tests": [
-    "radar/tests/sentinel-live.test.js"
+    "radar/tests/sentinel-live.test.js",
+    "radar/tests/replay.test.js",
+    "radar/tests/browser/replay.spec.js"
    ],
    "evidence": {
     "basis": "REPORTED_PRIOR_CHECKPOINT_NOT_REINSPECTED",
-    "pointer": "docs/omega/CHECKPOINT.md C33 replay excludes technical lineage"
+    "pointer": "docs/omega/CHECKPOINT.md C33 replay excludes technical lineage",
+    "c165_replay_mode": "C165 REPLAY viewer: bars, episodes, technical context, official releases, mentions and source staleness as known at a cutoff, read-only store; controlled tests only. It is a cutoff viewer, not the recompute-equivalence proof this row requires; notifications and order flow are not replayed. Status unchanged."
    },
    "status": "IN_PROGRESS",
    "blocker": null,

@@ -201,6 +201,8 @@ export function synthesizeInvestigation(input) {
   const baseRates = (outcomes.patterns ?? []).filter(p => relevant.has(`${p.key}|${p.direction}`));
   const historyLineage = { ...windowLineage(S.primaryFrame, history, PATTERN_OUTCOMES.version) };
   for (const rate of baseRates) {
+    // Only a decided verdict has an interval; a pattern with no decided sample (all pending or unresolved) is not described.
+    if (rate.verdict !== 'ABOVE_BASELINE' && rate.verdict !== 'BELOW_BASELINE') continue;
     const side = rate.direction === 'BULLISH' ? 'UP' : 'DOWN';
     const text = `history of ${rate.name} on ${FRAME[S.primaryFrame]}: ${rate.followThrough} of ${rate.decided} reached +1 ATR before -1 ATR within ${outcomes.horizonBars} bars `
       + `(${(rate.rate * 100).toFixed(0)}%, interval ${(rate.ciAdjusted[0] * 100).toFixed(0)}-${(rate.ciAdjusted[1] * 100).toFixed(0)}% adjusted for ${outcomes.testsRun} patterns tested) against ${(rate.baselineRate * 100).toFixed(0)}% for any bar; a lead to look at, not an edge`;

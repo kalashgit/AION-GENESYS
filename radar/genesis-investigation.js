@@ -21,8 +21,9 @@ export function genesisInvestigation(db, config, instrument, nowMs = Date.now())
   const crypto = SENTINEL_PRODUCTS.includes(instrument) && config.coinbaseLive === true;
   const development = Boolean(config.development?.instruments?.includes(instrument));
   if (!equity && !crypto && !development) throw new TypeError('Instrument not available in this mode');
-  const key = `${instrument}|${Math.floor(nowMs / CACHE_MS)}`;
-  if (cache.has(key)) return cache.get(key);
+  // REPLAY never uses the cache: a bucket computed at a later moment would show an earlier one the future.
+  const key = config.replay ? null : `${instrument}|${Math.floor(nowMs / CACHE_MS)}`;
+  if (key && cache.has(key)) return cache.get(key);
   const asOf = new Date(nowMs).toISOString();
   const board = opportunityBoard(db, config, nowMs);
   const pressure = pressureBoard(db, config, nowMs);
@@ -31,7 +32,7 @@ export function genesisInvestigation(db, config, instrument, nowMs = Date.now())
   const ticker = pressure.tickers?.find(item => item.instrument === instrument) ?? null;
   const symbol = instrument.replace(/\.IEX$/, '').replace(/-USD$/, '');
   const barsOf = (frame, limit = 350) => (development ? config.development.bars(instrument, frame, { limit })
-    : equity ? config.equity.bars(instrument, frame, { limit }) : sentinelMarketView(db, instrument, frame, true, limit));
+    : equity ? config.equity.bars(instrument, frame, { limit }) : sentinelMarketView(db, instrument, frame, true, limit, config.replay ? nowMs : null));
   const rightsAllowed = development ? true : equity
     ? providerRights('alpaca-iex', 'derive', instrument).allowed && providerRights('alpaca-iex', 'private_display', instrument).allowed
     : providerRights('coinbase-exchange-private', 'derive', instrument).allowed && providerRights('coinbase-exchange-private', 'private_display', instrument).allowed;
@@ -49,6 +50,8 @@ export function genesisInvestigation(db, config, instrument, nowMs = Date.now())
       .filter(row => row.instrument === instrument && row.body.requestId && row.body.direction === 'NEWS_TO_MARKET').map(row => row.body),
   });
   if (development) result.mode = 'DEVELOPMENT_SYNTHETIC';
+  if (config.replay) result.mode = 'REPLAY';
+  if (!key) return result;
   cache.set(key, result);
   if (cache.size > 64) cache.delete(cache.keys().next().value);
   return result;

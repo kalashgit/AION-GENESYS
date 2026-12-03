@@ -1,3 +1,4 @@
+import { barsAt } from './bars-at.js';
 import { appendEvidence, evidenceId } from './evidence.js';
 import { HOST_CLOCK_TOLERANCE_MS } from './clock-tolerance.js';
 import { appendRecord, hash, transaction } from './store.js';
@@ -487,8 +488,13 @@ export function persistSentinelTrades(db, product, trades, processedMs, ownsLeas
   });
 }
 
-export function sentinelMarketView(db, product, seconds, includeLineage = false, limit = 350) {
+// asOfMs (REPLAY only): the bars known at that moment, from the revision history (radar/bars-at.js); null = now.
+export function sentinelMarketView(db, product, seconds, includeLineage = false, limit = 350, asOfMs = null) {
   if (!allowed(product) || !sentinelFrames.includes(seconds)) return [];
+  if (asOfMs !== null) {
+    return barsAt(db, product, seconds, asOfMs, { limit, includeLineage }).map(({ start_ts, interval_seconds, open, high, low, close, volume, quality, revision, evidenceId: id }) =>
+      ({ start_ts, interval_seconds, open, high, low, close, volume, quality, revision, ...(includeLineage ? { evidenceId: id } : {}) }));
+  }
   return db.prepare(`SELECT e.id, e.body FROM sentinel_bar_heads b JOIN evidence e ON e.id = b.evidence_id
     WHERE b.instrument = ? AND b.timeframe = ? AND json_extract(e.body, '$.closed') = 1
     ORDER BY b.start_ms DESC LIMIT ?`).all(product, seconds, Math.max(1, Math.min(5000, Math.trunc(limit) || 350))).reverse().map(row => {

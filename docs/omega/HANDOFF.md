@@ -2,7 +2,18 @@
 
 **Normative MVP authority:** read [MVP-CONSTITUTION.md](MVP-CONSTITUTION.md) first. The 47 top-level gates and mapped original-source subrequirements govern all sessions; this handoff describes implementation progress, not permission to shrink scope. The constitution and agent entrypoint commits are documentation-only; C53 remains the last inspected engineering checkpoint until actual new implementation evidence is recorded.
 
-## Latest: C164 (3 December 2026), Guardian v2 checks in the pre-trade gate
+## Latest: C165 (3 December 2026), sweep 9 REPLAY
+
+- Built: `genesis.sh replay start [UTC time]` opens the live evidence store read-only in a separate process on
+  http://127.0.0.1:8816 (TV only, loopback). It shows chart, markets, attention ranking, Genesis synthesis, official releases and
+  news exactly as they were known at the replayed moment; play, pause, speed, step and seek. The live runtime keeps running.
+- Not replayed (and labelled so): order flow and quotes, eToro, notifications, pre-trade check, journal.
+- Fixed on the way: Genesis synthesis failed for a market when a pattern had no decided sample yet (live bug since d7b9c58).
+- Verify on the TV after `genesis.sh update <sha>`: `genesis.sh replay start`, open http://127.0.0.1:8816, press Play, then
+  `genesis.sh replay stop`. Record if the page is slow (the footer shows compute ms; over 2000 ms is flagged).
+- Next build: sweep 10 session view; independent labels (S09) can now be drafted in REPLAY by a reviewer, not by the coding agent.
+
+## C164 (3 December 2026), Guardian v2 checks in the pre-trade gate
 
 - The founder asked for Cascade, Lattice, Guardian and the other side projects to be finished. Constitution v1.1 section 4 forbids new
   named projects without a founder amendment; their rights-clear parts go into the terminal instead. Map and blockers:
@@ -24,7 +35,7 @@
   LAST_POLL_FAILED (HTTP 429 or a parse error), record it: the JSON shape is unverified until then.
 - Founder decisions waiting (in order): FRED free key, Finnhub or FMP free key (earnings calendar), eToro keys, one second crypto
   venue (Binance or Kraken terms), Reddit/Stocktwits terms. Re-export the Codex bundle with its true UTC creation time.
-- Next build: sweep 9 REPLAY (independent labels need it), then sweep 10 session view; sweep 11 adapters once keys exist.
+- Next build: sweep 9 REPLAY (independent labels need it), then sweep 10 session view; sweep 11 adapters once keys exist. (Sweep 9 built in C165.)
 
 ## Session: C149–C150 (29–30 November 2026)
 

@@ -48,7 +48,7 @@ tracked companies as catalysts in the wire, and trading halts if a public halt f
 **Sweep 8 — Intelligence Bureau sources I (Master Codex).** BUILT in C163, see section 5. Fed speeches, Bank of England and Bank
 of Japan feeds, GDELT news mentions per market, and the coverage map of every Codex source (Sources → Coverage, `genesis.sh sources`).
 
-**Sweep 9 — REPLAY mode.** The same engines over the stored evidence as of a chosen cutoff, played forward at a chosen speed, labelled
+**Sweep 9 — REPLAY mode.** BUILT in C165 (`genesis.sh replay start [UTC time]`, port 8816, read-only; order flow, eToro, alerts and journal are not replayed and say so). The same engines over the stored evidence as of a chosen cutoff, played forward at a chosen speed, labelled
 REPLAY everywhere, read-only, never mixed with live. It serves the founder's directive, lets the founder and a reviewer step through
 past sessions, and is the tool for building independent labels.
 

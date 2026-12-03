@@ -1,0 +1,39 @@
+/* Sweep 9: REPLAY page. Shares radar-style.css tokens; the banner and border make REPLAY unmistakable from the live cockpit. */
+.replay-body { background: var(--canvas); color: var(--text); min-height: 100vh; margin: 0; padding: 0 0 1.5rem; border-top: 0.35rem solid var(--alert-2); }
+.replay-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: 0.7rem 1rem; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
+.replay-mark { font-size: 1.05rem; letter-spacing: 0.14em; padding: 0.2rem 0.6rem; border: 2px solid var(--alert-2); color: var(--alert-2); border-radius: 0.35rem; }
+.replay-asof b { font-family: var(--mono); font-weight: 650; font-variant-numeric: tabular-nums; }
+.replay-banner-note { color: var(--text-2); font-size: 0.85rem; flex-basis: 100%; }
+.replay-playing { color: var(--alert-2); border-color: var(--alert-2); }
+.replay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.9rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); }
+.replay-controls label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-2); font-size: 0.85rem; }
+.replay-controls select, .replay-controls input, .replay-controls button { font: inherit; font-size: 0.9rem; color: var(--text); background: var(--raised); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.45rem 0.65rem; min-height: 2.6rem; }
+.replay-controls button { cursor: pointer; font-weight: 600; }
+.replay-controls button:disabled { opacity: 0.45; cursor: default; }
+.replay-controls :focus-visible, .replay-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.replay-primary { min-width: 5.5rem; border-color: var(--alert-2) !important; }
+.replay-steps { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.replay-seek { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
+.replay-span { font-size: 0.8rem; }
+.replay-grid { display: grid; gap: var(--gap); padding: var(--gap) 1rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.replay-chart-panel { grid-row: span 3; }
+.replay-canvas { position: relative; height: min(62vh, 36rem); min-height: 18rem; margin: 0 0.6rem; }
+.replay-canvas canvas { width: 100%; height: 100%; display: block; }
+.replay-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.replay-table th, .replay-table td { padding: 0.4rem 0.75rem; text-align: left; border-top: 1px solid var(--border); }
+.replay-table th { color: var(--text-2); font-weight: 600; font-size: 0.78rem; }
+.replay-table .num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.replay-table tr.selected { background: var(--selected); }
+.replay-link { background: none; border: 0; padding: 0.2rem 0; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.replay-list { margin: 0 1rem 0.8rem; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.5; }
+.replay-list li { margin-bottom: 0.35rem; overflow-wrap: anywhere; }
+.replay-list a { color: var(--text); }
+.replay-conclusion { margin: 0 1rem 0.9rem; line-height: 1.5; }
+.replay-footnote { margin: 0.4rem 1rem; }
+@media (max-width: 900px) {
+  .replay-grid { grid-template-columns: minmax(0, 1fr); padding: var(--gap) 0.6rem; }
+  .replay-chart-panel { grid-row: auto; }
+  .replay-canvas { height: 52vh; min-height: 16rem; margin: 0 0.3rem; }
+  .replay-banner, .replay-controls { padding-inline: 1rem; }
+  .replay-controls button { min-height: 2.75rem; }
+}
